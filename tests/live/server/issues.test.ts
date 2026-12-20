@@ -54,6 +54,39 @@ describe('issues', () => {
     expect(Array.isArray(development.detail)).toBe(true);
   });
 
+  it('queries development summaries for a test issue', async () => {
+    const { id } = await jira.issues.getIssue({ issueIdOrKey: issueKey });
+    const issueId = id!;
+    const api = jira.developmentStatus;
+    const summary = await api.getIssueDevelopmentStatusSummary({ issueId });
+
+    expect(summary.errors).toEqual([]);
+    await touch(() => api.getIssueDevelopmentTargets({ issueId, cta: 'createBranch' }));
+    await touch(() => api.refreshIssueDevelopmentSummaries({ issueId: [issueId] }));
+    await touch(() => api.updateDevelopmentSummaryFromWebhook({
+      issueKeys: [issueKey],
+      sourceId: 'test',
+      sourceUrl: 'https://git.example',
+    }));
+    await touch(() => api.deleteDevelopmentSummary({ issueId, providerKey: 'test' }));
+  });
+
+  it('checks development providers and trigger diagnostics without linked applications', async () => {
+    const api = jira.developmentStatus;
+
+    await touch(() => api.getProviderAuthenticationStatus({ applicationType: ['stash'] }));
+    expect(await api.getBuildTriggerApps()).toEqual([]);
+    await touch(() => api.getBuildTriggerEnvironments({ appLinkId: '00000000-0000-0000-0000-000000000000' }));
+    await touch(() => api.getPullRequestTriggerDiagnostics());
+    await touch(() => api.getPullRequestReopenedTriggerDiagnostics());
+    await touch(() => api.getBranchCreatedTriggerDiagnostics());
+    await touch(() => api.getCommitTriggerDiagnostics());
+    await touch(() => api.getReviewTriggerDiagnostics());
+    const labs = await api.getLabsOptIn();
+
+    await touch(() => api.updateLabsOptIn(labs));
+  });
+
   it('creates issues in bulk', async () => {
     const bulk = await jira.issues.createIssues({
       issueUpdates: [

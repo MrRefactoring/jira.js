@@ -39,7 +39,8 @@ function readInventory(apiDirs: string[]): Endpoint[] {
       const source = readFileSync(join(directory, file), 'utf8');
 
       for (const found of source.matchAll(pattern)) {
-        const [, name, url, method] = found;
+        const [, name, template, method] = found;
+        const url = template.replace(/encodeURIComponent\((parameters\.\w+)\)/g, '$1');
         const placeholders = [...url.matchAll(/\$\{parameters\.[A-Za-z0-9_]+\}/g)].length;
         const expression = url
           .replace(/[.*+?^${}()|[\]\\]/g, character => `\\${character}`)

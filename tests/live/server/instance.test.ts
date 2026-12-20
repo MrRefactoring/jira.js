@@ -51,7 +51,7 @@ describe('the instance', () => {
 
   it('reads and writes an application property', async () => {
     const properties = await jira.applicationProperties.getApplicationProperties({ keyFilter: 'jira.clone.prefix' });
-    const property = properties[0];
+    const property = properties.at(0);
 
     expect(property?.id).toBe('jira.clone.prefix');
 
@@ -90,7 +90,7 @@ describe('the instance', () => {
 
   it('renames a term and puts it back', async () => {
     const entries = await jira.terminology.getAllTerminologyEntries();
-    const entry = entries[0];
+    const entry = entries.at(0);
 
     if (!entry?.originalName) return;
 
@@ -119,10 +119,15 @@ describe('the instance', () => {
     await touch(() => jira.monitoring.stop());
   });
 
+  it('starts development summary migration', async () => {
+    await touch(() => jira.developmentStatus.startDevelopmentSummaryMigration());
+  });
+
   it('asks the cluster about itself', async () => {
     const nodes = await clustered(() => jira.cluster.getAllNodes());
     const nodeId = nodes?.[0]?.nodeId ?? 'no-such-node';
 
+    await clustered(() => jira.cluster.requestCurrentIndexFromNode({ nodeId: 'no-such-node' }));
     await clustered(() => jira.cluster.changeNodeStateToOffline({ nodeId }));
     await clustered(() => jira.cluster.deleteNode({ nodeId }));
     await clustered(() => jira.cluster.setReadyToUpgrade());

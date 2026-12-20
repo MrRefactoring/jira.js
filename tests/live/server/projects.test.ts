@@ -151,6 +151,9 @@ describe('projects', () => {
 
     const versionId = String(version.id);
 
+    await touch(() => jira.developmentStatus.getStaleIssueIds({ versionId, maxResults: 1 }));
+    await touch(() => jira.developmentStatus.getBrokenProviders({ versionId }));
+
     await jira.projectVersions.updateVersion({ id: versionId, body: { description: 'changed by the suite' } });
 
     const read = await jira.projectVersions.getVersion({ id: versionId });
