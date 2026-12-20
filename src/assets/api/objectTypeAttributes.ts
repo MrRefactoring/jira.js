@@ -1,4 +1,7 @@
-import { ObjectTypeAttributeSchema, type ObjectTypeAttribute } from '../models/objectTypeAttribute';
+import {
+  ObjectTypeAttributeWithSiteInfoSchema,
+  type ObjectTypeAttributeWithSiteInfo,
+} from '../models/objectTypeAttributeWithSiteInfo';
 import type { CreateObjectTypeAttribute } from '../parameters/createObjectTypeAttribute';
 import type { UpdateObjectTypeAttribute } from '../parameters/updateObjectTypeAttribute';
 import type { DeleteObjectTypeAttribute } from '../parameters/deleteObjectTypeAttribute';
@@ -9,8 +12,8 @@ export async function createObjectTypeAttribute(
   client: Client,
   parameters: CreateObjectTypeAttribute,
   options?: RequestOptions,
-): Promise<ObjectTypeAttribute> {
-  const config: SendRequestOptions<ObjectTypeAttribute> = {
+): Promise<ObjectTypeAttributeWithSiteInfo> {
+  const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo> = {
     url: `/objecttypeattribute/${parameters.objectTypeId}`,
     method: 'POST',
     body: {
@@ -34,7 +37,7 @@ export async function createObjectTypeAttribute(
       qlQuery: parameters.qlQuery,
       options: parameters.options,
     },
-    schema: ObjectTypeAttributeSchema,
+    schema: ObjectTypeAttributeWithSiteInfoSchema,
     signal: options?.signal,
   };
 
@@ -46,8 +49,8 @@ export async function updateObjectTypeAttribute(
   client: Client,
   parameters: UpdateObjectTypeAttribute,
   options?: RequestOptions,
-): Promise<ObjectTypeAttribute> {
-  const config: SendRequestOptions<ObjectTypeAttribute> = {
+): Promise<ObjectTypeAttributeWithSiteInfo> {
+  const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo> = {
     url: `/objecttypeattribute/${parameters.objectTypeId}/${parameters.id}`,
     method: 'PUT',
     body: {
@@ -71,7 +74,7 @@ export async function updateObjectTypeAttribute(
       qlQuery: parameters.qlQuery,
       options: parameters.options,
     },
-    schema: ObjectTypeAttributeSchema,
+    schema: ObjectTypeAttributeWithSiteInfoSchema,
     signal: options?.signal,
   };
 

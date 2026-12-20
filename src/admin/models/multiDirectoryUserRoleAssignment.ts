@@ -9,7 +9,10 @@ import { MultiDirectoryMembershipStatusSchema } from './multiDirectoryMembership
 export const MultiDirectoryUserRoleAssignmentSchema = apiObject({
   resourceId: ResourceIdSchema.optional(),
   resourceOwner: ResourceOwnerSchema.optional(),
-  /** Deprecated. Use `roleAssignments` instead. The roles assigned to the resource ID. */
+  /**
+   * Deprecated. This field will be removed on May 15, 2027. Use `roleAssignments[].role` instead to read the roles
+   * assigned to the resource ID.
+   */
   roles: z.array(z.string()).optional(),
   /** Roles grouped with their role assignment methods. This field supersedes `roles`. */
   roleAssignments: z.array(MultiDirectoryRoleAssignmentSchema).optional(),

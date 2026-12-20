@@ -1,6 +1,9 @@
 import { ObjectSchemaListSchema, type ObjectSchemaList } from '../models/objectSchemaList';
 import { ObjectSchemaSchema, type ObjectSchema } from '../models/objectSchema';
-import { ObjectTypeAttributeSchema, type ObjectTypeAttribute } from '../models/objectTypeAttribute';
+import {
+  ObjectTypeAttributeWithSiteInfoSchema,
+  type ObjectTypeAttributeWithSiteInfo,
+} from '../models/objectTypeAttributeWithSiteInfo';
 import { ObjectTypeSchema, type ObjectType } from '../models/objectType';
 import type { FindSchemas } from '../parameters/findSchemas';
 import type { CreateSchema } from '../parameters/createSchema';
@@ -116,8 +119,8 @@ export async function findSchemaAttributes(
   client: Client,
   parameters: FindSchemaAttributes,
   options?: RequestOptions,
-): Promise<ObjectTypeAttribute[]> {
-  const config: SendRequestOptions<ObjectTypeAttribute[]> = {
+): Promise<ObjectTypeAttributeWithSiteInfo[]> {
+  const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo[]> = {
     url: `/objectschema/${parameters.id}/attributes`,
     method: 'GET',
     searchParams: {
@@ -125,7 +128,7 @@ export async function findSchemaAttributes(
       extended: parameters.extended,
       query: parameters.query,
     },
-    schema: z.array(ObjectTypeAttributeSchema),
+    schema: z.array(ObjectTypeAttributeWithSiteInfoSchema),
     signal: options?.signal,
   };
 

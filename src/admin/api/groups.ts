@@ -20,6 +20,7 @@ import type { RevokeGroupAccess } from '../parameters/revokeGroupAccess';
 import type { AddUserToGroup } from '../parameters/addUserToGroup';
 import type { RemoveUserFromGroup } from '../parameters/removeUserFromGroup';
 import type { GetGroup } from '../parameters/getGroup';
+import type { UpdateGroup } from '../parameters/updateGroup';
 import type { DeleteGroup } from '../parameters/deleteGroup';
 import type { GetGroupsCount as GetGroupsCountParameters } from '../parameters/getGroupsCount';
 import type { GetGroupsStats } from '../parameters/getGroupsStats';
@@ -201,6 +202,35 @@ export async function getGroup(
     url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/${parameters.groupId}`,
     method: 'GET',
     schema: MultiDirectoryGroupDetailsSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Update the name or description of a group in a directory. Only the fields you include in the request are changed.
+ * Leave a field out of the request to keep its current value.
+ *
+ * You can’t rename a group that:
+ *
+ * - Is synced from an identity provider or otherwise owned by an external directory. Manage this group in your identity
+ *   provider instead.
+ * - Is restricted from being modified or deleted, such as `site-admins`, `org-admins`, `system-administrators`,
+ *   `atlassian-addons`, and `atlassian-addons-admin`. You also can’t rename a group to one of these names.
+ * - Is referenced in a Jira configuration that doesn’t support group renames, such as a permission scheme, notification
+ *   scheme, project role, workflow, or saved filter.
+ *
+ * You can’t update the description of a read-only group or the `system-administrators` group.
+ */
+export async function updateGroup(client: Client, parameters: UpdateGroup, options?: RequestOptions): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/${parameters.groupId}`,
+    method: 'PUT',
+    body: {
+      name: parameters.name,
+      description: parameters.description,
+    },
     signal: options?.signal,
   };
 
