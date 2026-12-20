@@ -4,6 +4,7 @@ import {
   type FieldAssociationSchemeProjectSearchResult,
 } from './fieldAssociationSchemeProjectSearchResult';
 
+/** @experimental */
 export const PageFieldAssociationSchemeProjectSearchResultSchema = pageSchema(
   FieldAssociationSchemeProjectSearchResultSchema,
 );

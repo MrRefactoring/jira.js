@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const RequestTypeCreateSchema = apiObject({
   /** Description of the request type on the service desk. */
   description: z.string().optional(),
@@ -12,4 +13,5 @@ export const RequestTypeCreateSchema = apiObject({
   name: z.string().optional(),
 });
 
+/** @experimental */
 export type RequestTypeCreate = z.infer<typeof RequestTypeCreateSchema>;

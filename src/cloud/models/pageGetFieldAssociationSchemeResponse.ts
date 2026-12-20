@@ -4,6 +4,7 @@ import {
   type GetFieldAssociationSchemeResponse,
 } from './getFieldAssociationSchemeResponse';
 
+/** @experimental */
 export const PageGetFieldAssociationSchemeResponseSchema = pageSchema(GetFieldAssociationSchemeResponseSchema);
 
 /**

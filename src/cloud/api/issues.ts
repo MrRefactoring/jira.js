@@ -1,5 +1,7 @@
 import { BulkChangelogResponseSchema, type BulkChangelogResponse } from '../models/bulkChangelogResponse';
+import { IssueEventSchema, type IssueEvent } from '../models/issueEvent';
 import { CreatedIssueSchema, type CreatedIssue } from '../models/createdIssue';
+import { IssueArchivalSyncResponseSchema, type IssueArchivalSyncResponse } from '../models/issueArchivalSyncResponse';
 import { CreatedIssuesSchema, type CreatedIssues } from '../models/createdIssues';
 import { BulkIssueResultsSchema, type BulkIssueResults } from '../models/bulkIssueResults';
 import {
@@ -10,6 +12,7 @@ import {
   PageOfCreateMetaIssueTypeWithFieldSchema,
   type PageOfCreateMetaIssueTypeWithField,
 } from '../models/pageOfCreateMetaIssueTypeWithField';
+import { IssueLimitReportResponseSchema, type IssueLimitReportResponse } from '../models/issueLimitReportResponse';
 import { IssueSchema, type Issue } from '../models/issue';
 import { PageChangelogSchema } from '../models/pageChangelog';
 import type { Page } from '../models/page';
@@ -17,12 +20,21 @@ import type { Changelog } from '../models/changelog';
 import { PageOfChangelogsSchema, type PageOfChangelogs } from '../models/pageOfChangelogs';
 import { IssueUpdateMetadataSchema, type IssueUpdateMetadata } from '../models/issueUpdateMetadata';
 import { TransitionsSchema, type Transitions } from '../models/transitions';
+import {
+  ExportArchivedIssuesTaskProgressResponseSchema,
+  type ExportArchivedIssuesTaskProgressResponse,
+} from '../models/exportArchivedIssuesTaskProgressResponse';
 import type { GetBulkChangelogs } from '../parameters/getBulkChangelogs';
 import type { CreateIssue } from '../parameters/createIssue';
+import type { ArchiveIssuesByJql } from '../parameters/archiveIssuesByJql';
+import type { ArchiveIssues } from '../parameters/archiveIssues';
 import type { CreateIssues } from '../parameters/createIssues';
 import type { BulkFetchIssues } from '../parameters/bulkFetchIssues';
 import type { GetCreateIssueMetaIssueTypes } from '../parameters/getCreateIssueMetaIssueTypes';
 import type { GetCreateIssueMetaIssueTypeId } from '../parameters/getCreateIssueMetaIssueTypeId';
+import type { GetIssueAdfLimitReport } from '../parameters/getIssueAdfLimitReport';
+import type { GetIssueLimitReport } from '../parameters/getIssueLimitReport';
+import type { UnarchiveIssues } from '../parameters/unarchiveIssues';
 import type { GetIssue } from '../parameters/getIssue';
 import type { EditIssue } from '../parameters/editIssue';
 import type { DeleteIssue } from '../parameters/deleteIssue';
@@ -33,7 +45,9 @@ import type { GetEditIssueMeta } from '../parameters/getEditIssueMeta';
 import type { Notify } from '../parameters/notify';
 import type { GetTransitions } from '../parameters/getTransitions';
 import type { DoTransition } from '../parameters/doTransition';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import type { ExportArchivedIssues } from '../parameters/exportArchivedIssues';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { z } from 'zod';
 
 /**
  * Bulk fetch changelogs for multiple issues and filter by fields
@@ -66,6 +80,25 @@ export async function getBulkChangelogs(
       nextPageToken: parameters.nextPageToken,
     },
     schema: BulkChangelogResponseSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns all issue events.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function getIssueEvents(client: Client, options?: RequestOptions): Promise<IssueEvent[]> {
+  const config: SendRequestOptions<IssueEvent[]> = {
+    url: '/rest/api/3/events',
+    method: 'GET',
+    schema: z.array(IssueEventSchema),
     signal: options?.signal,
   };
 
@@ -145,6 +178,7 @@ export async function createIssue(
     method: 'POST',
     searchParams: {
       updateHistory: parameters.updateHistory,
+      preferFieldAssociatedErrors: parameters.preferFieldAssociatedErrors,
     },
     body: {
       fields: parameters.fields,
@@ -154,6 +188,96 @@ export async function createIssue(
       update: parameters.update,
     },
     schema: CreatedIssueSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Enables admins to archive up to 100,000 issues in a single request using JQL, returning the URL to check the status
+ * of the submitted request.
+ *
+ * You can use the [get
+ * task](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-tasks/#api-rest-api-3-task-taskid-get)
+ * and [cancel
+ * task](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-tasks/#api-rest-api-3-task-taskid-cancel-post)
+ * APIs to manage the request.
+ *
+ * **Note that:**
+ *
+ * - You can't archive subtasks directly, only through their parent issues
+ * - You can only archive issues from software, service management, and business projects
+ *
+ * To check whether an issue is archived, and who archived it, use the `softArchived` field returned by [Get
+ * issue](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-get)
+ * and [Bulk fetch
+ * issues](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-bulkfetch-post).
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Jira admin
+ * or site admin: [global permission](https://confluence.atlassian.com/x/x4dKLg)
+ *
+ * **License required:** Premium or Enterprise
+ *
+ * **Signed-in users only:** This API can't be accessed anonymously.
+ *
+ * **Rate limiting:** Only a single request per jira instance can be active at any given time.
+ *
+ * @experimental
+ */
+export async function archiveIssuesByJql(
+  client: Client,
+  parameters: ArchiveIssuesByJql,
+  options?: RequestOptions,
+): Promise<string> {
+  const config: SendRequestOptions<string> = {
+    url: '/rest/api/3/issue/archive',
+    method: 'POST',
+    body: {
+      jql: jql.stringify(parameters.jql),
+    },
+    schema: z.string(),
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Enables admins to archive up to 1000 issues in a single request using issue ID/key, returning details of the issue(s)
+ * archived in the process and the errors encountered, if any.
+ *
+ * **Note that:**
+ *
+ * - You can't archive subtasks directly, only through their parent issues
+ * - You can only archive issues from software, service management, and business projects
+ *
+ * To check whether an issue is archived, and who archived it, use the `softArchived` field returned by [Get
+ * issue](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-get)
+ * and [Bulk fetch
+ * issues](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-bulkfetch-post).
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Jira admin
+ * or site admin: [global permission](https://confluence.atlassian.com/x/x4dKLg)
+ *
+ * **License required:** Premium or Enterprise
+ *
+ * **Signed-in users only:** This API can't be accessed anonymously.
+ *
+ * @experimental
+ */
+export async function archiveIssues(
+  client: Client,
+  parameters: ArchiveIssues,
+  options?: RequestOptions,
+): Promise<IssueArchivalSyncResponse> {
+  const config: SendRequestOptions<IssueArchivalSyncResponse> = {
+    url: '/rest/api/3/issue/archive',
+    method: 'PUT',
+    body: {
+      issueIdsOrKeys: parameters.issueIdsOrKeys,
+    },
+    schema: IssueArchivalSyncResponseSchema,
     signal: options?.signal,
   };
 
@@ -320,6 +444,111 @@ export async function getCreateIssueMetaIssueTypeId(
 }
 
 /**
+ * Returns all issues whose ADF (rich text) field data breaches the universal ADF size limit.
+ *
+ * Unlike the issue limit report, which reports issues breaching per-issue entity _count_ limits, this endpoint reports
+ * issues whose ADF field _byte size_ exceeds that limit. The reported ADF field types are `comment_adf`, `worklog_adf`,
+ * `customfield_adf`, `description_adf` and `environment_adf`. The reported value for each issue is the number of
+ * breaching entities for that field (always 1 for the single-value description and environment fields).
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ *
+ * - _Browse projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) is required for the project the
+ *   issues are in. Results may be incomplete otherwise
+ * - _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function getIssueAdfLimitReport(
+  client: Client,
+  parameters?: GetIssueAdfLimitReport,
+  options?: RequestOptions,
+): Promise<IssueLimitReportResponse> {
+  const config: SendRequestOptions<IssueLimitReportResponse> = {
+    url: '/rest/api/3/issue/limit/adf/report',
+    method: 'GET',
+    searchParams: {
+      isReturningKeys: parameters?.isReturningKeys,
+      fieldType: parameters?.fieldType,
+    },
+    schema: IssueLimitReportResponseSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns all issues breaching and approaching per-issue limits.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ *
+ * - _Browse projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) is required for the project the
+ *   issues are in. Results may be incomplete otherwise
+ * - _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function getIssueLimitReport(
+  client: Client,
+  parameters?: GetIssueLimitReport,
+  options?: RequestOptions,
+): Promise<IssueLimitReportResponse> {
+  const config: SendRequestOptions<IssueLimitReportResponse> = {
+    url: '/rest/api/3/issue/limit/report',
+    method: 'GET',
+    searchParams: {
+      isReturningKeys: parameters?.isReturningKeys,
+    },
+    schema: IssueLimitReportResponseSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Enables admins to unarchive up to 1000 issues in a single request using issue ID/key, returning details of the
+ * issue(s) unarchived in the process and the errors encountered, if any.
+ *
+ * **Note that:**
+ *
+ * - You can't unarchive subtasks directly, only through their parent issues
+ * - You can only unarchive issues from software, service management, and business projects
+ *
+ * To check whether an issue is archived, and who archived it, use the `softArchived` field returned by [Get
+ * issue](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-issueidorkey-get)
+ * and [Bulk fetch
+ * issues](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-bulkfetch-post).
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Jira admin
+ * or site admin: [global permission](https://confluence.atlassian.com/x/x4dKLg)
+ *
+ * **License required:** Premium or Enterprise
+ *
+ * **Signed-in users only:** This API can't be accessed anonymously.
+ *
+ * @experimental
+ */
+export async function unarchiveIssues(
+  client: Client,
+  parameters: UnarchiveIssues,
+  options?: RequestOptions,
+): Promise<IssueArchivalSyncResponse> {
+  const config: SendRequestOptions<IssueArchivalSyncResponse> = {
+    url: '/rest/api/3/issue/unarchive',
+    method: 'PUT',
+    body: {
+      issueIdsOrKeys: parameters.issueIdsOrKeys,
+    },
+    schema: IssueArchivalSyncResponseSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
  * Returns the details for an issue.
  *
  * The issue is identified by its ID or key, however, if the identifier doesn't match an issue, a case-insensitive
@@ -439,7 +668,7 @@ export async function editIssue(client: Client, parameters: EditIssue, options?:
       overrideScreenSecurity: parameters.overrideScreenSecurity,
       overrideEditableFlag: parameters.overrideEditableFlag,
       returnIssue: parameters.returnIssue,
-      expand: parameters.expand,
+      expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
     },
     body: {
       fields: parameters.fields,
@@ -787,6 +1016,9 @@ export async function doTransition(client: Client, parameters: DoTransition, opt
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/transitions`,
     method: 'POST',
+    searchParams: {
+      preferFieldAssociatedErrors: parameters.preferFieldAssociatedErrors,
+    },
     body: {
       fields: parameters.fields,
       historyMetadata: parameters.historyMetadata,
@@ -794,6 +1026,46 @@ export async function doTransition(client: Client, parameters: DoTransition, opt
       transition: parameters.transition,
       update: parameters.update,
     },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Enables admins to retrieve details of all archived issues. Upon a successful request, the admin who submitted it will
+ * receive an email with a link to download a CSV file with the issue details.
+ *
+ * Note that this API only exports the values of system fields and archival-specific fields (`ArchivedBy` and
+ * `ArchivedDate`). Custom fields aren't supported.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Jira admin
+ * or site admin: [global permission](https://confluence.atlassian.com/x/x4dKLg)
+ *
+ * **License required:** Premium or Enterprise
+ *
+ * **Signed-in users only:** This API can't be accessed anonymously.
+ *
+ * **Rate limiting:** Only a single request can be active at any given time.
+ *
+ * @experimental
+ */
+export async function exportArchivedIssues(
+  client: Client,
+  parameters: ExportArchivedIssues,
+  options?: RequestOptions,
+): Promise<ExportArchivedIssuesTaskProgressResponse> {
+  const config: SendRequestOptions<ExportArchivedIssuesTaskProgressResponse> = {
+    url: '/rest/api/3/issues/archive/export',
+    method: 'PUT',
+    body: {
+      archivedBy: parameters.archivedBy,
+      archivedDateRange: parameters.archivedDateRange,
+      issueTypes: parameters.issueTypes,
+      projects: parameters.projects,
+      reporters: parameters.reporters,
+    },
+    schema: ExportArchivedIssuesTaskProgressResponseSchema,
     signal: options?.signal,
   };
 

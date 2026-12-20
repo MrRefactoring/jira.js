@@ -1,11 +1,11 @@
 import { PageWorkflowSchemeSchema } from '../models/pageWorkflowScheme';
 import type { Page } from '../models/page';
 import { WorkflowSchemeSchema, type WorkflowScheme } from '../models/workflowScheme';
+import { TaskProgressObjectSchema, type TaskProgressObject } from '../models/taskProgressObject';
 import {
   WorkflowSchemeReadResponseSchema,
   type WorkflowSchemeReadResponse,
 } from '../models/workflowSchemeReadResponse';
-import { TaskProgressObjectSchema, type TaskProgressObject } from '../models/taskProgressObject';
 import {
   WorkflowSchemeUpdateRequiredMappingsResponseSchema,
   type WorkflowSchemeUpdateRequiredMappingsResponse,
@@ -19,6 +19,7 @@ import {
 } from '../models/workflowSchemeProjectUsageDTO';
 import type { GetAllWorkflowSchemes } from '../parameters/getAllWorkflowSchemes';
 import type { CreateWorkflowScheme } from '../parameters/createWorkflowScheme';
+import type { SwitchWorkflowSchemeForProject } from '../parameters/switchWorkflowSchemeForProject';
 import type { ReadWorkflowSchemes } from '../parameters/readWorkflowSchemes';
 import type { UpdateSchemes } from '../parameters/updateSchemes';
 import type { GetRequiredWorkflowSchemeMappings } from '../parameters/getRequiredWorkflowSchemeMappings';
@@ -94,6 +95,42 @@ export async function createWorkflowScheme(
       updateDraftIfNeeded: parameters.updateDraftIfNeeded,
     },
     schema: WorkflowSchemeSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Switches a workflow scheme for a project.
+ *
+ * Workflow schemes can only be assigned to classic projects.
+ *
+ * **Calculating required mappings:** If statuses from the current workflow scheme won't exist in the target workflow
+ * scheme, you must provide `mappingsByIssueTypeOverride` to specify how issues with those statuses should be migrated.
+ * Use [the required workflow scheme mappings
+ * API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-workflow-schemes/#api-rest-api-3-workflowscheme-update-mappings-post)
+ * to determine which statuses and issue types require mappings.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function switchWorkflowSchemeForProject(
+  client: Client,
+  parameters: SwitchWorkflowSchemeForProject,
+  options?: RequestOptions,
+): Promise<TaskProgressObject> {
+  const config: SendRequestOptions<TaskProgressObject> = {
+    url: '/rest/api/3/workflowscheme/project/switch',
+    method: 'POST',
+    body: {
+      mappingsByIssueTypeOverride: parameters.mappingsByIssueTypeOverride,
+      projectId: parameters.projectId,
+      targetSchemeId: parameters.targetSchemeId,
+    },
+    schema: TaskProgressObjectSchema,
     signal: options?.signal,
   };
 

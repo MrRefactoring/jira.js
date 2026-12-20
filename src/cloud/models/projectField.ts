@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const ProjectFieldSchema = apiObject({
   description: z.string().optional(),
   fieldId: z.string().optional(),
@@ -9,4 +10,5 @@ export const ProjectFieldSchema = apiObject({
   workTypeId: z.number().optional(),
 });
 
+/** @experimental */
 export type ProjectField = z.infer<typeof ProjectFieldSchema>;

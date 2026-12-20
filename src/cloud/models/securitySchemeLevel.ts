@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { SecuritySchemeLevelMemberSchema } from './securitySchemeLevelMember';
 
+/** @experimental */
 export const SecuritySchemeLevelSchema = apiObject({
   /** The description of the issue security scheme level. */
   description: z.string().max(4000, 'description must be at most 4000 characters').optional(),
@@ -13,4 +14,5 @@ export const SecuritySchemeLevelSchema = apiObject({
   name: z.string().max(255, 'name must be at most 255 characters'),
 });
 
+/** @experimental */
 export type SecuritySchemeLevel = z.infer<typeof SecuritySchemeLevelSchema>;

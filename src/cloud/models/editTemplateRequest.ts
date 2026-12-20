@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { CustomTemplateOptionsSchema } from './customTemplateOptions';
 
-/** Request to edit a custom template */
+/**
+ * Request to edit a custom template
+ *
+ * @experimental
+ */
 export const EditTemplateRequestSchema = apiObject({
   /** The description of the template */
   templateDescription: z.string().max(150, 'templateDescription must be at most 150 characters').optional(),
@@ -13,4 +17,5 @@ export const EditTemplateRequestSchema = apiObject({
   templateName: z.string().max(50, 'templateName must be at most 50 characters').optional(),
 });
 
+/** @experimental */
 export type EditTemplateRequest = z.infer<typeof EditTemplateRequestSchema>;

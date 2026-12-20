@@ -1,4 +1,10 @@
+import { ProjectTemplateModelSchema, type ProjectTemplateModel } from '../models/projectTemplateModel';
+import { SaveTemplateResponseSchema, type SaveTemplateResponse } from '../models/saveTemplateResponse';
 import type { CreateProjectWithCustomTemplate } from '../parameters/createProjectWithCustomTemplate';
+import type { EditTemplate } from '../parameters/editTemplate';
+import type { GetLiveProjectTemplate } from '../parameters/getLiveProjectTemplate';
+import type { RemoveTemplate } from '../parameters/removeTemplate';
+import type { SaveTemplate } from '../parameters/saveTemplate';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
@@ -35,6 +41,114 @@ export async function createProjectWithCustomTemplate(
       details: parameters.details,
       template: parameters.template,
     },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Edit custom template
+ *
+ * This API endpoint allows you to edit an existing customised template.
+ *
+ * _**Note: Custom Templates are only supported for Jira Enterprise edition.**_
+ *
+ * @experimental
+ */
+export async function editTemplate(client: Client, parameters: EditTemplate, options?: RequestOptions): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: '/rest/api/3/project-template/edit-template',
+    method: 'PUT',
+    body: {
+      templateDescription: parameters.templateDescription,
+      templateGenerationOptions: parameters.templateGenerationOptions,
+      templateKey: parameters.templateKey,
+      templateName: parameters.templateName,
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Get custom template
+ *
+ * This API endpoint allows you to get a live custom project template details by either templateKey or projectId
+ *
+ * _**Note: Custom Templates are only supported for Jira Enterprise edition.**_
+ *
+ * @experimental
+ */
+export async function getLiveProjectTemplate(
+  client: Client,
+  parameters?: GetLiveProjectTemplate,
+  options?: RequestOptions,
+): Promise<ProjectTemplateModel> {
+  const config: SendRequestOptions<ProjectTemplateModel> = {
+    url: '/rest/api/3/project-template/live-template',
+    method: 'GET',
+    searchParams: {
+      projectId: parameters?.projectId,
+      templateKey: parameters?.templateKey,
+    },
+    schema: ProjectTemplateModelSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Remove custom template
+ *
+ * This API endpoint allows you to remove a specified customised template
+ *
+ * _**Note: Custom Templates are only supported for Jira Enterprise edition.**_
+ *
+ * @experimental
+ */
+export async function removeTemplate(
+  client: Client,
+  parameters: RemoveTemplate,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: '/rest/api/3/project-template/remove-template',
+    method: 'DELETE',
+    searchParams: {
+      templateKey: parameters.templateKey,
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Save custom template
+ *
+ * This API endpoint allows you to save a customised template
+ *
+ * _**Note: Custom Templates are only supported for Jira Enterprise edition.**_
+ *
+ * @experimental
+ */
+export async function saveTemplate(
+  client: Client,
+  parameters: SaveTemplate,
+  options?: RequestOptions,
+): Promise<SaveTemplateResponse> {
+  const config: SendRequestOptions<SaveTemplateResponse> = {
+    url: '/rest/api/3/project-template/save-template',
+    method: 'POST',
+    body: {
+      templateDescription: parameters.templateDescription,
+      templateFromProjectRequest: parameters.templateFromProjectRequest,
+      templateName: parameters.templateName,
+    },
+    schema: SaveTemplateResponseSchema,
     signal: options?.signal,
   };
 

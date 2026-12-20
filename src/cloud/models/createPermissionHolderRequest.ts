@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
+/** @experimental */
 export const CreatePermissionHolderRequestSchema = apiObject({
   /** The permission holder type. This must be "Group" or "AccountId". */
   type: openEnum(['Group', 'AccountId']),
@@ -11,4 +12,5 @@ export const CreatePermissionHolderRequestSchema = apiObject({
   value: z.string(),
 });
 
+/** @experimental */
 export type CreatePermissionHolderRequest = z.infer<typeof CreatePermissionHolderRequestSchema>;

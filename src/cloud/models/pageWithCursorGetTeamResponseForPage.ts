@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { GetTeamResponseForPageSchema } from './getTeamResponseForPage';
 
+/** @experimental */
 export const PageWithCursorGetTeamResponseForPageSchema = apiObject({
   cursor: z.string().optional(),
   last: z.boolean().optional(),
@@ -11,4 +12,5 @@ export const PageWithCursorGetTeamResponseForPageSchema = apiObject({
   values: z.array(GetTeamResponseForPageSchema).optional(),
 });
 
+/** @experimental */
 export type PageWithCursorGetTeamResponseForPage = z.infer<typeof PageWithCursorGetTeamResponseForPageSchema>;

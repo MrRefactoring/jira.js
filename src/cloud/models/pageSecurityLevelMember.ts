@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { SecurityLevelMemberSchema, type SecurityLevelMember } from './securityLevelMember';
 
+/** @experimental */
 export const PageSecurityLevelMemberSchema = pageSchema(SecurityLevelMemberSchema);
 
 /**

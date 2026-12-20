@@ -7,7 +7,7 @@ import type { PartiallyUpdateEpic } from '../parameters/partiallyUpdateEpic';
 import type { MoveIssuesToEpic } from '../parameters/moveIssuesToEpic';
 import type { GetIssuesForEpic } from '../parameters/getIssuesForEpic';
 import type { RankEpics } from '../parameters/rankEpics';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 
 /**
  * Removes issues from epics. The user needs to have the edit issue permission for all issue they want to remove from
@@ -54,7 +54,7 @@ export async function getIssuesWithoutEpic(
       nextPageToken: parameters?.nextPageToken,
       maxResults: parameters?.maxResults,
       reconcileIssues: parameters?.reconcileIssues,
-      jql: parameters?.jql,
+      jql: jql.stringify(parameters?.jql),
       validateQuery: parameters?.validateQuery,
       fields: Array.isArray(parameters?.fields) ? parameters.fields.join(',') : parameters?.fields,
       expand: parameters?.expand,
@@ -153,7 +153,7 @@ export async function getIssuesForEpic(
       nextPageToken: parameters.nextPageToken,
       maxResults: parameters.maxResults,
       reconcileIssues: parameters.reconcileIssues,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
       expand: parameters.expand,

@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Details about a group. */
+/**
+ * Details about a group.
+ *
+ * @experimental
+ */
 export const GroupDetailsSchema = apiObject({
   /**
    * The ID of the group, which uniquely identifies the group across all Atlassian products. For example,
@@ -12,4 +16,5 @@ export const GroupDetailsSchema = apiObject({
   name: z.string().optional(),
 });
 
+/** @experimental */
 export type GroupDetails = z.infer<typeof GroupDetailsSchema>;

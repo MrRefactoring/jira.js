@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Experimental. Structured details about a JQL clause exceeding its argument limit. */
+/**
+ * Experimental. Structured details about a JQL clause exceeding its argument limit.
+ *
+ * @experimental
+ */
 export const SearchWarningLimitDetailsSchema = apiObject({
   /** The actual number of arguments supplied that exceeded the limit. */
   actual: z.number().optional(),
@@ -13,4 +17,5 @@ export const SearchWarningLimitDetailsSchema = apiObject({
   limit: z.number().optional(),
 });
 
+/** @experimental */
 export type SearchWarningLimitDetails = z.infer<typeof SearchWarningLimitDetailsSchema>;

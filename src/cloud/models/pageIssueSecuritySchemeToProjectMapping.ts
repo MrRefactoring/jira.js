@@ -4,6 +4,7 @@ import {
   type IssueSecuritySchemeToProjectMapping,
 } from './issueSecuritySchemeToProjectMapping';
 
+/** @experimental */
 export const PageIssueSecuritySchemeToProjectMappingSchema = pageSchema(IssueSecuritySchemeToProjectMappingSchema);
 
 /**

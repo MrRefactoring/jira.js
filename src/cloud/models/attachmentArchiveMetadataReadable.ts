@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { AttachmentArchiveItemReadableSchema } from './attachmentArchiveItemReadable';
 
-/** Metadata for an archive (for example a zip) and its contents. */
+/**
+ * Metadata for an archive (for example a zip) and its contents.
+ *
+ * @experimental
+ */
 export const AttachmentArchiveMetadataReadableSchema = apiObject({
   /** The list of the items included in the archive. */
   entries: z.array(AttachmentArchiveItemReadableSchema).optional(),
@@ -16,4 +20,5 @@ export const AttachmentArchiveMetadataReadableSchema = apiObject({
   totalEntryCount: z.number().optional(),
 });
 
+/** @experimental */
 export type AttachmentArchiveMetadataReadable = z.infer<typeof AttachmentArchiveMetadataReadableSchema>;

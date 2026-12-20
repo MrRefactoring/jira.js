@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Project search results for field association scheme. */
+/**
+ * Project search results for field association scheme.
+ *
+ * @experimental
+ */
 export const FieldAssociationSchemeProjectSearchResultSchema = apiObject({
   avatarUrls: z.record(z.string(), z.string()).optional(),
   deleted: z.boolean().optional(),
@@ -10,4 +14,5 @@ export const FieldAssociationSchemeProjectSearchResultSchema = apiObject({
   name: z.string().optional(),
 });
 
+/** @experimental */
 export type FieldAssociationSchemeProjectSearchResult = z.infer<typeof FieldAssociationSchemeProjectSearchResultSchema>;

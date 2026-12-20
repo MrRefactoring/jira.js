@@ -1,10 +1,11 @@
+import { JqlInputSchema } from '#/core';
 import { z } from 'zod';
 
 export const ReplaceIssueFieldOptionSchema = z.object({
   /** The ID of the option that will replace the currently selected option. */
   replaceWith: z.number().optional(),
   /** A JQL query that specifies the issues to be updated. For example, _project=10000_. */
-  jql: z.string().optional(),
+  jql: JqlInputSchema.optional(),
   /**
    * Whether screen security is overridden to enable hidden fields to be edited. Available to Connect and Forge app
    * users with admin permission.

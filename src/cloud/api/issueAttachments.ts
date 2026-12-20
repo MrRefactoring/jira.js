@@ -1,10 +1,17 @@
 import { AttachmentSettingsSchema, type AttachmentSettings } from '../models/attachmentSettings';
 import { AttachmentMetadataSchema, type AttachmentMetadata } from '../models/attachmentMetadata';
+import {
+  AttachmentArchiveMetadataReadableSchema,
+  type AttachmentArchiveMetadataReadable,
+} from '../models/attachmentArchiveMetadataReadable';
+import { AttachmentArchiveImplSchema, type AttachmentArchiveImpl } from '../models/attachmentArchiveImpl';
 import { AttachmentSchema, type Attachment } from '../models/attachment';
 import type { GetAttachmentContent } from '../parameters/getAttachmentContent';
 import type { GetAttachmentThumbnail } from '../parameters/getAttachmentThumbnail';
 import type { GetAttachment } from '../parameters/getAttachment';
 import type { RemoveAttachment } from '../parameters/removeAttachment';
+import type { GetReadableAttachmentArchiveMetadata } from '../parameters/getReadableAttachmentArchiveMetadata';
+import type { GetRawAttachmentArchiveMetadata } from '../parameters/getRawAttachmentArchiveMetadata';
 import type { AddAttachment } from '../parameters/addAttachment';
 import {
   type Client,
@@ -161,6 +168,83 @@ export async function removeAttachment(
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/attachment/${parameters.id}`,
     method: 'DELETE',
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns the metadata for the contents of an attachment, if it is an archive, and metadata for the attachment itself.
+ * For example, if the attachment is a ZIP archive, then information about the files in the archive is returned and
+ * metadata for the ZIP archive. Currently, only the ZIP archive format is supported.
+ *
+ * Use this operation to retrieve data that is presented to the user, as this operation returns the metadata for the
+ * attachment itself, such as the attachment's ID and name. Otherwise, use [ Get contents metadata for an expanded
+ * attachment](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-attachment/#api-rest-api-3-attachment-id-expand-raw-get),
+ * which only returns the metadata for the attachment's contents.
+ *
+ * This operation can be accessed anonymously.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** For the
+ * issue containing the attachment:
+ *
+ * - _Browse projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project that the issue is
+ *   in.
+ * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
+ *   to view the issue.
+ * - If attachments are added in private comments, the comment-level restriction will be applied.
+ *
+ * @experimental
+ */
+export async function getReadableAttachmentArchiveMetadata(
+  client: Client,
+  parameters: GetReadableAttachmentArchiveMetadata,
+  options?: RequestOptions,
+): Promise<AttachmentArchiveMetadataReadable> {
+  const config: SendRequestOptions<AttachmentArchiveMetadataReadable> = {
+    url: `/rest/api/3/attachment/${parameters.id}/expand/human`,
+    method: 'GET',
+    schema: AttachmentArchiveMetadataReadableSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns the metadata for the contents of an attachment, if it is an archive. For example, if the attachment is a ZIP
+ * archive, then information about the files in the archive is returned. Currently, only the ZIP archive format is
+ * supported.
+ *
+ * Use this operation if you are processing the data without presenting it to the user, as this operation only returns
+ * the metadata for the contents of the attachment. Otherwise, to retrieve data to present to the user, use [ Get all
+ * metadata for an expanded
+ * attachment](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-attachment/#api-rest-api-3-attachment-id-expand-human-get)
+ * which also returns the metadata for the attachment itself, such as the attachment's ID and name.
+ *
+ * This operation can be accessed anonymously.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** For the
+ * issue containing the attachment:
+ *
+ * - _Browse projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project that the issue is
+ *   in.
+ * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
+ *   to view the issue.
+ * - If attachments are added in private comments, the comment-level restriction will be applied.
+ *
+ * @experimental
+ */
+export async function getRawAttachmentArchiveMetadata(
+  client: Client,
+  parameters: GetRawAttachmentArchiveMetadata,
+  options?: RequestOptions,
+): Promise<AttachmentArchiveImpl> {
+  const config: SendRequestOptions<AttachmentArchiveImpl> = {
+    url: `/rest/api/3/attachment/${parameters.id}/expand/raw`,
+    method: 'GET',
+    schema: AttachmentArchiveImplSchema,
     signal: options?.signal,
   };
 

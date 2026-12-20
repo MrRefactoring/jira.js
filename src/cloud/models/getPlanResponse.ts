@@ -8,6 +8,7 @@ import { GetIssueSourceResponseSchema } from './getIssueSourceResponse';
 import { GetPermissionResponseSchema } from './getPermissionResponse';
 import { GetSchedulingResponseSchema } from './getSchedulingResponse';
 
+/** @experimental */
 export const GetPlanResponseSchema = apiObject({
   /** The cross-project releases included in the plan. */
   crossProjectReleases: z.array(GetCrossProjectReleaseResponseSchema).optional(),
@@ -31,4 +32,5 @@ export const GetPlanResponseSchema = apiObject({
   status: openEnum(['Active', 'Trashed', 'Archived']),
 });
 
+/** @experimental */
 export type GetPlanResponse = z.infer<typeof GetPlanResponseSchema>;

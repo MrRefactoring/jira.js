@@ -46,8 +46,7 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 /**
  * Returns a workflow and related statuses for a specified workflow id and version number.
  *
- * **Note:** Stored workflow data expires after 60 days. Additionally, no data from before the 30th of October 2025 is
- * available.
+ * **Note:** Stored workflow data expires after 365 days.
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  *
@@ -77,8 +76,7 @@ export async function readWorkflowFromHistory(
 /**
  * Returns a list of workflow history entries for a specified workflow id.
  *
- * **Note:** Stored workflow data expires after 60 days. Additionally, no data from before the 30th of October 2025 is
- * available.
+ * **Note:** Stored workflow data expires after 365 days.
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  *
@@ -926,7 +924,11 @@ export async function validateCreateWorkflows(
   return await client.sendRequest(config);
 }
 
-/** Get the user's default workflow editor. This can be either the new editor or the legacy editor. */
+/**
+ * Get the user's default workflow editor. The legacy workflow editor has been removed, so this always returns `NEW`.
+ *
+ * @deprecated The legacy workflow editor has been removed. This always returns NEW.
+ */
 export async function getDefaultEditor(
   client: Client,
   options?: RequestOptions,

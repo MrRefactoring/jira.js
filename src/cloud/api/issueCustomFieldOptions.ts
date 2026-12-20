@@ -21,7 +21,7 @@ import type { UpdateCustomFieldOption } from '../parameters/updateCustomFieldOpt
 import type { ReorderCustomFieldOptions } from '../parameters/reorderCustomFieldOptions';
 import type { DeleteCustomFieldOption } from '../parameters/deleteCustomFieldOption';
 import type { ReplaceCustomFieldOption } from '../parameters/replaceCustomFieldOption';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 
 /**
  * Returns a custom field option. For example, an option in a select list.
@@ -80,6 +80,7 @@ export async function getOptionsForContext(
     method: 'GET',
     searchParams: {
       optionId: parameters.optionId,
+      query: parameters.query,
       onlyOptions: parameters.onlyOptions,
       startAt: parameters.startAt,
       maxResults: parameters.maxResults,
@@ -234,7 +235,7 @@ export async function replaceCustomFieldOption(
     method: 'DELETE',
     searchParams: {
       replaceWith: parameters.replaceWith,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
     },
     schema: TaskProgressRemoveOptionFromIssuesResultSchema,
     signal: options?.signal,

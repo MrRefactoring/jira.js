@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { openEnum } from '#/core';
+import { openEnum, JqlInputSchema } from '#/core';
 import { FilterSchema } from '../models';
 
-export const CreateFilterSchema = z.object(FilterSchema.shape).extend({
+export const CreateFilterSchema = z.object({ ...FilterSchema.shape, jql: JqlInputSchema.optional() }).extend({
   /**
    * Use [expand](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#expansion) to include additional
    * information about filter in the response. This parameter accepts a comma-separated list. Expand options include:
@@ -23,8 +23,18 @@ export const CreateFilterSchema = z.object(FilterSchema.shape).extend({
   /**
    * EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be created.
    * Available to users with _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+   *
+   * @experimental
    */
   overrideSharePermissions: z.boolean().optional(),
 });
 
-export type CreateFilter = z.input<typeof CreateFilterSchema>;
+export type CreateFilter = z.input<typeof CreateFilterSchema> & {
+  /**
+   * EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be created.
+   * Available to users with _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+   *
+   * @experimental
+   */
+  overrideSharePermissions?: z.input<typeof CreateFilterSchema>['overrideSharePermissions'];
+};

@@ -9,7 +9,7 @@ export const CustomFieldContextDefaultValueForgeUserFieldSchema = apiObject({
   /** The ID of the context. */
   contextId: z.string(),
   type: z.enum(['forge.user']),
-  userFilter: UserFilterSchema,
+  userFilter: UserFilterSchema.optional(),
 });
 
 export type CustomFieldContextDefaultValueForgeUserField = z.infer<

@@ -1,3 +1,4 @@
+import { JqlInputSchema } from '#/core';
 import { z } from 'zod';
 
 export const GetBoardIssuesForSprintSchema = z.object({
@@ -28,11 +29,11 @@ export const GetBoardIssuesForSprintSchema = z.object({
    * the returned issues. Note that `username` and `userkey` can't be used as search terms for this parameter due to
    * privacy reasons. Use `accountId` instead.
    */
-  jql: z.string().optional(),
+  jql: JqlInputSchema.optional(),
   /** Specifies whether to validate the JQL query or not. Default: true. */
   validateQuery: z.boolean().optional(),
   /** The list of fields to return for each issue. By default, all navigable and Software project fields are returned. */
-  fields: z.array(z.string()).optional(),
+  fields: z.union([z.array(z.string()).optional(), z.string()]).optional(),
   /** A comma-separated list of the parameters to expand. */
   expand: z.union([z.string(), z.array(z.string())]).optional(),
 });

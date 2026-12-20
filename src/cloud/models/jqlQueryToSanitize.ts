@@ -4,6 +4,8 @@ import { apiObject } from '#/core';
 /**
  * The JQL query to sanitize for the account ID. If the account ID is null, sanitizing is performed for an anonymous
  * user.
+ *
+ * @experimental
  */
 export const JqlQueryToSanitizeSchema = apiObject({
   /**
@@ -15,4 +17,5 @@ export const JqlQueryToSanitizeSchema = apiObject({
   query: z.string(),
 });
 
+/** @experimental */
 export type JqlQueryToSanitize = z.infer<typeof JqlQueryToSanitizeSchema>;

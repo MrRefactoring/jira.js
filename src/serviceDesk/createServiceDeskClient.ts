@@ -5,6 +5,7 @@ import * as info from './api/info';
 import * as knowledgebase from './api/knowledgebase';
 import * as organization from './api/organization';
 import * as request from './api/request';
+import * as requesttype from './api/requesttype';
 import * as servicedesk from './api/servicedesk';
 import type {
   GetAssetsWorkspaces,
@@ -42,6 +43,7 @@ import type {
   GetRequestComments,
   CreateRequestComment,
   GetRequestCommentById,
+  GetCommentAttachments,
   GetSubscriptionStatus,
   Subscribe,
   Unsubscribe,
@@ -53,18 +55,32 @@ import type {
   GetCustomerRequestStatus,
   GetCustomerTransitions,
   PerformCustomerTransition,
+  GetFeedback,
+  SubmitFeedback,
+  DeleteFeedback,
+  GetAllRequestTypes,
   GetServiceDesks,
   GetServiceDeskById,
   AttachTemporaryFile,
+  GetCustomers,
   AddCustomers,
+  RemoveCustomers,
+  InviteCustomer,
   AddCustomersSkippingPermissionCheck,
   GetServiceDeskArticles,
   GetQueues,
   GetQueue,
   GetIssuesInQueue,
   GetRequestTypes,
+  CreateRequestType,
+  CheckRequestTypePermissions,
   GetRequestTypeById,
+  DeleteRequestType,
   GetRequestTypeFields,
+  GetRequestTypePropertyKeys,
+  GetRequestTypeProperty,
+  SetRequestTypeProperty,
+  DeleteRequestTypeProperty,
   GetRequestTypeGroups,
 } from './parameters';
 import type {
@@ -87,11 +103,13 @@ import type {
   SlaInformation,
   CustomerRequestStatus,
   CustomerTransition,
+  CSATFeedbackFull,
+  RequestType,
   ServiceDesk,
   AttachTemporaryFile as AttachTemporaryFileModel,
   Queue,
   Issue,
-  RequestType,
+  RequestTypePermissionCheckResponse,
   CustomerRequestCreateMeta,
   RequestTypeGroup,
 } from './models';
@@ -206,6 +224,9 @@ export function createServiceDeskClient(clientConfig: ClientConfig | Client) {
         request.createRequestComment(client, parameters, options),
       getRequestCommentById: (parameters: GetRequestCommentById, options?: RequestOptions): Promise<Comment> =>
         request.getRequestCommentById(client, parameters, options),
+      /** @experimental */
+      getCommentAttachments: (parameters: GetCommentAttachments, options?: RequestOptions): Promise<Page<Attachment>> =>
+        request.getCommentAttachments(client, parameters, options),
       getSubscriptionStatus: (
         parameters: GetSubscriptionStatus,
         options?: RequestOptions,
@@ -236,6 +257,20 @@ export function createServiceDeskClient(clientConfig: ClientConfig | Client) {
       ): Promise<Page<CustomerTransition>> => request.getCustomerTransitions(client, parameters, options),
       performCustomerTransition: (parameters: PerformCustomerTransition, options?: RequestOptions): Promise<void> =>
         request.performCustomerTransition(client, parameters, options),
+      /** @experimental */
+      getFeedback: (parameters: GetFeedback, options?: RequestOptions): Promise<CSATFeedbackFull> =>
+        request.getFeedback(client, parameters, options),
+      /** @experimental */
+      submitFeedback: (parameters: SubmitFeedback, options?: RequestOptions): Promise<CSATFeedbackFull> =>
+        request.submitFeedback(client, parameters, options),
+      /** @experimental */
+      deleteFeedback: (parameters: DeleteFeedback, options?: RequestOptions): Promise<void> =>
+        request.deleteFeedback(client, parameters, options),
+    },
+    requesttype: {
+      /** @experimental */
+      getAllRequestTypes: (parameters?: GetAllRequestTypes, options?: RequestOptions): Promise<Page<RequestType>> =>
+        requesttype.getAllRequestTypes(client, parameters, options),
     },
     servicedesk: {
       getServiceDesks: (parameters?: GetServiceDesks, options?: RequestOptions): Promise<Page<ServiceDesk>> =>
@@ -246,8 +281,17 @@ export function createServiceDeskClient(clientConfig: ClientConfig | Client) {
         parameters: AttachTemporaryFile,
         options?: RequestOptions,
       ): Promise<AttachTemporaryFileModel> => servicedesk.attachTemporaryFile(client, parameters, options),
+      /** @experimental */
+      getCustomers: (parameters: GetCustomers, options?: RequestOptions): Promise<Page<User>> =>
+        servicedesk.getCustomers(client, parameters, options),
       addCustomers: (parameters: AddCustomers, options?: RequestOptions): Promise<void> =>
         servicedesk.addCustomers(client, parameters, options),
+      /** @experimental */
+      removeCustomers: (parameters: RemoveCustomers, options?: RequestOptions): Promise<void> =>
+        servicedesk.removeCustomers(client, parameters, options),
+      /** @experimental */
+      inviteCustomer: (parameters: InviteCustomer, options?: RequestOptions): Promise<void> =>
+        servicedesk.inviteCustomer(client, parameters, options),
       addCustomersSkippingPermissionCheck: (
         parameters: AddCustomersSkippingPermissionCheck,
         options?: RequestOptions,
@@ -262,12 +306,38 @@ export function createServiceDeskClient(clientConfig: ClientConfig | Client) {
         servicedesk.getIssuesInQueue(client, parameters, options),
       getRequestTypes: (parameters: GetRequestTypes, options?: RequestOptions): Promise<Page<RequestType>> =>
         servicedesk.getRequestTypes(client, parameters, options),
+      /** @experimental */
+      createRequestType: (parameters: CreateRequestType, options?: RequestOptions): Promise<RequestType> =>
+        servicedesk.createRequestType(client, parameters, options),
+      /** @experimental */
+      checkRequestTypePermissions: (
+        parameters: CheckRequestTypePermissions,
+        options?: RequestOptions,
+      ): Promise<RequestTypePermissionCheckResponse> =>
+        servicedesk.checkRequestTypePermissions(client, parameters, options),
       getRequestTypeById: (parameters: GetRequestTypeById, options?: RequestOptions): Promise<RequestType> =>
         servicedesk.getRequestTypeById(client, parameters, options),
+      /** @experimental */
+      deleteRequestType: (parameters: DeleteRequestType, options?: RequestOptions): Promise<void> =>
+        servicedesk.deleteRequestType(client, parameters, options),
       getRequestTypeFields: (
         parameters: GetRequestTypeFields,
         options?: RequestOptions,
       ): Promise<CustomerRequestCreateMeta> => servicedesk.getRequestTypeFields(client, parameters, options),
+      /** @experimental */
+      getRequestTypePropertyKeys: (
+        parameters: GetRequestTypePropertyKeys,
+        options?: RequestOptions,
+      ): Promise<PropertyKeys> => servicedesk.getRequestTypePropertyKeys(client, parameters, options),
+      /** @experimental */
+      getRequestTypeProperty: (parameters: GetRequestTypeProperty, options?: RequestOptions): Promise<EntityProperty> =>
+        servicedesk.getRequestTypeProperty(client, parameters, options),
+      /** @experimental */
+      setRequestTypeProperty: (parameters: SetRequestTypeProperty, options?: RequestOptions): Promise<void> =>
+        servicedesk.setRequestTypeProperty(client, parameters, options),
+      /** @experimental */
+      deleteRequestTypeProperty: (parameters: DeleteRequestTypeProperty, options?: RequestOptions): Promise<void> =>
+        servicedesk.deleteRequestTypeProperty(client, parameters, options),
       getRequestTypeGroups: (
         parameters: GetRequestTypeGroups,
         options?: RequestOptions,

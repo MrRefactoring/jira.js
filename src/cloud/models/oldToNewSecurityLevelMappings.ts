@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const OldToNewSecurityLevelMappingsSchema = apiObject({
   /** The new issue security level ID. Providing null will clear the assigned old level from issues. */
   newLevelId: z.string(),
@@ -8,4 +9,5 @@ export const OldToNewSecurityLevelMappingsSchema = apiObject({
   oldLevelId: z.string(),
 });
 
+/** @experimental */
 export type OldToNewSecurityLevelMappings = z.infer<typeof OldToNewSecurityLevelMappingsSchema>;

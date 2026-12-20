@@ -10,4 +10,6 @@ export * from './organization';
 
 export * from './request';
 
+export * from './requesttype';
+
 export * from './servicedesk';

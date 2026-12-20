@@ -3,6 +3,8 @@ import { WorklogSchema, type Worklog } from '../models/worklog';
 import { ChangedWorklogsSchema, type ChangedWorklogs } from '../models/changedWorklogs';
 import type { GetIssueWorklog } from '../parameters/getIssueWorklog';
 import type { AddWorklog } from '../parameters/addWorklog';
+import type { BulkDeleteWorklogs } from '../parameters/bulkDeleteWorklogs';
+import type { BulkMoveWorklogs } from '../parameters/bulkMoveWorklogs';
 import type { GetWorklog } from '../parameters/getWorklog';
 import type { UpdateWorklog } from '../parameters/updateWorklog';
 import type { DeleteWorklog } from '../parameters/deleteWorklog';
@@ -120,6 +122,93 @@ export async function addWorklog(client: Client, parameters: AddWorklog, options
       visibility: parameters.visibility,
     },
     schema: WorklogSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Deletes a list of worklogs from an issue. This is an experimental API with limitations:
+ *
+ * - You can't delete more than 5000 worklogs at once.
+ * - No notifications will be sent for deleted worklogs.
+ *
+ * Time tracking must be enabled in Jira, otherwise this operation returns an error. For more information, see
+ * [Configuring time tracking](https://confluence.atlassian.com/x/qoXKM).
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ *
+ * - _Browse projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project containing the
+ *   issue.
+ * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
+ *   to view the issue.
+ * - _Delete all worklogs_[ project permission](https://confluence.atlassian.com/x/yodKLg) to delete any worklog.
+ * - If any worklog has visibility restrictions, belongs to the group or has the role visibility is restricted to.
+ *
+ * @experimental
+ */
+export async function bulkDeleteWorklogs(
+  client: Client,
+  parameters: BulkDeleteWorklogs,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/worklog`,
+    method: 'DELETE',
+    searchParams: {
+      adjustEstimate: parameters.adjustEstimate,
+      overrideEditableFlag: parameters.overrideEditableFlag,
+    },
+    body: {
+      ids: parameters.ids,
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Moves a list of worklogs from one issue to another. This is an experimental API with several limitations:
+ *
+ * - You can't move more than 5000 worklogs at once.
+ * - You can't move worklogs containing an attachment.
+ * - You can't move worklogs restricted by project roles.
+ * - No notifications will be sent for moved worklogs.
+ * - No webhooks or events will be sent for moved worklogs.
+ * - No issue history will be recorded for moved worklogs.
+ *
+ * Time tracking must be enabled in Jira, otherwise this operation returns an error. For more information, see
+ * [Configuring time tracking](https://confluence.atlassian.com/x/qoXKM).
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ *
+ * - _Browse projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the projects containing the
+ *   source and destination issues.
+ * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
+ *   to view the issue.
+ * - _Delete all worklogs_ [project permission](https://confluence.atlassian.com/x/yodKLg)
+ * - _Work on issues_ [project permission](https://confluence.atlassian.com/x/yodKLg) to log work on an issue, that is to
+ *   create a worklog entry, if time tracking is enabled. This permission is required as a prerequisite for applying the
+ *   other time-tracking permissions
+ * - If the worklog has visibility restrictions, belongs to the group or has the role visibility is restricted to.
+ *
+ * @experimental
+ */
+export async function bulkMoveWorklogs(
+  client: Client,
+  parameters: BulkMoveWorklogs,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/worklog/move`,
+    method: 'POST',
+    searchParams: {
+      adjustEstimate: parameters.adjustEstimate,
+      overrideEditableFlag: parameters.overrideEditableFlag,
+    },
+    body: parameters.body,
     signal: options?.signal,
   };
 

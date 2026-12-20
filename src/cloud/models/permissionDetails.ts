@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { SharePermissionSchema } from './sharePermission';
 
-/** Details for permissions of shareable entities */
+/**
+ * Details for permissions of shareable entities
+ *
+ * @experimental
+ */
 export const PermissionDetailsSchema = apiObject({
   /** The edit permissions for the shareable entities. */
   editPermissions: z.array(SharePermissionSchema),
@@ -10,4 +14,5 @@ export const PermissionDetailsSchema = apiObject({
   sharePermissions: z.array(SharePermissionSchema),
 });
 
+/** @experimental */
 export type PermissionDetails = z.infer<typeof PermissionDetailsSchema>;

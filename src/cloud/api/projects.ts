@@ -1,16 +1,20 @@
 import { ProjectIdentifiersSchema, type ProjectIdentifiers } from '../models/projectIdentifiers';
+import { ProjectSchema, type Project } from '../models/project';
 import { PageProjectSchema } from '../models/pageProject';
 import type { Page } from '../models/page';
-import { ProjectSchema, type Project } from '../models/project';
+import { TaskProgressObjectSchema, type TaskProgressObject } from '../models/taskProgressObject';
 import { IssueTypeWithStatusSchema, type IssueTypeWithStatus } from '../models/issueTypeWithStatus';
 import { ProjectIssueTypeHierarchySchema, type ProjectIssueTypeHierarchy } from '../models/projectIssueTypeHierarchy';
 import { NotificationSchemeSchema, type NotificationScheme } from '../models/notificationScheme';
 import type { CreateProject } from '../parameters/createProject';
+import type { GetRecentProjects } from '../parameters/getRecentProjects';
 import type { SearchProjects } from '../parameters/searchProjects';
 import type { GetProject } from '../parameters/getProject';
 import type { UpdateProject } from '../parameters/updateProject';
 import type { DeleteProject } from '../parameters/deleteProject';
 import type { ArchiveProject } from '../parameters/archiveProject';
+import type { DeleteProjectAsync } from '../parameters/deleteProjectAsync';
+import type { RestoreProject } from '../parameters/restoreProject';
 import type { GetAllStatuses } from '../parameters/getAllStatuses';
 import type { GetHierarchy } from '../parameters/getHierarchy';
 import type { GetNotificationSchemeForProject } from '../parameters/getNotificationSchemeForProject';
@@ -76,6 +80,39 @@ export async function createProject(
 }
 
 /**
+ * Returns a list of up to 20 projects recently viewed by the user that are still visible to the user.
+ *
+ * This operation can be accessed anonymously.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Projects
+ * are returned only where the user has one of:
+ *
+ * - _Browse Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
+ * - _Administer Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
+ * - _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function getRecentProjects(
+  client: Client,
+  parameters?: GetRecentProjects,
+  options?: RequestOptions,
+): Promise<Project[]> {
+  const config: SendRequestOptions<Project[]> = {
+    url: '/rest/api/3/project/recent',
+    method: 'GET',
+    searchParams: {
+      expand: parameters?.expand,
+      properties: parameters?.properties,
+    },
+    schema: z.array(ProjectSchema),
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
  * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of projects
  * visible to the user.
  *
@@ -110,6 +147,7 @@ export async function searchProjects(
       status: parameters?.status,
       properties: parameters?.properties,
       propertyQuery: parameters?.propertyQuery,
+      nullsLast: parameters?.nullsLast,
     },
     schema: PageProjectSchema,
     signal: options?.signal,
@@ -225,6 +263,63 @@ export async function archiveProject(
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/project/${parameters.projectIdOrKey}/archive`,
     method: 'POST',
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Deletes a project asynchronously.
+ *
+ * This operation is:
+ *
+ * - Transactional, that is, if part of the delete fails the project is not deleted.
+ * - [asynchronous](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#async). Follow the `location` link
+ *   in the response to determine the status of the task and use [Get
+ *   task](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-task/#api-rest-api-3-task-taskId-get)
+ *   to obtain subsequent updates.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function deleteProjectAsync(
+  client: Client,
+  parameters: DeleteProjectAsync,
+  options?: RequestOptions,
+): Promise<TaskProgressObject> {
+  const config: SendRequestOptions<TaskProgressObject> = {
+    url: `/rest/api/3/project/${parameters.projectIdOrKey}/delete`,
+    method: 'POST',
+    schema: TaskProgressObjectSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Restores a project that has been archived or placed in the Jira recycle bin.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ *
+ * - _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg)for Company managed projects.
+ * - _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg) or _Administer projects_ [project
+ *   permission](https://confluence.atlassian.com/x/yodKLg) for the project for Team managed projects.
+ *
+ * @experimental
+ */
+export async function restoreProject(
+  client: Client,
+  parameters: RestoreProject,
+  options?: RequestOptions,
+): Promise<Project> {
+  const config: SendRequestOptions<Project> = {
+    url: `/rest/api/3/project/${parameters.projectIdOrKey}/restore`,
+    method: 'POST',
+    schema: ProjectSchema,
     signal: options?.signal,
   };
 

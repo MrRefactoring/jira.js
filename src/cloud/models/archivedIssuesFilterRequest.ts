@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { DateRangeFilterRequestSchema } from './dateRangeFilterRequest';
 
-/** Details of a filter for exporting archived issues. */
+/**
+ * Details of a filter for exporting archived issues.
+ *
+ * @experimental
+ */
 export const ArchivedIssuesFilterRequestSchema = apiObject({
   /** List archived issues archived by a specified account ID. */
   archivedBy: z.array(z.string()).optional(),
@@ -15,4 +19,5 @@ export const ArchivedIssuesFilterRequestSchema = apiObject({
   reporters: z.array(z.string()).optional(),
 });
 
+/** @experimental */
 export type ArchivedIssuesFilterRequest = z.infer<typeof ArchivedIssuesFilterRequestSchema>;

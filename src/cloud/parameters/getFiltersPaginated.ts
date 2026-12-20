@@ -120,6 +120,8 @@ export const GetFiltersPaginatedSchema = z.object({
   /**
    * EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be returned.
    * Available to users with _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+   *
+   * @experimental
    */
   overrideSharePermissions: z.boolean().optional(),
   /**
@@ -130,4 +132,12 @@ export const GetFiltersPaginatedSchema = z.object({
   isSubstringMatch: z.boolean().optional(),
 });
 
-export type GetFiltersPaginated = z.input<typeof GetFiltersPaginatedSchema>;
+export type GetFiltersPaginated = z.input<typeof GetFiltersPaginatedSchema> & {
+  /**
+   * EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be returned.
+   * Available to users with _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+   *
+   * @experimental
+   */
+  overrideSharePermissions?: z.input<typeof GetFiltersPaginatedSchema>['overrideSharePermissions'];
+};

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { ServiceRegistryTierSchema } from './serviceRegistryTier';
 
+/** @experimental */
 export const ServiceRegistrySchema = apiObject({
   /** Service description */
   description: z.string().nullish(),
@@ -16,4 +17,5 @@ export const ServiceRegistrySchema = apiObject({
   serviceTier: ServiceRegistryTierSchema.optional(),
 });
 
+/** @experimental */
 export type ServiceRegistry = z.infer<typeof ServiceRegistrySchema>;

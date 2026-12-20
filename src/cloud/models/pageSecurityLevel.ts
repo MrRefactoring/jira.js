@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { SecurityLevelSchema, type SecurityLevel } from './securityLevel';
 
+/** @experimental */
 export const PageSecurityLevelSchema = pageSchema(SecurityLevelSchema);
 
 /**
