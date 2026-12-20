@@ -1,26 +1,22 @@
 # Authentication
 
-Authentication is configured through the `auth` field of the client config. It is a discriminated union —
-`type` picks the strategy, and the rest of the fields follow from it.
+Configure authentication in the `auth` field of the client configuration. The field has a discriminated union type. Use the `type` field to select the authentication method. Each method has different fields.
 
-| Method | Use when | `auth.type` |
+| Method | Use | `auth.type` |
 | --- | --- | --- |
-| Email + API token | Scripts, backends, personal automations | `'basic'` |
-| Bearer token | You already hold an access token and manage it yourself | `'bearer'` |
-| OAuth 2.0 (3LO) | Apps acting on behalf of users | `'oauth2'` |
+| Email + API token | Scripts, server applications, and personal automation | `'basic'` |
+| Bearer token | Applications that get and manage an access token | `'bearer'` |
+| OAuth 2.0 (3LO) | Applications that use the Jira permissions of a user | `'oauth2'` |
 
-Self-hosted Jira takes a different set — a personal access token, a username and password, or its own OAuth 2.0
-provider. See [Jira Data Center](./data-center.md).
+Self-hosted Jira uses a personal access token, a username and password, or the OAuth 2.0 provider for that instance. Refer to [Jira Data Center](./data-center.md).
 
-::: warning JWT (Atlassian Connect) is not supported
-6.0 dropped it, and there is no replacement. If you authenticate Connect installations with a shared
-secret, stay on `jira.js@5` — see [Migrating to 6.0](https://github.com/MrRefactoring/jira.js/blob/master/MIGRATION.md).
+::: warning JWT support for Atlassian Connect
+Version 6.0 removed JWT support for Atlassian Connect. Version 6.x has no other Connect authentication method that uses a shared secret. If you authenticate Connect installations with a shared secret, use `jira.js@5`. Refer to [Migrating to 6.0](https://github.com/MrRefactoring/jira.js/blob/master/MIGRATION.md).
 :::
 
-## Email + API token
+## Email and API token {#email-api-token}
 
-The simplest method. Generate a token at
-[id.atlassian.com/manage-profile/security/api-tokens](https://id.atlassian.com/manage-profile/security/api-tokens).
+Generate an API token at [id.atlassian.com/manage-profile/security/api-tokens](https://id.atlassian.com/manage-profile/security/api-tokens).
 
 ```typescript
 import { createCloudClient } from 'jira.js';
@@ -37,7 +33,7 @@ const jira = createCloudClient({
 
 ## Bearer token
 
-When something else already obtained an access token and you want the client to send it as-is:
+If your application supplies an access token, the client sends the same token in each request.
 
 ```typescript
 const jira = createCloudClient({
@@ -46,14 +42,11 @@ const jira = createCloudClient({
 });
 ```
 
-Nothing is refreshed for you here. When the token expires, requests start failing with `AuthError` — use
-the OAuth 2.0 strategy if you want that handled.
+In this mode, the client does not refresh the token. When the token expires, the client returns `AuthError` for subsequent requests. For automatic refresh, use OAuth 2.0.
 
 ## OAuth 2.0 (3LO)
 
-Hand over app credentials and a refresh token, and the client refreshes the access token before it
-expires, retries once on a `401`, resolves the cloud id and routes through Atlassian's gateway. See the
-dedicated [OAuth 2.0 guide](./oauth2-authentication).
+Supply the application credentials and a refresh token. The client refreshes the access token before it expires. If a request returns `401`, the client refreshes the token again and retries the request one time. The client gets the cloud ID and sends requests through the Atlassian API gateway. Refer to the [OAuth 2.0 guide](./oauth2-authentication).
 
 ```typescript
 const jira = createCloudClient({
@@ -67,16 +60,13 @@ const jira = createCloudClient({
 });
 ```
 
-`host` is optional here and ignored: 3LO tokens are not accepted on the site's own domain, so the client
-derives `https://api.atlassian.com/ex/jira/{cloudId}` itself.
+The client ignores `host` for 3LO. It sends requests to `https://api.atlassian.com/ex/jira/{cloudId}`. The Jira site domain does not accept 3LO tokens.
 
-**Persisting the rotated refresh token is not optional.** Atlassian invalidates the previous one on every
-refresh, so a process that forgets it will fail to authenticate after restart.
+**Save the new refresh token after each refresh.** Atlassian invalidates the previous token. If the process starts again with the previous token, the client returns an authentication error.
 
-## Rotating credentials at runtime
+## Change credentials while the client runs {#rotating-credentials-at-runtime}
 
-`getAuthOn401` is called when a request comes back unauthorized, so a long-lived process can swap in fresh
-credentials without being rebuilt:
+When the server returns `401`, the client calls `getAuthOn401`. This function supplies new credentials while the process continues to run.
 
 ```typescript
 const jira = createCloudClient({

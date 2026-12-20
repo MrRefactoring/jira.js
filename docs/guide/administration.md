@@ -1,27 +1,26 @@
-# Organization Administration
+# Organization administration
 
-Three APIs that sit above your sites rather than inside one. They manage the organization: its directories, the people
-in them, the groups they belong to, what those people may reach, and the audit trail of it all.
+These APIs operate at the organization level. These APIs manage directories, accounts, groups, access, and audit records.
 
-| | factory | operations | what it does |
+| | Factory | Operations | Resources |
 |---|---|---|---|
-| `jira.js/admin` | `createAdminClient` | 47 | organizations, directories, users, groups, domains, policies, events, workspaces |
-| `jira.js/userManagement` | `createUserManagementClient` | 10 | one managed account: its profile, email, API tokens, and whether it is active |
-| `jira.js/userProvisioning` | `createUserProvisioningClient` | 24 | SCIM — provisioning users and groups from an identity provider |
+| `jira.js/admin` | `createAdminClient` | 65 | Organizations, directories, users, groups, domains, policies, events, workspaces, units, meters |
+| `jira.js/userManagement` | `createUserManagementClient` | 10 | Managed account profile, email, API tokens, and status |
+| `jira.js/userProvisioning` | `createUserProvisioningClient` | 24 | SCIM users and groups from an identity provider |
 
-## The credential
+## Credentials {#the-credential}
 
-All three take a bearer token and no other shape of credential, and the config type says so: a site API token answers
-`401` here, and so does OAuth 2.0 (3LO), whose scopes a user grants for a site rather than an organization granting
-them for itself. Getting it wrong is a compile error rather than a 401 at run time.
+Use a bearer token for each API. The configuration types accept only bearer tokens.
+The APIs return `401` for a site API token or OAuth 2.0 (3LO) token. Users grant 3LO scopes at the site level.
 
-Which token, though, differs. `admin` and `userManagement` take an **organization API key**, created under Settings in
-[admin.atlassian.com](https://admin.atlassian.com). `userProvisioning` takes the **directory's own API key**, issued
-when the SCIM directory was connected.
+For `admin` and `userManagement`, use an **organization API key**.
+Get this key from **Settings** in [admin.atlassian.com](https://admin.atlassian.com).
+For `userProvisioning`, use the **directory API key** from the SCIM directory configuration.
 
-One more distinction, measured rather than documented: `userManagement` refuses a key created *with* scopes — every
-operation answers `403` naming a `manage:org` scope that the key creation flow does not offer. Create that key without
-scopes. The scoped kind reaches `admin` fine.
+For `userManagement`, get an organization API key without scopes.
+In tests with a scoped key, the API returned `403` for all `userManagement` operations.
+The error identifies `manage:org`, a scope that the key configuration does not include.
+The `admin` API accepts scoped keys.
 
 ```typescript
 import { createAdminClient } from 'jira.js';
@@ -31,14 +30,13 @@ const admin = createAdminClient({ auth: { type: 'bearer', token: process.env.ATL
 const orgs = await admin.orgs.getOrgs();
 ```
 
-There is no `host` to give. These APIs answer on `https://api.atlassian.com` and nowhere else, so the field is optional
-and defaults there; it exists for a proxy.
+The default host for these APIs is `https://api.atlassian.com`. Set `host` if you use a proxy.
 
 ## The organization API
 
-Everything is addressed to an `orgId`, which names the organization rather than a site — several sites can share one.
-`getOrgs` returns the ones your key can reach, and `getTenantContext` resolves it from a site you already have a client
-for:
+An `orgId` identifies an organization. An organization can contain more than 1 site.
+`getOrgs` returns the organizations that the key can access.
+To get the `orgId` for a site, use `getTenantContext` with its client.
 
 ```typescript
 import { createClient, getTenantContext } from 'jira.js/core';
@@ -46,8 +44,8 @@ import { createClient, getTenantContext } from 'jira.js/core';
 const { orgId } = await getTenantContext(createClient({ host, auth }));
 ```
 
-The users and groups operations work on a **directory** rather than on the organization directly, and `directoryId`
-accepts `-` to mean every directory the key may manage.
+User and group operations apply to a directory.
+To select all directories that the key can manage, set `directoryId` to `-` in operations that accept this value.
 
 ```typescript
 const users = await admin.users.searchDirectoryUsers({ orgId, directoryId: '-', limit: 50 });
@@ -55,14 +53,34 @@ const users = await admin.users.searchDirectoryUsers({ orgId, directoryId: '-', 
 await admin.groups.addUserToGroup({ orgId, directoryId, groupId, accountId });
 ```
 
-Two pairs of operations look alike and are not. `grantUserAccess` and `revokeUserAccess` control access to a *product*.
-`assignOrganizationRole` and `revokeOrganizationRole` control an organization-wide role such as organization admin. The
-document calls both "roles"; these names do not.
+`grantUserAccess` and `revokeUserAccess` control access to a product.
+`assignOrganizationRole` and `revokeOrganizationRole` control roles at the organization level.
+The organization administrator role is an example. Atlassian uses the term "roles" for the two types of access.
 
-## Managing one account
+### Groups
 
-`createUserManagementClient` acts on a single managed account — one whose email domain the organization has claimed.
-Everything is addressed by `accountId`.
+Use `groups.updateGroup` to change a group's name or description.
+The operation changes only the fields in the request.
+
+### Units
+
+Use `units.getUnits` to get a list of units in an organization.
+Use `units.getUnit` to get a unit by ID.
+Use `units.updateUnit` to change its name or description.
+
+`units.createUnit` starts an asynchronous job. The response contains a job ID in `data.jobId` and a status link in `links.status`.
+Use `units.getUnitJobStatus` to get the status of the job.
+
+### Audit events
+
+Atlassian deprecated `events.getEventById`. From December 21, 2026, the endpoint returns an error.
+Use `events.getEvents` or `events.pollEvents`. These operations return the same event fields.
+
+## Managed accounts {#managing-one-account}
+
+`createUserManagementClient` operates on a single managed account.
+A managed account has an email domain that the organization controls.
+Use `accountId` to identify the account.
 
 ```typescript
 const users = createUserManagementClient({ auth });
@@ -71,16 +89,17 @@ await users.profile.updateProfile({ accountId, nickname: 'Sam' });
 await users.lifecycle.deactivateUser({ accountId });
 ```
 
-`getManagementPermissions` is worth calling first: it answers what this key may actually change on that account, and
-the answer depends on whether the domain is claimed and the account is managed.
+Use `getManagementPermissions` to identify the changes that you can make.
+Permissions are different for accounts that the organization manages and for domains that it controls.
 
-Deletion is staged. `deleteAccount` starts a grace period, `cancelAccountDeletion` stops it, and only after the period
-does anything become irreversible.
+`deleteAccount` starts a grace period. During this period, `cancelAccountDeletion` cancels the deletion.
+After this period, deletion is permanent.
 
 ## Provisioning from an identity provider
 
-`createUserProvisioningClient` speaks SCIM 2.0 against a directory that your identity provider is wired into. This is
-the API Okta, Entra ID or OneLogin call for you; you would use it directly to reconcile, audit or repair what they did.
+`createUserProvisioningClient` uses SCIM 2.0 to access a directory from an identity provider.
+For example, Okta, Entra ID, and OneLogin use this API.
+You can also use the API to examine or correct directory records.
 
 ```typescript
 const scim = createUserProvisioningClient({ auth: { type: 'bearer', token: directoryApiKey } });
@@ -88,17 +107,15 @@ const scim = createUserProvisioningClient({ auth: { type: 'bearer', token: direc
 const page = await scim.users.getUsers({ directoryId, filter: 'userName eq "sam@example.com"' });
 ```
 
-Its credential is the **directory's** API key, taken from the SCIM configuration in your identity provider settings —
-not the organization key the other two use.
+Get the directory API key from the SCIM configuration in the identity provider settings.
 
-SCIM distinguishes `PUT` from `PATCH` and so do the names: `replaceUser` sends a whole resource and drops what you
-leave out, `patchUser` sends a list of operations. Reach for `patchUser` unless you mean to replace.
+`replaceUser` sends a `PUT` request with the full resource. This operation removes fields that the request does not contain.
+`patchUser` sends a `PATCH` request with a list of changes. Use `patchUser` to change part of the resource.
 
-Four operations sit outside SCIM proper, under `scimLinks`: they read and break the link between an Atlassian account
-and its provisioning record, which is what you need when a user has been provisioned twice or into the wrong
-directory.
+The 4 operations in `scimLinks` are outside the SCIM protocol.
+They read or remove the link between an Atlassian account and its provisioning record.
+Use them to correct duplicate records or links to the incorrect directory.
 
-## What this does not cover
+## Atlassian Guard {#what-this-does-not-cover}
 
-A SCIM directory requires Atlassian Guard. Without it the `userProvisioning` surface has nothing to talk to, and its
-operations answer `403` or `404` rather than failing in a way that explains itself.
+Atlassian Guard is necessary for a SCIM directory. Without it, `userProvisioning` operations return `403` or `404`.

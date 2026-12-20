@@ -1,16 +1,15 @@
-# Tenant Context
+# Tenant context
 
-A site has three names, and which one an API wants depends on the API.
+Jira Cloud APIs use 3 identifiers for a site or its organization.
 
-| | what it addresses | who asks for it |
+| | Identifies | Where to use it |
 |---|---|---|
-| `hostName` | the site URL, without its scheme | you, when configuring a client |
-| `cloudId` | the site itself | `api.atlassian.com/ex/jira/{cloudId}`, Connect and Forge apps |
-| `orgId` | the organization the site belongs to | the [Teams API](./teams) |
+| `hostName` | Site URL without the scheme | Client configuration |
+| `cloudId` | Site | `api.atlassian.com/ex/jira/{cloudId}`, Connect and Forge apps |
+| `orgId` | Organization | [Teams API](./teams) |
 
-The one you are least likely to have is `orgId`, because it names something above your site rather than your site:
-several sites can share one organization. Atlassian publishes no REST endpoint for any of the three. `getTenantContext`
-asks the GraphQL gateway, which is the documented way to ask.
+An organization can contain more than 1 site. The Atlassian documentation gives the GraphQL gateway for these identifiers.
+`getTenantContext` uses this gateway. Atlassian does not supply REST endpoints for these identifiers.
 
 ```typescript
 import { createClient, getTenantContext } from 'jira.js/core';
@@ -23,30 +22,30 @@ const client = createClient({
 const { cloudId, orgId, hostName } = await getTenantContext(client);
 ```
 
-It takes the client you already built, so the call inherits its proxy, its retry policy and the custom `fetch` you gave
-it. A configuration object works too, if you have no client yet:
+The function uses the client's proxy, retry policy, and custom `fetch`.
+You can also use a configuration object.
 
 ```typescript
 const { orgId } = await getTenantContext({ host, auth });
 ```
 
-None of the three changes over the life of a site. Resolve once at start-up and keep the answer — there is nothing to
-gain from asking again on every request.
+The identifiers stay the same for the life of a site. Get the identifiers one time when the app starts.
+Store the result for the next requests.
 
-## Where it does not work
+## Restrictions {#where-it-does-not-work}
 
-**Under OAuth 2.0 (3LO).** The gateway answers on your site's own host, and a 3LO client has no fixed host: it derives
-one per request from the resources the token can reach. Rather than send somewhere arbitrary, `getTenantContext` throws
-a `ConfigError`. Under 3LO you already hold the `cloudId` — it is what the client routes on — and `orgId` is not
-reachable this way at all.
+**OAuth 2.0 (3LO).** A site host is necessary for the GraphQL gateway. A 3LO client selects the host for each request from the resources that the token gives access to.
+`getTenantContext` throws a `ConfigError` if the client has no fixed host.
+The 3LO client uses the `cloudId` to route requests.
+You cannot get the `orgId` through this function with a 3LO client.
 
-**On Data Center.** A self-hosted instance is not part of an Atlassian organization and serves no gateway. The call
-answers 404 there.
+**Data Center.** A self-hosted instance operates independently of Atlassian Cloud organizations.
+It has no GraphQL gateway. A request to this endpoint returns `404`.
 
-## Handling failure
+## Error handling {#handling-failure}
 
-The gateway reports its problems in the body of a `200`, so this function reads them and throws rather than handing
-back an empty answer:
+The gateway can report errors in an HTTP `200` response body.
+`getTenantContext` reads these errors and throws an error.
 
 ```typescript
 import { isConfigError, isNotFoundError, isApiError } from 'jira.js/core';

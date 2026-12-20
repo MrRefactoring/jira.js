@@ -1,13 +1,10 @@
 # Tree-Shaking & Bundle Optimization
 
-The package declares `"sideEffects": false` and ships one module per source file, so a bundler can drop
-everything you do not import. This matters most for browser and Forge bundles.
+The package has `"sideEffects": false` and contains one module for each source file. Thus, a bundler can remove modules that your code does not import. This can decrease the size of browser and Forge bundles.
 
-## The cost of a factory
+## Factory imports {#the-cost-of-a-factory}
 
-`createCloudClient` is convenient and expensive: it wires up every endpoint on the platform surface, so
-importing it pulls all of them in. For a bundle that calls three endpoints, compose the client yourself
-from the flat functions instead:
+The `createCloudClient` factory uses all the endpoints for the Jira Cloud platform API. If you use the factory, the bundler includes all these endpoints. If you use a small number of endpoints, import the necessary flat functions.
 
 ```typescript
 import { createClient } from 'jira.js/core';
@@ -21,71 +18,67 @@ const client = createClient({
 const issue = await getIssue(client, { issueIdOrKey: 'TEST-1' });
 ```
 
-Every function takes the client as its first argument. That is the same client the factories build, so the
-two styles mix freely — use the factory in a server where size does not matter, and the flat functions
-where it does.
+The first argument of each flat function is a client. This is the same client that a factory uses. You can use a factory in server code and flat functions where bundle size is important.
 
 ## Subpaths
 
 | Import | Contents |
 | --- | --- |
-| `jira.js` | The eleven factories, the error types and their predicates, the OAuth helpers |
-| `jira.js/core` | `createClient`, the transport, errors, OAuth, multipart helpers |
+| `jira.js` | 11 factories, the error types, the error predicates, and the OAuth helper functions |
+| `jira.js/core` | `createClient`, transport, errors, OAuth, and multipart helper functions |
 | `jira.js/cloud` | Platform API functions and response types |
-| `jira.js/cloud/models` | Platform API response types on their own |
+| `jira.js/cloud/models` | Platform API response types only |
 | `jira.js/cloud/parameters` | Platform API request parameter types |
 | `jira.js/agile` | Agile API functions and response types |
-| `jira.js/agile/models` | Agile API response types on their own |
+| `jira.js/agile/models` | Agile API response types only |
 | `jira.js/agile/parameters` | Agile API request parameter types |
 | `jira.js/serviceDesk` | Service Management functions and response types |
-| `jira.js/serviceDesk/models` | Service Management response types on their own |
+| `jira.js/serviceDesk/models` | Service Management response types only |
 | `jira.js/serviceDesk/parameters` | Service Management request parameter types |
 | `jira.js/server` | Data Center functions and response types |
-| `jira.js/server/models` | Data Center response types on their own |
+| `jira.js/server/models` | Data Center response types only |
 | `jira.js/server/parameters` | Data Center request parameter types |
 | `jira.js/serviceDeskServer` | Service Management Data Center functions and response types |
-| `jira.js/serviceDeskServer/models` | Service Management Data Center response types on their own |
+| `jira.js/serviceDeskServer/models` | Service Management Data Center response types only |
 | `jira.js/serviceDeskServer/parameters` | Service Management Data Center request parameter types |
 | `jira.js/assetsServer` | Assets Data Center functions and response types |
-| `jira.js/assetsServer/models` | Assets Data Center response types on their own |
+| `jira.js/assetsServer/models` | Assets Data Center response types only |
 | `jira.js/assetsServer/parameters` | Assets Data Center request parameter types |
 | `jira.js/assets` | Assets Cloud functions and response types |
-| `jira.js/assets/models` | Assets Cloud response types on their own |
+| `jira.js/assets/models` | Assets Cloud response types only |
 | `jira.js/assets/parameters` | Assets Cloud request parameter types |
 | `jira.js/teams` | Teams functions and response types |
-| `jira.js/teams/models` | Teams response types on their own |
+| `jira.js/teams/models` | Teams response types only |
 | `jira.js/teams/parameters` | Teams request parameter types |
 | `jira.js/admin` | Organization API functions and response types |
-| `jira.js/admin/models` | Organization API response types on their own |
+| `jira.js/admin/models` | Organization API response types only |
 | `jira.js/admin/parameters` | Organization API request parameter types |
 | `jira.js/userManagement` | User management functions and response types |
-| `jira.js/userManagement/models` | User management response types on their own |
+| `jira.js/userManagement/models` | User management response types only |
 | `jira.js/userManagement/parameters` | User management request parameter types |
 | `jira.js/userProvisioning` | SCIM provisioning functions and response types |
-| `jira.js/userProvisioning/models` | SCIM provisioning response types on their own |
+| `jira.js/userProvisioning/models` | SCIM provisioning response types only |
 | `jira.js/userProvisioning/parameters` | SCIM provisioning request parameter types |
-| `jira.js/webhooks` | The events, payloads and headers Jira posts to you, and the signature check |
+| `jira.js/webhooks` | Jira webhook events, payloads, headers, and signature validation |
 | `jira.js/browser` | Prebuilt browser bundle |
 
-The surface subpaths carry the response types alongside the functions, so a type-only import costs nothing
-at runtime. Request parameter types sit one level down, because a parameter and a model occasionally share
-a name:
+API subpaths contain functions and response types. A type-only import has no effect at runtime. Each API subpath has a different subpath for request parameter types because a parameter and a model can have the same name.
 
 ```typescript
 import type { Issue } from 'jira.js/cloud';
 import type { GetIssue } from 'jira.js/cloud/parameters';
 ```
 
-The eleven surfaces are not re-exported from the root, because they collide on a handful of names — import
-from the surface you mean. Data Center collides hardest: eighty-five of its models share a name with a
-Cloud one and describe something else.
+Some identifiers occur in more than one API. For example, 85 Data Center models have the same names as different Jira Cloud models. The package root does not include these 11 sets of API functions. Import functions from the subpath for the applicable API.
 
-> Deep imports need an `exports`-aware resolver: `moduleResolution: "bundler"`, `"node16"` or
-> `"nodenext"`. The legacy `"node"` resolution cannot see them, and cannot load an ESM-only package
-> either.
+For subpath imports, use a resolver that can read `exports`. Use one of these `moduleResolution` options.
 
-## What actually shrinks
+- `moduleResolution: "bundler"`
+- `"node16"`
+- `"nodenext"`
 
-Schemas are the bulk of the package: each response type carries the Zod schema it is validated against.
-Importing one endpoint pulls in its schema and the models that schema references, and nothing else — so
-the saving from the flat style is roughly proportional to how much of the API you leave out.
+The `"node"` resolver cannot use these subpaths or load packages that use only ESM.
+
+## Schemas and bundle size {#what-actually-shrinks}
+
+Most of the package size comes from response schemas. Each endpoint function uses a Zod schema for its response type. An import of a flat function adds only its schema and the models that the schema references. The bundle size decreases as you remove API function imports.

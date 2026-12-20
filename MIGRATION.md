@@ -19,7 +19,7 @@ Not if any of these apply:
 - **You depend on `version2` returning plain strings for rich text.** 6.0 still lets you *send* strings — see below — but reads always come back as documents.
 - **You cannot move off Node 20.** 6.0 requires Node 22.
 
-5.x is closed to features. It will receive security fixes and fixes for critical regressions **until the end of 2026**, which is when [Atlassian Connect reaches end of support](https://www.atlassian.com/blog/development/announcing-connect-end-of-support-timeline-and-next-steps) and the JWT users who cannot move have nothing left to stay for. After that it is end-of-life. That is a real cost, and it is the reason to read the rest of this page before starting.
+5.x is closed to features. It will receive security fixes and fixes for critical regressions **through January 31, 2027**. [Atlassian Connect reaches end of support](https://www.atlassian.com/blog/development/getting-ready-for-connect-end-of-support) on that date. Existing Connect apps can continue to run, but Atlassian will address only critical security vulnerabilities and compatibility can decline.
 
 ## The client
 

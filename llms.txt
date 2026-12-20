@@ -1,34 +1,110 @@
 # jira.js
 
-> Modern Jira REST API client for JavaScript and TypeScript. Covers the Jira Cloud platform REST API, the Jira Agile API, the Jira Service Management API, the Assets API, the organization-level Teams API, and the self-hosted Jira Data Center and Service Management Data Center APIs. Runs in Node.js 22+ and browsers, ESM-only, promise-based and fully typed, with every response validated at runtime against a schema.
+> `jira.js` is a JavaScript and TypeScript client for the Atlassian Jira REST APIs. It uses ES modules (ESM). It runs in browsers and Node.js.
 
-jira.js is an npm package (`npm install jira.js`) that wraps the Atlassian Jira REST APIs, cloud and self-hosted. Clients are built with factory functions — `createCloudClient`, `createAgileClient`, `createServiceDeskClient`, `createServerClient`, `createServiceDeskServerClient`, `createAssetsServerClient`, `createAssetsClient`, `createTeamsClient`, `createAdminClient`, `createUserManagementClient`, `createUserProvisioningClient` — or composed from flat per-endpoint functions for smaller bundles. Failures arrive as typed errors with predicates (`isNotFoundError`, `isRateLimitError`, …) rather than as transport errors.
+Install the package with `npm install jira.js`. For Node.js, use version 22 or later. For TypeScript, use version 5.7 or later.
 
-Cloud authenticates with an email and API token, a bearer token, or OAuth 2.0 (3LO) with automatic token refresh and cloud id resolution. Data Center is a surface of its own rather than the Cloud client pointed at another host — `/rest/api/2` rather than `/rest/api/3`, wiki markup rather than Atlassian Document Format, `name` and `key` rather than `accountId` — and authenticates with a personal access token, a username and password, or OAuth 2.0 against the instance itself, which is its own authorization server.
+## Clients
 
-Version 6.0 is a rewrite: one platform surface instead of v2/v3, `fetch` instead of axios, ESM only, and no JWT (Atlassian Connect) support. It is what `npm install jira.js` gives you. Integrations that need JWT stay on `jira.js@5`, which is supported until the end of 2026.
+Select a client for the API and the deployment.
 
-Every call takes an optional `RequestOptions` after its parameters — `{ signal }` today — so a request can be cancelled, and the abort reason reaches the caller unwrapped. The transport itself is replaceable through `fetch` in the client configuration, which is also what the OAuth 2.0 token calls go through. Request parameter types are imported from a subpath of the surface (`jira.js/cloud/parameters`); response types come from the surface itself.
+- For Jira Cloud, use `createCloudClient`.
+- For Jira Software Cloud boards and sprints, use `createAgileClient`.
+- For Jira Service Management Cloud, use `createServiceDeskClient`.
+- For Assets Cloud, use `createAssetsClient`. Supply the Cloud `workspaceId`.
+- For Jira Data Center and Jira Software Data Center, use `createServerClient`.
+- For Jira Service Management Data Center, use `createServiceDeskServerClient`.
+- For Assets Data Center, use `createAssetsServerClient`.
+- For teams in an organization, use `createTeamsClient`.
+- For organization administration, use `createAdminClient`.
+- For managed user accounts, use `createUserManagementClient`.
+- For SCIM, use `createUserProvisioningClient`.
+
+You host the Jira Data Center instance. The Jira Cloud platform uses `/rest/api/3` and `accountId`. The Data Center platform uses `/rest/api/2` and user `name` or `key`. Cloud returns rich text in Atlassian Document Format. Data Center returns rich text in wiki markup.
+
+Version 6 uses `fetch`. Use the same Cloud platform client for all Cloud platform operations. Version 6 removed `Version2Client` and `Version3Client`.
+
+## Authentication
+
+- For Jira Cloud, use an email address and API token, a bearer token, or OAuth 2.0 (3LO).
+- For Jira Data Center, use a personal access token, a username and password, or OAuth 2.0.
+- For `createAdminClient`, use an organization API key.
+- For `createTeamsClient`, use an email address and API token or a bearer token. Set `orgId` in the Teams request parameters.
+
+For Cloud OAuth, the client refreshes tokens and gets the Cloud ID. For Data Center OAuth, the Jira instance hosts the authorization server.
+
+For Atlassian Connect JWT authentication, use `jira.js@5`. Version 5 receives security fixes and fixes for critical regressions through January 31, 2027.
+
+## Requests and responses
+
+To include only the necessary operations, import individual endpoint functions. Import request types from the `/parameters` subpath of the API. For example, use `jira.js/cloud/parameters` for the Cloud platform. Import response types from the API or its `/models` subpath.
+
+An endpoint function accepts `RequestOptions` as its last argument. This argument is optional. To cancel a request, pass an abort signal in `{ signal }`. The client throws the abort reason that you supply.
+
+To change the transport, set `fetch` in the client configuration. The client also uses this function for OAuth 2.0 token requests.
+
+The client checks typed responses against runtime schemas. Use error predicates such as `isNotFoundError` and `isRateLimitError` to identify errors.
+
+## JQL queries
+
+Jira Query Language (JQL) selects issues. Since version 6.5.0, the `jql` parameter accepts a string, a query object, or a builder expression.
+
+- For Cloud, call `jira.issueSearch.searchIssues` (GET) or `jira.issueSearch.searchIssuesPost` (POST).
+- For Data Center, call `jira.issueSearch.search` (GET) or `jira.issueSearch.searchUsingSearchRequest` (POST).
+- For Cloud `matchIssues`, supply an array in `jqls`.
+- For issue pickers, supply the query in `currentJQL`.
+
+Import `jql` from `jira.js` or `jira.js/core`. Use `jql.field` to start a condition. Use `jql.func` for a Jira function. The string `'currentUser()'` is a literal value.
+
+```typescript
+import { createCloudClient, jql } from 'jira.js'
+
+const jira = createCloudClient({ host, auth })
+const mine = jql.field('assignee').eq(jql.func('currentUser'))
+const query = mine.or({ assignee: { isEmpty: true } })
+  .and({ project: 'PROJ', status: { notIn: ['Done', 'Closed'] } })
+  .orderByDesc('created')
+
+const page = await jira.issueSearch.searchIssues({ jql: query })
+const text = query.toString()
+```
+
+The client converts the query to text before it sends the request. Use `jql.stringify(query)` to convert a query object or a builder expression to text. For a builder expression, you can also use `query.toString()`. Jira returns JQL as text.
+
+- Use `{ project: 'PROJ' }` for equality. The client joins conditions in one object with `AND`.
+- For a variable field name, use `{ field: name, eq: value }`.
+- Use `and` or `or` with a list of queries. Use `not` with one query.
+- Use `.and(query)`, `.or(query)`, or `.not()` to combine or negate builder expressions.
+- For comparisons, use `eq`, `ne`, `gt`, `gte`, `lt`, or `lte`.
+- For text, use `contains` or `notContains`.
+- For a list of values, use `in` or `notIn`. Supply at least one value.
+- Use `{ resolution: { isEmpty: false } }` or `jql.field('resolution').isNotEmpty()` for `IS NOT EMPTY`.
+- Apply `orderBy` only to the outer query. For example, use `orderBy: { created: 'desc' }`.
+
+Use `satisfies JqlQuery` for a reusable TypeScript object. Import the type from `jira.js` or `jira.js/core`. Jira checks field availability and operator compatibility.
+
+Pass user input as a value in an object or builder expression. Omit optional conditions that have no value. Empty conditions and empty lists cause an error before the request. For `WAS` or `CHANGED`, supply a complete JQL string. The client sends strings without changes.
 
 ## Documentation
 
-- [API reference](https://mrrefactoring.github.io/jira.js/): Full TypeDoc reference for every endpoint, parameter, and model.
-- [Getting started](https://mrrefactoring.github.io/jira.js/guide/getting-started): Install, build a client, make a first request.
-- [Authentication](https://mrrefactoring.github.io/jira.js/guide/authentication): API token, bearer token, OAuth 2.0 (3LO).
-- [Jira Data Center](https://mrrefactoring.github.io/jira.js/guide/data-center): The self-hosted surface — supported versions, its three authentication mechanisms, and what a Cloud user trips over.
-- [Service Management Data Center](https://mrrefactoring.github.io/jira.js/guide/service-management-data-center): The self-hosted JSM surface, and why every one of its endpoints answers 403 without a licence.
-- [Assets](https://mrrefactoring.github.io/jira.js/guide/assets): The configuration management database on both deployments — the workspace a Cloud client needs, and the six things the Data Center specification gets wrong.
-- [Teams](https://mrrefactoring.github.io/jira.js/guide/teams): Teams at organization level — why `orgId` is a parameter rather than client configuration, and why OAuth 2.0 is absent from the config type.
-- [Tenant context](https://mrrefactoring.github.io/jira.js/guide/tenant-context): Resolving a site's `cloudId`, `orgId` and host name, which no REST endpoint returns.
-- [Organization administration](https://mrrefactoring.github.io/jira.js/guide/administration): The three APIs above the site — organization, one managed account, and SCIM provisioning — and which key each of them takes.
-- [Webhooks](https://mrrefactoring.github.io/jira.js/guide/webhooks): The other direction — the events, payloads and headers Jira posts to your server, as types only, and how much of that Atlassian actually documents.
-- [OAuth 2.0 (3LO) guide](https://mrrefactoring.github.io/jira.js/guide/oauth2-authentication): Step-by-step setup with auto-refresh and cloudId resolution.
-- [Error handling](https://mrrefactoring.github.io/jira.js/guide/error-handling): The typed error hierarchy and its predicates.
-- [Response validation](https://mrrefactoring.github.io/jira.js/guide/response-validation): What happens when Jira sends a shape the schema does not describe, and how to configure it.
-- [Tree-shaking](https://mrrefactoring.github.io/jira.js/guide/tree-shaking): Subpath exports and composing a minimal client.
-- [Migrating to 6.0](https://github.com/MrRefactoring/jira.js/blob/master/MIGRATION.md): What changed, what was removed, and the codemod.
-- [README](https://github.com/MrRefactoring/jira.js/blob/master/README.md): Overview, installation, quick start, supported APIs.
-- [Changelog](https://github.com/MrRefactoring/jira.js/blob/master/CHANGELOG.md): Release notes and version history.
+- [API reference](https://mrrefactoring.github.io/jira.js/) — TypeDoc reference for endpoints, parameters, and models.
+- [Getting started](https://mrrefactoring.github.io/jira.js/guide/getting-started) — Package installation and the first request.
+- [JQL queries](https://mrrefactoring.github.io/jira.js/guide/jql) — Query objects, builder methods, and operators.
+- [Authentication](https://mrrefactoring.github.io/jira.js/guide/authentication) — Authentication with an API token, a bearer token, or OAuth 2.0 (3LO).
+- [Jira Data Center](https://mrrefactoring.github.io/jira.js/guide/data-center) — Jira version compatibility, authentication, and differences from Jira Cloud.
+- [Service Management Data Center](https://mrrefactoring.github.io/jira.js/guide/service-management-data-center) — Request APIs, license requirements, and HTTP 403 responses.
+- [Assets](https://mrrefactoring.github.io/jira.js/guide/assets) — Cloud workspace ID and differences in the Data Center API.
+- [Teams](https://mrrefactoring.github.io/jira.js/guide/teams) — Organization teams, the `orgId` parameter, and authentication.
+- [Tenant context](https://mrrefactoring.github.io/jira.js/guide/tenant-context) — Tenant `cloudId`, `orgId`, and host name.
+- [Organization administration](https://mrrefactoring.github.io/jira.js/guide/administration) — Organization, managed account, and SCIM APIs and their keys.
+- [Webhooks](https://mrrefactoring.github.io/jira.js/guide/webhooks) — Types for the events, payloads, and headers that Jira sends.
+- [OAuth 2.0 (3LO) guide](https://mrrefactoring.github.io/jira.js/guide/oauth2-authentication) — OAuth setup, token refresh, and Cloud ID.
+- [Error handling](https://mrrefactoring.github.io/jira.js/guide/error-handling) — Error types and their predicates.
+- [Response validation](https://mrrefactoring.github.io/jira.js/guide/response-validation) — Schema validation and configuration.
+- [Tree-shaking](https://mrrefactoring.github.io/jira.js/guide/tree-shaking) — Subpath exports and endpoint functions.
+- [Migrating to 6.0](https://github.com/MrRefactoring/jira.js/blob/master/MIGRATION.md) — API changes and the migration tool.
+- [README](https://github.com/MrRefactoring/jira.js/blob/master/README.md) — Installation, the first request, and supported APIs.
+- [Changelog](https://github.com/MrRefactoring/jira.js/blob/master/CHANGELOG.md) — Release notes.
 
 ## Links
 
@@ -38,5 +114,5 @@ Every call takes an optional `RequestOptions` after its parameters — `{ signal
 
 ## Related
 
-- [confluence.js](https://github.com/MrRefactoring/confluence.js): Confluence REST API client by the same author.
-- [trello.js](https://github.com/MrRefactoring/trello.js): Trello REST API client by the same author.
+- [confluence.js](https://github.com/MrRefactoring/confluence.js) — Confluence REST API client by the same author.
+- [trello.js](https://github.com/MrRefactoring/trello.js) — Trello REST API client by the same author.

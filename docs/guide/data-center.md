@@ -1,9 +1,7 @@
 # Jira Data Center
 
-`jira.js` speaks to self-hosted Jira through its own surface, `createServerClient`. It is not the Cloud client
-pointed at a different host: Data Center answers on `/rest/api/2` rather than `/rest/api/3`, takes wiki markup
-where Cloud takes Atlassian Document Format, and identifies users by `name` and `key` rather than `accountId`.
-Only the transport underneath is shared.
+Use `createServerClient` for self-hosted Jira. Data Center uses `/rest/api/2`, wiki markup, and user identifiers `name` and `key`.
+Cloud uses `/rest/api/3`, Atlassian Document Format, and `accountId`. The two clients share the HTTP transport.
 
 ```typescript
 import { createServerClient } from 'jira.js';
@@ -16,23 +14,25 @@ const jira = createServerClient({
 const issue = await jira.issues.getIssue({ issueIdOrKey: 'PROJ-1' });
 ```
 
-The surface covers the platform API, the Agile API and the session endpoints in one client — Data Center
-publishes them as a single document, so unlike Cloud there is no separate Agile factory.
+The Data Center client includes the platform API, the Agile API, and session endpoints.
+Atlassian supplies one specification for these endpoints. The Cloud Agile API uses a different factory.
 
 ## Supported versions
 
-Generated from the Jira Data Center 11.3 LTS specification, and usable against **Jira Data Center 10.0 and
-later**. The two releases differ by nine operations out of four hundred and forty-four; the documentation of
-each says which release it arrived in, and calling one on an older instance answers 404.
+The library uses the Jira Data Center 11.3 LTS OpenAPI specification (version 11.3.15). The client operates with **Jira Data Center version 10.0 or higher**.
+There are differences in 9 of the 444 operations between Jira 10.0 and 11.3. The endpoint documentation gives the first release for each operation.
+If a previous version does not have an operation, Jira returns `404`.
 
-Jira 9.x is not supported. Atlassian never published an OpenAPI document for it, and the whole line reached end
-of life on 26 June 2026.
+The client does not operate with Jira 9.x. Atlassian did not supply an OpenAPI specification for Jira 9.x.
+Jira 9.x reached its end-of-life date on June 26, 2026.
 
 ## Path parameters
 
-Pass raw values to Data Center path parameters. Each value is encoded as one URL path segment; `/`, `?`, `#`, spaces,
-Unicode and literal percent signs remain data. Do not call `encodeURIComponent` before passing a value: raw `a%2Fb`
-is sent as `a%252Fb`. Numeric IDs and the route's own separators are unchanged. Query parameters are serialized separately.
+Use raw values for Data Center path parameters. The client encodes each value as one URL path segment.
+The segment can contain `/`, `?`, `#`, spaces, Unicode characters, or percent signs as data.
+Do not call `encodeURIComponent` on the values first. For example, for the raw value `a%2Fb`, the client sends `a%252Fb`.
+
+The encoding does not change numeric IDs or the path separators in the route. The client serializes query parameters at a different step.
 
 ```typescript
 await jira.issues.getIssueProperty({ issueIdOrKey: 'PROJ-1', propertyKey: 'team/status' });
@@ -41,15 +41,16 @@ await jira.issues.getIssueProperty({ issueIdOrKey: 'PROJ-1', propertyKey: 'team/
 ## Authentication
 
 ::: warning Basic authentication is disabled by default on Jira 11
-Jira 11.0 turned basic authentication off as a step towards removing it, and rejects `/rest/auth/1/session` as
-well. On a default Jira 11 instance a **personal access token is the only way in**. An administrator can turn
-basic authentication back on under **Administration → System → Authentication methods**.
+Jira 11.0 disables basic authentication by default. It also rejects requests to `/rest/auth/1/session`.
+With the default configuration, use a personal access token.
+An administrator can enable basic authentication in **Administration → System → Authentication methods**.
 :::
 
 ### Personal access token
 
-The mechanism Atlassian recommends, available since Jira 8.14, and the only one that works unchanged across
-10.x and 11.x. Create one under **Profile → Personal Access Tokens**.
+Atlassian recommends personal access tokens. Jira accepts these tokens from version 8.14.
+You can use the same configuration for Jira 10.x and 11.x.
+Get a token in **Profile → Personal Access Tokens**.
 
 ```typescript
 const jira = createServerClient({
@@ -60,8 +61,7 @@ const jira = createServerClient({
 
 ### Username and password
 
-Note `username`, not `email` — a self-hosted account has no Atlassian address, and passing `email` selects the
-Cloud form of the same strategy.
+Set `username` for a self-hosted account. The client uses the `email` field for Cloud basic authentication.
 
 ```typescript
 const jira = createServerClient({
@@ -72,9 +72,9 @@ const jira = createServerClient({
 
 ### OAuth 2.0
 
-Data Center is its own authorization server: the flow runs entirely on your instance, with no `cloudId` and no
-Atlassian gateway. An administrator registers your application as an **incoming application link** and hands you
-a client id and secret.
+The Data Center instance is the authorization server. The OAuth 2.0 requests use the instance directly.
+They do not use the Atlassian gateway or a `cloudId`.
+An administrator registers the app as an **incoming application link**. This gives the app a client ID and a client secret.
 
 ```typescript
 import { createServerClient, generateServerAuthorizationUrl, exchangeServerAuthorizationCode } from 'jira.js';
@@ -115,24 +115,27 @@ const jira = createServerClient({
 });
 ```
 
-The scopes are `READ`, `WRITE`, `ADMIN` and `SYSTEM_ADMIN`, each implying the ones before it.
+The scope order is `READ`, `WRITE`, `ADMIN`, and `SYSTEM_ADMIN`.
+Each scope includes the permissions of all scopes before it.
 
-`redirectUri` belongs with the refresh credentials, not only with the initial exchange: the Data Center provider
-validates it on the refresh grant too, and omitting it earns an `invalid_grant` that explains nothing.
+Include `redirectUri` in the configuration for token refresh.
+Data Center also validates it when it refreshes a token. If the request does not contain it, Data Center returns `invalid_grant`.
 
 ## Development information
 
-`jira.developmentStatus.getIssueDevelopmentStatusDetail` reads the issue's Development panel through
-`GET /rest/dev-status/1.0/issue/detail`. This is an internal Jira Software API, exposed as a public SDK method.
-Its availability and payload depend on the Jira version and the connected integration. Atlassian provides
-[Data Center examples](https://support.atlassian.com/jira/kb/access-git-repo-commit-data-via-jira-rest-api-in-development-panel-data/)
-rather than an OpenAPI specification.
+All 19 methods in `jira.developmentStatus` are experimental. They use the internal Jira Software
+`/rest/dev-status/1.0` API. [Atlassian can change or remove these endpoints without notice](https://jira.atlassian.com/browse/JSWSERVER-16544).
+The available data depends on the Jira version, the integration and the permissions of the caller.
+
+Use [summary and detail](https://support.atlassian.com/jira/kb/how-to-retrieve-pull-request-and-bitbucket-repo-and-branch-information-from-an-issue-using-rest-api/)
+to read the Development panel. Both calls take the numeric issue ID as a string.
 
 ```typescript
 const issue = await jira.issues.getIssue({ issueIdOrKey: 'PROJ-1' });
 
 if (!issue.id) throw new Error('The issue has no numeric ID.');
 
+const summary = await jira.developmentStatus.getIssueDevelopmentStatusSummary({ issueId: issue.id });
 const development = await jira.developmentStatus.getIssueDevelopmentStatusDetail({
   issueId: issue.id,
   applicationType: 'stash',
@@ -140,38 +143,76 @@ const development = await jira.developmentStatus.getIssueDevelopmentStatusDetail
 });
 ```
 
-All three parameters are required. `issueId` is the numeric ID as a string; an issue key cannot be sent in its place.
-`applicationType` and `dataType` accept open strings. Values such as `stash`, `bitbucket`, `github`, `githube`,
-`pullrequest`, `repository` and `branch` are passed through unchanged. Use the identifier your integration expects;
-the SDK does not treat provider names as aliases.
+The detail call requires all three parameters. Jira rejects issue keys in `issueId`.
+The client sends `applicationType` and `dataType` as strings without changes.
+Examples include `stash`, `bitbucket`, `github`, `githube`, `pullrequest`, `repository`, and `branch`.
+Use the identifiers for your integration.
 
-The response models preserve integration-specific fields. An `errors` array inside HTTP 200 remains part of the
-response; HTTP failures, cancellation and schema mismatches use the shared SDK behavior.
+The response models keep the fields that each integration supplies.
+An HTTP `200` response can contain an `errors` array. The client keeps that array.
+The client uses the standard SDK behavior for HTTP failures, cancellation, and schema errors.
 
-Nonempty pull request, branch and repository payloads were verified with Jira Software Data Center 10.3.27 and
-Bitbucket Data Center 9.6.5 using `applicationType=stash`. In that integration, `dataType=pullrequest` returned both
-pull requests and branches; the separate `branch` query returned an empty envelope. Captured responses and their
-provenance are in `tests/fixtures/development-status`. GitHub, GitHub Enterprise and Bitbucket Cloud fixtures were
-unavailable and remain unverified.
+Tests verified responses with pull request, branch, and repository data on Jira Software Data Center 10.3.27 and Bitbucket Data Center 9.6.5.
+These tests used `applicationType=stash`. The query with `dataType=pullrequest` returned pull requests and branches.
+The query for `branch` returned an empty response object.
+Refer to `tests/fixtures/development-status` for the responses and the test configuration.
+Tests did not include GitHub, GitHub Enterprise, or Bitbucket Cloud.
 
-After `pnpm build`, verify an existing development-linked issue with:
+### Other Development Status operations
+
+| Purpose | Methods |
+| --- | --- |
+| Issue actions and cached summaries | `getIssueDevelopmentTargets`, `refreshIssueDevelopmentSummaries`, `getStaleIssueIds`, `getBrokenProviders` |
+| Provider status | `getProviderAuthenticationStatus` |
+| Build trigger settings | `getBuildTriggerApps`, `getBuildTriggerEnvironments` |
+| Trigger diagnostics | `getPullRequestTriggerDiagnostics`, `getPullRequestReopenedTriggerDiagnostics`, `getBranchCreatedTriggerDiagnostics`, `getCommitTriggerDiagnostics`, `getReviewTriggerDiagnostics` |
+| Labs preferences | `getLabsOptIn`, `updateLabsOptIn` |
+| Administrative maintenance | `startDevelopmentSummaryMigration`, `deleteDevelopmentSummary` |
+| Provider callback | `updateDevelopmentSummaryFromWebhook` |
+
+`refreshIssueDevelopmentSummaries` takes an array of IDs in `issueId` and refreshes the cache even though Jira uses GET.
+The maintenance methods start a migration or delete stored summary data. Availability depends on server settings.
+The provider callback requires a signed request from an authorized integration. The SDK does not sign it for you.
+
+The endpoint list and query parameters come from the plugin REST declarations in Jira Software 10.3.27 and 11.3.15.
+Only the detail call has recorded live fixtures in this project.
+
+### Check the detail response
+
+Run `pnpm build`.
+To verify an issue with development data, use its issue key in this command.
 
 ```bash
 JIRA_SERVER_DEV_ISSUE_KEY=PROJ-1 JIRA_SERVER_DEV_APPLICATION_TYPE=stash pnpm check:development-status
 ```
 
-The check uses `JIRA_SERVER_BASE_URL`, `JIRA_SERVER_USERNAME` and `JIRA_SERVER_PASSWORD`. It requires nonempty pull
-request and branch payloads from successful responses, which may be separate responses. Set
-`JIRA_SERVER_DEV_CAPTURE_DIR` to save the responses and a verification report, including unavailable queries.
-The standard live suite also checks the response envelope without requiring an integration; an empty response
-does not establish pull request or branch payload coverage.
+The check uses `JIRA_SERVER_BASE_URL`, `JIRA_SERVER_USERNAME`, and `JIRA_SERVER_PASSWORD`.
+For a successful check, the responses must contain pull request and branch data. The data can come from different responses.
+
+Set `JIRA_SERVER_DEV_CAPTURE_DIR` to save the responses and a verification report. The report includes queries that could not supply data.
+The standard live test suite examines the response structure without an integration.
+An empty response verifies only the response structure.
+
+## Issue fields
+
+The server can return `fields: null` in a minimal issue response. In platform and Agile tests on Jira Software Data Center 10.3.27, the server returned this value for `fields=id`.
+The Data Center `Issue.fields` type can be an object, `null`, or `undefined`. The client keeps the value from the response.
+Use optional chaining or `issue.fields ?? {}` to read fields.
+
+## Cluster index snapshot
+
+`cluster.requestCurrentIndexFromNode` requests an index snapshot from a cluster node.
+The server processes the request asynchronously. Atlassian deprecated this operation in Jira 10.4 and marks it for removal.
+Availability depends on the Jira version and the search platform.
+
+A Jira Software Data Center 10.3.27 test on a cluster with 2 active nodes returned an empty HTTP `200` response.
+The response shows that the server accepted the request. The test did not verify completion of the snapshot transfer.
 
 ## Webhooks
 
-Atlassian describes webhook endpoints in prose rather than a specification. `createWebhook` and the eight
-operations beside it were written from the Jersey WADL a running instance serves at
-`/rest/jira-webhook/1.0/application.wadl`, which describes the requests and — its `grammars` element being
-empty — nothing about the bodies, and from calling each one against a live Data Center instance.
+Atlassian supplies a description of the webhook endpoints in prose.
+The Jersey WADL at `/rest/jira-webhook/1.0/application.wadl` gives the request formats. Its empty `grammars` element gives no body formats.
+Tests on a Data Center instance verified the 9 operations, including `createWebhook`.
 
 ```typescript
 const webhook = await jira.webhooks.createWebhook({
@@ -183,33 +224,44 @@ const webhook = await jira.webhooks.createWebhook({
 const statistics = await jira.webhooks.getWebhookStatistics({ webhookId: webhook.id });
 ```
 
-They live under `/rest/jira-webhook/1.0/`, which is where Jira 10 moved them. The older
-`/rest/webhooks/1.0/webhook` served Jira 9 and earlier and answers 404 on every release this client supports.
+Jira 10 moved the webhook endpoints to `/rest/jira-webhook/1.0/`.
+Before Jira 10, the path was `/rest/webhooks/1.0/webhook`. Jira returns `404` for this path from version 10.0.
 
-`getWebhookTransitions` and `getLatestWebhookInvocation` return `unknown`: an instance that has never
-delivered a webhook answers with an empty list and a 204, so there was nothing to describe, and guessing
-would have been worse than leaving the narrowing to the caller.
+`getWebhookTransitions` returns the workflow and transition names linked to the webhook.
+`getLatestWebhookInvocation` returns the latest matching delivery or `undefined` when Jira responds with HTTP 204.
+Use `event` and `outcome` to filter deliveries. The response can contain headers and request or response bodies.
+Avoid logging those values.
 
-## Coming from Cloud
+```typescript
+const links = await jira.webhooks.getWebhookTransitions({ webhookId: webhook.id });
+const latest = await jira.webhooks.getLatestWebhookInvocation({
+  webhookId: webhook.id,
+  event: 'jira:issue_created',
+  outcome: ['FAILURE', 'ERROR'],
+});
+```
 
-|               | Cloud                        | Data Center                    |
-| ------------- | ---------------------------- | ------------------------------ |
-| Factory       | `createCloudClient`          | `createServerClient`           |
-| Import        | `jira.js/cloud`              | `jira.js/server`               |
-| API version   | `/rest/api/3`                | `/rest/api/2`                  |
-| Agile         | separate `createAgileClient` | in the same client             |
-| Rich text     | Atlassian Document Format    | wiki markup, as a plain string |
-| User identity | `accountId`                  | `name` and `key`               |
-| Basic auth    | email + API token            | username + password            |
+The live fixture returned no workflow links and no prior delivery. The populated response models follow
+the Jira workflow mapping and webhook history classes in the plugin distributions.
 
-Because the two surfaces describe different shapes, their models are not interchangeable. Import types from
-`jira.js/server`, not from `jira.js/cloud`, and note that a handful of names — `Issue`, `Project`, `User` — exist
-in both with different fields.
+## Cloud and Data Center comparison {#coming-from-cloud}
+
+| | Cloud | Data Center |
+| --- | --- | --- |
+| Factory | `createCloudClient` | `createServerClient` |
+| Import | `jira.js/cloud` | `jira.js/server` |
+| API version | `/rest/api/3` | `/rest/api/2` |
+| Agile | Separate `createAgileClient` | In the same client |
+| Rich text | Atlassian Document Format | Wiki markup as a string |
+| User identity | `accountId` | `name` and `key` |
+| Basic authentication | Email and API token | Username and password |
+
+For Data Center, import types from `jira.js/server`.
+Types in the modules can have the same name and different fields. Examples include `Issue`, `Project`, and `User`.
 
 ## A local instance
 
-The repository carries a throwaway Data Center for its own live tests, and it is the quickest way to try
-something against a real instance:
+The repository contains a Jira Data Center instance for live tests.
 
 ```bash
 pnpm jira-dc:up       # start it and run the setup wizard
@@ -217,21 +269,18 @@ pnpm test:live:server # run the Data Center suites against it
 pnpm jira-dc:down     # stop it and delete its data
 ```
 
-It runs Jira 10.3 LTS and a cold start takes tens of minutes. The licence is not in the repository: take a
-three-hour timebomb key from
-[Atlassian's timebomb licences page](https://developer.atlassian.com/platform/marketplace/timebomb-licenses-for-testing-server-apps/)
-and save it as `docker/jira-dc/timebomb-license.txt` before the first run. Set `JIRA_DC_VERSION=11.3` to test against
-the newest release instead — but basic authentication is off there, and the suites have no way in, so they do not run
-against it.
+The default Jira Software image uses version 10.3.25 (10.3 LTS). The first start can take more than 10 minutes.
+Get a license key that expires after 3 hours from [Atlassian's timebomb licences page](https://developer.atlassian.com/platform/marketplace/timebomb-licenses-for-testing-server-apps/).
+Before the first start, save it as `docker/jira-dc/timebomb-license.txt`.
 
-The default is 10.3 rather than the newest release for a reason of authentication rather than age: Jira 11.0 turns
-basic authentication off and rejects `/rest/auth/1/session` as well, leaving a personal access token as the only way
-in — and a token cannot be minted without first signing in through a browser, which a headless run cannot do. On 10.3
-the suites bootstrap themselves.
+Set `JIRA_DC_VERSION=11.3` to start Jira 11.3. The live test suites cannot authenticate with its default configuration.
+Jira 11.0 disables basic authentication and rejects `/rest/auth/1/session` by default.
+To get a personal access token, you must sign in through a browser. The test setup runs without a browser.
+The test suites can complete setup automatically on Jira 10.3.
 
-Two environment variables in `docker/jira-dc/compose.yaml` are load-bearing if you adapt it. `ATL_DB_DRIVER` has to
-be set, or the generated `dbconfig.xml` carries an empty `<driver-class>`, Jira cannot open the connection, and the
-wizard asks for the database after all — with every field blank, which reads as the variables having been ignored
-rather than incomplete. `ATL_DB_TYPE` has to be `postgres72`, which is Atlassian's name for any PostgreSQL, whatever
-version the server actually runs. Only the database step is driven by environment at all: licence, administrator and
-mail have no variables and are driven over HTTP by `scripts/lib/dcRig.ts`.
+`docker/jira-dc/compose.yaml` uses 2 environment variables for the database. Set `ATL_DB_DRIVER` for the driver class.
+Without it, `dbconfig.xml` has an empty `<driver-class>` element. Jira cannot connect and the wizard shows empty database fields.
+Set `ATL_DB_TYPE` to `postgres72` for all PostgreSQL versions.
+
+Only the database setup uses environment variables.
+`scripts/lib/dcRig.ts` configures the license, administrator, and mail with HTTP requests.

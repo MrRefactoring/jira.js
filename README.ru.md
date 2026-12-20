@@ -27,7 +27,7 @@
 - **[API Jira Data Center](https://developer.atlassian.com/server/jira/platform/rest/)** — самостоятельно размещённая Jira 10.0 и новее, платформа и Agile одним клиентом
 - **[API Jira Service Management Data Center](https://developer.atlassian.com/server/jira-servicedesk/rest/)** — самостоятельно размещённые запросы, очереди, типы запросов, организации
 
-> **6.0 — это переписывание, а не обновление.** `npm install jira.js` теперь ставит 6.x. Перед обновлением прочитайте [MIGRATION.md](./MIGRATION.md): там прямо сказано, кому стоит остаться на `jira.js@5`, который поддерживается до конца 2026 года.
+> **6.0 — это переписывание, а не обновление.** `npm install jira.js` теперь ставит 6.x. Перед обновлением прочитайте [MIGRATION.md](./MIGRATION.md): там прямо сказано, кому стоит остаться на `jira.js@5`. Ветка 5.x получает исправления безопасности и критических регрессий до 31 января 2027 года включительно.
 
 ### Ключевые возможности
 
@@ -47,6 +47,7 @@
 - [Начало работы](#начало-работы)
   - [Установка](#установка)
   - [Быстрый пример](#быстрый-пример)
+  - [JQL](#jql)
 - [Документация](#документация)
 - [Использование](#использование)
   - [Аутентификация](#аутентификация)
@@ -118,6 +119,27 @@ const client = createClient({ host, auth });
 const jira = createCloudClient(client);
 const agile = createAgileClient(client);
 ```
+
+### JQL
+
+```typescript
+import { jql } from 'jira.js';
+
+const mine = jql.field('assignee').eq(jql.func('currentUser'));
+const query = mine
+  .or({ assignee: { isEmpty: true } })
+  .and({ project: 'PROJ', status: { notIn: ['Done', 'Closed'] } })
+  .orderByDesc('created');
+
+const page = await jira.issueSearch.searchIssues({ jql: query });
+const text = query.toString();
+```
+
+```text
+(assignee = currentUser() OR assignee IS EMPTY) AND project = "PROJ" AND status NOT IN ("Done", "Closed") ORDER BY created DESC
+```
+
+[JQL](https://mrrefactoring.github.io/jira.js/guide/jql)
 
 ## Документация
 
@@ -230,7 +252,7 @@ const jiraBasic = createServerClient({
 
 OAuth 2.0 против собственного сервера авторизации инстанса — это `{ type: 'oauth2Server', ... }` и помощники `generateServerAuthorizationUrl`, `exchangeServerAuthorizationCode`, `refreshServerOAuth2Token`. См. [руководство по Data Center](https://mrrefactoring.github.io/jira.js/ru/guide/data-center).
 
-> **JWT (Atlassian Connect) в 6.0 не поддерживается**, замены нет. Если вы аутентифицируете установки Connect общим секретом — оставайтесь на `jira.js@5`, см. [MIGRATION.md](./MIGRATION.md). Сам Atlassian Connect [снимается с поддержки в Q4 2026](https://www.atlassian.com/blog/development/announcing-connect-end-of-support-timeline-and-next-steps).
+> **JWT (Atlassian Connect) в 6.0 не поддерживается**, замены нет. Если вы аутентифицируете установки Connect общим секретом — оставайтесь на `jira.js@5`, см. [MIGRATION.md](./MIGRATION.md). Поддержка Atlassian Connect [завершается 31 января 2027 года](https://www.atlassian.com/blog/development/getting-ready-for-connect-end-of-support).
 
 ### Обработка ошибок
 
@@ -628,7 +650,7 @@ Jira.js идеально подходит для:
 О: Нет. 6.0 — только ESM, `require('jira.js')` не работает. Из CommonJS-модуля используйте динамический `await import('jira.js')` либо оставайтесь на `jira.js@5`.
 
 **В: Что случилось с JWT / Atlassian Connect?**  
-О: Убран в 6.0, замены нет. Оставайтесь на `jira.js@5` — она получает исправления безопасности и критических багов до конца 2026 года, когда сам Atlassian Connect снимается с поддержки.
+О: Убран в 6.0, замены нет. Оставайтесь на `jira.js@5` — эта ветка получает исправления безопасности и критических регрессий до 31 января 2027 года включительно.
 
 **В: Ответ не прошёл валидацию — это баг в моём коде?**  
 О: Обычно нет. Это значит, что схема здесь отстала от того, что реально присылает ваша Jira. По умолчанию тело всё равно возвращается, а о проблеме сообщается один раз — пожалуйста, [заведите issue](https://github.com/MrRefactoring/jira.js/issues/new) с этим отчётом: в нём пути полей и типы и никаких значений из ваших данных.
