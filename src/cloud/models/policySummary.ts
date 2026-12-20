@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const PolicySummarySchema = apiObject({
   appliedProjectIds: z.array(z.number()).optional(),
   id: z.string().optional(),
@@ -10,4 +11,5 @@ export const PolicySummarySchema = apiObject({
   version: z.number().optional(),
 });
 
+/** @experimental */
 export type PolicySummary = z.infer<typeof PolicySummarySchema>;

@@ -3,7 +3,11 @@ import { apiObject, openEnum } from '#/core';
 import { BulkChangeOwnerDetailsSchema } from './bulkChangeOwnerDetails';
 import { PermissionDetailsSchema } from './permissionDetails';
 
-/** Details of a request to bulk edit shareable entity. */
+/**
+ * Details of a request to bulk edit shareable entity.
+ *
+ * @experimental
+ */
 export const BulkEditShareableEntityRequestSchema = apiObject({
   /** Allowed action for bulk edit shareable entity */
   action: openEnum(['changeOwner', 'changePermission', 'addPermission', 'removePermission']),
@@ -15,4 +19,5 @@ export const BulkEditShareableEntityRequestSchema = apiObject({
   permissionDetails: PermissionDetailsSchema.optional(),
 });
 
+/** @experimental */
 export type BulkEditShareableEntityRequest = z.infer<typeof BulkEditShareableEntityRequestSchema>;

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const AddUserToApplicationSchema = z.object({
   /** Application key */
   applicationKey: z.string().optional(),
@@ -7,4 +8,5 @@ export const AddUserToApplicationSchema = z.object({
   username: z.string().optional(),
 });
 
+/** @experimental */
 export type AddUserToApplication = z.input<typeof AddUserToApplicationSchema>;

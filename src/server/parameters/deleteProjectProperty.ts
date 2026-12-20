@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const DeleteProjectPropertySchema = z.object({
   /** The key of the property to remove. */
   propertyKey: z.string(),
@@ -7,4 +8,5 @@ export const DeleteProjectPropertySchema = z.object({
   projectIdOrKey: z.string(),
 });
 
+/** @experimental */
 export type DeleteProjectProperty = z.input<typeof DeleteProjectPropertySchema>;

@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { BulkAgentSessionOutcomeSchema } from './bulkAgentSessionOutcome';
 
-/** Session-start outcomes, not completion of the agent's work. */
+/**
+ * Session-start outcomes, not completion of the agent's work.
+ *
+ * @experimental
+ */
 export const BulkAgentSessionsResponseSchema = apiObject({
   /** Number of ALREADY_STARTED items. */
   alreadyStartedCount: z.number().optional(),
@@ -18,4 +22,5 @@ export const BulkAgentSessionsResponseSchema = apiObject({
   success: z.boolean().optional(),
 });
 
+/** @experimental */
 export type BulkAgentSessionsResponse = z.infer<typeof BulkAgentSessionsResponseSchema>;

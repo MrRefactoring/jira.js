@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
+/** @experimental */
 export const GetTeamResponseForPageSchema = apiObject({
   /** The team ID. */
   id: z.string(),
@@ -10,4 +11,5 @@ export const GetTeamResponseForPageSchema = apiObject({
   type: openEnum(['PlanOnly', 'Atlassian']),
 });
 
+/** @experimental */
 export type GetTeamResponseForPage = z.infer<typeof GetTeamResponseForPageSchema>;

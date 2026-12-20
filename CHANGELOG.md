@@ -2,27 +2,92 @@
 
 ## Unreleased
 
-The generated SDK baseline comes from `apis-code-gen` commit `d53513a` and its committed Jira OpenAPI snapshot. Compatible fixes are forward-merged from `master`. This branch accumulates the next major release on top of 6.4.0.
-
 ### Breaking changes
 
-- Cloud `issues.deleteIssue({ deleteSubtasks })` now takes a boolean instead of a string. Replace `'true'` and `'false'` with `true` and `false`; the query still carries `deleteSubtasks=true` or `deleteSubtasks=false`. The Data Center parameter was already boolean in 6.3.0.
-- Data Center no longer exports the duplicate `ProjectCategoryJson` and `ProjectCategoryJsonSchema` models. Import `ProjectCategory` and `ProjectCategorySchema` from `jira.js/server/models` instead.
-- Cloud `CustomFieldContextDefaultValue` includes the new `type: 'longtext'` variant. Exhaustive switches must handle it.
-- Service Management Data Center `Issue.fields` can be `null`, as returned by queues containing only the issue key. Guard the field before reading its entries.
-- Service Management Data Center `queueSettings.getQueueSettingsOnProject` returns `Promise<QueueSettings>` instead of `Promise<void>`. Wrappers that explicitly promise `void` must discard the returned settings.
+- Cloud `issues.deleteIssue` accepts only a boolean for `deleteSubtasks`. Replace `'true'` and `'false'` with `true` and `false`.
+- Import `ProjectCategory` and `ProjectCategorySchema` from `jira.js/server/models`. The duplicate exports `ProjectCategoryJson` and `ProjectCategoryJsonSchema` have been removed.
 
 See [the migration steps](MIGRATION.md#unreleased-changes-for-the-next-major).
 
-### Improvements
+## 6.5.0
 
-- List query parameters accept both comma-separated strings and lists on Cloud, Agile, Data Center, Service Management Cloud and Data Center, and Administration. This includes `fields`, `properties`, `expand`, permissions, account exclusions, and event filters. Existing inputs remain valid, known values remain editor suggestions, and each operation retains its existing query serialization.
-- Eighteen Cloud models from the refreshed OpenAPI snapshot are exported, including the `longtext` default value. Experimental operations remain excluded.
+### JQL
 
-### Fixes
+- Pass JavaScript objects or builder expressions to JQL request parameters on Cloud and Data Center. Existing strings pass through unchanged. Import `jql` from `jira.js` or `jira.js/core`. Use `jql.stringify(query)` or call `toString()` on a builder expression. [Build JQL queries](https://mrrefactoring.github.io/jira.js/guide/jql)
 
-- Service Management Data Center queue pages validate successfully when an issue has `fields: null`.
-- Service Management Data Center queue settings validate and expose the `includeQueueCount` and `useCachedQueueCount` booleans returned by the server. The vendor document omitted the response schema.
+### Compatibility
+
+Minor releases can follow changes to experimental APIs without a deprecation period. They can also reflect incompatible changes already made by Atlassian to stable endpoints. A minor release can correct a response type when a real response confirms the mismatch. Other incompatible SDK changes require a major release. [API stability](https://mrrefactoring.github.io/jira.js/guide/installation#api-stability)
+
+If your code reads request parameters, it may need to handle more input types. Existing string JQL queries and field arrays still work. For example, `SearchIssues.jql` now accepts an object or builder expression, and `SearchIssues.fields` also accepts a string.
+
+```typescript
+import { jql } from 'jira.js';
+import type { SearchIssues } from 'jira.js/cloud/parameters';
+
+function readSearch(params: SearchIssues) {
+  const text = jql.stringify(params.jql);
+  const fields = typeof params.fields === 'string' ? params.fields.split(',') : params.fields;
+  return { text, fields };
+}
+```
+
+### Experimental APIs
+
+- Jira Cloud adds 117 experimental methods, including `agents.startAgentSessionsBatch`, `agents.startAgentForIssues` and `agents.searchAgentSessions`. Jira Service Management Cloud adds 15 and sends `X-ExperimentalApi: opt-in` on those calls.
+- **Breaking change.** Atlassian now marks `getContextDefaultValues` and `setContextDefaultValues` as experimental. For writes, replace the top-level `defaultValues` array with `contexts`. Put `contextId` on each group and the issue-type entries in its `defaultValues` array. Use `operation: 'removeOverride'` to remove an override. A read can return `value: null`.
+- Use `setContextDefaultValues` to set defaults separately from `addIssueTypesToContext`. The SDK throws a `TypeError` before sending a request if you pass a top-level `defaultValues` to `setContextDefaultValues`, omit its `contexts` array, or supply a `defaultValue` to `addIssueTypesToContext`. Omit `versionOrder` and `userFilter` from default value updates.
+- `createIssue` and `doTransition` accept `preferFieldAssociatedErrors`. `searchProjects` accepts `nullsLast` when sorting by the last issue update.
+- The API reference marks experimental methods, their parameter types, exclusive models and individual experimental fields. This includes 51 existing Jira Data Center methods.
+
+### Service Management and Assets
+
+- `getCustomerRequests` accepts `serviceDeskIds` to filter by several service desks.
+- `findObjectTickets` accepts `filterId` and `filterCloudId`. Ticket and object history responses include site information when available.
+- On Data Center, `queueSettings.getQueueSettingsOnProject` now returns `Promise<QueueSettings>`. Remove an explicit `Promise<void>` annotation or change it to `Promise<QueueSettings>`. In Jira Service Management Data Center, `queues.getIssuesInQueue` can return issues with `fields: null`. Use `issue.fields?.summary`.
+
+### Jira Data Center
+
+- `developmentStatus` exposes 19 experimental operations from the internal Jira Software Development Status API. Use `getIssueDevelopmentStatusSummary` and `getIssueDevelopmentStatusDetail` with a numeric issue ID. [#484](https://github.com/MrRefactoring/jira.js/pull/484)
+- Webhook history now has typed workflow transitions and delivery details. `getLatestWebhookInvocation` returns `undefined` when no delivery matches. Webhook queries support event, outcome and statistics filters where available.
+- The client encodes each raw path parameter as one URL path segment. Use raw values for path parameters. [#485](https://github.com/MrRefactoring/jira.js/pull/485)
+- `Issue.fields` can be `null` in platform and Agile responses. Use optional chaining to read a field. [#486](https://github.com/MrRefactoring/jira.js/pull/486)
+- `cluster.requestCurrentIndexFromNode` sends an index snapshot request and returns `Promise<void>`. Atlassian deprecated the endpoint in Jira 10.4. A test on Jira 10.3.27 used two active nodes. Jira accepted the request and returned HTTP 200 with an empty response body. [#487](https://github.com/MrRefactoring/jira.js/pull/487)
+- The OpenAPI snapshots for Jira Data Center and Jira Service Management Data Center are version 11.3.15.
+
+### Jira Cloud
+
+- Added all eight priority scheme operations and `issueTypes.getIssueTypesForProject`.
+- `workflows.getDefaultEditor` is deprecated. The endpoint always reports `NEW`.
+- Workflow updates, documents and history entries support `changeSummary`. Default values support `longtext`.
+- `deleteIssue` accepts booleans as well as strings for `deleteSubtasks`.
+
+- `getOptionsForContext` accepts a `query` parameter. Jira uses it as a case-insensitive substring filter before pagination.
+- `getFieldAutoCompleteForQueryString` accepts the experimental `maxResults` parameter. Jira limits the value to 50. Jira can ignore the parameter and use the default value of 15.
+- The plan scheduling schemas include `AnySprintDates` in `inferredDates`.
+- `getContextDefaultValues` is available to tenants in the early access program. Jira returns HTTP 403 for a permission or tenant restriction.
+- Atlassian removed draft support for workflow transition rules on November 2, 2026. The SDK removes the `draft` query parameter and `WorkflowId.draft` from the types and schemas. Remove `draft` from list requests. Remove `workflowId.draft` from update and delete request bodies. Jira returns HTTP 400 when these request bodies contain `workflowId.draft`. [Atlassian notice](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3147)
+
+### Atlassian Administration
+
+- `admin.meters` adds 12 methods to inspect usage and manage account limits.
+- `createUnit` accepts `body.dataResidency.realm`.
+
+- `admin.units` has the `getUnits`, `createUnit`, `getUnitJobStatus`, `getUnit`, and `updateUnit` methods. `createUnit` returns a job ID. The job response can contain `null` in `result` and `error`.
+- `groups.updateGroup` changes the name or description of a directory group.
+- Requests to `getEventById` fail on and after December 21, 2026. Use `getEvents` or `pollEvents`. [Atlassian migration guide](https://developer.atlassian.com/cloud/admin/organization/event-by-id-deprecation/)
+- `WorkspaceModel` includes `attributes.slug`. `FeatureModelV2` includes `attributes.allowances` and accepts `links: null`. When reading features from `workspaces.queryWorkspaces`, check `feature.links != null` before accessing a link.
+
+### Build and tests
+
+- The SDK build and type validation use TypeScript 7.1.2. ESLint and TypeDoc use TypeScript 6.0.3. The minimum TypeScript version for package consumers is 5.7. The packed package tests use TypeScript 5.7 and 7.1.2.
+- The package manager is pnpm 12.30.1. The minimum Zod version is 4.6.7.
+- The Cloud Assets live tests report a specific HTTP 403 access error. The endpoint tests run when Assets access is available. The Cloud project live tests validate `isLiveTemplate` when Jira returns it.
+- The `check:development-status` test makes sure that Jira returns pull requests and branches for the test issue. `check:cluster-snapshot` records the response to a snapshot request on a cluster with two active nodes.
+
+### Atlassian Connect
+
+Atlassian stops support for Atlassian Connect in Jira and Confluence on January 31, 2027. After that date, Atlassian supplies only critical security fixes for Connect. Version 5 of `jira.js` gets security fixes and fixes for critical regressions through that date. [Atlassian notice](https://www.atlassian.com/blog/development/getting-ready-for-connect-end-of-support)
 
 ## 6.4.0
 
@@ -369,7 +434,7 @@ Nothing here changes what the library does at runtime. Every call that worked be
 
 6.0 replaces the transport, the client shape and the API surface. Read [MIGRATION.md](./MIGRATION.md) before upgrading — a codemod handles the mechanical parts, and the guide is explicit about who should not upgrade at all.
 
-5.x is closed to features and receives security fixes and fixes for critical regressions until the end of 2026, when Atlassian Connect reaches end of support and the JWT users who cannot move have nothing left to stay for.
+5.x is closed to features and receives security fixes and fixes for critical regressions through January 31, 2027, when [Atlassian Connect reaches end of support](https://www.atlassian.com/blog/development/getting-ready-for-connect-end-of-support).
 
 ### Breaking changes
 
@@ -411,7 +476,7 @@ Nothing here changes what the library does at runtime. Every call that worked be
 ### Features
 
 * **#293:** Re-added JWT (Atlassian Connect) authentication via `authentication.jwt` (`issuer`, `secret`, `expiryTimeSeconds`). Implemented with isomorphic WebCrypto and **zero new runtime dependencies**, so the browser build is unaffected. See the [step-by-step guide](./guides/jwt-authentication.md).
-  * Note: [Atlassian Connect is reaching end of support (Q4 2026)](https://www.atlassian.com/blog/development/announcing-connect-end-of-support-timeline-and-next-steps) and new private apps can no longer be installed via a descriptor URL. This auth method is intended for **existing** Connect app installations.
+  * [Atlassian Connect reaches end of support on January 31, 2027](https://www.atlassian.com/blog/development/getting-ready-for-connect-end-of-support). New private apps can no longer be installed via a descriptor URL. This auth method is intended for **existing** Connect app installations.
 * **#269, #401:** Added full Atlassian **OAuth 2.0 (3LO)** support: stateless flow helpers (`generateAuthorizationUrl`, `exchangeAuthorizationCode`, `refreshOAuth2Token`, `getAccessibleResources`) plus an auto-refreshing client with automatic cloudId resolution via the API gateway. Configure `authentication.oauth2` with `refreshToken`/`clientId`/`clientSecret` (and optional `cloudId`/`siteUrl`/`expiresAt`/`onTokenRefresh`); the access token is refreshed on expiry and on `401`, and the rotated refresh token is surfaced via `onTokenRefresh`. Fully backward compatible — `oauth2: { accessToken }` is unchanged. Partially addresses **#404** (built-in token refresh / `401` retry, though general axios interceptors are still not exposed). See the [OAuth 2.0 guide](./guides/oauth2-authentication.md) and the runnable [`playground/oauth2`](./playground/oauth2).
 * **#396:** `IssueAttachments.getAttachmentContent` (`version2` & `version3`) now accepts an optional `range` (HTTP `Range` header) for partial/byte-range downloads, e.g. `getAttachmentContent({ id, range: 'bytes=0-1023' })`. When `range` is set and `redirect` isn't specified explicitly, the request is sent with `redirect=false` so Jira returns `206 Partial Content`. Closes **#396**.
 

@@ -83,7 +83,7 @@ import type { AddWorklog } from '../parameters/addWorklog';
 import type { GetWorklog } from '../parameters/getWorklog';
 import type { UpdateWorklog } from '../parameters/updateWorklog';
 import type { DeleteWorklog } from '../parameters/deleteWorklog';
-import { type Client, type RequestOptions, type SendRequestOptions, toFormDataFile } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, toFormDataFile, jql } from '#/core';
 import { z } from 'zod';
 
 /**
@@ -332,7 +332,7 @@ export async function getIssuePickerResource(
       query: parameters?.query,
       currentIssueKey: parameters?.currentIssueKey,
       showSubTasks: parameters?.showSubTasks,
-      currentJQL: parameters?.currentJQL,
+      currentJQL: jql.stringify(parameters?.currentJQL),
       showSubTaskParent: parameters?.showSubTaskParent,
     },
     schema: IssuePickerResultSchema,
@@ -724,7 +724,11 @@ export async function getPinnedComments(
   return await client.sendRequest(config);
 }
 
-/** Returns the keys of all properties for the issue identified by the key or by the id. */
+/**
+ * Returns the keys of all properties for the issue identified by the key or by the id.
+ *
+ * @experimental
+ */
 export async function getIssuePropertyKeys(
   client: Client,
   parameters: GetIssuePropertyKeys,
@@ -740,7 +744,11 @@ export async function getIssuePropertyKeys(
   return await client.sendRequest(config);
 }
 
-/** Returns the value of the property with a given key from the issue identified by the key or by the id. */
+/**
+ * Returns the value of the property with a given key from the issue identified by the key or by the id.
+ *
+ * @experimental
+ */
 export async function getIssueProperty(
   client: Client,
   parameters: GetIssueProperty,
@@ -756,7 +764,11 @@ export async function getIssueProperty(
   return await client.sendRequest(config);
 }
 
-/** Sets the value of the specified issue's property. */
+/**
+ * Sets the value of the specified issue's property.
+ *
+ * @experimental
+ */
 export async function setIssueProperty(
   client: Client,
   parameters: SetIssueProperty,
@@ -772,7 +784,11 @@ export async function setIssueProperty(
   return await client.sendRequest(config);
 }
 
-/** Removes the property from the issue identified by the key or by the id. */
+/**
+ * Removes the property from the issue identified by the key or by the id.
+ *
+ * @experimental
+ */
 export async function deleteIssueProperty(
   client: Client,
   parameters: DeleteIssueProperty,

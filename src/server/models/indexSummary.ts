@@ -4,6 +4,7 @@ import { ExternalPlatformIndexReplaySummarySchema } from './externalPlatformInde
 import { IssueIndexSummarySchema } from './issueIndexSummary';
 import { IndexReplicationQueueSummarySchema } from './indexReplicationQueueSummary';
 
+/** @experimental */
 export const IndexSummarySchema = apiObject({
   externalPlatformIndexReplay: z.record(z.string(), ExternalPlatformIndexReplaySummarySchema).optional(),
   issueIndex: IssueIndexSummarySchema.optional(),
@@ -12,4 +13,5 @@ export const IndexSummarySchema = apiObject({
   reportTime: z.coerce.date().optional(),
 });
 
+/** @experimental */
 export type IndexSummary = z.infer<typeof IndexSummarySchema>;

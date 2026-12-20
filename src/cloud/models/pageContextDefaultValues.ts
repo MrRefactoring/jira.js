@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { ContextDefaultValuesSchema, type ContextDefaultValues } from './contextDefaultValues';
 
+/** @experimental */
 export const PageContextDefaultValuesSchema = pageSchema(ContextDefaultValuesSchema);
 
 /**

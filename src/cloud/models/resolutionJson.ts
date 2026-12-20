@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const ResolutionJsonSchema = apiObject({
   default: z.boolean().optional(),
   description: z.string().optional(),
@@ -10,4 +11,5 @@ export const ResolutionJsonSchema = apiObject({
   self: z.string().optional(),
 });
 
+/** @experimental */
 export type ResolutionJson = z.infer<typeof ResolutionJsonSchema>;

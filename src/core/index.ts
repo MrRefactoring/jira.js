@@ -109,3 +109,6 @@ export type { RetryOptions } from './withRetry.js';
 export { resetSchemaMismatchReporting } from './schemaMismatch.js';
 
 export type { SchemaMismatchBehavior, SchemaMismatchIssue, SchemaMismatchReport } from './schemaMismatch.js';
+
+export { jql, JqlInputSchema } from './jql.js';
+export type { JqlQuery, JqlBuilder, JqlOrderedQuery, JqlClause, JqlStandardField, JqlField, JqlFunction, JqlExpression, JqlObject, JqlValue, JqlLiteral, JqlCondition, JqlOrder } from './jql.js';

@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Details about a failed webhook. */
+/**
+ * Details about a failed webhook.
+ *
+ * @experimental
+ */
 export const FailedWebhookSchema = apiObject({
   /** The webhook body. */
   body: z.string().optional(),
@@ -13,4 +17,5 @@ export const FailedWebhookSchema = apiObject({
   url: z.string(),
 });
 
+/** @experimental */
 export type FailedWebhook = z.infer<typeof FailedWebhookSchema>;

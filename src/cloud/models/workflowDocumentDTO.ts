@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
+import { WorkflowChangeSummarySchema } from './workflowChangeSummary';
 import { WorkflowLayoutSchema } from './workflowLayout';
 import { WorkflowScopeSchema } from './workflowScope';
 import { WorkflowReferenceStatusSchema } from './workflowReferenceStatus';
@@ -8,6 +9,7 @@ import { DocumentVersionSchema } from './documentVersion';
 
 /** The workflow stored for the specified version. */
 export const WorkflowDocumentDTOSchema = apiObject({
+  changeSummary: WorkflowChangeSummarySchema.optional(),
   created: z.string().optional(),
   description: z.string().optional(),
   id: z.string().optional(),

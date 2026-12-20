@@ -1,10 +1,15 @@
 import { DashboardUserSchema, type DashboardUser } from '../models/dashboardUser';
+import { PageUserSchema } from '../models/pageUser';
+import type { Page } from '../models/page';
+import { UserMigrationSchema, type UserMigration } from '../models/userMigration';
 import { ColumnItemSchema, type ColumnItem } from '../models/columnItem';
 import { UnrestrictedUserEmailSchema, type UnrestrictedUserEmail } from '../models/unrestrictedUserEmail';
 import { GroupNameSchema, type GroupName } from '../models/groupName';
 import type { GetUser } from '../parameters/getUser';
 import type { CreateUser } from '../parameters/createUser';
 import type { RemoveUser } from '../parameters/removeUser';
+import type { BulkGetUsers } from '../parameters/bulkGetUsers';
+import type { GetAccountIdsForUsers } from '../parameters/getAccountIdsForUsers';
 import type { GetUserDefaultColumns } from '../parameters/getUserDefaultColumns';
 import type { SetUserColumns } from '../parameters/setUserColumns';
 import type { ResetUserColumns } from '../parameters/resetUserColumns';
@@ -88,6 +93,65 @@ export async function removeUser(client: Client, parameters: RemoveUser, options
     searchParams: {
       accountId: parameters.accountId,
     },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of the users
+ * specified by one or more account IDs.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
+ * to access Jira.
+ *
+ * @experimental
+ */
+export async function bulkGetUsers(
+  client: Client,
+  parameters: BulkGetUsers,
+  options?: RequestOptions,
+): Promise<Page<DashboardUser>> {
+  const config: SendRequestOptions<Page<DashboardUser>> = {
+    url: '/rest/api/3/user/bulk',
+    method: 'GET',
+    searchParams: {
+      startAt: parameters.startAt,
+      maxResults: parameters.maxResults,
+      accountId: parameters.accountId,
+    },
+    schema: PageUserSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns the account IDs for the users specified in the `key` or `username` parameters. Note that multiple `key` or
+ * `username` parameters can be specified.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
+ * to access Jira.
+ *
+ * @experimental
+ */
+export async function getAccountIdsForUsers(
+  client: Client,
+  parameters?: GetAccountIdsForUsers,
+  options?: RequestOptions,
+): Promise<UserMigration[]> {
+  const config: SendRequestOptions<UserMigration[]> = {
+    url: '/rest/api/3/user/bulk/migration',
+    method: 'GET',
+    searchParams: {
+      startAt: parameters?.startAt,
+      maxResults: parameters?.maxResults,
+      username: parameters?.username,
+      key: parameters?.key,
+    },
+    schema: z.array(UserMigrationSchema),
     signal: options?.signal,
   };
 

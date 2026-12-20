@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { BulkAgentSessionInvocationSchema } from './bulkAgentSessionInvocation';
 
-/** A batch of agent-session invocations. */
+/**
+ * A batch of agent-session invocations.
+ *
+ * @experimental
+ */
 export const BulkStartAgentSessionsBatchRequestSchema = apiObject({
   /** Caller-supplied UUID */
   clientMutationId: z.string(),
@@ -10,4 +14,5 @@ export const BulkStartAgentSessionsBatchRequestSchema = apiObject({
   invocations: z.array(BulkAgentSessionInvocationSchema),
 });
 
+/** @experimental */
 export type BulkStartAgentSessionsBatchRequest = z.infer<typeof BulkStartAgentSessionsBatchRequestSchema>;

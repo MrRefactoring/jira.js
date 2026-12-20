@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
-/** Details about a licensed Jira application. */
+/**
+ * Details about a licensed Jira application.
+ *
+ * @experimental
+ */
 export const LicensedApplicationSchema = apiObject({
   /** The ID of the application. */
   id: z.string(),
@@ -9,4 +13,5 @@ export const LicensedApplicationSchema = apiObject({
   plan: openEnum(['UNLICENSED', 'FREE', 'PAID']),
 });
 
+/** @experimental */
 export type LicensedApplication = z.infer<typeof LicensedApplicationSchema>;

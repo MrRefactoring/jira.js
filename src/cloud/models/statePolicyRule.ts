@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const StatePolicyRuleSchema = apiObject({
   description: z.string().optional(),
   domain: z.string().optional(),
@@ -9,4 +10,5 @@ export const StatePolicyRuleSchema = apiObject({
   ruleTypeId: z.string().optional(),
 });
 
+/** @experimental */
 export type StatePolicyRule = z.infer<typeof StatePolicyRuleSchema>;

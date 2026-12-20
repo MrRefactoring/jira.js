@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const GetIssueTypePropertySchema = z.object({
   /** The key of the property to return. */
   propertyKey: z.string(),
@@ -7,4 +8,5 @@ export const GetIssueTypePropertySchema = z.object({
   issueTypeId: z.string(),
 });
 
+/** @experimental */
 export type GetIssueTypeProperty = z.input<typeof GetIssueTypePropertySchema>;

@@ -4,6 +4,7 @@ import {
   type FieldAssociationSchemeFieldSearchResult,
 } from './fieldAssociationSchemeFieldSearchResult';
 
+/** @experimental */
 export const PageFieldAssociationSchemeFieldSearchResultSchema = pageSchema(
   FieldAssociationSchemeFieldSearchResultSchema,
 );

@@ -4,7 +4,11 @@ import type { UpdateCurrentUser } from '../parameters/updateCurrentUser';
 import type { ChangeMyPassword } from '../parameters/changeMyPassword';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
-/** Returns currently logged user. This resource cannot be accessed anonymously */
+/**
+ * Returns currently logged user. This resource cannot be accessed anonymously
+ *
+ * @experimental
+ */
 export async function getCurrentUser(client: Client, options?: RequestOptions): Promise<User> {
   const config: SendRequestOptions<User> = {
     url: '/rest/api/2/myself',
@@ -19,6 +23,8 @@ export async function getCurrentUser(client: Client, options?: RequestOptions): 
 /**
  * Modify currently logged user. The 'value' fields present will override the existing value. Fields skipped in request
  * will not be changed. Only email and display name can be change that way. Requires user password.
+ *
+ * @experimental
  */
 export async function updateCurrentUser(
   client: Client,
@@ -46,7 +52,11 @@ export async function updateCurrentUser(
   return await client.sendRequest(config);
 }
 
-/** Modify caller password. */
+/**
+ * Modify caller password.
+ *
+ * @experimental
+ */
 export async function changeMyPassword(
   client: Client,
   parameters: ChangeMyPassword,

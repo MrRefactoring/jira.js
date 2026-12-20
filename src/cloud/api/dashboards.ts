@@ -1,16 +1,35 @@
 import { PageOfDashboardsSchema, type PageOfDashboards } from '../models/pageOfDashboards';
+import { DashboardSchema, type Dashboard } from '../models/dashboard';
+import {
+  BulkEditShareableEntityResponseSchema,
+  type BulkEditShareableEntityResponse,
+} from '../models/bulkEditShareableEntityResponse';
+import {
+  AvailableDashboardGadgetsResponseSchema,
+  type AvailableDashboardGadgetsResponse,
+} from '../models/availableDashboardGadgetsResponse';
 import { PageDashboardSchema } from '../models/pageDashboard';
 import type { Page } from '../models/page';
-import { DashboardSchema, type Dashboard } from '../models/dashboard';
+import { DashboardGadgetResponseSchema, type DashboardGadgetResponse } from '../models/dashboardGadgetResponse';
+import { DashboardGadgetSchema, type DashboardGadget } from '../models/dashboardGadget';
 import { PropertyKeysSchema, type PropertyKeys } from '../models/propertyKeys';
 import { EntityPropertySchema, type EntityProperty } from '../models/entityProperty';
 import type { GetAllDashboards } from '../parameters/getAllDashboards';
+import type { CreateDashboard } from '../parameters/createDashboard';
+import type { BulkEditDashboards } from '../parameters/bulkEditDashboards';
 import type { GetDashboardsPaginated } from '../parameters/getDashboardsPaginated';
+import type { GetDashboardGadgets } from '../parameters/getDashboardGadgets';
+import type { AddGadget } from '../parameters/addGadget';
+import type { UpdateGadget } from '../parameters/updateGadget';
+import type { RemoveGadget } from '../parameters/removeGadget';
 import type { GetDashboardItemPropertyKeys } from '../parameters/getDashboardItemPropertyKeys';
 import type { GetDashboardItemProperty } from '../parameters/getDashboardItemProperty';
 import type { SetDashboardItemProperty } from '../parameters/setDashboardItemProperty';
 import type { DeleteDashboardItemProperty } from '../parameters/deleteDashboardItemProperty';
 import type { GetDashboard } from '../parameters/getDashboard';
+import type { UpdateDashboard } from '../parameters/updateDashboard';
+import type { DeleteDashboard } from '../parameters/deleteDashboard';
+import type { CopyDashboard } from '../parameters/copyDashboard';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
@@ -35,6 +54,89 @@ export async function getAllDashboards(
       maxResults: parameters?.maxResults,
     },
     schema: PageOfDashboardsSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Creates a dashboard.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
+ *
+ * @experimental
+ */
+export async function createDashboard(
+  client: Client,
+  parameters: CreateDashboard,
+  options?: RequestOptions,
+): Promise<Dashboard> {
+  const config: SendRequestOptions<Dashboard> = {
+    url: '/rest/api/3/dashboard',
+    method: 'POST',
+    searchParams: {
+      extendAdminPermissions: parameters.extendAdminPermissions,
+    },
+    body: {
+      description: parameters.description,
+      editPermissions: parameters.editPermissions,
+      name: parameters.name,
+      sharePermissions: parameters.sharePermissions,
+    },
+    schema: DashboardSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Bulk edit dashboards. Maximum number of dashboards to be edited at the same time is 100.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None
+ *
+ * The dashboards to be updated must be owned by the user, or the user must be an administrator.
+ *
+ * @experimental
+ */
+export async function bulkEditDashboards(
+  client: Client,
+  parameters: BulkEditDashboards,
+  options?: RequestOptions,
+): Promise<BulkEditShareableEntityResponse> {
+  const config: SendRequestOptions<BulkEditShareableEntityResponse> = {
+    url: '/rest/api/3/dashboard/bulk/edit',
+    method: 'PUT',
+    body: {
+      action: parameters.action,
+      changeOwnerDetails: parameters.changeOwnerDetails,
+      entityIds: parameters.entityIds,
+      extendAdminPermissions: parameters.extendAdminPermissions,
+      permissionDetails: parameters.permissionDetails,
+    },
+    schema: BulkEditShareableEntityResponseSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Gets a list of all available gadgets that can be added to all dashboards.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
+ *
+ * @experimental
+ */
+export async function getAvailableDashboardGadgets(
+  client: Client,
+  options?: RequestOptions,
+): Promise<AvailableDashboardGadgetsResponse> {
+  const config: SendRequestOptions<AvailableDashboardGadgetsResponse> = {
+    url: '/rest/api/3/dashboard/gadgets',
+    method: 'GET',
+    schema: AvailableDashboardGadgetsResponseSchema,
     signal: options?.signal,
   };
 
@@ -80,6 +182,114 @@ export async function getDashboardsPaginated(
       expand: parameters?.expand,
     },
     schema: PageDashboardSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns a list of dashboard gadgets on a dashboard.
+ *
+ * This operation returns:
+ *
+ * - Gadgets from a list of IDs, when `id` is set.
+ * - Gadgets with a module key, when `moduleKey` is set.
+ * - Gadgets from a list of URIs, when `uri` is set.
+ * - All gadgets, when no other parameters are set.
+ *
+ * This operation can be accessed anonymously.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
+ *
+ * @experimental
+ */
+export async function getDashboardGadgets(
+  client: Client,
+  parameters: GetDashboardGadgets,
+  options?: RequestOptions,
+): Promise<DashboardGadgetResponse> {
+  const config: SendRequestOptions<DashboardGadgetResponse> = {
+    url: `/rest/api/3/dashboard/${parameters.dashboardId}/gadget`,
+    method: 'GET',
+    searchParams: {
+      moduleKey: parameters.moduleKey,
+      uri: parameters.uri,
+      gadgetId: parameters.gadgetId,
+    },
+    schema: DashboardGadgetResponseSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Adds a gadget to a dashboard.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
+ *
+ * @experimental
+ */
+export async function addGadget(
+  client: Client,
+  parameters: AddGadget,
+  options?: RequestOptions,
+): Promise<DashboardGadget> {
+  const config: SendRequestOptions<DashboardGadget> = {
+    url: `/rest/api/3/dashboard/${parameters.dashboardId}/gadget`,
+    method: 'POST',
+    body: {
+      color: parameters.color,
+      ignoreUriAndModuleKeyValidation: parameters.ignoreUriAndModuleKeyValidation,
+      moduleKey: parameters.moduleKey,
+      position: parameters.position,
+      title: parameters.title,
+      uri: parameters.uri,
+    },
+    schema: DashboardGadgetSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Changes the title, position, and color of the gadget on a dashboard.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
+ *
+ * @experimental
+ */
+export async function updateGadget(client: Client, parameters: UpdateGadget, options?: RequestOptions): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/dashboard/${parameters.dashboardId}/gadget/${parameters.gadgetId}`,
+    method: 'PUT',
+    body: {
+      color: parameters.color,
+      position: parameters.position,
+      title: parameters.title,
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Removes a dashboard gadget from a dashboard.
+ *
+ * When a gadget is removed from a dashboard, other gadgets in the same column are moved up to fill the emptied
+ * position.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
+ *
+ * @experimental
+ */
+export async function removeGadget(client: Client, parameters: RemoveGadget, options?: RequestOptions): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/dashboard/${parameters.dashboardId}/gadget/${parameters.gadgetId}`,
+    method: 'DELETE',
     signal: options?.signal,
   };
 
@@ -225,6 +435,95 @@ export async function getDashboard(
   const config: SendRequestOptions<Dashboard> = {
     url: `/rest/api/3/dashboard/${parameters.id}`,
     method: 'GET',
+    schema: DashboardSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Updates a dashboard, replacing all the dashboard details with those provided.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None
+ *
+ * The dashboard to be updated must be owned by the user.
+ *
+ * @experimental
+ */
+export async function updateDashboard(
+  client: Client,
+  parameters: UpdateDashboard,
+  options?: RequestOptions,
+): Promise<Dashboard> {
+  const config: SendRequestOptions<Dashboard> = {
+    url: `/rest/api/3/dashboard/${parameters.id}`,
+    method: 'PUT',
+    searchParams: {
+      extendAdminPermissions: parameters.extendAdminPermissions,
+    },
+    body: {
+      description: parameters.description,
+      editPermissions: parameters.editPermissions,
+      name: parameters.name,
+      sharePermissions: parameters.sharePermissions,
+    },
+    schema: DashboardSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Deletes a dashboard.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None
+ *
+ * The dashboard to be deleted must be owned by the user.
+ *
+ * @experimental
+ */
+export async function deleteDashboard(
+  client: Client,
+  parameters: DeleteDashboard,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/dashboard/${parameters.id}`,
+    method: 'DELETE',
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Copies a dashboard. Any values provided in the `dashboard` parameter replace those in the copied dashboard.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None
+ *
+ * The dashboard to be copied must be owned by or shared with the user.
+ *
+ * @experimental
+ */
+export async function copyDashboard(
+  client: Client,
+  parameters: CopyDashboard,
+  options?: RequestOptions,
+): Promise<Dashboard> {
+  const config: SendRequestOptions<Dashboard> = {
+    url: `/rest/api/3/dashboard/${parameters.id}/copy`,
+    method: 'POST',
+    searchParams: {
+      extendAdminPermissions: parameters.extendAdminPermissions,
+    },
+    body: {
+      description: parameters.description,
+      editPermissions: parameters.editPermissions,
+      name: parameters.name,
+      sharePermissions: parameters.sharePermissions,
+    },
     schema: DashboardSchema,
     signal: options?.signal,
   };

@@ -3,7 +3,11 @@ import { apiObject } from '#/core';
 import { SearchResultFieldParametersSchema } from './searchResultFieldParameters';
 import { SearchResultWorkTypeParametersSchema } from './searchResultWorkTypeParameters';
 
-/** Field association scheme field search results. */
+/**
+ * Field association scheme field search results.
+ *
+ * @experimental
+ */
 export const FieldAssociationSchemeFieldSearchResultSchema = apiObject({
   allowedOperations: z.array(z.string()).optional(),
   fieldId: z.string().optional(),
@@ -12,4 +16,5 @@ export const FieldAssociationSchemeFieldSearchResultSchema = apiObject({
   workTypeParameters: z.array(SearchResultWorkTypeParametersSchema).optional(),
 });
 
+/** @experimental */
 export type FieldAssociationSchemeFieldSearchResult = z.infer<typeof FieldAssociationSchemeFieldSearchResultSchema>;

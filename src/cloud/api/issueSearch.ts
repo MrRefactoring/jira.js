@@ -7,7 +7,7 @@ import type { MatchIssues } from '../parameters/matchIssues';
 import type { CountIssues } from '../parameters/countIssues';
 import type { SearchIssues } from '../parameters/searchIssues';
 import type { SearchIssuesPost } from '../parameters/searchIssuesPost';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 
 /**
  * Returns lists of issues matching a query string. Use this resource to provide auto-completion suggestions when the
@@ -34,7 +34,7 @@ export async function getIssuePickerResource(
     method: 'GET',
     searchParams: {
       query: parameters?.query,
-      currentJQL: parameters?.currentJQL,
+      currentJQL: jql.stringify(parameters?.currentJQL),
       currentIssueKey: parameters?.currentIssueKey,
       currentProjectId: parameters?.currentProjectId,
       showSubTasks: parameters?.showSubTasks,
@@ -69,7 +69,7 @@ export async function matchIssues(
     method: 'POST',
     body: {
       issueIds: parameters.issueIds,
-      jqls: parameters.jqls,
+      jqls: parameters.jqls.map(query => jql.stringify(query)),
     },
     schema: IssueMatchesSchema,
     signal: options?.signal,
@@ -101,7 +101,7 @@ export async function countIssues(
     url: '/rest/api/3/search/approximate-count',
     method: 'POST',
     body: {
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
     },
     schema: JQLCountResultsSchema,
     signal: options?.signal,
@@ -138,7 +138,7 @@ export async function searchIssues(
     url: '/rest/api/3/search/jql',
     method: 'GET',
     searchParams: {
-      jql: parameters?.jql,
+      jql: jql.stringify(parameters?.jql),
       nextPageToken: parameters?.nextPageToken,
       maxResults: parameters?.maxResults,
       fields: parameters?.fields,
@@ -184,7 +184,7 @@ export async function searchIssuesPost(
       fields: parameters.fields,
       fieldsByKeys: parameters.fieldsByKeys,
       includeArchivedProjects: parameters.includeArchivedProjects,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       maxResults: parameters.maxResults,
       nextPageToken: parameters.nextPageToken,
       properties: parameters.properties,

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const ParameterRemovalDetailsSchema = apiObject({
   /** Set of parameter names to remove */
   parameters: z.array(z.string()).optional(),
@@ -10,4 +11,5 @@ export const ParameterRemovalDetailsSchema = apiObject({
   workTypeIds: z.array(z.number()).optional(),
 });
 
+/** @experimental */
 export type ParameterRemovalDetails = z.infer<typeof ParameterRemovalDetailsSchema>;

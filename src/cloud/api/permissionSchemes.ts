@@ -57,6 +57,26 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * - `userCustomField` Grant for a user selected in the specified custom field (`parameter` : custom field ID, `value` :
  *   custom field ID).
  *
+ * #### Group custom field grants
+ *
+ * For new `groupCustomField` grants, use a Group Picker (single group) or Group Picker (multiple groups) custom field.
+ * The following custom field types are deprecated for group grants:
+ *
+ * - Select List (single choice)
+ * - Select List (multiple choices)
+ * - Radio Buttons
+ * - Checkboxes
+ * - Date Time Picker
+ * - Short text (plain text only), previously Text Field (single line)
+ * - Category
+ * - Epic Status
+ *
+ * Requests that create group custom field grants referencing these types return `400 Bad Request`. This restriction
+ * also applies to `groupCF` members added to issue security levels. It does not deprecate these field types for other
+ * uses or change user custom field grants.
+ *
+ * This validation does not remove existing grants or prevent their retrieval or deletion.
+ *
  * #### Built-in permissions
  *
  * The [built-in Jira permissions](https://confluence.atlassian.com/x/yodKLg) are listed below. Apps can also define
@@ -147,6 +167,11 @@ export async function getAllPermissionSchemes(
  * Creates a new permission scheme. You can create a permission scheme with or without defining a set of permission
  * grants.
  *
+ * For group custom field grants, use Group Picker (single group) or Group Picker (multiple groups) custom fields.
+ * Requests referencing custom field types deprecated for group grants return `400 Bad Request`. See [Group custom field
+ * grants](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#group-custom-field-grants) for the
+ * deprecated field types.
+ *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
@@ -200,6 +225,10 @@ export async function getPermissionScheme(
  *   grants.
  * - If you want to update only the name and description, then do not send a permissions list in the request.
  * - Sending an empty list will remove all permission grants from the permission scheme.
+ * - New group custom field grants referencing deprecated field types return `400 Bad Request`. Use Group Picker (single
+ *   group) or Group Picker (multiple groups) custom fields. See [Group custom field
+ *   grants](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#group-custom-field-grants) for the
+ *   deprecated field types. Existing grants that are unchanged in the request are not rejected by this validation.
  *
  * If you want to add or delete a permission grant instead of updating the whole list, see [Create permission
  * grant](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-permission-schemes/#api-rest-api-3-permissionscheme-schemeId-permission-post)
@@ -278,6 +307,11 @@ export async function getPermissionSchemeGrants(
 
 /**
  * Creates a permission grant in a permission scheme.
+ *
+ * For a group custom field grant, use a Group Picker (single group) or Group Picker (multiple groups) custom field.
+ * Requests referencing a custom field type deprecated for group grants return `400 Bad Request`. See [Group custom
+ * field grants](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#group-custom-field-grants) for the
+ * deprecated field types.
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).

@@ -7,6 +7,7 @@ import { CreateIssueSourceRequestSchema } from './createIssueSourceRequest';
 import { CreatePermissionRequestSchema } from './createPermissionRequest';
 import { CreateSchedulingRequestSchema } from './createSchedulingRequest';
 
+/** @experimental */
 export const CreatePlanRequestSchema = apiObject({
   /** The cross-project releases to include in the plan. */
   crossProjectReleases: z.array(CreateCrossProjectReleaseRequestSchema).optional(),
@@ -24,4 +25,5 @@ export const CreatePlanRequestSchema = apiObject({
   scheduling: CreateSchedulingRequestSchema.optional(),
 });
 
+/** @experimental */
 export type CreatePlanRequest = z.infer<typeof CreatePlanRequestSchema>;

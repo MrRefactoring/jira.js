@@ -90,13 +90,15 @@ export async function analyseExpression(
  * - `json`: A JSON object containing custom content.
  * - `list`: A JSON list of `user`, `issue`, or `json` variable types.
  *
- * This operation can be accessed anonymously.
+ * This operation can be accessed anonymously. **Anonymous access is deprecated and will be removed on 7 June 2027.**
+ * After that date, anonymous requests will be rejected and requests must be authenticated. Until then, anonymous
+ * responses include `Deprecation`, `Sunset`, and `Link` headers. [More
+ * details](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3612)
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required**: None.
  * However, an expression may return different results for different users depending on their permissions. For example,
- * different users may see different comments on the same issue.\
- * Permission to access Jira Software is required to access Jira Software context variables (`board` and `sprint`) or
- * fields (for example, `issue.sprint`).
+ * different users may see different comments on the same issue. Permission to access Jira Software is required to
+ * access Jira Software context variables (`board` and `sprint`) or fields (for example, `issue.sprint`).
  */
 export async function evaluateExpression(
   client: Client,

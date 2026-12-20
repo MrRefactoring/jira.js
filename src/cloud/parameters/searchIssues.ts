@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { openEnum } from '#/core';
+import { openEnum, JqlInputSchema } from '#/core';
 
 export const SearchIssuesSchema = z.object({
   /**
@@ -11,7 +11,7 @@ export const SearchIssuesSchema = z.object({
    *
    * Additionally, `orderBy` clause can contain a maximum of 7 fields.
    */
-  jql: z.string().optional(),
+  jql: JqlInputSchema.optional(),
   /**
    * The token for a page to fetch that is not the first page. The first page has a `nextPageToken` of `null`. Use the
    * `nextPageToken` to fetch the next page of issues.

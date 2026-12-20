@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const AttachmentArchiveEntrySchema = apiObject({
   abbreviatedName: z.string().optional(),
   entryIndex: z.number().optional(),
@@ -9,4 +10,5 @@ export const AttachmentArchiveEntrySchema = apiObject({
   size: z.number().optional(),
 });
 
+/** @experimental */
 export type AttachmentArchiveEntry = z.infer<typeof AttachmentArchiveEntrySchema>;

@@ -1,0 +1,22 @@
+import { z } from 'zod';
+
+/** @experimental */
+export const GetAccountIdsForUsersSchema = z.object({
+  /** The index of the first item to return in a page of results (page offset). */
+  startAt: z.number().optional(),
+  /** The maximum number of items to return per page. */
+  maxResults: z.number().optional(),
+  /**
+   * Username of a user. To specify multiple users, pass multiple copies of this parameter. For example,
+   * `username=fred&username=barney`. Required if `key` isn't provided. Cannot be provided if `key` is present.
+   */
+  username: z.array(z.string()).optional(),
+  /**
+   * Key of a user. To specify multiple users, pass multiple copies of this parameter. For example,
+   * `key=fred&key=barney`. Required if `username` isn't provided. Cannot be provided if `username` is present.
+   */
+  key: z.array(z.string()).optional(),
+});
+
+/** @experimental */
+export type GetAccountIdsForUsers = z.input<typeof GetAccountIdsForUsersSchema>;

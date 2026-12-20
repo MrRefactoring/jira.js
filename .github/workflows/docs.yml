@@ -6,6 +6,7 @@ on:
       - master
     paths:
       - 'docs/**'
+      - 'llms.txt'
       - 'src/**'
       - 'typedoc.config.mjs'
       - 'scripts/buildApiSidebar.ts'
@@ -16,6 +17,7 @@ on:
   pull_request:
     paths:
       - 'docs/**'
+      - 'llms.txt'
       - 'src/**'
       - 'typedoc.config.mjs'
       - 'scripts/buildApiSidebar.ts'
@@ -27,8 +29,7 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 concurrency:
   group: pages
@@ -74,6 +75,9 @@ jobs:
           path: docs/.vitepress/dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     name: 🚀 Deploy to GitHub Pages
     needs: build
     if: github.ref == 'refs/heads/master'

@@ -18,12 +18,6 @@ export const GetWorkflowTransitionRuleConfigurationsSchema = z.object({
   /** The list of `tags` to filter by. */
   withTags: z.array(z.string().max(20, 'withTags must be at most 20 characters')).optional(),
   /**
-   * **Deprecated:** Whether draft or published workflows are returned. If not provided, both workflow types are
-   * returned. The 'draft' parameter will be removed from this API on [November 2,
-   * 2026](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3147).
-   */
-  draft: z.boolean().optional(),
-  /**
    * Use [expand](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#expansion) to include additional
    * information in the response. This parameter accepts `transition`, which, for each rule, returns information about
    * the transition the rule is assigned to.

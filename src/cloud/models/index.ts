@@ -14,6 +14,18 @@ export * from './addNotificationsDetails';
 
 export * from './addSecuritySchemeLevelsRequest';
 
+export * from './agentSessionSearchRequest';
+
+export * from './agentSessionSearchResponse';
+
+export * from './agentSessionSearchWorkItem';
+
+export * from './agentSessionSearchWorkItemError';
+
+export * from './agentSessionSearchWorkItemResult';
+
+export * from './agentSessionSummary';
+
 export * from './announcementBannerConfiguration';
 
 export * from './announcementBannerConfigurationUpdate';
@@ -58,9 +70,17 @@ export * from './attachmentMetadata';
 
 export * from './attachmentSettings';
 
+export * from './auditEntry';
+
+export * from './auditPage';
+
 export * from './auditRecord';
 
 export * from './auditRecords';
+
+export * from './auditUser';
+
+export * from './auditUserAvatarUrls';
 
 export * from './autoCompleteSuggestion';
 
@@ -231,6 +251,8 @@ export * from './containerOfWorkflowSchemeAssociations';
 export * from './contentItem';
 
 export * from './context';
+
+export * from './contextDefaultValueUpdate';
 
 export * from './contextDefaultValues';
 
@@ -744,7 +766,67 @@ export * from './issueTypeCreate';
 
 export * from './issueTypeDefaultValue';
 
+export * from './issueTypeDefaultValueCascadingOptionPayload';
+
+export * from './issueTypeDefaultValueDatePickerPayload';
+
+export * from './issueTypeDefaultValueDateTimePickerPayload';
+
+export * from './issueTypeDefaultValueFloatPayload';
+
+export * from './issueTypeDefaultValueForgeDateFieldPayload';
+
+export * from './issueTypeDefaultValueForgeDateTimeFieldPayload';
+
+export * from './issueTypeDefaultValueForgeGroupFieldPayload';
+
+export * from './issueTypeDefaultValueForgeMultiGroupFieldPayload';
+
+export * from './issueTypeDefaultValueForgeMultiStringFieldPayload';
+
+export * from './issueTypeDefaultValueForgeMultiUserFieldPayload';
+
+export * from './issueTypeDefaultValueForgeNumberFieldPayload';
+
+export * from './issueTypeDefaultValueForgeObjectFieldPayload';
+
+export * from './issueTypeDefaultValueForgeStringFieldPayload';
+
+export * from './issueTypeDefaultValueForgeUserFieldPayload';
+
+export * from './issueTypeDefaultValueLabelsPayload';
+
+export * from './issueTypeDefaultValueLongTextPayload';
+
+export * from './issueTypeDefaultValueMultiUserPickerPayload';
+
+export * from './issueTypeDefaultValueMultipleGroupPickerPayload';
+
+export * from './issueTypeDefaultValueMultipleOptionPayload';
+
+export * from './issueTypeDefaultValueMultipleVersionPayload';
+
+export * from './issueTypeDefaultValuePayload';
+
+export * from './issueTypeDefaultValueProjectPayload';
+
+export * from './issueTypeDefaultValueReadOnlyPayload';
+
+export * from './issueTypeDefaultValueSingleGroupPickerPayload';
+
+export * from './issueTypeDefaultValueSingleOptionPayload';
+
+export * from './issueTypeDefaultValueSingleUserPickerPayload';
+
+export * from './issueTypeDefaultValueSingleVersionPayload';
+
+export * from './issueTypeDefaultValueTextAreaPayload';
+
+export * from './issueTypeDefaultValueTextFieldPayload';
+
 export * from './issueTypeDefaultValueUpdate';
+
+export * from './issueTypeDefaultValueUrlPayload';
 
 export * from './issueTypeDetails';
 
@@ -1857,6 +1939,8 @@ export * from './workflowAssociationStatusMapping';
 export * from './workflowCapabilities';
 
 export * from './workflowCapabilityPayload';
+
+export * from './workflowChangeSummary';
 
 export * from './workflowCompoundCondition';
 

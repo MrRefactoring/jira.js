@@ -9,7 +9,7 @@ export const CustomFieldContextSingleUserPickerDefaultsSchema = apiObject({
   /** The ID of the context. */
   contextId: z.string(),
   type: z.enum(['single.user.select']),
-  userFilter: UserFilterSchema,
+  userFilter: UserFilterSchema.optional(),
 });
 
 export type CustomFieldContextSingleUserPickerDefaults = z.infer<

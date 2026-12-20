@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const GetPrioritySchemesSchema = z.object({
   /** How many results on the page should be included. Defaults to 100, maximum is 1000. */
   maxResults: z.number().optional(),
@@ -7,4 +8,5 @@ export const GetPrioritySchemesSchema = z.object({
   startAt: z.number().optional(),
 });
 
+/** @experimental */
 export type GetPrioritySchemes = z.input<typeof GetPrioritySchemesSchema>;

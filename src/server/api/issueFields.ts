@@ -57,7 +57,11 @@ export async function bulkDeleteCustomFields(
   return await client.sendRequest(config);
 }
 
-/** Returns custom field's options defined in a given context composed of projects and issue types. */
+/**
+ * Returns custom field's options defined in a given context composed of projects and issue types.
+ *
+ * @experimental
+ */
 export async function getCustomFieldOptions(
   client: Client,
   parameters: GetCustomFieldOptions,

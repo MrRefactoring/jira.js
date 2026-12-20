@@ -4,6 +4,7 @@ import { ProjectArchetypeSchema } from './projectArchetype';
 import { ProjectTemplateKeySchema } from './projectTemplateKey';
 import { CustomTemplateOptionsSchema } from './customTemplateOptions';
 
+/** @experimental */
 export const ProjectTemplateModelSchema = apiObject({
   archetype: ProjectArchetypeSchema.optional(),
   defaultBoardView: z.string().optional(),
@@ -16,4 +17,5 @@ export const ProjectTemplateModelSchema = apiObject({
   type: openEnum(['LIVE', 'SNAPSHOT']).optional(),
 });
 
+/** @experimental */
 export type ProjectTemplateModel = z.infer<typeof ProjectTemplateModelSchema>;

@@ -80,7 +80,6 @@ export const CreateProjectSchema = z.object({
     'com.pyxis.greenhopper.jira:gh-cross-team-planning-template',
     'com.atlassian.servicedesk:simplified-it-service-management',
     'com.atlassian.servicedesk:simplified-it-service-management-basic',
-    'com.atlassian.servicedesk:simplified-it-service-management-operations',
     'com.atlassian.servicedesk:simplified-internal-service-desk',
     'com.atlassian.servicedesk:simplified-external-service-desk',
     'com.atlassian.servicedesk:simplified-hr-service-desk',

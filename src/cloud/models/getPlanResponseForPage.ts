@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 import { GetIssueSourceResponseSchema } from './getIssueSourceResponse';
 
+/** @experimental */
 export const GetPlanResponseForPageSchema = apiObject({
   /** The plan ID. */
   id: z.string(),
@@ -15,4 +16,5 @@ export const GetPlanResponseForPageSchema = apiObject({
   status: openEnum(['Active', 'Trashed', 'Archived']),
 });
 
+/** @experimental */
 export type GetPlanResponseForPage = z.infer<typeof GetPlanResponseForPageSchema>;

@@ -2,14 +2,20 @@ import { FieldDetailsSchema, type FieldDetails } from '../models/fieldDetails';
 import { PageFieldSchema } from '../models/pageField';
 import type { Page } from '../models/page';
 import type { Field } from '../models/field';
+import { PageFieldProjectAssociationSchema } from '../models/pageFieldProjectAssociation';
+import type { FieldProjectAssociation } from '../models/fieldProjectAssociation';
 import { TaskProgressObjectSchema, type TaskProgressObject } from '../models/taskProgressObject';
+import { PageProjectFieldSchema } from '../models/pageProjectField';
+import type { ProjectField } from '../models/projectField';
 import type { CreateCustomField } from '../parameters/createCustomField';
 import type { GetFieldsPaginated } from '../parameters/getFieldsPaginated';
 import type { GetTrashedFieldsPaginated } from '../parameters/getTrashedFieldsPaginated';
 import type { UpdateCustomField } from '../parameters/updateCustomField';
+import type { GetFieldProjectAssociations } from '../parameters/getFieldProjectAssociations';
 import type { DeleteCustomField } from '../parameters/deleteCustomField';
 import type { RestoreCustomField } from '../parameters/restoreCustomField';
 import type { TrashCustomField } from '../parameters/trashCustomField';
+import type { GetProjectFields } from '../parameters/getProjectFields';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
@@ -164,6 +170,34 @@ export async function updateCustomField(
 }
 
 /**
+ * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of project
+ * associations for the given custom field. Each association contains the ID of a project the field is associated with.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function getFieldProjectAssociations(
+  client: Client,
+  parameters: GetFieldProjectAssociations,
+  options?: RequestOptions,
+): Promise<Page<FieldProjectAssociation>> {
+  const config: SendRequestOptions<Page<FieldProjectAssociation>> = {
+    url: `/rest/api/3/field/${parameters.fieldId}/association/project`,
+    method: 'GET',
+    searchParams: {
+      startAt: parameters.startAt,
+      maxResults: parameters.maxResults,
+    },
+    schema: PageFieldProjectAssociationSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
  * Deletes a custom field. The custom field is deleted whether it is in the trash or not. See [Edit or delete a custom
  * field](https://confluence.atlassian.com/x/Z44fOw) for more information on trashing and deleting custom fields.
  *
@@ -226,6 +260,40 @@ export async function trashCustomField(
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/field/${parameters.id}/trash`,
     method: 'POST',
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of fields
+ * for the requested projects and work types.
+ *
+ * Only fields that are available for the specified combination of projects and work types are returned. This endpoint
+ * allows filtering to specific fields if field IDs are provided.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
+ * to access Jira.
+ *
+ * @experimental
+ */
+export async function getProjectFields(
+  client: Client,
+  parameters: GetProjectFields,
+  options?: RequestOptions,
+): Promise<Page<ProjectField>> {
+  const config: SendRequestOptions<Page<ProjectField>> = {
+    url: '/rest/api/3/projects/fields',
+    method: 'GET',
+    searchParams: {
+      startAt: parameters.startAt,
+      maxResults: parameters.maxResults,
+      projectId: parameters.projectId,
+      workTypeId: parameters.workTypeId,
+      fieldId: parameters.fieldId,
+    },
+    schema: PageProjectFieldSchema,
     signal: options?.signal,
   };
 

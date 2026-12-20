@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PasswordSchema } from '../models';
 
+/** @experimental */
 export const ChangeUserPasswordSchema = z.object(PasswordSchema.shape).extend({
   /** User key */
   key: z.string().optional(),
@@ -8,4 +9,5 @@ export const ChangeUserPasswordSchema = z.object(PasswordSchema.shape).extend({
   username: z.string().optional(),
 });
 
+/** @experimental */
 export type ChangeUserPassword = z.input<typeof ChangeUserPasswordSchema>;

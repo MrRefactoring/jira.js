@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
+/** @experimental */
 export const GetAtlassianTeamResponseSchema = apiObject({
   /** The capacity for the Atlassian team. */
   capacity: z.number().optional(),
@@ -14,4 +15,5 @@ export const GetAtlassianTeamResponseSchema = apiObject({
   sprintLength: z.number().optional(),
 });
 
+/** @experimental */
 export type GetAtlassianTeamResponse = z.infer<typeof GetAtlassianTeamResponseSchema>;

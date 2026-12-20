@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const GetPaginatedVersionsSchema = z.object({
   /** Maximum number of versions to return */
   maxResults: z.number().optional(),
@@ -11,4 +12,5 @@ export const GetPaginatedVersionsSchema = z.object({
   startAt: z.number().optional(),
 });
 
+/** @experimental */
 export type GetPaginatedVersions = z.input<typeof GetPaginatedVersionsSchema>;

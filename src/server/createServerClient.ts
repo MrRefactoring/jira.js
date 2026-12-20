@@ -454,6 +454,16 @@ import type {
   GetWebhookStatisticsSummary,
   GetWebhookTransitions,
   GetLatestWebhookInvocation,
+  GetIssueDevelopmentStatusSummary,
+  GetIssueDevelopmentTargets,
+  RefreshIssueDevelopmentSummaries,
+  GetStaleIssueIds,
+  GetBrokenProviders,
+  GetProviderAuthenticationStatus,
+  GetBuildTriggerEnvironments,
+  UpdateLabsOptIn,
+  DeleteDevelopmentSummary,
+  UpdateDevelopmentSummaryFromWebhook,
   GetIssueDevelopmentStatusDetail,
 } from './parameters';
 import type {
@@ -598,6 +608,17 @@ import type {
   Webhook,
   WebhookStatistics,
   GetWebhookStatisticsSummary as GetWebhookStatisticsSummaryModel,
+  WebhookTransition,
+  WebhookInvocation,
+  DevelopmentStatusSummary,
+  DevelopmentStatusTargets,
+  DevelopmentStatusBulkUpdate,
+  DevelopmentStatusSource,
+  DevelopmentStatusAuthentication,
+  DevelopmentStatusBuildApp,
+  DevelopmentStatusDeploymentProject,
+  DevelopmentStatusDiagnostics,
+  DevelopmentStatusLabs,
   DevelopmentStatusDetail,
 } from './models';
 
@@ -752,14 +773,18 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issues.notify(client, parameters, options),
       getPinnedComments: (parameters: GetPinnedComments, options?: RequestOptions): Promise<PinnedCommentJson[]> =>
         issues.getPinnedComments(client, parameters, options),
+      /** @experimental */
       getIssuePropertyKeys: (
         parameters: GetIssuePropertyKeys,
         options?: RequestOptions,
       ): Promise<EntityPropertiesKeys> => issues.getIssuePropertyKeys(client, parameters, options),
+      /** @experimental */
       getIssueProperty: (parameters: GetIssueProperty, options?: RequestOptions): Promise<EntityProperty> =>
         issues.getIssueProperty(client, parameters, options),
+      /** @experimental */
       setIssueProperty: (parameters: SetIssueProperty, options?: RequestOptions): Promise<void> =>
         issues.setIssueProperty(client, parameters, options),
+      /** @experimental */
       deleteIssueProperty: (parameters: DeleteIssueProperty, options?: RequestOptions): Promise<void> =>
         issues.deleteIssueProperty(client, parameters, options),
       getRemoteIssueLinks: (parameters: GetRemoteIssueLinks, options?: RequestOptions): Promise<RemoteIssueLink[]> =>
@@ -818,8 +843,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
     sprint: {
       createSprint: (parameters: CreateSprint, options?: RequestOptions): Promise<Sprint> =>
         sprint.createSprint(client, parameters, options),
+      /** @experimental */
       unmapSprints: (parameters: UnmapSprints, options?: RequestOptions): Promise<void> =>
         sprint.unmapSprints(client, parameters, options),
+      /** @experimental */
       unmapAllSprints: (options?: RequestOptions): Promise<void> => sprint.unmapAllSprints(client, options),
       getSprint: (parameters: GetSprint, options?: RequestOptions): Promise<Sprint> =>
         sprint.getSprint(client, parameters, options),
@@ -874,8 +901,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issueAttachments.getAttachment(client, parameters, options),
       removeAttachment: (parameters: RemoveAttachment, options?: RequestOptions): Promise<void> =>
         issueAttachments.removeAttachment(client, parameters, options),
+      /** @experimental */
       expandForHumans: (parameters: ExpandForHumans, options?: RequestOptions): Promise<HumanReadableArchive> =>
         issueAttachments.expandForHumans(client, parameters, options),
+      /** @experimental */
       expandForMachines: (parameters: ExpandForMachines, options?: RequestOptions): Promise<AttachmentArchiveImpl> =>
         issueAttachments.expandForMachines(client, parameters, options),
     },
@@ -909,20 +938,25 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getState: (options?: RequestOptions): Promise<ClusterState> => cluster.getState(client, options),
     },
     issueComments: {
+      /** @experimental */
       getCommentPropertyKeys: (
         parameters: GetCommentPropertyKeys,
         options?: RequestOptions,
       ): Promise<EntityPropertiesKeys> => issueComments.getCommentPropertyKeys(client, parameters, options),
+      /** @experimental */
       getCommentProperty: (parameters: GetCommentProperty, options?: RequestOptions): Promise<EntityProperty> =>
         issueComments.getCommentProperty(client, parameters, options),
+      /** @experimental */
       setCommentProperty: (parameters: SetCommentProperty, options?: RequestOptions): Promise<void> =>
         issueComments.setCommentProperty(client, parameters, options),
+      /** @experimental */
       deleteCommentProperty: (parameters: DeleteCommentProperty, options?: RequestOptions): Promise<void> =>
         issueComments.deleteCommentProperty(client, parameters, options),
     },
     projectComponents: {
       createComponent: (parameters: CreateComponent, options?: RequestOptions): Promise<Component> =>
         projectComponents.createComponent(client, parameters, options),
+      /** @experimental */
       getPaginatedComponents: (parameters?: GetPaginatedComponents, options?: RequestOptions): Promise<PagedResults> =>
         projectComponents.getPaginatedComponents(client, parameters, options),
       getComponent: (parameters: GetComponent, options?: RequestOptions): Promise<Component> =>
@@ -951,6 +985,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         parameters: BulkDeleteCustomFields,
         options?: RequestOptions,
       ): Promise<BulkDeleteResponse> => issueFields.bulkDeleteCustomFields(client, parameters, options),
+      /** @experimental */
       getCustomFieldOptions: (
         parameters: GetCustomFieldOptions,
         options?: RequestOptions,
@@ -1044,6 +1079,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         indexing.createIndexSnapshot(client, options),
       isIndexSnapshotRunning: (options?: RequestOptions): Promise<IndexSnapshotStatus> =>
         indexing.isIndexSnapshotRunning(client, options),
+      /** @experimental */
       getIndexSummary: (options?: RequestOptions): Promise<IndexSummary> => indexing.getIndexSummary(client, options),
       getReindexInfo: (parameters?: GetReindexInfo, options?: RequestOptions): Promise<ReindexModel> =>
         indexing.getReindexInfo(client, parameters, options),
@@ -1098,6 +1134,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issueTypes.getIssueAllTypes(client, options),
       createIssueType: (parameters: CreateIssueType, options?: RequestOptions): Promise<IssueTypeJson> =>
         issueTypes.createIssueType(client, parameters, options),
+      /** @experimental */
       getPaginatedIssueTypes: (
         parameters?: GetPaginatedIssueTypes,
         options?: RequestOptions,
@@ -1120,14 +1157,18 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         parameters: StoreTemporaryIssueTypeAvatarUsingMultiPart,
         options?: RequestOptions,
       ): Promise<unknown> => issueTypes.storeTemporaryIssueTypeAvatarUsingMultiPart(client, parameters, options),
+      /** @experimental */
       getIssueTypePropertyKeys: (
         parameters: GetIssueTypePropertyKeys,
         options?: RequestOptions,
       ): Promise<EntityPropertiesKeys> => issueTypes.getIssueTypePropertyKeys(client, parameters, options),
+      /** @experimental */
       getIssueTypeProperty: (parameters: GetIssueTypeProperty, options?: RequestOptions): Promise<EntityProperty> =>
         issueTypes.getIssueTypeProperty(client, parameters, options),
+      /** @experimental */
       setIssueTypeProperty: (parameters: SetIssueTypeProperty, options?: RequestOptions): Promise<void> =>
         issueTypes.setIssueTypeProperty(client, parameters, options),
+      /** @experimental */
       deleteIssueTypeProperty: (parameters: DeleteIssueTypeProperty, options?: RequestOptions): Promise<void> =>
         issueTypes.deleteIssueTypeProperty(client, parameters, options),
     },
@@ -1201,9 +1242,12 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         myPreferences.removePreference(client, parameters, options),
     },
     myself: {
+      /** @experimental */
       getCurrentUser: (options?: RequestOptions): Promise<User> => myself.getCurrentUser(client, options),
+      /** @experimental */
       updateCurrentUser: (parameters: UpdateCurrentUser, options?: RequestOptions): Promise<UserWrite> =>
         myself.updateCurrentUser(client, parameters, options),
+      /** @experimental */
       changeMyPassword: (parameters: ChangeMyPassword, options?: RequestOptions): Promise<void> =>
         myself.changeMyPassword(client, parameters, options),
     },
@@ -1233,10 +1277,12 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         parameters: CreatePermissionScheme,
         options?: RequestOptions,
       ): Promise<PermissionScheme> => permissionSchemes.createPermissionScheme(client, parameters, options),
+      /** @experimental */
       getSchemeAttribute: (
         parameters: GetSchemeAttribute,
         options?: RequestOptions,
       ): Promise<PermissionSchemeAttribute> => permissionSchemes.getSchemeAttribute(client, parameters, options),
+      /** @experimental */
       setSchemeAttribute: (parameters: SetSchemeAttribute, options?: RequestOptions): Promise<void> =>
         permissionSchemes.setSchemeAttribute(client, parameters, options),
       getPermissionScheme: (parameters: GetPermissionScheme, options?: RequestOptions): Promise<PermissionScheme> =>
@@ -1273,14 +1319,19 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issuePriorities.getPriority(client, parameters, options),
     },
     prioritySchemes: {
+      /** @experimental */
       getPrioritySchemes: (parameters?: GetPrioritySchemes, options?: RequestOptions): Promise<PrioritySchemeList> =>
         prioritySchemes.getPrioritySchemes(client, parameters, options),
+      /** @experimental */
       createPriorityScheme: (parameters: CreatePriorityScheme, options?: RequestOptions): Promise<PriorityScheme> =>
         prioritySchemes.createPriorityScheme(client, parameters, options),
+      /** @experimental */
       getPriorityScheme: (parameters: GetPriorityScheme, options?: RequestOptions): Promise<PriorityScheme> =>
         prioritySchemes.getPriorityScheme(client, parameters, options),
+      /** @experimental */
       updatePriorityScheme: (parameters: UpdatePriorityScheme, options?: RequestOptions): Promise<PriorityScheme> =>
         prioritySchemes.updatePriorityScheme(client, parameters, options),
+      /** @experimental */
       deletePriorityScheme: (parameters: DeletePriorityScheme, options?: RequestOptions): Promise<void> =>
         prioritySchemes.deletePriorityScheme(client, parameters, options),
     },
@@ -1323,14 +1374,18 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<GetAllProjectAvatarsModel> => projects.getAllProjectAvatars(client, parameters, options),
       getProjectComponents: (parameters: GetProjectComponents, options?: RequestOptions): Promise<Component[]> =>
         projects.getProjectComponents(client, parameters, options),
+      /** @experimental */
       getProjectPropertyKeys: (
         parameters: GetProjectPropertyKeys,
         options?: RequestOptions,
       ): Promise<EntityPropertiesKeys> => projects.getProjectPropertyKeys(client, parameters, options),
+      /** @experimental */
       getProjectProperty: (parameters: GetProjectProperty, options?: RequestOptions): Promise<EntityProperty> =>
         projects.getProjectProperty(client, parameters, options),
+      /** @experimental */
       setProjectProperty: (parameters: SetProjectProperty, options?: RequestOptions): Promise<void> =>
         projects.setProjectProperty(client, parameters, options),
+      /** @experimental */
       deleteProjectProperty: (parameters: DeleteProjectProperty, options?: RequestOptions): Promise<void> =>
         projects.deleteProjectProperty(client, parameters, options),
       restoreProject: (parameters: RestoreProject, options?: RequestOptions): Promise<void> =>
@@ -1371,12 +1426,15 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         parameters: AssignPermissionScheme,
         options?: RequestOptions,
       ): Promise<PermissionScheme> => projects.assignPermissionScheme(client, parameters, options),
+      /** @experimental */
       getAssignedPriorityScheme: (
         parameters: GetAssignedPriorityScheme,
         options?: RequestOptions,
       ): Promise<PriorityScheme> => projects.getAssignedPriorityScheme(client, parameters, options),
+      /** @experimental */
       assignPriorityScheme: (parameters: AssignPriorityScheme, options?: RequestOptions): Promise<PriorityScheme> =>
         projects.assignPriorityScheme(client, parameters, options),
+      /** @experimental */
       unassignPriorityScheme: (parameters: UnassignPriorityScheme, options?: RequestOptions): Promise<PriorityScheme> =>
         projects.unassignPriorityScheme(client, parameters, options),
       getSecurityLevelsForProject: (
@@ -1419,6 +1477,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
     issueResolutions: {
       getResolutions: (options?: RequestOptions): Promise<ResolutionJson[]> =>
         issueResolutions.getResolutions(client, options),
+      /** @experimental */
       getPaginatedResolutions: (
         parameters?: GetPaginatedResolutions,
         options?: RequestOptions,
@@ -1520,6 +1579,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
     },
     workflowStatuses: {
       getStatuses: (options?: RequestOptions): Promise<StatusJson[]> => workflowStatuses.getStatuses(client, options),
+      /** @experimental */
       getPaginatedStatuses: (parameters?: GetPaginatedStatuses, options?: RequestOptions): Promise<Page<StatusJson>> =>
         workflowStatuses.getPaginatedStatuses(client, parameters, options),
       getStatus: (parameters: GetStatus, options?: RequestOptions): Promise<StatusJson> =>
@@ -1534,10 +1594,13 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         workflowStatusCategories.getStatusCategory(client, parameters, options),
     },
     terminology: {
+      /** @experimental */
       getAllTerminologyEntries: (options?: RequestOptions): Promise<TerminologyResponse[]> =>
         terminology.getAllTerminologyEntries(client, options),
+      /** @experimental */
       setTerminologyEntries: (parameters: SetTerminologyEntries, options?: RequestOptions): Promise<unknown> =>
         terminology.setTerminologyEntries(client, parameters, options),
+      /** @experimental */
       getTerminologyEntry: (parameters: GetTerminologyEntry, options?: RequestOptions): Promise<TerminologyResponse> =>
         terminology.getTerminologyEntry(client, parameters, options),
     },
@@ -1548,10 +1611,13 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
     users: {
       getUser: (parameters?: GetUser, options?: RequestOptions): Promise<User> =>
         users.getUser(client, parameters, options),
+      /** @experimental */
       createUser: (parameters: CreateUser, options?: RequestOptions): Promise<UserWrite> =>
         users.createUser(client, parameters, options),
+      /** @experimental */
       updateUser: (parameters: UpdateUser, options?: RequestOptions): Promise<UserWrite> =>
         users.updateUser(client, parameters, options),
+      /** @experimental */
       removeUser: (parameters: RemoveUser, options?: RequestOptions): Promise<void> =>
         users.removeUser(client, parameters, options),
       getA11yPersonalSettings: (options?: RequestOptions): Promise<A11yPersonalSetting[]> =>
@@ -1575,8 +1641,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         options?: RequestOptions,
       ): Promise<void> => users.scheduleUserAnonymizationRerun(client, parameters, options),
       unlockAnonymization: (options?: RequestOptions): Promise<void> => users.unlockAnonymization(client, options),
+      /** @experimental */
       addUserToApplication: (parameters: AddUserToApplication, options?: RequestOptions): Promise<void> =>
         users.addUserToApplication(client, parameters, options),
+      /** @experimental */
       removeUserFromApplication: (parameters: RemoveUserFromApplication, options?: RequestOptions): Promise<void> =>
         users.removeUserFromApplication(client, parameters, options),
       findBulkAssignableUsers: (parameters: FindBulkAssignableUsers, options?: RequestOptions): Promise<User[]> =>
@@ -1603,12 +1671,15 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         users.setColumnsUrlEncoded(client, parameters, options),
       resetUserColumns: (parameters: ResetUserColumns, options?: RequestOptions): Promise<void> =>
         users.resetUserColumns(client, parameters, options),
+      /** @experimental */
       getDuplicatedUsersCount: (parameters?: GetDuplicatedUsersCount, options?: RequestOptions): Promise<User> =>
         users.getDuplicatedUsersCount(client, parameters, options),
+      /** @experimental */
       getDuplicatedUsersMapping: (parameters?: GetDuplicatedUsersMapping, options?: RequestOptions): Promise<Avatar> =>
         users.getDuplicatedUsersMapping(client, parameters, options),
       getUserList: (parameters?: GetUserList, options?: RequestOptions): Promise<StreamPage> =>
         users.getUserList(client, parameters, options),
+      /** @experimental */
       changeUserPassword: (parameters: ChangeUserPassword, options?: RequestOptions): Promise<void> =>
         users.changeUserPassword(client, parameters, options),
       findUsersForPicker: (parameters: FindUsersForPicker, options?: RequestOptions): Promise<UserPickerResults> =>
@@ -1633,6 +1704,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<User[]> => users.findUsersWithBrowsePermission(client, parameters, options),
     },
     projectVersions: {
+      /** @experimental */
       getPaginatedVersions: (parameters?: GetPaginatedVersions, options?: RequestOptions): Promise<Page<Version>> =>
         projectVersions.getPaginatedVersions(client, parameters, options),
       createVersion: (parameters: CreateVersion, options?: RequestOptions): Promise<Version> =>
@@ -1789,14 +1861,89 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         parameters: GetWebhookStatisticsSummary,
         options?: RequestOptions,
       ): Promise<GetWebhookStatisticsSummaryModel> => webhooks.getWebhookStatisticsSummary(client, parameters, options),
-      getWebhookTransitions: (parameters: GetWebhookTransitions, options?: RequestOptions): Promise<unknown> =>
-        webhooks.getWebhookTransitions(client, parameters, options),
+      getWebhookTransitions: (
+        parameters: GetWebhookTransitions,
+        options?: RequestOptions,
+      ): Promise<WebhookTransition[]> => webhooks.getWebhookTransitions(client, parameters, options),
       getLatestWebhookInvocation: (
         parameters: GetLatestWebhookInvocation,
         options?: RequestOptions,
-      ): Promise<unknown> => webhooks.getLatestWebhookInvocation(client, parameters, options),
+      ): Promise<WebhookInvocation | undefined> => webhooks.getLatestWebhookInvocation(client, parameters, options),
     },
     developmentStatus: {
+      /** @experimental */
+      getIssueDevelopmentStatusSummary: (
+        parameters: GetIssueDevelopmentStatusSummary,
+        options?: RequestOptions,
+      ): Promise<DevelopmentStatusSummary> =>
+        developmentStatus.getIssueDevelopmentStatusSummary(client, parameters, options),
+      /** @experimental */
+      getIssueDevelopmentTargets: (
+        parameters: GetIssueDevelopmentTargets,
+        options?: RequestOptions,
+      ): Promise<DevelopmentStatusTargets> => developmentStatus.getIssueDevelopmentTargets(client, parameters, options),
+      /** @experimental */
+      refreshIssueDevelopmentSummaries: (
+        parameters: RefreshIssueDevelopmentSummaries,
+        options?: RequestOptions,
+      ): Promise<DevelopmentStatusBulkUpdate> =>
+        developmentStatus.refreshIssueDevelopmentSummaries(client, parameters, options),
+      /** @experimental */
+      getStaleIssueIds: (parameters: GetStaleIssueIds, options?: RequestOptions): Promise<number[]> =>
+        developmentStatus.getStaleIssueIds(client, parameters, options),
+      /** @experimental */
+      getBrokenProviders: (
+        parameters: GetBrokenProviders,
+        options?: RequestOptions,
+      ): Promise<DevelopmentStatusSource[]> => developmentStatus.getBrokenProviders(client, parameters, options),
+      /** @experimental */
+      getProviderAuthenticationStatus: (
+        parameters: GetProviderAuthenticationStatus,
+        options?: RequestOptions,
+      ): Promise<DevelopmentStatusAuthentication> =>
+        developmentStatus.getProviderAuthenticationStatus(client, parameters, options),
+      /** @experimental */
+      getBuildTriggerApps: (options?: RequestOptions): Promise<DevelopmentStatusBuildApp[]> =>
+        developmentStatus.getBuildTriggerApps(client, options),
+      /** @experimental */
+      getBuildTriggerEnvironments: (
+        parameters: GetBuildTriggerEnvironments,
+        options?: RequestOptions,
+      ): Promise<DevelopmentStatusDeploymentProject[]> =>
+        developmentStatus.getBuildTriggerEnvironments(client, parameters, options),
+      /** @experimental */
+      getPullRequestTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+        developmentStatus.getPullRequestTriggerDiagnostics(client, options),
+      /** @experimental */
+      getPullRequestReopenedTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+        developmentStatus.getPullRequestReopenedTriggerDiagnostics(client, options),
+      /** @experimental */
+      getBranchCreatedTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+        developmentStatus.getBranchCreatedTriggerDiagnostics(client, options),
+      /** @experimental */
+      getCommitTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+        developmentStatus.getCommitTriggerDiagnostics(client, options),
+      /** @experimental */
+      getReviewTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+        developmentStatus.getReviewTriggerDiagnostics(client, options),
+      /** @experimental */
+      getLabsOptIn: (options?: RequestOptions): Promise<DevelopmentStatusLabs> =>
+        developmentStatus.getLabsOptIn(client, options),
+      /** @experimental */
+      updateLabsOptIn: (parameters: UpdateLabsOptIn, options?: RequestOptions): Promise<void> =>
+        developmentStatus.updateLabsOptIn(client, parameters, options),
+      /** @experimental */
+      startDevelopmentSummaryMigration: (options?: RequestOptions): Promise<void> =>
+        developmentStatus.startDevelopmentSummaryMigration(client, options),
+      /** @experimental */
+      deleteDevelopmentSummary: (parameters: DeleteDevelopmentSummary, options?: RequestOptions): Promise<void> =>
+        developmentStatus.deleteDevelopmentSummary(client, parameters, options),
+      /** @experimental */
+      updateDevelopmentSummaryFromWebhook: (
+        parameters: UpdateDevelopmentSummaryFromWebhook,
+        options?: RequestOptions,
+      ): Promise<string> => developmentStatus.updateDevelopmentSummaryFromWebhook(client, parameters, options),
+      /** @experimental */
       getIssueDevelopmentStatusDetail: (
         parameters: GetIssueDevelopmentStatusDetail,
         options?: RequestOptions,

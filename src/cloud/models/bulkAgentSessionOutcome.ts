@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 import { BulkAgentSessionItemErrorSchema } from './bulkAgentSessionItemError';
 
-/** The start outcome for one invocation. */
+/**
+ * The start outcome for one invocation.
+ *
+ * @experimental
+ */
 export const BulkAgentSessionOutcomeSchema = apiObject({
   /** The caller's Rovo agent ID. */
   agentId: z.string().optional(),
@@ -20,4 +24,5 @@ export const BulkAgentSessionOutcomeSchema = apiObject({
   result: openEnum(['STARTED', 'ALREADY_STARTED', 'FAILED', 'RATE_LIMITED', 'IN_DOUBT']).optional(),
 });
 
+/** @experimental */
 export type BulkAgentSessionOutcome = z.infer<typeof BulkAgentSessionOutcomeSchema>;

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const CustomTemplateOptionsSchema = apiObject({
   /**
    * Enable screen delegated admin support for the template. This means screen and associated schemes will be copied
@@ -14,4 +15,5 @@ export const CustomTemplateOptionsSchema = apiObject({
   enableWorkflowDelegatedAdminSupport: z.boolean().optional(),
 });
 
+/** @experimental */
 export type CustomTemplateOptions = z.infer<typeof CustomTemplateOptionsSchema>;

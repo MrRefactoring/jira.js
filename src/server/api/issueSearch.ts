@@ -2,7 +2,7 @@ import { SearchResultsSchema, type SearchResults } from '../models/searchResults
 import { ResponseValueSchema, type ResponseValue } from '../models/responseValue';
 import type { Search } from '../parameters/search';
 import type { SearchUsingSearchRequest } from '../parameters/searchUsingSearchRequest';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 
 /**
  * Searches for issues using JQL. Sorting the jql parameter is a full
@@ -24,7 +24,7 @@ export async function search(client: Client, parameters?: Search, options?: Requ
     method: 'GET',
     searchParams: {
       expand: parameters?.expand,
-      jql: parameters?.jql,
+      jql: jql.stringify(parameters?.jql),
       maxResults: parameters?.maxResults,
       validateQuery: parameters?.validateQuery,
       fields: Array.isArray(parameters?.fields) ? parameters.fields.join(',') : parameters?.fields,
@@ -49,7 +49,7 @@ export async function searchUsingSearchRequest(
     body: {
       expand: parameters.expand,
       fields: parameters.fields,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       maxResults: parameters.maxResults,
       startAt: parameters.startAt,
       validateQuery: parameters.validateQuery,

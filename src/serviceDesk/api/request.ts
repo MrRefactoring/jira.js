@@ -21,6 +21,7 @@ import { PagedCustomerRequestStatusSchema } from '../models/pagedCustomerRequest
 import type { CustomerRequestStatus } from '../models/customerRequestStatus';
 import { PagedCustomerTransitionSchema } from '../models/pagedCustomerTransition';
 import type { CustomerTransition } from '../models/customerTransition';
+import { CSATFeedbackFullSchema, type CSATFeedbackFull } from '../models/csatFeedbackFull';
 import type { GetCustomerRequests } from '../parameters/getCustomerRequests';
 import type { CreateCustomerRequest } from '../parameters/createCustomerRequest';
 import type { ValidateCustomerRequest } from '../parameters/validateCustomerRequest';
@@ -35,6 +36,7 @@ import type { GetAttachmentThumbnail } from '../parameters/getAttachmentThumbnai
 import type { GetRequestComments } from '../parameters/getRequestComments';
 import type { CreateRequestComment } from '../parameters/createRequestComment';
 import type { GetRequestCommentById } from '../parameters/getRequestCommentById';
+import type { GetCommentAttachments } from '../parameters/getCommentAttachments';
 import type { GetSubscriptionStatus } from '../parameters/getSubscriptionStatus';
 import type { Subscribe } from '../parameters/subscribe';
 import type { Unsubscribe } from '../parameters/unsubscribe';
@@ -46,6 +48,9 @@ import type { GetSlaInformationById } from '../parameters/getSlaInformationById'
 import type { GetCustomerRequestStatus } from '../parameters/getCustomerRequestStatus';
 import type { GetCustomerTransitions } from '../parameters/getCustomerTransitions';
 import type { PerformCustomerTransition } from '../parameters/performCustomerTransition';
+import type { GetFeedback } from '../parameters/getFeedback';
+import type { SubmitFeedback } from '../parameters/submitFeedback';
+import type { DeleteFeedback } from '../parameters/deleteFeedback';
 import { type Client, type RequestOptions, type SendRequestOptions, BufferSchema, type Buffer } from '#/core';
 
 /**
@@ -75,6 +80,7 @@ export async function getCustomerRequests(
       approvalStatus: parameters?.approvalStatus,
       organizationId: parameters?.organizationId,
       serviceDeskId: parameters?.serviceDeskId,
+      serviceDeskIds: parameters?.serviceDeskIds,
       requestTypeId: parameters?.requestTypeId,
       expand: parameters?.expand,
       start: parameters?.start,
@@ -482,6 +488,39 @@ export async function getRequestCommentById(
 }
 
 /**
+ * This method returns the attachments referenced in a comment.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
+ * Permission to view the customer request.
+ *
+ * **Response limitations**: Customers can only view public comments, and retrieve their attachments, on requests where
+ * they are the reporter or a participant whereas agents can see both internal and public comments.
+ *
+ * @experimental
+ */
+export async function getCommentAttachments(
+  client: Client,
+  parameters: GetCommentAttachments,
+  options?: RequestOptions,
+): Promise<Page<Attachment>> {
+  const config: SendRequestOptions<Page<Attachment>> = {
+    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment/${parameters.commentId}/attachment`,
+    method: 'GET',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    searchParams: {
+      start: parameters.start,
+      limit: parameters.limit,
+    },
+    schema: PagedAttachmentSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
  * This method returns the notification subscription status of the user making the request. Use this method to determine
  * if the user is subscribed to a customer request's notifications.
  *
@@ -741,6 +780,88 @@ export async function performCustomerTransition(
     body: {
       additionalComment: parameters.additionalComment,
       id: parameters.id,
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * This method retrieves a feedback of a request using it's `requestKey` or `requestId`
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: User has
+ * view request permissions.
+ *
+ * @experimental
+ */
+export async function getFeedback(
+  client: Client,
+  parameters: GetFeedback,
+  options?: RequestOptions,
+): Promise<CSATFeedbackFull> {
+  const config: SendRequestOptions<CSATFeedbackFull> = {
+    url: `/rest/servicedeskapi/request/${parameters.requestIdOrKey}/feedback`,
+    method: 'GET',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    schema: CSATFeedbackFullSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * This method adds a feedback on an request using it's `requestKey` or `requestId`
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: User must
+ * be the reporter or an Atlassian Connect app.
+ *
+ * @experimental
+ */
+export async function submitFeedback(
+  client: Client,
+  parameters: SubmitFeedback,
+  options?: RequestOptions,
+): Promise<CSATFeedbackFull> {
+  const config: SendRequestOptions<CSATFeedbackFull> = {
+    url: `/rest/servicedeskapi/request/${parameters.requestIdOrKey}/feedback`,
+    method: 'POST',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    body: {
+      comment: parameters.comment,
+      rating: parameters.rating,
+      type: parameters.type,
+    },
+    schema: CSATFeedbackFullSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * This method deletes the feedback of request using it's `requestKey` or `requestId`
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: User must
+ * be the reporter or an Atlassian Connect app.
+ *
+ * @experimental
+ */
+export async function deleteFeedback(
+  client: Client,
+  parameters: DeleteFeedback,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/servicedeskapi/request/${parameters.requestIdOrKey}/feedback`,
+    method: 'DELETE',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
     },
     signal: options?.signal,
   };

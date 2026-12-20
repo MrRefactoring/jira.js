@@ -77,6 +77,8 @@ export async function isIndexSnapshotRunning(client: Client, options?: RequestOp
  * `lastOperationInQueue.id` - Identifier of the operation. - `lastOperationInQueue.journalWriteTime` - Time when the
  * operation was written to the journal. - `queueSize` - Number of operations in the queue awaiting synchronization with
  * the external platform's index.
+ *
+ * @experimental
  */
 export async function getIndexSummary(client: Client, options?: RequestOptions): Promise<IndexSummary> {
   const config: SendRequestOptions<IndexSummary> = {

@@ -1,8 +1,7 @@
 # Jira Service Management Data Center
 
-`jira.js` speaks to self-hosted Service Management through `createServiceDeskServerClient` — the 61 endpoints
-under `/rest/servicedeskapi`: customer requests and their comments, participants and SLAs, queues, request types
-and their permissions, organizations, portals, approvals and customer transitions.
+`createServiceDeskServerClient` gives access to 61 Jira Service Management Data Center endpoints at `/rest/servicedeskapi`.
+These endpoints manage customer requests, comments, participants, SLAs, queues, request types, permissions, organizations, portals, approvals, and customer transitions.
 
 ```typescript
 import { createServiceDeskServerClient } from 'jira.js';
@@ -16,24 +15,21 @@ const desks = await serviceDesk.serviceDesks.getServiceDesks();
 const requests = await serviceDesk.customerRequests.getMyCustomerRequests();
 ```
 
-It is a separate surface from the Cloud `createServiceDeskClient`, for the reason the platform APIs are separate:
-the two documents describe different endpoints, and pointing one client at the other's host would silently ask for
-things that are not there.
+The Cloud factory is `createServiceDeskClient`. The Data Center and Cloud APIs have different endpoints.
 
 ## Supported versions
 
-Generated from the Jira Service Management Data Center 11.3 specification, and usable against **Service Management
-Data Center 10.0 and later**.
+The library uses the Jira Service Management Data Center 11.3 specification (version 11.3.15).
+The client operates with **Service Management Data Center version 10.0 or higher**.
 
-Atlassian publishes one document for the whole product, and it holds three APIs: Service Desk here, [Assets](/guide/assets)
-under `/rest/assets/1.0`, and a copy of the Jira platform API that [`createServerClient`](/guide/data-center)
-already covers from a document of its own. This library generates the first two and takes the third from the
-platform document, so nothing is described twice.
+Atlassian supplies one Jira Service Management specification with 3 APIs.
+The library uses this document for Service Desk and [Assets](/guide/assets) at `/rest/assets/1.0`.
+It uses the Jira platform document for [`createServerClient`](/guide/data-center).
 
 ## Authentication
 
-The same three mechanisms as the platform surface, taking the same client. Build it once and hand it to every
-factory you need:
+Service Management Data Center uses the same authentication methods as the Jira Data Center platform.
+Use a shared client for the factories.
 
 ```typescript
 import { createClient } from 'jira.js/core';
@@ -49,14 +45,13 @@ const serviceDesk = createServiceDeskServerClient(client);
 const assets = createAssetsServerClient(client);
 ```
 
-See [the Data Center guide](/guide/data-center#authentication) for personal access tokens, username and password,
-and OAuth 2.0 against the instance itself.
+Refer to [the Data Center guide](/guide/data-center#authentication) for personal access tokens, username and password, and OAuth 2.0.
 
 ## Licensing
 
-Service Management is licensed separately from Jira Software, and every `/rest/servicedeskapi` endpoint answers
-**403 with an HTML page** on an instance that has no Service Management licence — including the ones a
-correctly-authenticated administrator calls. `getInfo` is the exception, and the way to tell:
+A Jira Service Management license is necessary for the Service Desk API.
+Without it, `/rest/servicedeskapi` endpoints return `403` with an HTML page. This includes requests from an administrator with correct credentials.
+`getInfo` is an exception. It returns the license status in `isLicensedForUse`.
 
 ```typescript
 const info = await serviceDesk.info.getInfo();
@@ -66,13 +61,12 @@ if (!info.isLicensedForUse) {
 }
 ```
 
-Assets is different: it ships with the product and its REST module does not check for a seat, so
-`/rest/assets/1.0` answers in full on an instance running the Service Management image under a Jira Software
-licence.
+Jira Service Management includes Assets. The Assets REST API does not validate the Service Management license.
+`/rest/assets/1.0` is available on the Service Management image with a Jira Software license.
 
 ## Paginated responses
 
-Lists come back as `Page<T>`, the same envelope every other surface in this library uses:
+Operations that list items return `Page<T>`. These responses use the same format as other `jira.js` APIs.
 
 ```typescript
 const queues = await serviceDesk.queues.getQueues({ serviceDeskId: '1' });
@@ -82,12 +76,12 @@ for (const queue of queues.values ?? []) {
 }
 ```
 
-The Data Center document writes most of its pages out inside the response rather than as a named component, which
-would have produced eighteen differently-named models of one envelope. They are all `Page<T>` here.
+The Data Center specification gives 18 response schemas for this format. `jira.js` uses `Page<T>` for them.
+
 ## A local instance
 
-The repository carries a throwaway Service Management Data Center alongside the Jira Software one, and both run at
-once — Jira Software on 8080, Service Management on 8081:
+The repository contains a Service Management instance for live tests.
+You can start the test instances at the same time. Jira Software uses port 8080. Service Management uses port 8081.
 
 ```bash
 pnpm jsm-dc:up     # start it, run the setup wizard, seed a service desk
@@ -95,9 +89,9 @@ pnpm test:live:jsm # run the Service Management suites against it
 pnpm jsm-dc:down   # stop it and delete its data
 ```
 
-It is a sibling of the Data Center rig rather than a replacement: `atlassian/jira-software` carries neither Service
-Management nor Assets, and the platform suites need boards and sprints this image does not have. It runs 10.3 for
-the reason the [Data Center guide](./data-center) gives for its own pin, and it needs a Service Management timebomb
-licence rather than a Jira Software one — under the latter every `/rest/servicedeskapi` endpoint answers 403, while
-`/rest/assets/1.0` answers in full. Service Management indexes more than Jira Software does, so its container is
-given 3 GB of heap, below which a cold start thrashes.
+The Jira Software image, `atlassian/jira-software`, does not include Service Management or Assets.
+The Service Management test image does not include the boards and sprints for the Jira platform tests.
+The default Service Management image uses version 11.3.12. Refer to the [Data Center guide](./data-center) for the Jira Software instance.
+
+Use a Service Management timebomb license. With a Jira Software license, `/rest/servicedeskapi` returns `403` and `/rest/assets/1.0` is available.
+The default maximum heap size is 3 GB for the Service Management container. With less memory, the first start can take more time.

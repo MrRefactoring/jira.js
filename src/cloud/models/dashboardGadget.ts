@@ -3,7 +3,11 @@ import { apiObject, openEnum } from '#/core';
 import { requiredInResponse } from '#/core/compatibility';
 import { DashboardGadgetPositionSchema } from './dashboardGadgetPosition';
 
-/** Details of a gadget. */
+/**
+ * Details of a gadget.
+ *
+ * @experimental
+ */
 export const DashboardGadgetSchema = apiObject({
   /** The color of the gadget. Should be one of `blue`, `red`, `yellow`, `green`, `cyan`, `purple`, `gray`, or `white`. */
   color: openEnum(['blue', 'red', 'yellow', 'green', 'cyan', 'purple', 'gray', 'white']),
@@ -18,4 +22,5 @@ export const DashboardGadgetSchema = apiObject({
   uri: z.string().optional(),
 });
 
+/** @experimental */
 export type DashboardGadget = z.infer<typeof DashboardGadgetSchema>;

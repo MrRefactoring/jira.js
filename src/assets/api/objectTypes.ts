@@ -1,5 +1,8 @@
 import { ObjectTypeSchema, type ObjectType } from '../models/objectType';
-import { ObjectTypeAttributeSchema, type ObjectTypeAttribute } from '../models/objectTypeAttribute';
+import {
+  ObjectTypeAttributeWithSiteInfoSchema,
+  type ObjectTypeAttributeWithSiteInfo,
+} from '../models/objectTypeAttributeWithSiteInfo';
 import type { LoadObjectType } from '../parameters/loadObjectType';
 import type { UpdateObjectType } from '../parameters/updateObjectType';
 import type { DeleteObjectType } from '../parameters/deleteObjectType';
@@ -70,8 +73,8 @@ export async function findObjectTypeAttributes(
   client: Client,
   parameters: FindObjectTypeAttributes,
   options?: RequestOptions,
-): Promise<ObjectTypeAttribute[]> {
-  const config: SendRequestOptions<ObjectTypeAttribute[]> = {
+): Promise<ObjectTypeAttributeWithSiteInfo[]> {
+  const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo[]> = {
     url: `/objecttype/${parameters.id}/attributes`,
     method: 'GET',
     searchParams: {
@@ -83,7 +86,7 @@ export async function findObjectTypeAttributes(
       includeChildren: parameters.includeChildren,
       orderByRequired: parameters.orderByRequired,
     },
-    schema: z.array(ObjectTypeAttributeSchema),
+    schema: z.array(ObjectTypeAttributeWithSiteInfoSchema),
     signal: options?.signal,
   };
 

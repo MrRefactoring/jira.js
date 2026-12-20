@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 import { CustomTemplateOptionsSchema } from './customTemplateOptions';
 
-/** The request details to generate template from a project */
+/**
+ * The request details to generate template from a project
+ *
+ * @experimental
+ */
 export const SaveProjectTemplateRequestSchema = apiObject({
   /** The ID of the target project */
   projectId: z.number().optional(),
@@ -11,4 +15,5 @@ export const SaveProjectTemplateRequestSchema = apiObject({
   templateType: openEnum(['LIVE', 'SNAPSHOT']).optional(),
 });
 
+/** @experimental */
 export type SaveProjectTemplateRequest = z.infer<typeof SaveProjectTemplateRequestSchema>;

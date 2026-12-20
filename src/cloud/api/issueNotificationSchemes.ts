@@ -1,12 +1,16 @@
 import { PageNotificationSchemeSchema } from '../models/pageNotificationScheme';
 import type { Page } from '../models/page';
 import { NotificationSchemeSchema, type NotificationScheme } from '../models/notificationScheme';
+import { NotificationSchemeIdSchema, type NotificationSchemeId } from '../models/notificationSchemeId';
 import { NotificationSchemeAndProjectMappingPageSchema } from '../models/notificationSchemeAndProjectMappingPage';
 import type { NotificationSchemeAndProjectMapping } from '../models/notificationSchemeAndProjectMapping';
 import type { GetNotificationSchemes } from '../parameters/getNotificationSchemes';
+import type { CreateNotificationScheme } from '../parameters/createNotificationScheme';
 import type { GetNotificationSchemeToProjectMappings } from '../parameters/getNotificationSchemeToProjectMappings';
 import type { GetNotificationScheme } from '../parameters/getNotificationScheme';
+import type { UpdateNotificationScheme } from '../parameters/updateNotificationScheme';
 import type { AddNotifications } from '../parameters/addNotifications';
+import type { DeleteNotificationScheme } from '../parameters/deleteNotificationScheme';
 import type { RemoveNotificationFromNotificationScheme } from '../parameters/removeNotificationFromNotificationScheme';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
@@ -37,6 +41,34 @@ export async function getNotificationSchemes(
       expand: parameters?.expand,
     },
     schema: PageNotificationSchemeSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Creates a notification scheme with notifications. You can create up to 1000 notifications per request.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function createNotificationScheme(
+  client: Client,
+  parameters: CreateNotificationScheme,
+  options?: RequestOptions,
+): Promise<NotificationSchemeId> {
+  const config: SendRequestOptions<NotificationSchemeId> = {
+    url: '/rest/api/3/notificationscheme',
+    method: 'POST',
+    body: {
+      description: parameters.description,
+      name: parameters.name,
+      notificationSchemeEvents: parameters.notificationSchemeEvents,
+    },
+    schema: NotificationSchemeIdSchema,
     signal: options?.signal,
   };
 
@@ -101,6 +133,32 @@ export async function getNotificationScheme(
 }
 
 /**
+ * Updates a notification scheme.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function updateNotificationScheme(
+  client: Client,
+  parameters: UpdateNotificationScheme,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/notificationscheme/${parameters.id}`,
+    method: 'PUT',
+    body: {
+      description: parameters.description,
+      name: parameters.name,
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
  * Adds notifications to a notification scheme. You can add up to 1000 notifications per request.
  *
  * _Deprecated: The notification type `EmailAddress` is no longer supported in Cloud. Refer to the
@@ -120,6 +178,28 @@ export async function addNotifications(
     body: {
       notificationSchemeEvents: parameters.notificationSchemeEvents,
     },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Deletes a notification scheme.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function deleteNotificationScheme(
+  client: Client,
+  parameters: DeleteNotificationScheme,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/notificationscheme/${parameters.notificationSchemeId}`,
+    method: 'DELETE',
     signal: options?.signal,
   };
 

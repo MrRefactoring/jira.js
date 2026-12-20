@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { ServerResponse } from 'node:http';
 import { dirname, extname, join, resolve, sep } from 'node:path';
@@ -16,6 +16,7 @@ const mimeTypes: Record<string, string> = {
   '.json': 'application/json',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.txt': 'text/plain',
   '.woff2': 'font/woff2',
 };
 
@@ -61,9 +62,12 @@ async function verifyApiPage(): Promise<void> {
   if ((await page.title()).startsWith('404')) throw new Error('VitePress rendered its 404 page');
 }
 
+let passed = 0;
+
 async function check(name: string, run: () => Promise<void>): Promise<void> {
   try {
     await run();
+    passed++;
     console.log(`  PASS  ${name}`);
   } catch (error) {
     failures.push(`${name}: ${String(error)}`);
@@ -89,6 +93,15 @@ for (const link of links) {
   });
 }
 
+await check('JQL guide and llms.txt', async () => {
+  const response = await page.request.get(origin + base + 'llms.txt');
+  if (!response.ok() || (await response.text()) !== readFileSync(join(root, 'llms.txt'), 'utf8')) {
+    throw new Error('The published llms.txt file does not match the repository');
+  }
+  await page.goto(origin + base + 'guide/jql');
+  await page.getByRole('heading', { name: /^Build JQL queries/, level: 1 }).waitFor({ state: 'visible' });
+});
+
 await check('direct API landing', async () => {
   await page.goto(`${origin}${base}api/`);
   await verifyApiPage();
@@ -97,6 +110,30 @@ await check('direct API landing', async () => {
 await check('published deep link', async () => {
   await page.goto(`${origin}${base}api/functions/cloud.getAllDashboards.html`);
   await page.getByRole('heading', { name: 'Function: getAllDashboards()' }).waitFor({ state: 'visible' });
+});
+
+await check('API signatures and highlighted examples', async () => {
+  await page.goto(`${origin}${base}api/variables/cloud.IssueSchema.html`);
+  const signature = page.locator('.vp-doc .language-ts').first();
+  const code = await signature.locator('pre code').textContent();
+
+  if (!code?.includes('const IssueSchema: ZodObject<{') || !code.includes('ApiObjectConfig<undefined>')) {
+    throw new Error('The rendered signature lost its generic type');
+  }
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await signature.getByRole('button').click();
+  await page.waitForFunction(expected => document.body.dataset.copied === expected, code, { timeout: 5000 });
+  await page.goto(`${origin}${base}api/functions/core.withRetry.html`);
+  await page.locator('.vp-doc .language-typescript pre code span').first().waitFor({ state: 'visible' });
 });
 
 await check('API local search', async () => {
@@ -118,4 +155,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`\n✔ documentation: ${links.length + 3} checks passed in Chromium`);
+console.log(`\n✔ documentation: ${passed} checks passed in Chromium`);

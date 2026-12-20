@@ -118,21 +118,47 @@ export const SearchProjectsSchema = z.object({
    * - `live` Search live projects.
    * - `archived` Search archived projects.
    * - `deleted` Search deleted projects, those in the recycle bin.
+   *
+   * @experimental
    */
   status: z.array(openEnum(['live', 'archived', 'deleted'])).optional(),
-  /**
-   * EXPERIMENTAL. A list of project properties to return for the project. This parameter accepts a comma-separated
-   * list.
-   */
+  /** A list of project properties to return for the project. This parameter accepts a comma-separated list. */
   properties: z.union([z.array(StringListSchema).optional(), z.string(), z.array(z.string())]).optional(),
   /**
-   * EXPERIMENTAL. A query string used to search properties. The query string cannot be specified using a JSON object.
-   * For example, to search for the value of `nested` from `{"something":{"nested":1,"other":2}}` use
+   * A query string used to search properties. The query string cannot be specified using a JSON object. For example, to
+   * search for the value of `nested` from `{"something":{"nested":1,"other":2}}` use
    * `[thepropertykey].something.nested=1`. Note that the propertyQuery key is enclosed in square brackets to enable
    * searching where the propertyQuery key includes dot (.) or equals (=) characters. Note that `thepropertykey` is only
    * returned when included in `properties`.
    */
   propertyQuery: z.string().optional(),
+  /**
+   * EXPERIMENTAL. When true, projects without an issue update are sorted last when ordering by `lastIssueUpdatedTime`,
+   * in either direction. Ignored for other `orderBy` fields. Requires `expand=insight`, otherwise no project has issue
+   * update data to sort by.
+   *
+   * @experimental
+   */
+  nullsLast: z.boolean().optional(),
 });
 
-export type SearchProjects = z.input<typeof SearchProjectsSchema>;
+export type SearchProjects = z.input<typeof SearchProjectsSchema> & {
+  /**
+   * EXPERIMENTAL. Filter results by project status:
+   *
+   * - `live` Search live projects.
+   * - `archived` Search archived projects.
+   * - `deleted` Search deleted projects, those in the recycle bin.
+   *
+   * @experimental
+   */
+  status?: z.input<typeof SearchProjectsSchema>['status'];
+  /**
+   * EXPERIMENTAL. When true, projects without an issue update are sorted last when ordering by `lastIssueUpdatedTime`,
+   * in either direction. Ignored for other `orderBy` fields. Requires `expand=insight`, otherwise no project has issue
+   * update data to sort by.
+   *
+   * @experimental
+   */
+  nullsLast?: z.input<typeof SearchProjectsSchema>['nullsLast'];
+};

@@ -85,11 +85,20 @@ export async function pollEvents(
 }
 
 /**
+ * **This API is deprecated. Requests to it fail starting December 21, 2026.** Use the [Get events
+ * endpoint](https://developer.atlassian.com/cloud/admin/organization/rest/api-group-events/#api-v1-orgs-orgid-events-get)
+ * or the [Poll events
+ * endpoint](https://developer.atlassian.com/cloud/admin/organization/rest/api-group-events/#api-v1-orgs-orgid-events-stream-get)
+ * instead; both return the same event fields. See [Migrate from the single-event
+ * lookup](https://developer.atlassian.com/cloud/admin/organization/event-by-id-deprecation/) for guidance.
+ *
  * Returns information about a single event by ID.
  *
  * #### Scopes
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:events:admin`
+ *
+ * @deprecated Requests start failing on December 21, 2026. Use `getEvents` or `pollEvents`.
  */
 export async function getEventById(client: Client, parameters: GetEventById, options?: RequestOptions): Promise<Event> {
   const config: SendRequestOptions<Event> = {

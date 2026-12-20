@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** The data classification. */
+/**
+ * The data classification.
+ *
+ * @experimental
+ */
 export const DataClassificationTagSchema = apiObject({
   /** The color of the data classification object. */
   color: z.string().optional(),
@@ -21,4 +25,5 @@ export const DataClassificationTagSchema = apiObject({
   status: z.string(),
 });
 
+/** @experimental */
 export type DataClassificationTag = z.infer<typeof DataClassificationTagSchema>;

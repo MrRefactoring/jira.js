@@ -51,8 +51,15 @@ export const GetCustomerRequestsSchema = z.object({
   /** Filters customer requests by service desk. */
   serviceDeskId: z.number().optional(),
   /**
-   * Filters customer requests by request type. Note that the `serviceDeskId` must be specified for the service desk in
-   * which the request type belongs.
+   * Filters customer requests by up to 100 service desks, as a comma-separated list of IDs. For example,
+   * `serviceDeskIds=1,2,3`. You can also repeat the parameter. For example, `serviceDeskIds=1&serviceDeskIds=2`.
+   * Service desks that don't exist, or that the user doesn't have permission to access, are left out of the results. If
+   * none of the service desks can be accessed, a 404 is returned. Can't be used with `serviceDeskId`.
+   */
+  serviceDeskIds: z.union([z.array(z.string()).optional(), z.string()]).optional(),
+  /**
+   * Filters customer requests by request type. Note that the service desk in which the request type belongs must be
+   * specified, either in `serviceDeskId` or as the only ID in `serviceDeskIds`.
    */
   requestTypeId: z.number().optional(),
   /**

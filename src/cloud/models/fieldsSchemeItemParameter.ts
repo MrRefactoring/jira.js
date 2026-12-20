@@ -4,6 +4,8 @@ import { apiObject, openEnum } from '#/core';
 /**
  * The default parameters to apply to the field across all work types in the specified schemes, may be null if only work
  * type-specific updates are needed
+ *
+ * @experimental
  */
 export const FieldsSchemeItemParameterSchema = apiObject({
   /** The custom description for the field, null to preserve current description */
@@ -14,4 +16,5 @@ export const FieldsSchemeItemParameterSchema = apiObject({
   rendererType: openEnum(['jira-text-renderer', 'atlassian-wiki-renderer']).optional(),
 });
 
+/** @experimental */
 export type FieldsSchemeItemParameter = z.infer<typeof FieldsSchemeItemParameterSchema>;

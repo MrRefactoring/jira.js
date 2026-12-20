@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Details about an issue security scheme. */
+/**
+ * Details about an issue security scheme.
+ *
+ * @experimental
+ */
 export const SecuritySchemeWithProjectsSchema = apiObject({
   /** The default level ID of the issue security scheme. */
   defaultLevel: z.number().optional(),
@@ -17,4 +21,5 @@ export const SecuritySchemeWithProjectsSchema = apiObject({
   self: z.string(),
 });
 
+/** @experimental */
 export type SecuritySchemeWithProjects = z.infer<typeof SecuritySchemeWithProjectsSchema>;

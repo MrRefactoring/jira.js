@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
-/** An item-level error inside an HTTP 200 response. */
+/**
+ * An item-level error inside an HTTP 200 response.
+ *
+ * @experimental
+ */
 export const BulkAgentSessionItemErrorSchema = apiObject({
   /** Error message. */
   message: z.string().optional(),
@@ -27,4 +31,5 @@ export const BulkAgentSessionItemErrorSchema = apiObject({
   ]).optional(),
 });
 
+/** @experimental */
 export type BulkAgentSessionItemError = z.infer<typeof BulkAgentSessionItemErrorSchema>;

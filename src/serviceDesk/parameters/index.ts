@@ -12,6 +12,8 @@ export * from './answerApproval';
 
 export * from './attachTemporaryFile';
 
+export * from './checkRequestTypePermissions';
+
 export * from './createCommentWithAttachment';
 
 export * from './createCustomer';
@@ -24,9 +26,19 @@ export * from './createOrganization';
 
 export * from './createRequestComment';
 
+export * from './createRequestType';
+
+export * from './deleteFeedback';
+
 export * from './deleteOrganization';
 
 export * from './deleteProperty';
+
+export * from './deleteRequestType';
+
+export * from './deleteRequestTypeProperty';
+
+export * from './getAllRequestTypes';
 
 export * from './getApprovalById';
 
@@ -42,6 +54,8 @@ export * from './getAttachmentThumbnail';
 
 export * from './getAttachmentsForRequest';
 
+export * from './getCommentAttachments';
+
 export * from './getCustomerRequestByIdOrKey';
 
 export * from './getCustomerRequestStatus';
@@ -49,6 +63,10 @@ export * from './getCustomerRequestStatus';
 export * from './getCustomerRequests';
 
 export * from './getCustomerTransitions';
+
+export * from './getCustomers';
+
+export * from './getFeedback';
 
 export * from './getInsightWorkspaces';
 
@@ -78,6 +96,10 @@ export * from './getRequestTypeFields';
 
 export * from './getRequestTypeGroups';
 
+export * from './getRequestTypeProperty';
+
+export * from './getRequestTypePropertyKeys';
+
 export * from './getRequestTypes';
 
 export * from './getServiceDeskArticles';
@@ -96,7 +118,11 @@ export * from './getSubscriptionStatus';
 
 export * from './getUsersInOrganization';
 
+export * from './inviteCustomer';
+
 export * from './performCustomerTransition';
+
+export * from './removeCustomers';
 
 export * from './removeOrganization';
 
@@ -107,6 +133,10 @@ export * from './removeUsersFromOrganization';
 export * from './revokePortalOnlyAccessForUser';
 
 export * from './setProperty';
+
+export * from './setRequestTypeProperty';
+
+export * from './submitFeedback';
 
 export * from './subscribe';
 

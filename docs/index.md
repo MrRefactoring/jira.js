@@ -1,10 +1,10 @@
 ---
 layout: home
-title: jira.js — Jira REST API client for Node.js & TypeScript
+title: jira.js — Jira REST API client for Node.js and TypeScript
 hero:
   name: jira.js
   text: Jira REST API client
-  tagline: Type-safe client for Jira — cloud or self-hosted. Node.js and browsers, ESM, every response validated.
+  tagline: The type-safe client for Jira Cloud and self-hosted Jira uses ESM in Node.js and browsers. It validates each response.
   image:
     src: /logo.svg
     alt: jira.js
@@ -21,20 +21,20 @@ hero:
 features:
   - icon: 🧩
     title: Cloud and Data Center
-    details: The Jira Cloud platform API, Agile, Service Management and Assets, and the self-hosted Data Center, Service Management and Assets APIs — nearly every endpoint, one client.
+    details: One package has clients for almost all Jira Cloud and Data Center endpoints. It includes the platform, Agile, Service Management, and Assets APIs.
   - icon: 🔒
-    title: TypeScript-first
-    details: Every endpoint, parameter and model is typed, and the published package ships its sources so "go to definition" lands on the real thing.
+    title: TypeScript types
+    details: The package contains types for each endpoint, parameter, and model. The “go to definition” command opens the source files.
   - icon: 🛡️
-    title: Validated at runtime
-    details: Responses are checked against a schema. Drift is reported by field, once, without taking your integration down.
+    title: Runtime validation
+    details: The client validates each response against a schema. By default, it gives one warning for each schema mismatch per field. The client returns the response.
   - icon: 🌳
-    title: Tree-shakable
-    details: Import the flat function you need instead of a whole client, and leave the rest out of the bundle.
+    title: Tree shaking
+    details: Import only the flat functions that you need. The bundler can remove the other functions from the bundle.
   - icon: 🔑
-    title: OAuth 2.0 built in
-    details: Email + API token, bearer tokens, or 3LO with automatic refresh, single-flight, 401 retry and cloud id resolution.
+    title: OAuth 2.0
+    details: Use an email address and API token, a bearer token, or OAuth 2.0 (3LO). With 3LO, the client refreshes tokens, retries a request one time after a 401, and gets the cloud ID. Concurrent refresh operations use one request.
   - icon: 🌍
     title: Node.js and browsers
-    details: One ESM build that runs in Node.js 22+ and in the browser, on one runtime dependency.
+    details: One ESM build runs in Node.js 22 or a higher version and in browsers. The package has one runtime dependency.
 ---

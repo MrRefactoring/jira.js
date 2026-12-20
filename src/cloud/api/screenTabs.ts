@@ -1,4 +1,5 @@
 import { ScreenableTabSchema, type ScreenableTab } from '../models/screenableTab';
+import type { GetTabsForScreens } from '../parameters/getTabsForScreens';
 import type { GetAllScreenTabs } from '../parameters/getAllScreenTabs';
 import type { AddScreenTab } from '../parameters/addScreenTab';
 import type { RenameScreenTab } from '../parameters/renameScreenTab';
@@ -6,6 +7,35 @@ import type { DeleteScreenTab } from '../parameters/deleteScreenTab';
 import type { MoveScreenTab } from '../parameters/moveScreenTab';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
+
+/**
+ * Returns the list of tabs for a bulk of screens.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ *
+ * - _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function getTabsForScreens(
+  client: Client,
+  parameters?: GetTabsForScreens,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: '/rest/api/3/screens/tabs',
+    method: 'GET',
+    searchParams: {
+      screenId: parameters?.screenId,
+      tabId: parameters?.tabId,
+      startAt: parameters?.startAt,
+      maxResult: parameters?.maxResult,
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
 
 /**
  * Returns the list of tabs for a screen.

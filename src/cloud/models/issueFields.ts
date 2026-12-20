@@ -42,6 +42,9 @@ export interface IssueFields {
   project?: Project;
   status?: StatusDetails;
   statusCategory?: StatusCategory;
+  softArchived?: {
+    isArchived?: boolean;
+  };
   priority?: Priority | null;
   resolution?: Resolution | null;
   assignee?: UserDetails | null;
@@ -163,6 +166,9 @@ export const IssueFieldsSchema = apiObject(
     project: ProjectSchema.optional(),
     status: StatusDetailsSchema.optional(),
     statusCategory: StatusCategorySchema.optional(),
+    softArchived: apiObject({
+      isArchived: z.boolean().optional(),
+    }).optional(),
     priority: PrioritySchema.nullish(),
     resolution: ResolutionSchema.nullish(),
     assignee: UserDetailsSchema.nullish(),

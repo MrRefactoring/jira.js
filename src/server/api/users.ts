@@ -74,6 +74,8 @@ export async function getUser(client: Client, parameters?: GetUser, options?: Re
 /**
  * Create user. By default created user will not be notified with email. If password field is not set then password will
  * be randomly generated.
+ *
+ * @experimental
  */
 export async function createUser(client: Client, parameters: CreateUser, options?: RequestOptions): Promise<UserWrite> {
   const config: SendRequestOptions<UserWrite> = {
@@ -100,6 +102,8 @@ export async function createUser(client: Client, parameters: CreateUser, options
 /**
  * Modify user. The 'value' fields present will override the existing value. Fields skipped in request will not be
  * changed.
+ *
+ * @experimental
  */
 export async function updateUser(client: Client, parameters: UpdateUser, options?: RequestOptions): Promise<UserWrite> {
   const config: SendRequestOptions<UserWrite> = {
@@ -121,6 +125,8 @@ export async function updateUser(client: Client, parameters: UpdateUser, options
  * Removes user and its references (like project roles associations, watches, history). Note: user references will not
  * be removed if multiple User Directories are used and there is a user with the same name existing in another directory
  * (shadowing user).
+ *
+ * @experimental
  */
 export async function removeUser(client: Client, parameters: RemoveUser, options?: RequestOptions): Promise<void> {
   const config: SendRequestOptions<void> = {
@@ -268,7 +274,11 @@ export async function unlockAnonymization(client: Client, options?: RequestOptio
   return await client.sendRequest(config);
 }
 
-/** Add user to given application. Admin permission will be required to perform this operation. */
+/**
+ * Add user to given application. Admin permission will be required to perform this operation.
+ *
+ * @experimental
+ */
 export async function addUserToApplication(
   client: Client,
   parameters: AddUserToApplication,
@@ -287,7 +297,11 @@ export async function addUserToApplication(
   return await client.sendRequest(config);
 }
 
-/** Remove user from given application. Admin permission will be required to perform this operation. */
+/**
+ * Remove user from given application. Admin permission will be required to perform this operation.
+ *
+ * @experimental
+ */
 export async function removeUserFromApplication(
   client: Client,
   parameters: RemoveUserFromApplication,
@@ -560,6 +574,8 @@ export async function resetUserColumns(
  * 10 minutes and the cache is flushed when any User Directory is added, removed, enabled, disabled, or synchronized. A
  * System Administrator can also flush the cache manually. Related JAC ticket:
  * https://jira.atlassian.com/browse/JRASERVER-68797
+ *
+ * @experimental
  */
 export async function getDuplicatedUsersCount(
   client: Client,
@@ -586,6 +602,8 @@ export async function getDuplicatedUsersCount(
  * endpoint is cached for 10 minutes and the cache is flushed when any User Directory is added, removed, enabled,
  * disabled, or synchronized. A System Administrator can also flush the cache manually. Related JAC ticket:
  * https://jira.atlassian.com/browse/JRASERVER-68797
+ *
+ * @experimental
  */
 export async function getDuplicatedUsersMapping(
   client: Client,
@@ -636,7 +654,11 @@ export async function getUserList(
   return await client.sendRequest(config);
 }
 
-/** Modify user password. */
+/**
+ * Modify user password.
+ *
+ * @experimental
+ */
 export async function changeUserPassword(
   client: Client,
   parameters: ChangeUserPassword,

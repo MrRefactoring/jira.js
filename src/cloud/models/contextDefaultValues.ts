@@ -2,15 +2,20 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { IssueTypeDefaultValueSchema } from './issueTypeDefaultValue';
 
-/** Default values grouped by custom field context. */
+/**
+ * Default values grouped by custom field context.
+ *
+ * @experimental
+ */
 export const ContextDefaultValuesSchema = apiObject({
   /** The ID of the context. */
   contextId: z.number(),
   /**
-   * Per-issue-type default values for this context. May contain a single entry for unconverted contexts, or one entry
-   * per issue type for converted contexts.
+   * The base default and explicitly stored issue-type overrides for this context. Inherited defaults are not
+   * duplicated.
    */
   defaultValues: z.array(IssueTypeDefaultValueSchema).optional(),
 });
 
+/** @experimental */
 export type ContextDefaultValues = z.infer<typeof ContextDefaultValuesSchema>;

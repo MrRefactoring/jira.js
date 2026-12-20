@@ -27,7 +27,7 @@
 - **[Jira Data Center API](https://developer.atlassian.com/server/jira/platform/rest/)** - self-hosted Jira 10.0 and later, platform and Agile in one client
 - **[Jira Service Management Data Center API](https://developer.atlassian.com/server/jira-servicedesk/rest/)** - self-hosted requests, queues, request types, organizations
 
-> **6.0 is a rewrite, not a refresh.** `npm install jira.js` now installs 6.x. Read [MIGRATION.md](./MIGRATION.md) before upgrading — it says plainly who should stay on `jira.js@5`, which is supported until the end of 2026.
+> **6.0 is a rewrite, not a refresh.** `npm install jira.js` now installs 6.x. Read [MIGRATION.md](./MIGRATION.md) before upgrading — it says plainly who should stay on `jira.js@5`, which receives security fixes and fixes for critical regressions through January 31, 2027.
 
 ### Key Features
 
@@ -47,6 +47,7 @@ Built for Jira integrations, automation, webhook handlers, CI/CD pipelines and b
 - [Getting Started](#getting-started)
   - [Installation](#installation)
   - [Quick Example](#quick-example)
+  - [JQL](#jql)
 - [Documentation](#documentation)
 - [Usage](#usage)
   - [Authentication](#authentication)
@@ -123,10 +124,35 @@ const jira = createCloudClient(client);
 const agile = createAgileClient(client);
 ```
 
+### JQL
+
+Since 6.5.0, you can pass a string, an object or a builder expression to `jql`. Use the Cloud client from the quick example to find open work assigned to you or to nobody.
+
+```typescript
+import { jql } from 'jira.js';
+
+const mine = jql.field('assignee').eq(jql.func('currentUser'));
+const query = mine
+  .or({ assignee: { isEmpty: true } })
+  .and({ project: 'PROJ', status: { notIn: ['Done', 'Closed'] } })
+  .orderByDesc('created');
+
+const page = await jira.issueSearch.searchIssues({ jql: query });
+const text = query.toString();
+```
+
+```text
+(assignee = currentUser() OR assignee IS EMPTY) AND project = "PROJ" AND status NOT IN ("Done", "Closed") ORDER BY created DESC
+```
+
+[JQL guide](https://mrrefactoring.github.io/jira.js/guide/jql)
+
 ## Documentation
 
 📚 **Full API reference, guides, and examples** available at:
 **[https://mrrefactoring.github.io/jira.js/](https://mrrefactoring.github.io/jira.js/)**
+
+[LLM instructions](https://mrrefactoring.github.io/jira.js/llms.txt) include the JQL builder syntax and examples.
 
 The documentation includes:
 - Complete API reference for all endpoints
@@ -158,6 +184,12 @@ await jira.issueComments.addComment({
 ```
 
 Reads always come back as a document, never as a string. None of that applies to Data Center: it has no ADF, and `createServerClient` hands you wiki markup as a plain string on read just as it takes one on write — a comment's `body` is a `string`, not a document.
+
+### API stability
+
+Methods, parameters and models marked `@experimental` follow Atlassian's experimental APIs. They can change or disappear in a minor release without a deprecation period. Use `~6.5.0` to accept only patch updates within 6.5.
+
+A minor release can reflect a change that Atlassian has already made to a stable endpoint. It can also correct a response type when a real Jira response confirms that the previous type was wrong. These corrections can require changes to TypeScript code. Other incompatible SDK changes require a major release. Check the [changelog](./CHANGELOG.md) for affected calls and migration steps. See [API stability](https://mrrefactoring.github.io/jira.js/guide/installation#api-stability) for examples.
 
 ## Usage
 
@@ -235,7 +267,7 @@ const jiraBasic = createServerClient({
 
 OAuth 2.0 against the instance's own authorization server is `{ type: 'oauth2Server', ... }`, with `generateServerAuthorizationUrl`, `exchangeServerAuthorizationCode` and `refreshServerOAuth2Token` beside it. See the [Data Center guide](https://mrrefactoring.github.io/jira.js/guide/data-center).
 
-> **JWT (Atlassian Connect) is not supported in 6.0** and has no replacement. If you authenticate Connect installations with a shared secret, stay on `jira.js@5` — see [MIGRATION.md](./MIGRATION.md). Atlassian Connect itself is reaching [end of support in Q4 2026](https://www.atlassian.com/blog/development/announcing-connect-end-of-support-timeline-and-next-steps).
+> **JWT (Atlassian Connect) is not supported in 6.0** and has no replacement. If you authenticate Connect installations with a shared secret, stay on `jira.js@5` — see [MIGRATION.md](./MIGRATION.md). Atlassian Connect [reaches end of support on January 31, 2027](https://www.atlassian.com/blog/development/getting-ready-for-connect-end-of-support).
 
 ### Error Handling
 
@@ -628,7 +660,7 @@ A: Email + API token, a bearer token, or OAuth 2.0 (3LO) with automatic refresh.
 A: No. 6.0 is ESM-only — `require('jira.js')` does not work. From a CommonJS module, use a dynamic `await import('jira.js')`, or stay on `jira.js@5`.
 
 **Q: What happened to JWT / Atlassian Connect?**  
-A: It was removed in 6.0 and has no replacement. Stay on `jira.js@5`, which receives security and critical fixes until the end of 2026 — when Atlassian Connect itself reaches end of support.
+A: It was removed in 6.0 and has no replacement. Stay on `jira.js@5`, which receives security fixes and fixes for critical regressions through January 31, 2027.
 
 **Q: A response failed validation. Is that a bug in my code?**  
 A: Usually not. It means the schema shipped here is behind what your Jira actually sends. By default the body is returned anyway and the problem is reported once — please [open an issue](https://github.com/MrRefactoring/jira.js/issues/new) with the report, which contains field paths and types and no values from your data.

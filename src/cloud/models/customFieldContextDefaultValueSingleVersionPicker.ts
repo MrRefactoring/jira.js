@@ -8,11 +8,6 @@ export const CustomFieldContextDefaultValueSingleVersionPickerSchema = apiObject
   type: z.enum(['version.single']),
   /** The ID of the default version. */
   versionId: z.string(),
-  /**
-   * The order the pickable versions are displayed in. If not provided, the released-first order is used. Available
-   * version orders are `"releasedFirst"` and `"unreleasedFirst"`.
-   */
-  versionOrder: z.string().optional(),
 });
 
 export type CustomFieldContextDefaultValueSingleVersionPicker = z.infer<

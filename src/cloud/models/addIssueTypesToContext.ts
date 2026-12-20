@@ -1,12 +1,10 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
-import { CustomFieldContextDefaultValueSchema } from './customFieldContextDefaultValue';
 
 export const AddIssueTypesToContextSchema = apiObject({
-  defaultValue: CustomFieldContextDefaultValueSchema.optional(),
   /**
-   * Whether to add or retain the any-issue-type mapping. At least one of this property or issueTypeIds is required.
-   * Defaults to false.
+   * Whether to replace applicability with all issue types. Mutually exclusive with specific issueTypeIds. Defaults to
+   * false.
    */
   isAnyIssueType: z.boolean().optional(),
   /** The issue type IDs to add. Optional when isAnyIssueType is true. */

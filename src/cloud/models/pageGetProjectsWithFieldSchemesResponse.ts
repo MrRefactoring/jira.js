@@ -4,6 +4,7 @@ import {
   type GetProjectsWithFieldSchemesResponse,
 } from './getProjectsWithFieldSchemesResponse';
 
+/** @experimental */
 export const PageGetProjectsWithFieldSchemesResponseSchema = pageSchema(GetProjectsWithFieldSchemesResponseSchema);
 
 /**

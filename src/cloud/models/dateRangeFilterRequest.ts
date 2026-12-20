@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** List issues archived within a specified date range. */
+/**
+ * List issues archived within a specified date range.
+ *
+ * @experimental
+ */
 export const DateRangeFilterRequestSchema = apiObject({
   /** List issues archived after a specified date, passed in the YYYY-MM-DD format. */
   dateAfter: z.string(),
@@ -9,4 +13,5 @@ export const DateRangeFilterRequestSchema = apiObject({
   dateBefore: z.string(),
 });
 
+/** @experimental */
 export type DateRangeFilterRequest = z.infer<typeof DateRangeFilterRequestSchema>;

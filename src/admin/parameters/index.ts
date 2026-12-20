@@ -8,11 +8,19 @@ export * from './createGroup';
 
 export * from './createPolicy';
 
+export * from './createUnit';
+
+export * from './deleteAccountMeterLimit';
+
 export * from './deleteGroup';
 
 export * from './deletePolicy';
 
 export * from './deletePolicyResource';
+
+export * from './getAccountMeterLimit';
+
+export * from './getAccountMeterUsage';
 
 export * from './getDirectoriesForOrg';
 
@@ -42,6 +50,10 @@ export * from './getGroupsCount';
 
 export * from './getGroupsStats';
 
+export * from './getMeter';
+
+export * from './getMeterSummary';
+
 export * from './getOrgById';
 
 export * from './getOrgs';
@@ -49,6 +61,12 @@ export * from './getOrgs';
 export * from './getPolicies';
 
 export * from './getPolicyById';
+
+export * from './getUnit';
+
+export * from './getUnitJobStatus';
+
+export * from './getUnits';
 
 export * from './getUserLastActiveDates';
 
@@ -63,6 +81,12 @@ export * from './grantGroupAccess';
 export * from './grantUserAccess';
 
 export * from './inviteUsers';
+
+export * from './listAccountMeterLimits';
+
+export * from './listAccountMeterUsage';
+
+export * from './listMeters';
 
 export * from './pollEvents';
 
@@ -80,14 +104,26 @@ export * from './revokeOrganizationRole';
 
 export * from './revokeUserAccess';
 
+export * from './searchAccountMeterLimits';
+
+export * from './searchAccountMeterUsage';
+
 export * from './searchDirectoryGroups';
 
 export * from './searchDirectoryUsers';
 
+export * from './setAccountMeterLimit';
+
+export * from './setAccountMeterLimits';
+
 export * from './suspendDirectoryUser';
+
+export * from './updateGroup';
 
 export * from './updatePolicy';
 
 export * from './updatePolicyResource';
+
+export * from './updateUnit';
 
 export * from './validatePolicy';

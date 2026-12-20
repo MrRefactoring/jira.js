@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const PolicyApplicationViolationSchema = apiObject({
   entityId: z.string().optional(),
   entityName: z.string().optional(),
@@ -9,4 +10,5 @@ export const PolicyApplicationViolationSchema = apiObject({
   ruleTypeId: z.string().optional(),
 });
 
+/** @experimental */
 export type PolicyApplicationViolation = z.infer<typeof PolicyApplicationViolationSchema>;

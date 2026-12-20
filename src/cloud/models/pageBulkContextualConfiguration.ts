@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { BulkContextualConfigurationSchema, type BulkContextualConfiguration } from './bulkContextualConfiguration';
 
+/** @experimental */
 export const PageBulkContextualConfigurationSchema = pageSchema(BulkContextualConfigurationSchema);
 
 /**

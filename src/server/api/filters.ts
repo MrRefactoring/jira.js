@@ -15,7 +15,7 @@ import type { GetSharePermissions } from '../parameters/getSharePermissions';
 import type { AddSharePermission } from '../parameters/addSharePermission';
 import type { GetSharePermission } from '../parameters/getSharePermission';
 import type { DeleteSharePermission } from '../parameters/deleteSharePermission';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 import { z } from 'zod';
 
 /**
@@ -38,7 +38,7 @@ export async function createFilter(
       editable: parameters.editable,
       favourite: parameters.favourite,
       id: parameters.id,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       name: parameters.name,
       owner: parameters.owner,
       searchUrl: parameters.searchUrl,
@@ -134,7 +134,7 @@ export async function editFilter(client: Client, parameters: EditFilter, options
     searchParams: {
       expand: parameters.expand,
     },
-    body: parameters.body,
+    body: parameters.body && typeof parameters.body.jql === 'object' ? { ...parameters.body, jql: jql.stringify(parameters.body.jql) } : parameters.body,
     schema: FilterSchema,
     signal: options?.signal,
   };

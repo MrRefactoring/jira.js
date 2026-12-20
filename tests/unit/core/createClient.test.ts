@@ -182,6 +182,7 @@ describe('responses', () => {
       .catch((e: unknown) => e);
 
     expect(isSchemaMismatchError(error)).toBe(true);
+    expect((error as SchemaMismatchError).body).toBe('');
     expect((error as { cause?: unknown }).cause).toBeInstanceOf(z.ZodError);
 
     const { report } = error as SchemaMismatchError;
@@ -275,6 +276,7 @@ describe('responses', () => {
       .catch((e: unknown) => e);
 
     expect(isSchemaMismatchError(error)).toBe(true);
+    expect((error as SchemaMismatchError).body).toBe('');
     expect((error as SchemaMismatchError).report.issues).toEqual([
       { path: '', expected: 'application/json', received: 'text/html' },
     ]);

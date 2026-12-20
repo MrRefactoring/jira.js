@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const CreateExclusionRulesRequestSchema = apiObject({
   /** The IDs of the issues to exclude from the plan. */
   issueIds: z.array(z.number()).optional(),
@@ -16,4 +17,5 @@ export const CreateExclusionRulesRequestSchema = apiObject({
   workStatusIds: z.array(z.number()).optional(),
 });
 
+/** @experimental */
 export type CreateExclusionRulesRequest = z.infer<typeof CreateExclusionRulesRequestSchema>;

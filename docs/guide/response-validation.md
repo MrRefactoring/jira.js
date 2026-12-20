@@ -1,10 +1,8 @@
 # Response Validation
 
-Every response is checked against a schema before you see it. Dates are turned into `Date`, and a field
-the endpoint promises is a field you can rely on.
+The client validates each response against the endpoint schema. If the response agrees with the schema, the client changes date strings to `Date` objects and returns the validated fields.
 
-When a response does **not** match, the library does not throw. The body comes back unvalidated and the
-problem is reported once:
+By default, if the response does not agree with the schema, the client returns the body without validation. It gives one warning for each schema mismatch. This warning is an example.
 
 ```
 [jira.js] GET /rest/api/3/project/{projectIdOrKey}/role answered with something the schema
@@ -13,16 +11,13 @@ unvalidated. Set `onSchemaMismatch` to 'silent' to stop these, or pass a functio
 them yourself.
 ```
 
-## Why it warns instead of throwing
+## Default behavior for schema mismatches {#why-it-warns-instead-of-throwing}
 
-The shapes Jira sends depend on things a library cannot see: your site's locale, which features are
-switched on, whether a project is team-managed or company-managed, the custom fields your admins added,
-and whatever Atlassian added to an enum this week.
+Jira response fields can change with the site locale, enabled features, project type, and custom fields. Project types include team-managed and company-managed projects. Atlassian can also add enum values.
 
-A schema shipped here being wrong about one of those is not your bug, and it should not take your
-integration down. So the default reports it and gets out of the way.
+If the schema does not agree with the response, the default setting gives a warning. Your integration can continue to use the response.
 
-## Configuring it
+## Configure schema mismatch behavior {#configuring-it}
 
 ```typescript
 const jira = createCloudClient({
@@ -32,16 +27,16 @@ const jira = createCloudClient({
 });
 ```
 
-| Value | Behaviour |
+| Value | Behavior |
 | --- | --- |
-| `'warn'` *(default)* | Report once per distinct problem on stderr, return the body unvalidated |
-| `'silent'` | Return the body unvalidated, say nothing |
-| `'throw'` | Raise `SchemaMismatchError` |
-| a function | Receives the report; nothing is printed |
+| `'warn'` (default) | The client writes one warning for each schema mismatch to stderr. It returns the body without validation. |
+| `'silent'` | The client returns the body without validation or a warning. |
+| `'throw'` | The client throws a `SchemaMismatchError`. |
+| A function | The client sends the report to this function. The client does not write a warning. |
 
-### `'throw'` belongs in tests
+### Tests with `'throw'` {#throw-belongs-in-tests}
 
-In a test suite a mismatch **is** the thing under test, and failing loudly is what you want:
+Set `onSchemaMismatch` to `'throw'` in tests. A schema mismatch then causes a test failure.
 
 ```typescript
 const jira = createCloudClient({
@@ -51,10 +46,9 @@ const jira = createCloudClient({
 });
 ```
 
-### Handling it yourself
+### Send reports to a function {#handling-it-yourself}
 
-Pass a function and the printing stops entirely — route it to your own logger, a counter, or an error
-tracker:
+Supply a function to send reports to a logger, a counter, or an error tracker. The client sends each report to the function. It does not write a warning to stderr.
 
 ```typescript
 import type { SchemaMismatchReport } from 'jira.js';
@@ -81,18 +75,15 @@ interface SchemaMismatchReport {
 }
 ```
 
-**It never contains values.** Paths and type names only. That is deliberate: the report is meant to be
-pasted into a bug report, and the body it describes is yours — issue summaries, display names, custom
-field contents. `SchemaMismatchError` carries the same object on `.report`.
+The report contains field paths and type names. It does not contain response values. Examples of response values are issue summaries, display names, and custom field values. You can include this report in an issue. A `SchemaMismatchError` has the same report in `.report`.
 
-`SchemaMismatchError.body` is empty for errors created by the Jira client. For compatibility, the class also accepts a legacy string as its second constructor argument; that explicit string is retained in `body`, with an empty report (`endpoint: ''`, `issues: []`). The structured-report constructor still preserves `report` and `cause`.
+For errors from the client, `SchemaMismatchError.body` is empty. For compatibility, the constructor accepts a string as its second argument. With a string argument, the constructor puts the string in `body` and sets an empty report (`endpoint: ''`, `issues: []`). If you supply a structured report, the constructor keeps `report` and `cause`.
 
-## Noise
+## Warning output {#noise}
 
-Warnings are deduplicated by endpoint and field for the life of the process, so paginating five hundred
-issues past one bad field produces one line, not five hundred.
+During a process, the client gives one warning for each endpoint, field, and expected type with a schema mismatch. For example, one field with the same schema mismatch in 500 issues causes one warning.
 
-They go to **stderr**, not stdout. Redirecting or piping a CLI's output is unaffected:
+The client writes warnings to **stderr**. If you redirect or pipe stdout, the other command or file gets only the stdout data.
 
 ```bash
 my-cli issues > out.json      # the warning stays in the terminal, out.json is clean
@@ -100,7 +91,6 @@ my-cli issues | jq '.total'   # jq never sees it
 my-cli issues 2>/dev/null     # silenced
 ```
 
-## Found drift? Report it
+## Send a schema mismatch report {#found-drift-report-it}
 
-A mismatch usually means the schema here is behind Jira, and the report has everything needed to fix it.
-[Open an issue](https://github.com/MrRefactoring/jira.js/issues/new) and paste it in.
+A schema mismatch usually occurs because the schema does not include a Jira API change. [Open an issue](https://github.com/MrRefactoring/jira.js/issues/new). Include the report in the issue.

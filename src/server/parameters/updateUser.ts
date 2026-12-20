@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { UserWriteSchema } from '../models';
 
+/** @experimental */
 export const UpdateUserSchema = z.object({
   /** User key */
   key: z.string().optional(),
@@ -9,4 +10,5 @@ export const UpdateUserSchema = z.object({
   body: UserWriteSchema,
 });
 
+/** @experimental */
 export type UpdateUser = z.input<typeof UpdateUserSchema>;

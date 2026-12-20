@@ -21,6 +21,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { baseline, compatibilityProbe } from './lib/checkCompatibility.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TYPESCRIPT_FLOOR = '5.7';
@@ -45,6 +46,8 @@ try {
     .split('\n')
     .map(entry => entry.replace(/^package\//, ''));
 
+  if (!packed.includes('llms.txt')) problems.push('The package does not contain llms.txt');
+
   const nestedManifests = packed.filter(entry => /^src\/.+\/package\.json$/.test(entry));
 
   if (nestedManifests.length > 0) {
@@ -59,7 +62,26 @@ try {
     `${JSON.stringify({ name: 'consumer', private: true, type: 'module', version: '0.0.0' }, null, 2)}\n`,
   );
 
-  run('npm', ['install', '--no-audit', '--no-fund', '--silent', tarball], workspace);
+  run('npm', ['install', '--no-audit', '--no-fund', '--silent', tarball, `jira-baseline@npm:jira.js@${baseline}`], workspace);
+
+  const baselineManifest = join(workspace, 'node_modules/jira-baseline/package.json');
+  const baselinePackage = JSON.parse(readFileSync(baselineManifest, 'utf8'));
+  writeFileSync(baselineManifest, JSON.stringify({ ...baselinePackage, name: 'jira-baseline' }));
+
+  for (const [file, name] of [
+    ['createCloudClient', 'searchAgentSessions'],
+    ['api/agents', 'startAgentSessionsBatch'],
+    ['parameters/createIssue', 'preferFieldAssociatedErrors'],
+    ['models/agentSessionSearchResponse', 'AgentSessionSearchResponse'],
+  ]) {
+    const declaration = readFileSync(join(workspace, 'node_modules/jira.js/dist/cloud', `${file}.d.ts`), 'utf8');
+    const tagged = declaration.split('@experimental').slice(1).some(part => {
+      const signature = part.slice(part.indexOf('*/') + 2).trimStart().split('\n')[0];
+
+      return signature.includes(name);
+    });
+    if (!tagged) problems.push(`Missing @experimental for ${name} in ${file}.d.ts`);
+  }
 
   const SUBPATHS = Object.keys(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).exports)
     .filter(entry => entry !== './browser' && entry !== './package.json')
@@ -94,11 +116,11 @@ try {
     'surfaces.forEach((surface, index) => {',
     '  const empty = Object.keys(surface).length === 0;',
     '  if (empty && !typesOnly.includes(names[index])) {',
-    "    console.error(`empty namespace from ${names[index]}`);",
+    '    console.error(`empty namespace from ${names[index]}`);',
     '    process.exitCode = 1;',
     '  }',
     '  if (!empty && typesOnly.includes(names[index])) {',
-    "    console.error(`${names[index]} is types only but exports runtime values`);",
+    '    console.error(`${names[index]} is types only but exports runtime values`);',
     '    process.exitCode = 1;',
     '  }',
     '});',
@@ -117,7 +139,7 @@ try {
   }
 
   const typeProbe = [
-    "import { createCloudClient, isNotFoundError } from 'jira.js';",
+    "import { createCloudClient, isNotFoundError, jql, type JqlQuery } from 'jira.js';",
     "import { authBasicPasswordSchema, createClient, SchemaMismatchError, paginate } from 'jira.js/core';",
     "import type { Issue, PageString } from 'jira.js/cloud/models';",
     "import { IssueSchema as ServerIssueSchema, type Issue as ServerIssue } from 'jira.js/server/models';",
@@ -125,7 +147,7 @@ try {
     "import type { ApiObjectConfig, AuthBasicPassword, Client } from 'jira.js/core';",
     "import type { WebhookHeaders, WebhookPayload } from 'jira.js/webhooks';",
     "import { createServerClient, getIssueDevelopmentStatusDetail } from 'jira.js/server';",
-    "import type { DevelopmentStatusDetail, DevelopmentStatusDetailItem, DevelopmentStatusRepository, DevelopmentStatusBranch, DevelopmentStatusPullRequest, DevelopmentStatusPullRequestBranch } from 'jira.js/server/models';",
+    "import type { DevelopmentStatusSummary, WebhookInvocation, WebhookTransition, DevelopmentStatusDetail, DevelopmentStatusDetailItem, DevelopmentStatusRepository, DevelopmentStatusBranch, DevelopmentStatusPullRequest, DevelopmentStatusPullRequestBranch } from 'jira.js/server/models';",
     "import type { GetIssueDevelopmentStatusDetail } from 'jira.js/server/parameters';",
     "import { requestCurrentIndexFromNode } from 'jira.js/server';",
     "import type { RequestCurrentIndexFromNode } from 'jira.js/server/parameters';",
@@ -133,6 +155,9 @@ try {
     '',
     "const client: Client = createClient({ host: 'https://example.atlassian.net' });",
     "export const developmentParameters: GetIssueDevelopmentStatusDetail = { issueId: '9007199254740993', applicationType: 'vendor', dataType: 'future' };",
+    "export const developmentSummary: Promise<DevelopmentStatusSummary> = createServerClient(client).developmentStatus.getIssueDevelopmentStatusSummary({ issueId: '123' });",
+    'export const lastInvocation: Promise<WebhookInvocation | undefined> = createServerClient(client).webhooks.getLatestWebhookInvocation({ webhookId: 7 });',
+    'export const workflowLinks: Promise<WebhookTransition[]> = createServerClient(client).webhooks.getWebhookTransitions({ webhookId: 7 });',
     'export const developmentResult: Promise<DevelopmentStatusDetail> = getIssueDevelopmentStatusDetail(client, developmentParameters);',
     'export const boundDevelopmentResult: Promise<DevelopmentStatusDetail> = createServerClient(client).developmentStatus.getIssueDevelopmentStatusDetail(developmentParameters);',
     "export const snapshotParameters: RequestCurrentIndexFromNode = { nodeId: 'node-2' };",
@@ -147,6 +172,9 @@ try {
     'export const parsedBasicPassword = authBasicPasswordSchema.parse(basicPassword);',
     'export const acceptApiObjectConfig = (config: ApiObjectConfig): ApiObjectConfig => config;',
     'export const jira = createCloudClient(client);',
+    "export const sessions = jira.agents.searchAgentSessions({ workItems: [{ issueIdOrKey: 'TEST-1' }] });",
+    'export const issueTypes = jira.issueTypes.getIssueTypesForProject({ projectId: 1 });',
+    "export const deleteWithBoolean = jira.issues.deleteIssue({ issueIdOrKey: 'TEST-1', deleteSubtasks: true });",
     'export const oldLabelsCall: () => Promise<PageString> = jira.labels.getAllLabels;',
     "export const labelFilters: GetAllLabels = { startAt: 0, maxResults: 1, query: 'prefix', scope: 'ALL_BROWSEABLE_PROJECTS' };",
     'export const filteredLabels: Promise<PageString> = jira.labels.getAllLabels(labelFilters);',
@@ -160,6 +188,9 @@ try {
     '  getItems: page => page.values ?? [],',
     '  getNextParameters: (page, parameters) => page.isLast || !page.values?.length ? undefined : { ...parameters, startAt: parameters.startAt + page.values.length },',
     '});',
+    "export const objectQuery = { project: 'TEST', or: [{ priority: 'High' }, { assignee: { func: 'currentUser' } }] } satisfies JqlQuery;",
+    "export const builtSearch: SearchIssues = { jql: jql.field('status').notIn(['Done']).and(objectQuery).orderByDesc('created') };",
+    'export const renderedQuery: string = jql.stringify(objectQuery);',
     "export const initialSearch: SearchIssues = { jql: 'project = EXAMPLE', maxResults: 1 };",
     'export const paginatedIssues: AsyncIterable<Issue> = paginate({',
     '  initialParameters: initialSearch,',
@@ -175,6 +206,7 @@ try {
     "  `${payload.webhookEvent} ${headers['x-atlassian-webhook-identifier']}`;",
   ].join('\n');
 
+  writeFileSync(join(workspace, 'compatibility.ts'), await compatibilityProbe(workspace));
   writeFileSync(join(workspace, 'probe.ts'), `${typeProbe}\n`);
 
   for (const moduleResolution of ['bundler', 'nodenext'] as const) {
@@ -185,7 +217,7 @@ try {
       `${JSON.stringify(
         {
           compilerOptions: { module, moduleResolution, noEmit: true, skipLibCheck: true, strict: true, target: 'es2022' },
-          files: ['probe.ts'],
+          files: ['probe.ts', 'compatibility.ts'],
         },
         null,
         2,
@@ -193,7 +225,7 @@ try {
     );
 
     try {
-      run('node', [join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', `tsconfig.${moduleResolution}.json`], workspace);
+      run('node', [join(root, 'node_modules', 'typescript-native', 'bin', 'tsc'), '-p', `tsconfig.${moduleResolution}.json`], workspace);
     } catch (error) {
       const output = ((error as { stdout?: string }).stdout ?? (error as Error).message).trim();
 
@@ -216,7 +248,7 @@ try {
       `${JSON.stringify(
         {
           compilerOptions: { module, moduleResolution, noEmit: true, skipLibCheck: false, strict: true, target: 'es2022' },
-          files: ['probe.ts'],
+          files: ['probe.ts', 'compatibility.ts'],
         },
         null,
         2,

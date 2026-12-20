@@ -1,8 +1,10 @@
 # Pagination
 
-`paginate` yields individual items with `for await`. It requests one page at a time and fetches the next page only after the current page has been consumed. Breaking out of the loop stops the iterator without fetching another page.
+`paginate` returns individual items in a `for await` loop. It requests a single page at a time.
+It requests the next page after the loop reads all items on that page.
+If the loop stops, the iterator stops before it requests another page.
 
-Import it from `jira.js` or `jira.js/core`. Existing endpoint methods still return a single page.
+Import `paginate` from `jira.js` or `jira.js/core`. Endpoint methods return a single page.
 
 ## Offset pagination
 
@@ -25,9 +27,12 @@ for await (const label of labels) {
 }
 ```
 
-`initialParameters` is passed to the first request. `getItems` selects the items to yield. `getNextParameters` returns the parameters for the next request, or `undefined` to finish. The iterator does not change the supplied parameters.
+`paginate` uses `initialParameters` for the first request. `getItems` selects the items for the loop.
+`getNextParameters` returns the parameters for the next request. It returns `undefined` to stop the loop.
+The iterator does not change the parameters that you supply.
 
-The adapter determines when the API has finished. A short or empty page can still have a continuation token, so `paginate` does not infer completion from its length.
+The adapter controls when the iteration stops. A short or empty page can have a continuation token.
+`paginate` does not use the page length to identify the last page.
 
 ## Cursor pagination
 
@@ -51,6 +56,11 @@ for await (const issue of paginate({
 
 ## Cancellation and failures
 
-Pass `signal: controller.signal` in the pagination options to forward an `AbortSignal` to every endpoint call. It is also checked between items, so cancellation stops iteration even while a page is being consumed. The original abort reason is thrown.
+Set `signal: controller.signal` in the pagination options.
+`paginate` passes this `AbortSignal` to each endpoint call.
+It also reads the signal between items. Cancellation can stop the loop after it receives a page.
+`paginate` throws the abort reason without changes.
 
-Endpoint and adapter failures propagate unchanged. Retry policy remains the client's responsibility. `fetchPage` receives the current parameters and a second `RequestOptions` argument; a custom wrapper must forward that argument to retain cancellation during the request.
+`paginate` throws endpoint and adapter errors without changes. The client controls retries.
+`fetchPage` receives the current parameters and a second argument of type `RequestOptions`.
+To enable cancellation during the request, give the endpoint this argument in your wrapper.

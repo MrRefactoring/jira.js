@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const GetPaginatedResolutionsSchema = z.object({
   /** The maximum number of statuses to return. */
   maxResults: z.number().optional(),
@@ -9,4 +10,5 @@ export const GetPaginatedResolutionsSchema = z.object({
   startAt: z.number().optional(),
 });
 
+/** @experimental */
 export type GetPaginatedResolutions = z.input<typeof GetPaginatedResolutionsSchema>;

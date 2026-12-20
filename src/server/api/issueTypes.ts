@@ -61,7 +61,11 @@ export async function createIssueType(
   return await client.sendRequest(config);
 }
 
-/** Returns paginated list of filtered issue types */
+/**
+ * Returns paginated list of filtered issue types
+ *
+ * @experimental
+ */
 export async function getPaginatedIssueTypes(
   client: Client,
   parameters?: GetPaginatedIssueTypes,
@@ -220,7 +224,11 @@ export async function storeTemporaryIssueTypeAvatarUsingMultiPart(
   return await client.sendRequest(config);
 }
 
-/** Returns the keys of all properties for the issue type identified by the id */
+/**
+ * Returns the keys of all properties for the issue type identified by the id
+ *
+ * @experimental
+ */
 export async function getIssueTypePropertyKeys(
   client: Client,
   parameters: GetIssueTypePropertyKeys,
@@ -236,7 +244,11 @@ export async function getIssueTypePropertyKeys(
   return await client.sendRequest(config);
 }
 
-/** Returns the value of the property with a given key from the issue type identified by the id */
+/**
+ * Returns the value of the property with a given key from the issue type identified by the id
+ *
+ * @experimental
+ */
 export async function getIssueTypeProperty(
   client: Client,
   parameters: GetIssueTypeProperty,
@@ -252,7 +264,11 @@ export async function getIssueTypeProperty(
   return await client.sendRequest(config);
 }
 
-/** Sets the value of the specified issue type's property */
+/**
+ * Sets the value of the specified issue type's property
+ *
+ * @experimental
+ */
 export async function setIssueTypeProperty(
   client: Client,
   parameters: SetIssueTypeProperty,
@@ -268,7 +284,11 @@ export async function setIssueTypeProperty(
   return await client.sendRequest(config);
 }
 
-/** Removes the property from the issue type identified by the id */
+/**
+ * Removes the property from the issue type identified by the id
+ *
+ * @experimental
+ */
 export async function deleteIssueTypeProperty(
   client: Client,
   parameters: DeleteIssueTypeProperty,

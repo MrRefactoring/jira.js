@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { ResolutionJsonSchema, type ResolutionJson } from './resolutionJson';
 
+/** @experimental */
 export const PageResolutionJsonSchema = pageSchema(ResolutionJsonSchema);
 
 /**

@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { FieldProjectAssociationSchema, type FieldProjectAssociation } from './fieldProjectAssociation';
 
+/** @experimental */
 export const PageFieldProjectAssociationSchema = pageSchema(FieldProjectAssociationSchema);
 
 /**

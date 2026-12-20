@@ -24,8 +24,18 @@ export const GetFilterSchema = z.object({
   /**
    * EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be returned.
    * Available to users with _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+   *
+   * @experimental
    */
   overrideSharePermissions: z.boolean().optional(),
 });
 
-export type GetFilter = z.input<typeof GetFilterSchema>;
+export type GetFilter = z.input<typeof GetFilterSchema> & {
+  /**
+   * EXPERIMENTAL: Whether share permissions are overridden to enable filters with any share permissions to be returned.
+   * Available to users with _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+   *
+   * @experimental
+   */
+  overrideSharePermissions?: z.input<typeof GetFilterSchema>['overrideSharePermissions'];
+};

@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Details of the contextual configuration for a custom field. */
+/**
+ * Details of the contextual configuration for a custom field.
+ *
+ * @experimental
+ */
 export const BulkContextualConfigurationSchema = apiObject({
   /** The field configuration. */
   configuration: z.unknown().optional(),
@@ -15,4 +19,5 @@ export const BulkContextualConfigurationSchema = apiObject({
   schema: z.unknown().optional(),
 });
 
+/** @experimental */
 export type BulkContextualConfiguration = z.infer<typeof BulkContextualConfigurationSchema>;

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
+/** @experimental */
 export const GetPlanOnlyTeamResponseSchema = apiObject({
   /** The capacity for the plan-only team. */
   capacity: z.number().optional(),
@@ -18,4 +19,5 @@ export const GetPlanOnlyTeamResponseSchema = apiObject({
   sprintLength: z.number().optional(),
 });
 
+/** @experimental */
 export type GetPlanOnlyTeamResponse = z.infer<typeof GetPlanOnlyTeamResponseSchema>;

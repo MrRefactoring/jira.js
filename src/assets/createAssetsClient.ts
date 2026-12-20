@@ -95,7 +95,7 @@ import type {
   Tickets,
   ObjectSchemaList,
   ObjectSchema,
-  ObjectTypeAttribute,
+  ObjectTypeAttributeWithSiteInfo,
   ObjectType,
   Status,
   ReferenceType,
@@ -244,7 +244,7 @@ export function createAssetsClient(config: AssetsClientConfig) {
       findSchemaAttributes: (
         parameters: FindSchemaAttributes,
         options?: RequestOptions,
-      ): Promise<ObjectTypeAttribute[]> => objectSchemas.findSchemaAttributes(client, parameters, options),
+      ): Promise<ObjectTypeAttributeWithSiteInfo[]> => objectSchemas.findSchemaAttributes(client, parameters, options),
       findSchemaObjectTypes: (parameters: FindSchemaObjectTypes, options?: RequestOptions): Promise<ObjectType[]> =>
         objectSchemas.findSchemaObjectTypes(client, parameters, options),
       findSchemaObjectTypesFlat: (
@@ -262,7 +262,8 @@ export function createAssetsClient(config: AssetsClientConfig) {
       findObjectTypeAttributes: (
         parameters: FindObjectTypeAttributes,
         options?: RequestOptions,
-      ): Promise<ObjectTypeAttribute[]> => objectTypes.findObjectTypeAttributes(client, parameters, options),
+      ): Promise<ObjectTypeAttributeWithSiteInfo[]> =>
+        objectTypes.findObjectTypeAttributes(client, parameters, options),
       changeObjectTypePosition: (parameters: ChangeObjectTypePosition, options?: RequestOptions): Promise<ObjectType> =>
         objectTypes.changeObjectTypePosition(client, parameters, options),
       createObjectType: (parameters: CreateObjectType, options?: RequestOptions): Promise<ObjectType> =>
@@ -272,11 +273,13 @@ export function createAssetsClient(config: AssetsClientConfig) {
       createObjectTypeAttribute: (
         parameters: CreateObjectTypeAttribute,
         options?: RequestOptions,
-      ): Promise<ObjectTypeAttribute> => objectTypeAttributes.createObjectTypeAttribute(client, parameters, options),
+      ): Promise<ObjectTypeAttributeWithSiteInfo> =>
+        objectTypeAttributes.createObjectTypeAttribute(client, parameters, options),
       updateObjectTypeAttribute: (
         parameters: UpdateObjectTypeAttribute,
         options?: RequestOptions,
-      ): Promise<ObjectTypeAttribute> => objectTypeAttributes.updateObjectTypeAttribute(client, parameters, options),
+      ): Promise<ObjectTypeAttributeWithSiteInfo> =>
+        objectTypeAttributes.updateObjectTypeAttribute(client, parameters, options),
       deleteObjectTypeAttribute: (parameters: DeleteObjectTypeAttribute, options?: RequestOptions): Promise<void> =>
         objectTypeAttributes.deleteObjectTypeAttribute(client, parameters, options),
     },

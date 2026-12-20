@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { StatePolicyRuleSchema } from './statePolicyRule';
 
+/** @experimental */
 export const StatePolicyDocumentSchema = apiObject({
   id: z.string().optional(),
   isDefault: z.boolean().optional(),
@@ -11,4 +12,5 @@ export const StatePolicyDocumentSchema = apiObject({
   version: z.number().optional(),
 });
 
+/** @experimental */
 export type StatePolicyDocument = z.infer<typeof StatePolicyDocumentSchema>;

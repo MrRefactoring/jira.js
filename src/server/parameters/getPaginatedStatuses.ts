@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const GetPaginatedStatusesSchema = z.object({
   /** The list of issue type ids to filter statuses. */
   issueTypeIds: z.array(z.string()).optional(),
@@ -13,4 +14,5 @@ export const GetPaginatedStatusesSchema = z.object({
   startAt: z.number().optional(),
 });
 
+/** @experimental */
 export type GetPaginatedStatuses = z.input<typeof GetPaginatedStatusesSchema>;

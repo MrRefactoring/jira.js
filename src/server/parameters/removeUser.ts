@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const RemoveUserSchema = z.object({
   /** User key */
   key: z.string().optional(),
@@ -7,4 +8,5 @@ export const RemoveUserSchema = z.object({
   username: z.string().optional(),
 });
 
+/** @experimental */
 export type RemoveUser = z.input<typeof RemoveUserSchema>;

@@ -1,19 +1,19 @@
 # Getting Started
 
-`jira.js` is a TypeScript client for the Atlassian Jira Cloud and Data Center REST APIs, for [Node.js](https://nodejs.org/)
-and browsers. It covers eight surfaces:
+`jira.js` is a TypeScript client for the Atlassian Jira Cloud and Data Center REST APIs. It runs in [Node.js](https://nodejs.org/) and browsers.
 
-- **[Jira Cloud platform](https://developer.atlassian.com/cloud/jira/platform/rest/)** — issues, projects, fields, workflows
-- **[Jira Agile](https://developer.atlassian.com/cloud/jira/software/rest/intro/)** — boards, sprints, backlog
-- **[Jira Service Management](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro/)** — requests, queues, organizations
-- **[Assets](https://developer.atlassian.com/cloud/assets/rest/)** — objects, schemas and types, AQL, on Cloud and Data Center alike
-- **[Teams](https://developer.atlassian.com/platform/teams/rest/v1/)** — teams, their members and external links
-- **[Organization APIs](https://developer.atlassian.com/cloud/admin/organization/rest/)** — directories, users, groups, domains, policies, SCIM
-- **[Jira Data Center](https://developer.atlassian.com/server/jira/platform/rest/)** — the self-hosted API, platform and agile in one client
-- **[Jira Service Management Data Center](https://developer.atlassian.com/server/jira-servicedesk/rest/)** — self-hosted requests, queues, request types, organizations
+The package has clients for these APIs.
 
-The Cloud surfaces and the self-hosted ones are separate: Data Center is a surface of its own rather than the
-Cloud one pointed at another host — see [Jira Data Center](./data-center).
+- **[Jira Cloud platform](https://developer.atlassian.com/cloud/jira/platform/rest/)** for issues, projects, fields, and workflows
+- **[Jira Agile](https://developer.atlassian.com/cloud/jira/software/rest/intro/)** for boards, sprints, and backlogs
+- **[Jira Service Management](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro/)** for requests, queues, and organizations
+- **[Assets](https://developer.atlassian.com/cloud/assets/rest/)** for objects, schemas, types, and AQL in Cloud and Data Center
+- **[Teams](https://developer.atlassian.com/platform/teams/rest/v1/)** for teams, team members, and external links
+- **[Organization APIs](https://developer.atlassian.com/cloud/admin/organization/rest/)** for directories, users, groups, domains, policies, and SCIM
+- **[Jira Data Center](https://developer.atlassian.com/server/jira/platform/rest/)** for self-hosted platform and Agile endpoints in one client
+- **[Jira Service Management Data Center](https://developer.atlassian.com/server/jira-servicedesk/rest/)** for self-hosted requests, queues, request types, and organizations
+
+The package uses different clients for the Cloud and Data Center APIs. Refer to [Jira Data Center](./data-center).
 
 ## Install
 
@@ -21,11 +21,11 @@ Cloud one pointed at another host — see [Jira Data Center](./data-center).
 npm install jira.js
 ```
 
-See [Installation](./installation) for requirements and the 6.0 status.
+Refer to [Installation](./installation) for requirements and changes in version 6.0.
 
-## Create a client
+## Make a client {#create-a-client}
 
-Each surface has a factory. Most projects need the platform one:
+Each API has a client factory. For the Jira Cloud platform API, use `createCloudClient`.
 
 ```typescript
 import { createCloudClient } from 'jira.js';
@@ -40,13 +40,11 @@ const jira = createCloudClient({
 });
 ```
 
-`host` is the bare site URL — the API path belongs to the request, not here.
+Set `host` to the site URL. The client adds the API path to the URL for each request.
 
-> Generate an API token at [id.atlassian.com/manage-profile/security/api-tokens](https://id.atlassian.com/manage-profile/security/api-tokens).
+Generate an API token at [id.atlassian.com/manage-profile/security/api-tokens](https://id.atlassian.com/manage-profile/security/api-tokens).
 
-If you need more than one surface, build the client **once** and hand it to each factory. That matters
-under OAuth 2.0: two clients mean two token states, and since Atlassian rotates the refresh token on every
-refresh, whichever refreshes first invalidates the other's copy.
+If you use more than one of the three Jira Cloud site APIs, make one shared client. Supply the shared client to each factory. With OAuth 2.0, each client has a different token state. Atlassian gives the client a new refresh token on each refresh and invalidates the previous token. Thus, a second client with the previous token cannot refresh.
 
 ```typescript
 import { createClient } from 'jira.js/core';
@@ -58,18 +56,16 @@ const jira = createCloudClient(client);
 const agile = createAgileClient(client);
 ```
 
-The shared client reaches the three site surfaces. The others build from their own configuration, each for
-its own reason. Assets does not answer on your site's host at all and needs a `workspaceId` — see
-[Assets](./assets). Teams answers on the site host but takes only an API token or a bearer token, never
-OAuth 2.0 — see [Teams](./teams). The three organization APIs sit above the site entirely, answer on
-`api.atlassian.com` and take an organization key — see
-[Organization Administration](./administration). Data Center is a surface of its own: it speaks
-`/rest/api/2` against your own instance, takes that instance's credentials, and is built with
-`createServerClient` — see [Jira Data Center](./data-center).
+The shared client can send requests to the Jira Cloud platform, Agile, and Service Management APIs. Each other API has a different configuration.
+
+- **Assets.** The API uses a different host and a `workspaceId`. Refer to [Assets](./assets).
+- **Teams.** The API uses the site host. The Teams client uses only an API token or a bearer token. Refer to [Teams](./teams).
+- **Organization APIs.** These three APIs use `api.atlassian.com` and an organization key. Refer to [Organization Administration](./administration).
+- **Data Center.** The API uses `/rest/api/2` on your instance and uses the credentials for that instance. Use `createServerClient`. Refer to [Jira Data Center](./data-center).
 
 ## Make your first request
 
-Every endpoint is a promise-returning method:
+Each endpoint method returns a promise.
 
 ```typescript
 // Who am I?
@@ -87,13 +83,11 @@ for (const issue of issues ?? []) {
 }
 ```
 
-## Rich text
+## Text formats {#rich-text}
 
-Fields like a comment body or an issue description take
-[Atlassian Document Format](https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/).
-You can still write them as a wiki-markup **string** — the library routes that write through Jira's v2
-endpoint, which parses the markup server-side, then reads the result back so what you get is a real
-document:
+The comment body and issue description fields use [Atlassian Document Format](https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/).
+
+To send wiki markup, supply a string. The client sends the string to the Jira v2 endpoint. Jira parses the string on the server, and the client reads the result as a document.
 
 ```typescript
 // Wiki markup — still works, still formats
@@ -103,16 +97,16 @@ await jira.issueComments.addComment({
 });
 ```
 
-Reads always come back as a document, never as a string.
+Read requests always return the field as a document.
 
 ## Next steps
 
-- [Authentication](./authentication) — API token, OAuth 2.0 (3LO)
-- [Assets](./assets) — the configuration management database, and the client it is built with
-- [Teams](./teams) — teams across the organization, and the `orgId` every call is addressed to
-- [Organization Administration](./administration) — directories, users, groups and SCIM, above the site
-- [Jira Data Center](./data-center) — the self-hosted surface, its authentication and how it differs from Cloud
-- [Error Handling](./error-handling) — typed errors and their predicates
-- [Response Validation](./response-validation) — what happens when Jira sends something unexpected
-- [Tree-Shaking](./tree-shaking) — keeping the bundle small
-- [API Reference](/api/) — every endpoint, parameter and model
+- [Authentication](./authentication) — API tokens and OAuth 2.0 (3LO)
+- [Assets](./assets) — the configuration management database and its client
+- [Teams](./teams) — teams in the organization and the `orgId` for organization operations
+- [Organization Administration](./administration) — organization-level directories, users, groups, and SCIM
+- [Jira Data Center](./data-center) — the Data Center API and its authentication
+- [Error Handling](./error-handling) — error types and predicates
+- [Response Validation](./response-validation) — response schemas and schema mismatches
+- [Tree-Shaking](./tree-shaking) — bundle size
+- [API Reference](/api/) — endpoints, parameters, and models

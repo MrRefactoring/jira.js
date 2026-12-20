@@ -21,7 +21,7 @@ Not if any of these apply:
 - **You depend on `version2` returning plain strings for rich text.** 6.0 still lets you *send* strings — see below — but reads always come back as documents.
 - **You cannot move off Node 20.** 6.0 requires Node 22.
 
-5.x is closed to features. It will receive security fixes and fixes for critical regressions **until the end of 2026**, which is when [Atlassian Connect reaches end of support](https://www.atlassian.com/blog/development/announcing-connect-end-of-support-timeline-and-next-steps) and the JWT users who cannot move have nothing left to stay for. After that it is end-of-life. That is a real cost, and it is the reason to read the rest of this page before starting.
+5.x is closed to features. It will receive security fixes and fixes for critical regressions **through January 31, 2027**. [Atlassian Connect reaches end of support](https://www.atlassian.com/blog/development/getting-ready-for-connect-end-of-support) on that date. Existing Connect apps can continue to run, but Atlassian will address only critical security vulnerabilities and compatibility can decline.
 
 ## The client
 
@@ -351,7 +351,7 @@ The cost is that these types no longer accept an arbitrary object. If you were b
 
 ## Unreleased changes for the next major
 
-The complete SDK regeneration introduces five changes to check before upgrading.
+Check these two changes when you upgrade from 6.5.0.
 
 Cloud issue deletion takes a boolean for `deleteSubtasks`. Data Center already uses this form. The serialized query remains `deleteSubtasks=true` or `deleteSubtasks=false`.
 
@@ -368,31 +368,6 @@ The duplicate Data Center project-category model is removed. Replace both the ty
 ```
 
 `ProjectCategorySchema` validates `self` as a URL. The removed duplicate accepted any string.
-
-`CustomFieldContextDefaultValue` now includes `type: 'longtext'`, with a required `contextId` and optional `text`. Add that branch to exhaustive switches or maps over the union's discriminator:
-
-```ts
-if (value.type === 'longtext') {
-  console.log(value.contextId, value.text);
-}
-```
-
-List query parameters also accept comma-separated strings beside arrays. Existing callers can keep their current inputs. Serialization follows each operation's existing contract: parameters sent as one comma-separated value still use one value; arrays already sent as repeated keys keep that behavior. For example, Cloud issue `fields` and `properties` retain repeated keys for arrays, while Data Center project `expand` joins its array with commas. A string such as `'description,lead'` is sent as one value.
-
-Service Management Data Center queue issues can have `fields: null` when the queue includes only the issue key. `serviceDeskServer.Issue.fields` is now `Record<string, any> | null | undefined`. Use a null-safe read:
-
-```ts
-const summary = issue.fields?.summary;
-```
-
-Service Management Data Center `queueSettings.getQueueSettingsOnProject` returns `QueueSettings` instead of `void`. Read the server's boolean settings directly:
-
-```ts
-const { queueCount } = await serviceDeskServer.queueSettings.getQueueSettingsOnProject({ projectKey: 'TEST' });
-console.log(queueCount.includeQueueCount, queueCount.useCachedQueueCount);
-```
-
-Wrappers declared as `Promise<void>` must await the call without returning its result. The four queue-settings setters still return `Promise<void>`.
 
 ## What you gain
 

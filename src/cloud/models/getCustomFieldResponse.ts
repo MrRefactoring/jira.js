@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const GetCustomFieldResponseSchema = apiObject({
   /** The custom field ID. */
   customFieldId: z.number(),
@@ -8,4 +9,5 @@ export const GetCustomFieldResponseSchema = apiObject({
   filter: z.boolean().optional(),
 });
 
+/** @experimental */
 export type GetCustomFieldResponse = z.infer<typeof GetCustomFieldResponseSchema>;

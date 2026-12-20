@@ -53,6 +53,7 @@ export const WorkspaceModelSchema = apiObject({
     regions: z.array(z.string()).optional(),
     directory: z.string().optional(),
     unit: z.string().optional(),
+    slug: z.string().optional(),
   }).optional(),
   links: LinkSelfModelSchema.optional(),
   relationships: apiObject({

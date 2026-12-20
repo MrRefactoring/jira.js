@@ -1,77 +1,66 @@
 # OAuth 2.0 (3LO) authentication
 
-`jira.js` supports the full Atlassian **OAuth 2.0 (3LO)** authorization-code flow: it ships
-stateless helpers to drive the browser consent flow, and an auto-refreshing client that keeps
-the access token fresh, transparently handles the **rotating refresh token**, and resolves the
-`cloudId` so requests go through the Atlassian API gateway.
+`jira.js` uses the Atlassian **OAuth 2.0 (3LO)** authorization code flow. It has stateless functions for the browser consent flow. The client refreshes the access token, uses the new refresh token, and gets the `cloudId` for the Atlassian API gateway.
 
-> This page is about **Jira Cloud**. A self-hosted instance is its own authorization server: there is no
-> `cloudId` to resolve and nothing goes near `auth.atlassian.com`. See
-> [Jira Data Center](./data-center#oauth-2-0) for that flow.
+This page gives the procedure for Jira Cloud. A self-hosted Jira instance has an authorization server for that instance. It does not use `cloudId` or `auth.atlassian.com`. Refer to [Jira Data Center](./data-center#oauth-2-0) for that procedure.
 
-> ⚠️ **`clientSecret` and refresh are server-side only.** Never ship the client secret or
-> refresh token to a browser. The simple `{ accessToken }` mode (no refresh) is the only part
-> safe for a browser, and even then the token is a user credential.
+::: warning Credentials in browsers
+Do not give a browser the `clientSecret` or a refresh token. Use only the `{ accessToken }` mode in a browser. This mode cannot refresh the token. The access token is a user credential.
+:::
 
-> 🧪 **Want to try it right now?** The repo ships a runnable playground at
-> [`playground/oauth2/`](https://github.com/MrRefactoring/jira.js/tree/master/playground/oauth2): fill in `clientId`/`clientSecret`, run `npm start`,
-> and it drives the whole browser flow and prints the Jira response for you.
+The repository contains an example in [`playground/oauth2/`](https://github.com/MrRefactoring/jira.js/tree/master/playground/oauth2). Set `clientId` in the example. Set `clientSecret` in the example. Run `npm start`. The example starts the browser consent flow and prints the Jira response.
 
-## When to use which auth method
+## Authentication methods {#when-to-use-which-auth-method}
 
-| Method | Acts as | Where | Use when |
+| Method | Identity | Location | Use |
 | --- | --- | --- | --- |
-| Basic (email + API token) | a user | server | quick scripts, personal automation |
-| **OAuth 2.0 (3LO)** | **a user** | **server (refresh) / browser (static token)** | acting on behalf of end users; multi-user apps |
-| JWT (Connect) | the app | server only | existing Atlassian Connect app installations |
+| Basic (email + API token) | User | Server | Scripts and personal automation |
+| **OAuth 2.0 (3LO)** | **User** | **Server (refresh) or browser (static token)** | Applications that use the Jira permissions of one or more users |
+| JWT (Connect) | Application | Server only | Existing Atlassian Connect app installations with `jira.js@5` |
 
-## How it works
+## Authorization code flow {#how-it-works}
 
-1. You redirect the user to Atlassian's consent screen (`generateAuthorizationUrl`). Include
-   `offline_access` in the scopes to receive a **refresh token**.
-2. Atlassian redirects back to your callback with a one-time `code`. You exchange it for tokens
-   (`exchangeAuthorizationCode`) → `accessToken`, `refreshToken`, `expiresIn`.
-3. You create a `jira.js` client with those tokens plus your client id/secret. From then on the
-   client:
-   - **auto-refreshes** the access token shortly before it expires and again if a request returns
-     `401`;
-   - **rotates** the refresh token — Atlassian returns a new refresh token on every refresh and
-     invalidates the old one — and calls your `onTokenRefresh` so you can persist it;
-   - **resolves the `cloudId`** from `accessible-resources` and routes requests through
-     `https://api.atlassian.com/ex/jira/{cloudId}` (3LO tokens do **not** work against
-     `your-domain.atlassian.net`).
+1. Use `generateAuthorizationUrl` to get the authorization URL with the `offline_access` scope.
+2. Redirect the user to this URL. Atlassian redirects the user to your callback URL with a single-use `code`.
+3. Use `exchangeAuthorizationCode` to exchange the code for tokens. The function returns `accessToken`, `refreshToken`, and `expiresIn`.
+4. Make a `jira.js` client with the tokens and the application credentials.
+
+If the access token expires in one minute or less, the client refreshes it before the next request. If a request returns `401`, the client refreshes the token again and retries the request one time. Atlassian gives the client a new refresh token and invalidates the previous token. The client gives the new token to `onTokenRefresh`. Use the callback to save the token.
+
+The client gets the `cloudId` from `accessible-resources`. It sends requests to `https://api.atlassian.com/ex/jira/{cloudId}`. The Jira site domain `your-domain.atlassian.net` does not accept 3LO tokens.
 
 ## Prerequisites
 
-- An OAuth 2.0 (3LO) app in the [developer console](https://developer.atlassian.com/console/myapps/).
-- Node.js ≥ 22 and `jira.js` ≥ 6.0.0.
-- A server endpoint to receive the OAuth callback (the redirect URL you register below).
+- An OAuth 2.0 (3LO) app in the [developer console](https://developer.atlassian.com/console/myapps/)
+- Node.js ≥ 22 and `jira.js` ≥ 6.0.0
+- A server endpoint for the OAuth callback
 
 ---
 
-## Step 1 — Create the OAuth 2.0 (3LO) app
+## Step 1 — Make the OAuth 2.0 (3LO) app {#step-1-—-create-the-oauth-2-0-3lo-app}
 
-In the [developer console](https://developer.atlassian.com/console/myapps/):
+Use the [developer console](https://developer.atlassian.com/console/myapps/) for this procedure.
 
-1. **Create** → **OAuth 2.0 integration**. Give it a name, pick an **Access type**
-   (**Resource-level** restricts the token to the one site the user selects at consent;
-   **Account-level** grants every site in the account), accept the developer terms, and click **Create**.
-2. Under **Permissions**, add the **Jira API** → **Configure**. On the **Classic scopes** tab click
-   **Edit Scopes** and select the scopes you need (e.g. `read:jira-user`, `read:jira-work`,
-   `write:jira-work`), then save. To get a refresh token you must also request `offline_access` — that
-   one is added via the authorization URL (see Step 2), **not** here.
-3. Under **Authorization**, set the **Callback URL** to your server's redirect endpoint,
-   e.g. `https://app.example.com/oauth/callback`.
-4. Under **Settings**, copy the **Client ID** and **Secret**.
+1. Click **Create**.
+2. Select **OAuth 2.0 integration**.
+3. Enter a name for the app.
+4. Select an **Access type**. **Resource-level** gives the token access to the site that the user selects. **Account-level** gives the token access to all sites in the account.
+5. Accept the developer terms.
+6. Click **Create**.
+7. In **Permissions**, add the **Jira API**.
+8. Click **Configure**.
+9. On the **Classic scopes** tab, click **Edit Scopes**.
+10. Select the applicable scopes. Examples are `read:jira-user`, `read:jira-work`, and `write:jira-work`.
+11. Save the scopes. Step 2 adds the `offline_access` scope to the authorization URL.
+12. In **Authorization**, set the **Callback URL** to the URL of your server endpoint. An example is `https://app.example.com/oauth/callback`.
+13. In **Settings**, copy the **Client ID**.
+14. In **Settings**, copy the **Secret**.
 
-> With a **Resource-level** app the consent screen shows a **Choose a site** picker — the user must
-> select a site before **Accept** is enabled. The granted token then reaches only that site (which is
-> what `getAccessibleResources` / the auto-`cloudId` resolution returns).
+> For a **Resource-level** app, the consent screen shows **Choose a site**. The user selects a site to enable **Accept**. The token gives access to that site only. The `getAccessibleResources` function returns that site for automatic `cloudId` selection.
 
-## Step 2 — Redirect the user to consent
+## Step 2 — Redirect the user to the consent screen {#step-2-—-redirect-the-user-to-consent}
 
-Generate the authorization URL and redirect the user. Always pass a random `state` and verify it
-on the callback (CSRF protection). Include `offline_access` to receive a refresh token.
+Set a random value for `state` in the authorization URL. Include `offline_access` to get a refresh token. Redirect the user to the authorization URL. In the callback, compare the received `state` with the stored value to prevent CSRF.
 
 ```ts
 import express from 'express';
@@ -94,7 +83,9 @@ app.get('/oauth/login', (req, res) => {
 });
 ```
 
-## Step 3 — Handle the callback and store the tokens
+## Step 3 — Store the tokens in the callback {#step-3-—-handle-the-callback-and-store-the-tokens}
+
+In the callback, use `exchangeAuthorizationCode` to get the tokens. Store the tokens with the user ID.
 
 ```ts
 import { exchangeAuthorizationCode } from 'jira.js';
@@ -120,11 +111,9 @@ app.get('/oauth/callback', async (req, res) => {
 });
 ```
 
-## Step 4 — Create the client with auto-refresh + auto-cloudId
+## Step 4 — Make the client with automatic refresh {#step-4-—-create-the-client-with-auto-refresh-auto-cloudid}
 
-Pass the stored tokens plus your client id/secret. With no `host`, the client resolves the
-`cloudId` automatically; pass `siteUrl` or `cloudId` to pin a specific site (recommended for
-multi-site users). `onTokenRefresh` is called after every refresh — persist the rotated values.
+Supply the stored tokens and the application credentials. The client ignores `host`. If you do not supply `cloudId`, the client gets it from `accessible-resources`. To select one site for a user with access to many sites, supply `siteUrl` or `cloudId`. The client calls `onTokenRefresh` after each refresh. Save the new token values in that callback.
 
 ```ts
 import { createCloudClient } from 'jira.js';
@@ -150,9 +139,7 @@ const jira = createCloudClient({
 });
 ```
 
-Need more than the platform surface? Build the client once with `createClient` from `jira.js/core` and
-pass it to each factory — one client means one token state, and since the refresh token rotates, two
-would invalidate each other.
+If you use more than one Jira Cloud site API, make one shared client with `createClient` from `jira.js/core`. Supply the shared client to each factory. Then the factories use the same token state. If two clients use the same refresh token, a refresh by one client invalidates the token for the other client.
 
 ## Step 5 — Make requests
 
@@ -161,25 +148,21 @@ const me = await jira.myself.getCurrentUser();
 console.log(me.displayName); // a 200 means OAuth 2.0 works
 ```
 
-Each request gets a valid bearer token (refreshed if needed) and is routed to
-`https://api.atlassian.com/ex/jira/{cloudId}`.
+The client sends each request to `https://api.atlassian.com/ex/jira/{cloudId}` with a bearer token. If necessary, the client refreshes the token before the request.
 
-## Rotating refresh tokens (must read)
+## Refresh token rotation {#rotating-refresh-tokens-must-read}
 
-Atlassian uses **rotating** refresh tokens:
+Atlassian returns a new refresh token on each refresh and invalidates the previous token.
 
-- Every refresh returns a **new** refresh token and **invalidates** the one you used.
-- `jira.js` surfaces the new token via `onTokenRefresh` — you **must** persist it, or the next
-  process start will use a dead token and fail.
-- The refresh token has a **90-day inactivity** expiry that resets on each use, and a **10-minute
-  reuse leeway** that absorbs transient concurrency.
+The client supplies the new token to `onTokenRefresh`. **Save the new token.** If the process starts again with the previous token, the client returns an authentication error.
 
-`jira.js` collapses concurrent refreshes into a single network call (single-flight), so a burst
-of requests rotates the token exactly once.
+A refresh token expires after 90 days without use. Each use starts a new 90-day period. Atlassian accepts the previous refresh token for 10 minutes after a refresh to let concurrent requests complete.
 
-## Finding the cloudId yourself (optional)
+The client uses one network request for concurrent refresh operations. This changes the refresh token one time.
 
-If you prefer to resolve and store the cloudId out of band:
+## Get the cloud ID {#finding-the-cloudid-yourself-optional}
+
+Use `getAccessibleResources` to get the cloud ID. If necessary, save the cloud ID for subsequent requests.
 
 ```ts
 import { getAccessibleResources } from 'jira.js';
@@ -188,10 +171,9 @@ const resources = await getAccessibleResources(accessToken);
 // resources[].id is the cloudId; match resources[].url to your site
 ```
 
-## Refreshing tokens manually (optional)
+## Refresh tokens with a function {#refreshing-tokens-manually-optional}
 
-The client refreshes automatically, but the helper is exported if you need it (e.g. a background
-job). Remember to persist the rotated `refreshToken`.
+The client can refresh tokens without a call to this function. To refresh tokens in a background job, use `refreshOAuth2Token`. Save the new `refreshToken`.
 
 ```ts
 import { refreshOAuth2Token } from 'jira.js';
@@ -210,29 +192,26 @@ await saveTokens(userId, {
 
 ## Troubleshooting
 
-- **No `refreshToken` returned** — you didn't request `offline_access` in the scopes. Add it and
-  re-consent.
-- **401 after a refresh** — the client secret is wrong, or the grant was revoked / the refresh
-  token already rotated (lost a persisted update). Re-run the consent flow.
-- **`Multiple accessible Jira resources found`** — the token can reach more than one site. Pass
-  `siteUrl` or `cloudId`.
-- **Requests to `your-domain.atlassian.net` fail with 401** — 3LO tokens only work through the
-  gateway. Let the client route automatically (omit `host`) or set `cloudId`/`siteUrl`.
-- **`invalid_grant` on refresh** — the refresh token is expired (90-day inactivity) or was not
-  the latest rotated value. Re-authorize.
+- **No `refreshToken` in the response.** The authorization URL did not have the `offline_access` scope. Add the scope. Start the consent flow again.
+- **401 after a refresh.** The client secret is incorrect, the grant is invalid, or the token store has the previous refresh token. Start the consent flow again.
+- **`Multiple accessible resources found`.** The token gives access to more than one site. Supply `siteUrl` or `cloudId`.
+- **401 for `your-domain.atlassian.net`.** Send 3LO requests through the Atlassian API gateway. To select a site, set `cloudId` or `siteUrl`.
+- **`invalid_grant` during refresh.** The refresh token expired after 90 days without use, or the client used a previous refresh token. Start the consent flow again.
 
 ## Security checklist
 
-- Never expose `clientSecret` or refresh tokens to a browser or commit them to source control.
-- Persist the rotated tokens **atomically** inside `onTokenRefresh` (last write wins).
-- Store tokens encrypted at rest, keyed per user.
-- Always validate the `state` parameter on the callback.
+- Do not give a browser the `clientSecret` or refresh tokens.
+- Do not commit these credentials to source control.
+- In `onTokenRefresh`, save the new tokens in one atomic write. The last write sets the token values.
+- Encrypt the tokens in storage.
+- Use a different storage key for each user.
+- Validate the `state` parameter in the callback.
 
 ## Reference links
 
 | Topic | Link |
 | --- | --- |
 | OAuth 2.0 (3LO) apps | [OAuth 2.0 (3LO) apps](https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/) |
-| Developer console (create app) | [developer.atlassian.com/console/myapps](https://developer.atlassian.com/console/myapps/) |
+| Developer console | [developer.atlassian.com/console/myapps](https://developer.atlassian.com/console/myapps/) |
 | Scopes | [OAuth 2.0 scopes](https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3lo-and-forge-apps/) |
 | Accessible resources / cloudId | [Get accessible resources](https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/#3-1-get-the-cloudid-for-your-jira-site) |

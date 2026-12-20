@@ -1,3 +1,4 @@
+import { JqlInputSchema } from '#/core';
 import { z } from 'zod';
 
 export const GetApproximateIssueCountForBacklogSchema = z.object({
@@ -7,7 +8,7 @@ export const GetApproximateIssueCountForBacklogSchema = z.object({
    * Filters results using a JQL query. Note that `username` and `userkey` can't be used as search terms for this
    * parameter due to privacy reasons. Use `accountId` instead.
    */
-  jql: z.string().optional(),
+  jql: JqlInputSchema.optional(),
 });
 
 export type GetApproximateIssueCountForBacklog = z.input<typeof GetApproximateIssueCountForBacklogSchema>;
