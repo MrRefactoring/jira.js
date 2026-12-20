@@ -117,7 +117,7 @@ describe('JQL', () => {
   });
 
   it('sends one JQL string across Cloud, Data Center, Agile and direct imports', async () => {
-    const fetch = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ issues: [] }));
+    const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => Response.json({ issues: [] }));
     const config = { host, fetch };
     const cloud = createCloudClient(config);
     const server = createServerClient(config);
@@ -135,7 +135,7 @@ describe('JQL', () => {
   });
 
   it('converts lists, picker queries, filter bodies and queues without altering input', async () => {
-    const fetch = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ matches: [] }));
+    const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => Response.json({ matches: [] }));
     const cloud = createCloudClient({ host, fetch });
     await cloud.issueSearch.matchIssues({ issueIds: [1], jqls: [builder, 'key = ABC-2'] });
     await cloud.issueSearch.getIssuePickerResource({ currentJQL: builder });

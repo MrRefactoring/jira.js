@@ -39,6 +39,21 @@ const removedFields = new Set([
 
 type Entries = Record<string, { types: string; import: string } | string>;
 
+function checkRuntimeExports(path: string, oldModule: Record<string, unknown>, newModule: Record<string, unknown>): void {
+  const shape = (schema: unknown) => (schema as { shape?: object } | undefined)?.shape ?? {};
+
+  for (const name of Object.keys(oldModule)) {
+    if (!Object.hasOwn(newModule, name)) throw new Error(`Missing runtime export ${path}.${name}`);
+    if (!path.endsWith('/models') && !path.endsWith('/parameters')) continue;
+    for (const field of Object.keys(shape(oldModule[name]))) {
+      const id = `${path}.${name}.${field}`;
+      if (!Object.hasOwn(shape(newModule[name]), field) && !removedFields.has(id)) {
+        throw new Error(`Missing schema field ${id}`);
+      }
+    }
+  }
+}
+
 export async function compatibilityProbe(workspace: string): Promise<string> {
   const previous = join(workspace, 'node_modules/jira-baseline');
   const current = join(workspace, 'node_modules/jira.js');
@@ -63,16 +78,7 @@ export async function compatibilityProbe(workspace: string): Promise<string> {
     const suffix = path.slice(1);
     const oldModule = await import(pathToFileURL(join(previous, entry.import)).href);
     const newModule = await import(pathToFileURL(join(current, next.import)).href);
-    for (const name of Object.keys(oldModule)) {
-      if (!Object.hasOwn(newModule, name)) throw new Error(`Missing runtime export ${path}.${name}`);
-      if (!path.endsWith('/models') && !path.endsWith('/parameters')) continue;
-      for (const field of Object.keys(oldModule[name]?.shape ?? {})) {
-        const id = `${path}.${name}.${field}`;
-        if (!Object.hasOwn(newModule[name]?.shape ?? {}, field) && !removedFields.has(id)) {
-          throw new Error(`Missing schema field ${id}`);
-        }
-      }
-    }
+    checkRuntimeExports(path, oldModule, newModule);
 
     const names = symbols.map(s => `${s.name} as Export${lines.length}_${s.name}`);
     lines.push(`import type { ${names.join(', ')} } from 'jira.js${suffix}';`);
@@ -102,5 +108,6 @@ export async function compatibilityProbe(workspace: string): Promise<string> {
   console.log(
     `[compatibility] Checking ${Object.keys(before).length} paths and ${methods} methods against ${baseline}.`,
   );
+
   return lines.join('\n');
 }

@@ -209,6 +209,26 @@ function comparison(name: string, key: string, value: unknown): string {
   throw new TypeError('Unknown or invalid JQL operator: ' + key);
 }
 
+function renderOrder(value: unknown, root: boolean): string {
+  if (!root || !object(value) || !Object.keys(value).length) throw new TypeError('Invalid JQL orderBy');
+  const fields = Object.entries(value).map(([name, direction]) => {
+    if (direction !== 'asc' && direction !== 'desc' && direction !== 'ASC' && direction !== 'DESC') {
+      throw new TypeError('Invalid JQL sort direction');
+    }
+
+    return field(name) + ' ' + direction.toUpperCase();
+  });
+
+  return ' ORDER BY ' + fields.join(', ');
+}
+
+function renderGroup(key: 'and' | 'or', value: unknown, grouped: boolean): string {
+  if (!Array.isArray(value) || !value.length) throw new TypeError('Expected a non-empty JQL group');
+  const group = Array.from(value, child => clause(child)).join(key === 'and' ? ' AND ' : ' OR ');
+
+  return key === 'or' && !grouped ? '(' + group + ')' : group;
+}
+
 function clause(query: unknown, root = false, grouped = false): string {
   if (query instanceof JqlBuilder) return clause(query.query, root, grouped);
   if (!object(query)) throw new TypeError('Expected a JQL query object');
@@ -218,24 +238,11 @@ function clause(query: unknown, root = false, grouped = false): string {
   let order = '';
   for (const [key, value] of Object.entries(query)) {
     if (key === 'orderBy') {
-      if (!root || !object(value) || !Object.keys(value).length) throw new TypeError('Invalid JQL orderBy');
-      order =
-        ' ORDER BY ' +
-        Object.entries(value)
-          .map(([name, direction]) => {
-            if (direction !== 'asc' && direction !== 'desc' && direction !== 'ASC' && direction !== 'DESC') {
-              throw new TypeError('Invalid JQL sort direction');
-            }
-
-            return field(name) + ' ' + direction.toUpperCase();
-          })
-          .join(', ');
+      order = renderOrder(value, root);
     } else if (explicit) {
       if (key !== 'field') parts.push(comparison(field(query.field as string), key, value));
     } else if (key === 'and' || key === 'or') {
-      if (!Array.isArray(value) || !value.length) throw new TypeError('Expected a non-empty JQL group');
-      const group = Array.from(value, child => clause(child)).join(key === 'and' ? ' AND ' : ' OR ');
-      parts.push(key === 'or' && !(grouped && Object.keys(query).length === 1) ? '(' + group + ')' : group);
+      parts.push(renderGroup(key, value, grouped && Object.keys(query).length === 1));
     } else if (key === 'not') {
       parts.push('NOT (' + clause(value, false, true) + ')');
     } else if (object(value) && !Object.hasOwn(value, 'func')) {
