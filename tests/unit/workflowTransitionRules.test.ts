@@ -21,6 +21,7 @@ function setup() {
   const rules = createCloudClient({
     sendRequest(options) {
       requests.push(options);
+
       return transport.sendRequest(options);
     },
   }).workflowTransitionRules;

@@ -73,6 +73,7 @@ try {
     const declaration = readFileSync(join(workspace, 'node_modules/jira.js/dist/cloud', `${file}.d.ts`), 'utf8');
     const tagged = declaration.split('@experimental').slice(1).some(part => {
       const signature = part.slice(part.indexOf('*/') + 2).trimStart().split('\n')[0];
+
       return signature.includes(name);
     });
     if (!tagged) problems.push(`Missing @experimental for ${name} in ${file}.d.ts`);
@@ -111,11 +112,11 @@ try {
     'surfaces.forEach((surface, index) => {',
     '  const empty = Object.keys(surface).length === 0;',
     '  if (empty && !typesOnly.includes(names[index])) {',
-    "    console.error(`empty namespace from ${names[index]}`);",
+    '    console.error(`empty namespace from ${names[index]}`);',
     '    process.exitCode = 1;',
     '  }',
     '  if (!empty && typesOnly.includes(names[index])) {',
-    "    console.error(`${names[index]} is types only but exports runtime values`);",
+    '    console.error(`${names[index]} is types only but exports runtime values`);',
     '    process.exitCode = 1;',
     '  }',
     '});',
@@ -168,7 +169,7 @@ try {
     'export const acceptApiObjectConfig = (config: ApiObjectConfig): ApiObjectConfig => config;',
     'export const jira = createCloudClient(client);',
     "export const sessions = jira.agents.searchAgentSessions({ workItems: [{ issueIdOrKey: 'TEST-1' }] });",
-    "export const issueTypes = jira.issueTypes.getIssueTypesForProject({ projectId: 1 });",
+    'export const issueTypes = jira.issueTypes.getIssueTypesForProject({ projectId: 1 });',
     "export const legacyDelete = jira.issues.deleteIssue({ issueIdOrKey: 'TEST-1', deleteSubtasks: 'true' });",
     "export const deleteWithBoolean = jira.issues.deleteIssue({ issueIdOrKey: 'TEST-1', deleteSubtasks: true });",
     'export const oldLabelsCall: () => Promise<PageString> = jira.labels.getAllLabels;',
