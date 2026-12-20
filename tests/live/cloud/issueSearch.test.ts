@@ -79,22 +79,26 @@ describe('Jira Cloud — issueSearch (live)', () => {
   });
 
   it('pages with a token rather than an offset', async () => {
-    const firstPage = await client.issueSearch.searchIssues({
-      jql: `project = ${TEST_PROJECT_KEY} ORDER BY created DESC`,
+    const other = await createTestIssue(client, tracker);
+    const query = {
+      jql: { key: { in: [issue.key, other.key] }, orderBy: { key: 'asc' } },
       maxResults: 1,
-    });
+    } as const;
 
-    expect(firstPage.issues).toHaveLength(1);
+    const { firstPage, secondPage } = await waitFor(
+      async () => {
+        const firstPage = await client.issueSearch.searchIssues(query);
+        const secondPage = firstPage.nextPageToken
+          ? await client.issueSearch.searchIssues({ ...query, nextPageToken: firstPage.nextPageToken })
+          : undefined;
 
-    if (firstPage.nextPageToken) {
-      const secondPage = await client.issueSearch.searchIssues({
-        jql: `project = ${TEST_PROJECT_KEY} ORDER BY created DESC`,
-        maxResults: 1,
-        nextPageToken: firstPage.nextPageToken,
-      });
+        return { firstPage, secondPage };
+      },
+      pages => pages.secondPage?.issues?.length === 1,
+    );
 
-      expect(secondPage.issues![0]!.id).not.toBe(firstPage.issues![0]!.id);
-    }
+    expect(firstPage.issues?.map(row => row.id)).toEqual([issue.id]);
+    expect(secondPage?.issues?.map(row => row.id)).toEqual([other.id]);
   });
 
   it('counts matches without returning them', async () => {
@@ -114,8 +118,8 @@ describe('Jira Cloud — issueSearch (live)', () => {
 
     expect(result.matches).toHaveLength(2);
     expect(result.matches![0]!.matchedIssues).toContain(Number(issue.id));
-    expect(result.matches![1]!.matchedIssues ?? []).toEqual([]);
-    expect(result.matches![1]!.errors ?? []).toEqual([]);
+    expect(result.matches![1]!.matchedIssues).toEqual([]);
+    expect(result.matches![1]!.errors).toEqual([]);
   });
 
   it('suggests issues through the picker', async () => {
