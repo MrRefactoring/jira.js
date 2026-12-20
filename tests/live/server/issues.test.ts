@@ -63,11 +63,11 @@ describe('issues', () => {
     expect(summary.errors).toEqual([]);
     await touch(() => api.getIssueDevelopmentTargets({ issueId, cta: 'createBranch' }));
     await touch(() => api.refreshIssueDevelopmentSummaries({ issueId: [issueId] }));
-    await touch(() => api.updateDevelopmentSummaryFromWebhook({
+    await expect(api.updateDevelopmentSummaryFromWebhook({
       issueKeys: [issueKey],
       sourceId: 'test',
       sourceUrl: 'https://git.example',
-    }));
+    })).rejects.toMatchObject({ status: 401 });
     await touch(() => api.deleteDevelopmentSummary({ issueId, providerKey: 'test' }));
   });
 
