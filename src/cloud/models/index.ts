@@ -14,6 +14,18 @@ export * from './addNotificationsDetails';
 
 export * from './addSecuritySchemeLevelsRequest';
 
+export * from './agentSessionSearchRequest';
+
+export * from './agentSessionSearchResponse';
+
+export * from './agentSessionSearchWorkItem';
+
+export * from './agentSessionSearchWorkItemError';
+
+export * from './agentSessionSearchWorkItemResult';
+
+export * from './agentSessionSummary';
+
 export * from './announcementBannerConfiguration';
 
 export * from './announcementBannerConfigurationUpdate';
@@ -58,9 +70,17 @@ export * from './attachmentMetadata';
 
 export * from './attachmentSettings';
 
+export * from './auditEntry';
+
+export * from './auditPage';
+
 export * from './auditRecord';
 
 export * from './auditRecords';
+
+export * from './auditUser';
+
+export * from './auditUserAvatarUrls';
 
 export * from './autoCompleteSuggestion';
 
@@ -95,6 +115,14 @@ export * from './boardFeaturesPayload';
 export * from './boardPayload';
 
 export * from './boardsPayload';
+
+export * from './bulkAgentSessionInvocation';
+
+export * from './bulkAgentSessionItemError';
+
+export * from './bulkAgentSessionOutcome';
+
+export * from './bulkAgentSessionsResponse';
 
 export * from './bulkChangeOwnerDetails';
 
@@ -134,13 +162,21 @@ export * from './bulkPermissionGrants';
 
 export * from './bulkPermissionsRequest';
 
+export * from './bulkPolicyOperationResponse';
+
 export * from './bulkProjectPermissionGrants';
 
 export * from './bulkProjectPermissions';
 
+export * from './bulkProjectPolicyRequest';
+
 export * from './bulkRedactionRequest';
 
 export * from './bulkRedactionResponse';
+
+export * from './bulkStartAgentSessionsBatchRequest';
+
+export * from './bulkStartUniformAgentSessionsRequest';
 
 export * from './bulkTransitionGetAvailableTransitions';
 
@@ -215,6 +251,8 @@ export * from './containerOfWorkflowSchemeAssociations';
 export * from './contentItem';
 
 export * from './context';
+
+export * from './contextDefaultValueUpdate';
 
 export * from './contextDefaultValues';
 
@@ -309,6 +347,8 @@ export * from './customFieldContextDefaultValueForgeStringField';
 export * from './customFieldContextDefaultValueForgeUserField';
 
 export * from './customFieldContextDefaultValueLabels';
+
+export * from './customFieldContextDefaultValueLongText';
 
 export * from './customFieldContextDefaultValueMultiUserPicker';
 
@@ -429,6 +469,8 @@ export * from './errorCollection';
 export * from './errorCollections';
 
 export * from './errorMessage';
+
+export * from './errorResponse';
 
 export * from './errors';
 
@@ -724,7 +766,67 @@ export * from './issueTypeCreate';
 
 export * from './issueTypeDefaultValue';
 
+export * from './issueTypeDefaultValueCascadingOptionPayload';
+
+export * from './issueTypeDefaultValueDatePickerPayload';
+
+export * from './issueTypeDefaultValueDateTimePickerPayload';
+
+export * from './issueTypeDefaultValueFloatPayload';
+
+export * from './issueTypeDefaultValueForgeDateFieldPayload';
+
+export * from './issueTypeDefaultValueForgeDateTimeFieldPayload';
+
+export * from './issueTypeDefaultValueForgeGroupFieldPayload';
+
+export * from './issueTypeDefaultValueForgeMultiGroupFieldPayload';
+
+export * from './issueTypeDefaultValueForgeMultiStringFieldPayload';
+
+export * from './issueTypeDefaultValueForgeMultiUserFieldPayload';
+
+export * from './issueTypeDefaultValueForgeNumberFieldPayload';
+
+export * from './issueTypeDefaultValueForgeObjectFieldPayload';
+
+export * from './issueTypeDefaultValueForgeStringFieldPayload';
+
+export * from './issueTypeDefaultValueForgeUserFieldPayload';
+
+export * from './issueTypeDefaultValueLabelsPayload';
+
+export * from './issueTypeDefaultValueLongTextPayload';
+
+export * from './issueTypeDefaultValueMultiUserPickerPayload';
+
+export * from './issueTypeDefaultValueMultipleGroupPickerPayload';
+
+export * from './issueTypeDefaultValueMultipleOptionPayload';
+
+export * from './issueTypeDefaultValueMultipleVersionPayload';
+
+export * from './issueTypeDefaultValuePayload';
+
+export * from './issueTypeDefaultValueProjectPayload';
+
+export * from './issueTypeDefaultValueReadOnlyPayload';
+
+export * from './issueTypeDefaultValueSingleGroupPickerPayload';
+
+export * from './issueTypeDefaultValueSingleOptionPayload';
+
+export * from './issueTypeDefaultValueSingleUserPickerPayload';
+
+export * from './issueTypeDefaultValueSingleVersionPayload';
+
+export * from './issueTypeDefaultValueTextAreaPayload';
+
+export * from './issueTypeDefaultValueTextFieldPayload';
+
 export * from './issueTypeDefaultValueUpdate';
+
+export * from './issueTypeDefaultValueUrlPayload';
 
 export * from './issueTypeDetails';
 
@@ -1290,6 +1392,12 @@ export * from './permissionsKeys';
 
 export * from './permittedProjects';
 
+export * from './policyApplicationViolation';
+
+export * from './policySummary';
+
+export * from './policySummaryResponse';
+
 export * from './previewConditionGroupConfiguration';
 
 export * from './previewRuleConfiguration';
@@ -1373,6 +1481,8 @@ export * from './projectPayload';
 export * from './projectPermissions';
 
 export * from './projectPinAction';
+
+export * from './projectResult';
 
 export * from './projectRole';
 
@@ -1552,6 +1662,8 @@ export * from './setDefaultPriorityRequest';
 
 export * from './setDefaultResolutionRequest';
 
+export * from './setProjectPoliciesRequest';
+
 export * from './sharePermission';
 
 export * from './sharePermissionInput';
@@ -1575,6 +1687,10 @@ export * from './singleRedactionRequest';
 export * from './singleRedactionResponse';
 
 export * from './softwareNavigationInfo';
+
+export * from './statePolicyDocument';
+
+export * from './statePolicyRule';
 
 export * from './status';
 
@@ -1772,6 +1888,8 @@ export * from './userPermission';
 
 export * from './userPickerUser';
 
+export * from './validatePolicyRequest';
+
 export * from './validationOptionsForCreate';
 
 export * from './validationOptionsForUpdate';
@@ -1821,6 +1939,8 @@ export * from './workflowAssociationStatusMapping';
 export * from './workflowCapabilities';
 
 export * from './workflowCapabilityPayload';
+
+export * from './workflowChangeSummary';
 
 export * from './workflowCompoundCondition';
 

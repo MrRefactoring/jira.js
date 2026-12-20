@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { ProjectFieldSchema, type ProjectField } from './projectField';
 
+/** @experimental */
 export const PageProjectFieldSchema = pageSchema(ProjectFieldSchema);
 
 /**

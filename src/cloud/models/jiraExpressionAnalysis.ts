@@ -10,7 +10,11 @@ export const JiraExpressionAnalysisSchema = apiObject({
   errors: z.array(JiraExpressionValidationErrorSchema).optional(),
   /** The analysed expression. */
   expression: z.string(),
-  /** EXPERIMENTAL. The inferred type of the expression. */
+  /**
+   * EXPERIMENTAL. The inferred type of the expression.
+   *
+   * @experimental
+   */
   type: z.string().optional(),
   /**
    * Whether the expression is valid and the interpreter will evaluate it. Note that the expression may fail at runtime
@@ -19,4 +23,11 @@ export const JiraExpressionAnalysisSchema = apiObject({
   valid: z.boolean(),
 });
 
-export type JiraExpressionAnalysis = z.infer<typeof JiraExpressionAnalysisSchema>;
+export type JiraExpressionAnalysis = z.infer<typeof JiraExpressionAnalysisSchema> & {
+  /**
+   * EXPERIMENTAL. The inferred type of the expression.
+   *
+   * @experimental
+   */
+  type?: z.infer<typeof JiraExpressionAnalysisSchema>['type'];
+};

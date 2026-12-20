@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
+/** @experimental */
 export const CreateIssueSourceRequestSchema = apiObject({
   /** The issue source type. This must be "Board", "Project" or "Filter". */
   type: openEnum(['Board', 'Project', 'Filter']),
@@ -11,4 +12,5 @@ export const CreateIssueSourceRequestSchema = apiObject({
   value: z.number(),
 });
 
+/** @experimental */
 export type CreateIssueSourceRequest = z.infer<typeof CreateIssueSourceRequestSchema>;

@@ -2,11 +2,14 @@ import { PageScreenWithTabSchema } from '../models/pageScreenWithTab';
 import type { Page } from '../models/page';
 import type { ScreenWithTab } from '../models/screenWithTab';
 import { PageScreenSchema } from '../models/pageScreen';
-import type { Screen } from '../models/screen';
+import { ScreenSchema, type Screen } from '../models/screen';
 import { ScreenableFieldSchema, type ScreenableField } from '../models/screenableField';
 import type { GetScreensForField } from '../parameters/getScreensForField';
 import type { GetScreens } from '../parameters/getScreens';
+import type { CreateScreen } from '../parameters/createScreen';
 import type { AddFieldToDefaultScreen } from '../parameters/addFieldToDefaultScreen';
+import type { UpdateScreen } from '../parameters/updateScreen';
+import type { DeleteScreen } from '../parameters/deleteScreen';
 import type { GetAvailableScreenFields } from '../parameters/getAvailableScreenFields';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
@@ -69,6 +72,33 @@ export async function getScreens(
 }
 
 /**
+ * Creates a screen with a default field tab.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function createScreen(
+  client: Client,
+  parameters: CreateScreen,
+  options?: RequestOptions,
+): Promise<Screen> {
+  const config: SendRequestOptions<Screen> = {
+    url: '/rest/api/3/screens',
+    method: 'POST',
+    body: {
+      description: parameters.description,
+      name: parameters.name,
+    },
+    schema: ScreenSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
  * Adds a field to the default tab of the default screen.
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
@@ -82,6 +112,50 @@ export async function addFieldToDefaultScreen(
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/screens/addToDefault/${parameters.fieldId}`,
     method: 'POST',
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Updates a screen. Only screens used in classic projects can be updated.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function updateScreen(
+  client: Client,
+  parameters: UpdateScreen,
+  options?: RequestOptions,
+): Promise<Screen> {
+  const config: SendRequestOptions<Screen> = {
+    url: `/rest/api/3/screens/${parameters.screenId}`,
+    method: 'PUT',
+    body: {
+      description: parameters.description,
+      name: parameters.name,
+    },
+    schema: ScreenSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Deletes a screen. A screen cannot be deleted if it is used in a screen scheme, workflow, or workflow draft.
+ *
+ * Only screens used in classic projects can be deleted.
+ *
+ * @experimental
+ */
+export async function deleteScreen(client: Client, parameters: DeleteScreen, options?: RequestOptions): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/screens/${parameters.screenId}`,
+    method: 'DELETE',
     signal: options?.signal,
   };
 

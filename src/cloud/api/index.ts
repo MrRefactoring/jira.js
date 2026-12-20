@@ -1,3 +1,5 @@
+export * from './agents';
+
 export * from './announcementBanner';
 
 export * from './api';
@@ -14,9 +16,13 @@ export * from './auditRecords';
 
 export * from './avatars';
 
+export * from './classificationLevels';
+
 export * from './dashboards';
 
 export * from './dynamicModules';
+
+export * from './fieldSchemes';
 
 export * from './filterSharing';
 
@@ -102,6 +108,8 @@ export * from './jqlFunctionsApps';
 
 export * from './labels';
 
+export * from './licenseMetrics';
+
 export * from './migrationOfConnectModulesToForge';
 
 export * from './myself';
@@ -110,9 +118,17 @@ export * from './permissionSchemes';
 
 export * from './permissions';
 
+export * from './plans';
+
+export * from './policies';
+
+export * from './prioritySchemes';
+
 export * from './projectAvatars';
 
 export * from './projectCategories';
+
+export * from './projectClassificationLevels';
 
 export * from './projectComponents';
 
@@ -148,9 +164,13 @@ export * from './screens';
 
 export * from './serverInfo';
 
+export * from './serviceRegistry';
+
 export * from './status';
 
 export * from './tasks';
+
+export * from './teamsInPlan';
 
 export * from './timeTracking';
 

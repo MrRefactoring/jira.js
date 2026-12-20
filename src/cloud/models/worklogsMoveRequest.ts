@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const WorklogsMoveRequestSchema = apiObject({
   /** A list of worklog IDs. */
   ids: z.array(z.number()).optional(),
@@ -8,4 +9,5 @@ export const WorklogsMoveRequestSchema = apiObject({
   issueIdOrKey: z.string().optional(),
 });
 
+/** @experimental */
 export type WorklogsMoveRequest = z.infer<typeof WorklogsMoveRequestSchema>;

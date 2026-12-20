@@ -14,6 +14,8 @@ export const ServerInformationSchema = apiObject({
   deploymentType: z.string().optional(),
   /** The display URL of the Jira instance. */
   displayUrl: z.string().optional(),
+  /** The display URL of the CSM support site. */
+  displayUrlCSMHelpSeeker: z.string().optional(),
   /** The display URL of Confluence. */
   displayUrlConfluence: z.string().optional(),
   /** The display URL of the Servicedesk Help Center. */
@@ -36,7 +38,6 @@ export const ServerInformationSchema = apiObject({
   /** The major, minor, and revision version numbers of the Jira version. */
   versionNumbers: z.array(z.number()).optional(),
   defaultLocale: z.record(z.string(), z.any()).optional(),
-  displayUrlCSMHelpSeeker: z.string().optional(),
 });
 
 export type ServerInformation = z.infer<typeof ServerInformationSchema>;

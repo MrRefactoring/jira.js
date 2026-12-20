@@ -9,6 +9,8 @@ export const BulkIssuePropertyUpdateRequestSchema = apiObject({
    * object that can be converted to JSON, such as a number, boolean, string, list, or map. The context variables
    * available to the expression are `issue` and `user`. Issues for which the expression returns a value whose JSON
    * representation is longer than 32768 characters are ignored.
+   *
+   * @experimental
    */
   expression: z.string().optional(),
   filter: IssueFilterForBulkPropertySetSchema.optional(),
@@ -19,4 +21,14 @@ export const BulkIssuePropertyUpdateRequestSchema = apiObject({
   value: z.unknown().optional(),
 });
 
-export type BulkIssuePropertyUpdateRequest = z.infer<typeof BulkIssuePropertyUpdateRequestSchema>;
+export type BulkIssuePropertyUpdateRequest = z.infer<typeof BulkIssuePropertyUpdateRequestSchema> & {
+  /**
+   * EXPERIMENTAL. The Jira expression to calculate the value of the property. The value of the expression must be an
+   * object that can be converted to JSON, such as a number, boolean, string, list, or map. The context variables
+   * available to the expression are `issue` and `user`. Issues for which the expression returns a value whose JSON
+   * representation is longer than 32768 characters are ignored.
+   *
+   * @experimental
+   */
+  expression?: z.infer<typeof BulkIssuePropertyUpdateRequestSchema>['expression'];
+};

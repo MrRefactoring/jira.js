@@ -1,11 +1,16 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
-import { IssueTypeDefaultValueUpdateSchema } from './issueTypeDefaultValueUpdate';
+import { ContextDefaultValueUpdateSchema } from './contextDefaultValueUpdate';
 
-/** Default value updates grouped by context and issue type. */
+/**
+ * Default value updates grouped by context and issue type.
+ *
+ * @experimental
+ */
 export const CustomFieldContextDefaultValuesUpdateSchema = apiObject({
-  /** The default values to update. */
-  defaultValues: z.array(IssueTypeDefaultValueUpdateSchema).optional(),
+  /** The contexts to update. */
+  contexts: z.array(ContextDefaultValueUpdateSchema),
 });
 
+/** @experimental */
 export type CustomFieldContextDefaultValuesUpdate = z.infer<typeof CustomFieldContextDefaultValuesUpdateSchema>;

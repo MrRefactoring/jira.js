@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { GroupDetailsSchema, type GroupDetails } from './groupDetails';
 
+/** @experimental */
 export const PageGroupDetailsSchema = pageSchema(GroupDetailsSchema);
 
 /**

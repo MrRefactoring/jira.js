@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Change the order of issue resolutions. */
+/**
+ * Change the order of issue resolutions.
+ *
+ * @experimental
+ */
 export const ReorderIssueResolutionsRequestSchema = apiObject({
   /** The ID of the resolution. Required if `position` isn't provided. */
   after: z.string().optional(),
@@ -11,4 +15,5 @@ export const ReorderIssueResolutionsRequestSchema = apiObject({
   position: z.string().optional(),
 });
 
+/** @experimental */
 export type ReorderIssueResolutionsRequest = z.infer<typeof ReorderIssueResolutionsRequestSchema>;

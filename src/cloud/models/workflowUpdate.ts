@@ -9,6 +9,11 @@ import { DocumentVersionSchema } from './documentVersion';
 
 /** The details of the workflows to update. */
 export const WorkflowUpdateSchema = apiObject({
+  /**
+   * A description of the changes made by this update, shown against the new version in the workflow's history. It can't
+   * contain control characters, and a blank value is treated as not provided.
+   */
+  changeSummary: z.string().max(2048, 'changeSummary must be at most 2048 characters').nullish(),
   /** The mapping of old to new status ID. */
   defaultStatusMappings: z.array(StatusMigrationSchema).optional(),
   /** The new description for this workflow. */

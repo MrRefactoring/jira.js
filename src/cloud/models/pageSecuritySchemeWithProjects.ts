@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { SecuritySchemeWithProjectsSchema, type SecuritySchemeWithProjects } from './securitySchemeWithProjects';
 
+/** @experimental */
 export const PageSecuritySchemeWithProjectsSchema = pageSchema(SecuritySchemeWithProjectsSchema);
 
 /**

@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { SharePermissionSchema } from './sharePermission';
 
-/** Details of a dashboard. */
+/**
+ * Details of a dashboard.
+ *
+ * @experimental
+ */
 export const DashboardDetailsSchema = apiObject({
   /** The description of the dashboard. */
   description: z.string().optional(),
@@ -14,4 +18,5 @@ export const DashboardDetailsSchema = apiObject({
   sharePermissions: z.array(SharePermissionSchema),
 });
 
+/** @experimental */
 export type DashboardDetails = z.infer<typeof DashboardDetailsSchema>;

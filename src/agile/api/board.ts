@@ -47,7 +47,7 @@ import type { GetReportsForBoard as GetReportsForBoardParameters } from '../para
 import type { GetAllSprints as GetAllSprintsParameters } from '../parameters/getAllSprints';
 import type { GetBoardIssuesForSprint } from '../parameters/getBoardIssuesForSprint';
 import type { GetAllVersions as GetAllVersionsParameters } from '../parameters/getAllVersions';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 
 /**
  * Returns all boards. This only includes boards that the user has permission to view.
@@ -198,7 +198,7 @@ export async function getIssuesForBacklog(
       nextPageToken: parameters.nextPageToken,
       maxResults: parameters.maxResults,
       reconcileIssues: parameters.reconcileIssues,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
       expand: parameters.expand,
@@ -226,7 +226,7 @@ export async function getApproximateIssueCountForBacklog(
     url: `/rest/software/1.0/board/${parameters.boardId}/backlog/approximate-count`,
     method: 'GET',
     searchParams: {
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
     },
     schema: IssueCountSchema,
     signal: options?.signal,
@@ -313,7 +313,7 @@ export async function getIssuesWithoutEpicForBoard(
       nextPageToken: parameters.nextPageToken,
       maxResults: parameters.maxResults,
       reconcileIssues: parameters.reconcileIssues,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
       expand: parameters.expand,
@@ -344,7 +344,7 @@ export async function getBoardIssuesForEpic(
       nextPageToken: parameters.nextPageToken,
       maxResults: parameters.maxResults,
       reconcileIssues: parameters.reconcileIssues,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
       expand: parameters.expand,
@@ -433,7 +433,7 @@ export async function getIssuesForBoard(
       nextPageToken: parameters.nextPageToken,
       maxResults: parameters.maxResults,
       reconcileIssues: parameters.reconcileIssues,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
       expand: parameters.expand,
@@ -461,7 +461,7 @@ export async function getApproximateIssueCountForBoard(
     url: `/rest/software/1.0/board/${parameters.boardId}/issue/approximate-count`,
     method: 'GET',
     searchParams: {
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
     },
     schema: IssueCountSchema,
     signal: options?.signal,
@@ -704,7 +704,7 @@ export async function getBoardIssuesForSprint(
       nextPageToken: parameters.nextPageToken,
       maxResults: parameters.maxResults,
       reconcileIssues: parameters.reconcileIssues,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
       expand: parameters.expand,

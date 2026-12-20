@@ -1,5 +1,6 @@
 import { TaskProgressObjectSchema, type TaskProgressObject } from '../models/taskProgressObject';
 import type { GetTask } from '../parameters/getTask';
+import type { CancelTask } from '../parameters/cancelTask';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
@@ -28,6 +29,26 @@ export async function getTask(
     url: `/rest/api/3/task/${parameters.taskId}`,
     method: 'GET',
     schema: TaskProgressObjectSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Cancels a task.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** either of:
+ *
+ * - _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ * - Creator of the task.
+ *
+ * @experimental
+ */
+export async function cancelTask(client: Client, parameters: CancelTask, options?: RequestOptions): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/task/${parameters.taskId}/cancel`,
+    method: 'POST',
     signal: options?.signal,
   };
 

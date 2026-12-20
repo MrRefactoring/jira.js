@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Details about an issue event. */
+/**
+ * Details about an issue event.
+ *
+ * @experimental
+ */
 export const IssueEventSchema = apiObject({
   /** The ID of the event. */
   id: z.number().optional(),
@@ -9,4 +13,5 @@ export const IssueEventSchema = apiObject({
   name: z.string().optional(),
 });
 
+/** @experimental */
 export type IssueEvent = z.infer<typeof IssueEventSchema>;

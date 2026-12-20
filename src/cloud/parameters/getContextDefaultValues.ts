@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const GetContextDefaultValuesSchema = z.object({
   /** The ID of the custom field, for example `customfield\_10000`. */
   fieldId: z.string(),
@@ -9,8 +10,8 @@ export const GetContextDefaultValuesSchema = z.object({
    */
   contextId: z.array(z.number()).optional(),
   /**
-   * The IDs of the issue types to restrict the returned per-issue-type default values to. If omitted, default values
-   * for every issue type are returned. This filter never removes the catch-all `isAnyIssueType` entry of a context.
+   * The IDs of the issue types whose stored overrides are returned. If omitted, all stored overrides are returned. Each
+   * returned context includes its base default regardless of this filter.
    */
   issueTypeId: z.array(z.string()).optional(),
   /** The index of the first item to return in a page of results (page offset). */
@@ -19,4 +20,5 @@ export const GetContextDefaultValuesSchema = z.object({
   maxResults: z.number().optional(),
 });
 
+/** @experimental */
 export type GetContextDefaultValues = z.input<typeof GetContextDefaultValuesSchema>;

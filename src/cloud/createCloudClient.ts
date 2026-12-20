@@ -1,7 +1,8 @@
 import { type ClientConfig, type Client, type RequestOptions, createClient, type Buffer } from '#/core';
+import * as agents from './api/agents';
 import * as announcementBanner from './api/announcementBanner';
-import * as issueCustomFieldValuesApps from './api/issueCustomFieldValuesApps';
 import * as issueCustomFieldConfigurationApps from './api/issueCustomFieldConfigurationApps';
+import * as issueCustomFieldValuesApps from './api/issueCustomFieldValuesApps';
 import * as jiraSettings from './api/jiraSettings';
 import * as applicationRoles from './api/applicationRoles';
 import * as issueAttachments from './api/issueAttachments';
@@ -9,9 +10,11 @@ import * as auditRecords from './api/auditRecords';
 import * as avatars from './api/avatars';
 import * as issueBulkOperations from './api/issueBulkOperations';
 import * as issues from './api/issues';
+import * as classificationLevels from './api/classificationLevels';
 import * as issueComments from './api/issueComments';
 import * as issueCommentProperties from './api/issueCommentProperties';
 import * as projectComponents from './api/projectComponents';
+import * as fieldSchemes from './api/fieldSchemes';
 import * as timeTracking from './api/timeTracking';
 import * as issueCustomFieldOptions from './api/issueCustomFieldOptions';
 import * as dashboards from './api/dashboards';
@@ -27,6 +30,8 @@ import * as filterSharing from './api/filterSharing';
 import * as issuePanels from './api/issuePanels';
 import * as groups from './api/groups';
 import * as groupAndUserPicker from './api/groupAndUserPicker';
+import * as licenseMetrics from './api/licenseMetrics';
+import * as jql from './api/jql';
 import * as issueSearch from './api/issueSearch';
 import * as issueProperties from './api/issueProperties';
 import * as issueWatchers from './api/issueWatchers';
@@ -42,18 +47,22 @@ import * as issueTypes from './api/issueTypes';
 import * as issueTypeProperties from './api/issueTypeProperties';
 import * as issueTypeSchemes from './api/issueTypeSchemes';
 import * as issueTypeScreenSchemes from './api/issueTypeScreenSchemes';
-import * as jql from './api/jql';
 import * as jqlFunctionsApps from './api/jqlFunctionsApps';
 import * as labels from './api/labels';
 import * as permissions from './api/permissions';
 import * as myself from './api/myself';
 import * as issueNotificationSchemes from './api/issueNotificationSchemes';
 import * as permissionSchemes from './api/permissionSchemes';
+import * as plans from './api/plans';
+import * as teamsInPlan from './api/teamsInPlan';
+import * as policies from './api/policies';
 import * as issuePriorities from './api/issuePriorities';
+import * as prioritySchemes from './api/prioritySchemes';
 import * as projects from './api/projects';
 import * as projectTemplates from './api/projectTemplates';
 import * as projectTypes from './api/projectTypes';
 import * as projectAvatars from './api/projectAvatars';
+import * as projectClassificationLevels from './api/projectClassificationLevels';
 import * as projectFeatures from './api/projectFeatures';
 import * as projectProperties from './api/projectProperties';
 import * as projectRoles from './api/projectRoles';
@@ -88,13 +97,18 @@ import * as appProperties from './api/appProperties';
 import * as dynamicModules from './api/dynamicModules';
 import * as appMigration from './api/appMigration';
 import * as migrationOfConnectModulesToForge from './api/migrationOfConnectModulesToForge';
+import * as serviceRegistry from './api/serviceRegistry';
 import * as api from './api/api';
 import type {
+  StartAgentSessionsBatch,
+  StartAgentForIssues,
+  SearchAgentSessions,
   SetBanner,
-  UpdateMultipleCustomFieldValues,
-  UpdateCustomFieldValue,
+  GetCustomFieldConfigurations,
   GetCustomFieldConfiguration,
   UpdateCustomFieldConfiguration,
+  UpdateMultipleCustomFieldValues,
+  UpdateCustomFieldValue,
   GetApplicationProperty,
   SetApplicationProperty,
   GetApplicationRole,
@@ -102,6 +116,8 @@ import type {
   GetAttachmentThumbnail,
   GetAttachment,
   RemoveAttachment,
+  GetReadableAttachmentArchiveMetadata,
+  GetRawAttachmentArchiveMetadata,
   AddAttachment,
   GetAuditRecords,
   GetAllSystemAvatars,
@@ -122,10 +138,15 @@ import type {
   GetBulkOperationProgress,
   GetBulkChangelogs,
   CreateIssue,
+  ArchiveIssuesByJql,
+  ArchiveIssues,
   CreateIssues,
   BulkFetchIssues,
   GetCreateIssueMetaIssueTypes,
   GetCreateIssueMetaIssueTypeId,
+  GetIssueAdfLimitReport,
+  GetIssueLimitReport,
+  UnarchiveIssues,
   GetIssue,
   EditIssue,
   DeleteIssue,
@@ -136,6 +157,8 @@ import type {
   Notify,
   GetTransitions,
   DoTransition,
+  ExportArchivedIssues,
+  GetDataClassificationLevels,
   GetCommentsByIds,
   GetComments,
   AddComment,
@@ -154,6 +177,21 @@ import type {
   GetComponentRelatedIssues,
   GetProjectComponentsPaginated,
   GetProjectComponents,
+  GetFieldAssociationSchemes,
+  CreateFieldAssociationScheme,
+  UpdateFieldsAssociatedWithSchemes,
+  RemoveFieldsAssociatedWithSchemes,
+  UpdateFieldAssociationSchemeItemParameters,
+  RemoveFieldAssociationSchemeItemParameters,
+  GetProjectsWithFieldSchemes,
+  AssociateProjectsToFieldAssociationSchemes,
+  GetFieldAssociationScheme,
+  UpdateFieldAssociationScheme,
+  DeleteFieldAssociationScheme,
+  CloneFieldAssociationScheme,
+  SearchFieldAssociationSchemeFields,
+  GetFieldAssociationSchemeItemParameters,
+  SearchFieldAssociationSchemeProjects,
   SelectTimeTrackingImplementation,
   SetSharedTimeTrackingConfiguration,
   GetCustomFieldOption,
@@ -164,12 +202,21 @@ import type {
   DeleteCustomFieldOption,
   ReplaceCustomFieldOption,
   GetAllDashboards,
+  CreateDashboard,
+  BulkEditDashboards,
   GetDashboardsPaginated,
+  GetDashboardGadgets,
+  AddGadget,
+  UpdateGadget,
+  RemoveGadget,
   GetDashboardItemPropertyKeys,
   GetDashboardItemProperty,
   SetDashboardItemProperty,
   DeleteDashboardItemProperty,
   GetDashboard,
+  UpdateDashboard,
+  DeleteDashboard,
+  CopyDashboard,
   GetPolicies,
   AnalyseExpression,
   EvaluateExpression,
@@ -177,9 +224,11 @@ import type {
   GetFieldsPaginated,
   GetTrashedFieldsPaginated,
   UpdateCustomField,
+  GetFieldProjectAssociations,
   DeleteCustomField,
   RestoreCustomField,
   TrashCustomField,
+  GetProjectFields,
   CreateAssociations,
   RemoveAssociations,
   GetContextsForField,
@@ -197,7 +246,10 @@ import type {
   RemoveCustomFieldContextFromProjects,
   GetScreensForField,
   GetScreens,
+  CreateScreen,
   AddFieldToDefaultScreen,
+  UpdateScreen,
+  DeleteScreen,
   GetAvailableScreenFields,
   GetAllIssueFieldOptions,
   CreateIssueFieldOption,
@@ -219,6 +271,7 @@ import type {
   ResetColumns,
   SetFavouriteForFilter,
   DeleteFavouriteForFilter,
+  ChangeFilterOwner,
   SetDefaultShareScope,
   GetSharePermissions,
   AddSharePermission,
@@ -228,11 +281,19 @@ import type {
   GetBulkPinStatus,
   CreateGroup,
   RemoveGroup,
+  BulkGetGroups,
   GetUsersFromGroup,
   AddUserToGroup,
   RemoveUserFromGroup,
   FindGroups,
   FindUsersAndGroups,
+  GetApproximateApplicationLicenseCount,
+  GetAuditEntries,
+  GetAutoCompletePost,
+  GetFieldAutoCompleteForQueryString,
+  ParseJqlQueries,
+  MigrateQueries,
+  SanitiseJqlQueries,
   GetIssuePickerResource,
   MatchIssues,
   CountIssues,
@@ -261,6 +322,8 @@ import type {
   RemoveVote,
   GetIssueWorklog,
   AddWorklog,
+  BulkDeleteWorklogs,
+  BulkMoveWorklogs,
   GetWorklog,
   UpdateWorklog,
   DeleteWorklog,
@@ -278,10 +341,25 @@ import type {
   GetIssueLinkType,
   UpdateIssueLinkType,
   DeleteIssueLinkType,
+  CreateIssueSecurityScheme,
+  GetSecurityLevels,
+  SetDefaultSecurityLevels,
+  GetSecurityLevelMembers,
+  SearchProjectsUsingSecuritySchemes,
+  AssignSecuritySchemeToProject,
+  SearchSecuritySchemes,
   GetIssueSecurityScheme,
+  UpdateIssueSecurityScheme,
+  DeleteIssueSecurityScheme,
+  AddSecurityLevel,
+  UpdateSecurityLevel,
+  RemoveSecurityLevel,
+  AddSecurityLevelMembers,
+  RemoveMemberFromSecurityLevel,
   GetIssueSecurityLevelMembers,
   GetIssueSecurityLevel,
   CreateIssueType,
+  GetIssueTypesForProject,
   GetIssueType,
   UpdateIssueType,
   DeleteIssueType,
@@ -312,10 +390,6 @@ import type {
   UpdateDefaultScreenScheme,
   RemoveMappingsFromIssueTypeScreenScheme,
   GetProjectsForIssueTypeScreenScheme,
-  GetAutoCompletePost,
-  GetFieldAutoCompleteForQueryString,
-  ParseJqlQueries,
-  MigrateQueries,
   GetPrecomputations,
   UpdatePrecomputations,
   GetPrecomputationsByID,
@@ -328,9 +402,12 @@ import type {
   RemovePreference,
   GetCurrentUser,
   GetNotificationSchemes,
+  CreateNotificationScheme,
   GetNotificationSchemeToProjectMappings,
   GetNotificationScheme,
+  UpdateNotificationScheme,
   AddNotifications,
+  DeleteNotificationScheme,
   RemoveNotificationFromNotificationScheme,
   GetAllPermissionSchemes,
   CreatePermissionScheme,
@@ -341,6 +418,29 @@ import type {
   CreatePermissionGrant,
   GetPermissionSchemeGrant,
   DeletePermissionSchemeEntity,
+  GetPlans,
+  CreatePlan,
+  GetPlan,
+  UpdatePlan,
+  ArchivePlan,
+  DuplicatePlan,
+  TrashPlan,
+  GetTeams,
+  AddAtlassianTeam,
+  GetAtlassianTeam,
+  UpdateAtlassianTeam,
+  RemoveAtlassianTeam,
+  CreatePlanOnlyTeam,
+  GetPlanOnlyTeam,
+  UpdatePlanOnlyTeam,
+  DeletePlanOnlyTeam,
+  ListPolicies,
+  GetPolicyState,
+  SetProjectPolicies,
+  GetProjectRules,
+  ValidatePolicyApplication,
+  AddPolicyToProjects,
+  RemovePolicyFromProjects,
   CreatePriority,
   SetDefaultPriority,
   MovePriorities,
@@ -348,22 +448,41 @@ import type {
   GetPriority,
   UpdatePriority,
   DeletePriority,
+  GetPrioritySchemes,
+  CreatePriorityScheme,
+  GetSuggestedPrioritiesForMappings,
+  GetAvailablePrioritiesByPriorityScheme,
+  UpdatePriorityScheme,
+  DeletePriorityScheme,
+  GetPrioritiesByPriorityScheme,
+  GetProjectsByPriorityScheme,
   CreateProject,
+  GetRecentProjects,
   SearchProjects,
   GetProject,
   UpdateProject,
   DeleteProject,
   ArchiveProject,
+  DeleteProjectAsync,
+  RestoreProject,
   GetAllStatuses,
   GetHierarchy,
   GetNotificationSchemeForProject,
   CreateProjectWithCustomTemplate,
+  EditTemplate,
+  GetLiveProjectTemplate,
+  RemoveTemplate,
+  SaveTemplate,
   GetProjectTypeByKey,
   GetAccessibleProjectTypeByKey,
   UpdateProjectAvatar,
   DeleteProjectAvatar,
   CreateProjectAvatar,
   GetAllProjectAvatars,
+  GetProjectClassificationConfig,
+  GetDefaultProjectClassification,
+  UpdateDefaultProjectClassification,
+  RemoveDefaultProjectClassification,
   GetFeaturesForProject,
   ToggleFeatureForProject,
   GetProjectPropertyKeys,
@@ -413,7 +532,14 @@ import type {
   GetValidProjectName,
   Redact,
   GetRedactionStatus,
+  CreateResolution,
+  SetDefaultResolution,
+  MoveResolutions,
+  SearchResolutions,
   GetResolution,
+  UpdateResolution,
+  DeleteResolution,
+  GetTabsForScreens,
   GetAllScreenTabs,
   AddScreenTab,
   RenameScreenTab,
@@ -440,6 +566,7 @@ import type {
   GetProjectUsagesForStatus,
   GetWorkflowUsagesForStatus,
   GetTask,
+  CancelTask,
   GetUiModifications,
   CreateUiModification,
   UpdateUiModification,
@@ -447,6 +574,8 @@ import type {
   GetUser,
   CreateUser,
   RemoveUser,
+  BulkGetUsers,
+  GetAccountIdsForUsers,
   GetUserDefaultColumns,
   SetUserColumns,
   ResetUserColumns,
@@ -470,6 +599,7 @@ import type {
   GetDynamicWebhooksForApp,
   RegisterDynamicWebhooks,
   DeleteWebhookById,
+  GetFailedWebhooks,
   RefreshWebhooks,
   ReadWorkflowFromHistory,
   ListWorkflowHistory,
@@ -491,6 +621,7 @@ import type {
   DeleteWorkflowTransitionRuleConfigurations,
   GetAllWorkflowSchemes,
   CreateWorkflowScheme,
+  SwitchWorkflowSchemeForProject,
   ReadWorkflowSchemes,
   UpdateSchemes,
   GetRequiredWorkflowSchemeMappings,
@@ -537,17 +668,23 @@ import type {
   WorkflowRuleSearch,
   FetchMigrationTask,
   SubmitTask,
+  GetServices,
   GetWorklogsByIssueIdAndWorklogId,
 } from './parameters';
 import type {
+  BulkAgentSessionsResponse,
+  AgentSessionSearchResponse,
   AnnouncementBannerConfiguration,
   Page,
+  BulkContextualConfiguration,
   ContextualConfiguration,
   ApplicationProperty,
   Configuration,
   ApplicationRole,
   AttachmentSettings,
   AttachmentMetadata,
+  AttachmentArchiveMetadataReadable,
+  AttachmentArchiveImpl,
   Attachment,
   AuditRecords,
   SystemAvatars,
@@ -558,16 +695,21 @@ import type {
   BulkTransitionGetAvailableTransitions,
   BulkOperationProgress,
   BulkChangelogResponse,
+  IssueEvent,
   CreatedIssue,
+  IssueArchivalSyncResponse,
   CreatedIssues,
   BulkIssueResults,
   PageOfCreateMetaIssueTypes,
   PageOfCreateMetaIssueTypeWithField,
+  IssueLimitReportResponse,
   Issue,
   Changelog,
   PageOfChangelogs,
   IssueUpdateMetadata,
   Transitions,
+  ExportArchivedIssuesTaskProgressResponse,
+  DataClassificationLevels,
   Comment,
   PageOfComments,
   PropertyKeys,
@@ -576,6 +718,20 @@ import type {
   ProjectComponent,
   ComponentIssuesCount,
   ComponentWithIssueCount,
+  GetFieldAssociationSchemeResponse,
+  CreateFieldAssociationSchemeResponse,
+  FieldSchemeToFieldsResponse,
+  MinimalFieldSchemeToFieldsResponse,
+  UpdateFieldSchemeParametersResponse,
+  RemoveFieldParametersResult,
+  GetProjectsWithFieldSchemesResponse,
+  FieldSchemeToProjectsResponse,
+  GetFieldAssociationSchemeByIdResponse,
+  UpdateFieldAssociationSchemeResponse,
+  DeleteFieldAssociationSchemeResponse,
+  FieldAssociationSchemeFieldSearchResult,
+  GetFieldAssociationParametersResponse,
+  FieldAssociationSchemeProjectSearchResult,
   TimeTrackingProvider,
   TimeTrackingConfiguration,
   CustomFieldOption,
@@ -585,13 +741,19 @@ import type {
   TaskProgressRemoveOptionFromIssuesResult,
   PageOfDashboards,
   Dashboard,
+  BulkEditShareableEntityResponse,
+  AvailableDashboardGadgetsResponse,
+  DashboardGadgetResponse,
+  DashboardGadget,
   WorkspaceDataPolicy,
   ProjectDataPolicies,
   JiraExpressionsAnalysis,
   JExpEvaluateJiraExpressionResult,
   FieldDetails,
   Field,
+  FieldProjectAssociation,
   TaskProgressObject,
+  ProjectField,
   CustomFieldContext,
   CreateCustomFieldContext as CreateCustomFieldContextModel,
   ContextDefaultValues,
@@ -610,9 +772,18 @@ import type {
   ForgePanelProjectPinAsyncResponse,
   ForgePanelProjectPinStatusResponse,
   Group,
+  GroupDetails,
   UserDetails,
   FoundGroups,
   FoundUsersAndGroups,
+  License,
+  LicenseMetric,
+  AuditPage,
+  JQLReferenceData,
+  AutoCompleteSuggestions,
+  ParsedJqlQueries,
+  ConvertedJQLQueries,
+  SanitizedJqlQueries,
   IssuePickerSuggestions,
   IssueMatches,
   JQLCountResults,
@@ -630,9 +801,13 @@ import type {
   IssueLinkTypes,
   IssueLinkType,
   SecuritySchemes,
+  SecuritySchemeId,
+  SecurityLevel,
+  SecurityLevelMember,
+  IssueSecuritySchemeToProjectMapping,
+  SecuritySchemeWithProjects,
   SecurityScheme,
   IssueSecurityLevelMember,
-  SecurityLevel,
   IssueTypeDetails,
   IssueTypeScheme,
   IssueTypeSchemeID,
@@ -643,10 +818,6 @@ import type {
   IssueTypeScreenSchemeItem,
   IssueTypeScreenSchemesProjects,
   ProjectDetails,
-  JQLReferenceData,
-  AutoCompleteSuggestions,
-  ParsedJqlQueries,
-  ConvertedJQLQueries,
   JqlFunctionPrecomputation,
   JqlFunctionPrecomputationGetByIdResponse,
   PageString,
@@ -656,17 +827,33 @@ import type {
   Locale,
   DashboardUser,
   NotificationScheme,
+  NotificationSchemeId,
   NotificationSchemeAndProjectMapping,
   PermissionSchemes,
   PermissionScheme,
   PermissionGrants,
   PermissionGrant,
+  PageWithCursorGetPlanResponseForPage,
+  GetPlanResponse,
+  PageWithCursorGetTeamResponseForPage,
+  GetAtlassianTeamResponse,
+  GetPlanOnlyTeamResponse,
+  PolicySummaryResponse,
+  StatePolicyDocument,
+  StatePolicyRule,
+  BulkPolicyOperationResponse,
   PriorityId,
   Priority,
-  ProjectIdentifiers,
+  PrioritySchemeWithPaginatedPrioritiesAndProjects,
+  PrioritySchemeId,
+  PriorityWithSequence,
+  UpdatePrioritySchemeResponse,
   Project,
+  ProjectIdentifiers,
   IssueTypeWithStatus,
   ProjectIssueTypeHierarchy,
+  ProjectTemplateModel,
+  SaveTemplateResponse,
   ProjectType,
   ProjectAvatars,
   ContainerForProjectFeatures,
@@ -683,6 +870,8 @@ import type {
   UpdatedProjectCategory,
   ErrorCollection,
   RedactionJobStatusResponse,
+  ResolutionId,
+  ResolutionJson,
   Resolution,
   ScreenableTab,
   ScreenScheme,
@@ -697,12 +886,14 @@ import type {
   StatusWorkflowUsageDTO,
   UiModificationDetails,
   UiModificationIdentifiers,
+  UserMigration,
   UnrestrictedUserEmail,
   GroupName,
   FoundUsers,
   UserKey,
   Webhook,
   ContainerForRegisteredWebhooks,
+  FailedWebhooks,
   WebhooksExpirationDate,
   WorkflowHistoryReadResponseDTO,
   WorkflowHistoryListResponseDTO,
@@ -733,6 +924,7 @@ import type {
   ConnectModules,
   WorkflowRulesSearchDetails,
   TaskProgress,
+  ServiceRegistry,
   BulkWorklogKeyResponse,
 } from './models';
 
@@ -740,21 +932,36 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
   const client = createClient(clientConfig);
 
   return {
+    agents: {
+      /** @experimental */
+      startAgentSessionsBatch: (
+        parameters: StartAgentSessionsBatch,
+        options?: RequestOptions,
+      ): Promise<BulkAgentSessionsResponse> => agents.startAgentSessionsBatch(client, parameters, options),
+      /** @experimental */
+      startAgentForIssues: (
+        parameters: StartAgentForIssues,
+        options?: RequestOptions,
+      ): Promise<BulkAgentSessionsResponse> => agents.startAgentForIssues(client, parameters, options),
+      /** @experimental */
+      searchAgentSessions: (
+        parameters: SearchAgentSessions,
+        options?: RequestOptions,
+      ): Promise<AgentSessionSearchResponse> => agents.searchAgentSessions(client, parameters, options),
+    },
     announcementBanner: {
       getBanner: (options?: RequestOptions): Promise<AnnouncementBannerConfiguration> =>
         announcementBanner.getBanner(client, options),
       setBanner: (parameters: SetBanner, options?: RequestOptions): Promise<void> =>
         announcementBanner.setBanner(client, parameters, options),
     },
-    issueCustomFieldValuesApps: {
-      updateMultipleCustomFieldValues: (
-        parameters: UpdateMultipleCustomFieldValues,
-        options?: RequestOptions,
-      ): Promise<void> => issueCustomFieldValuesApps.updateMultipleCustomFieldValues(client, parameters, options),
-      updateCustomFieldValue: (parameters: UpdateCustomFieldValue, options?: RequestOptions): Promise<void> =>
-        issueCustomFieldValuesApps.updateCustomFieldValue(client, parameters, options),
-    },
     issueCustomFieldConfigurationApps: {
+      /** @experimental */
+      getCustomFieldConfigurations: (
+        parameters: GetCustomFieldConfigurations,
+        options?: RequestOptions,
+      ): Promise<Page<BulkContextualConfiguration>> =>
+        issueCustomFieldConfigurationApps.getCustomFieldConfigurations(client, parameters, options),
       getCustomFieldConfiguration: (
         parameters: GetCustomFieldConfiguration,
         options?: RequestOptions,
@@ -764,6 +971,14 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         parameters: UpdateCustomFieldConfiguration,
         options?: RequestOptions,
       ): Promise<void> => issueCustomFieldConfigurationApps.updateCustomFieldConfiguration(client, parameters, options),
+    },
+    issueCustomFieldValuesApps: {
+      updateMultipleCustomFieldValues: (
+        parameters: UpdateMultipleCustomFieldValues,
+        options?: RequestOptions,
+      ): Promise<void> => issueCustomFieldValuesApps.updateMultipleCustomFieldValues(client, parameters, options),
+      updateCustomFieldValue: (parameters: UpdateCustomFieldValue, options?: RequestOptions): Promise<void> =>
+        issueCustomFieldValuesApps.updateCustomFieldValue(client, parameters, options),
     },
     jiraSettings: {
       getApplicationProperty: (
@@ -796,6 +1011,18 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         issueAttachments.getAttachment(client, parameters, options),
       removeAttachment: (parameters: RemoveAttachment, options?: RequestOptions): Promise<void> =>
         issueAttachments.removeAttachment(client, parameters, options),
+      /** @experimental */
+      getReadableAttachmentArchiveMetadata: (
+        parameters: GetReadableAttachmentArchiveMetadata,
+        options?: RequestOptions,
+      ): Promise<AttachmentArchiveMetadataReadable> =>
+        issueAttachments.getReadableAttachmentArchiveMetadata(client, parameters, options),
+      /** @experimental */
+      getRawAttachmentArchiveMetadata: (
+        parameters: GetRawAttachmentArchiveMetadata,
+        options?: RequestOptions,
+      ): Promise<AttachmentArchiveImpl> =>
+        issueAttachments.getRawAttachmentArchiveMetadata(client, parameters, options),
       addAttachment: (parameters: AddAttachment, options?: RequestOptions): Promise<Attachment[]> =>
         issueAttachments.addAttachment(client, parameters, options),
     },
@@ -851,8 +1078,16 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
     issues: {
       getBulkChangelogs: (parameters: GetBulkChangelogs, options?: RequestOptions): Promise<BulkChangelogResponse> =>
         issues.getBulkChangelogs(client, parameters, options),
+      /** @experimental */
+      getIssueEvents: (options?: RequestOptions): Promise<IssueEvent[]> => issues.getIssueEvents(client, options),
       createIssue: (parameters: CreateIssue, options?: RequestOptions): Promise<CreatedIssue> =>
         issues.createIssue(client, parameters, options),
+      /** @experimental */
+      archiveIssuesByJql: (parameters: ArchiveIssuesByJql, options?: RequestOptions): Promise<string> =>
+        issues.archiveIssuesByJql(client, parameters, options),
+      /** @experimental */
+      archiveIssues: (parameters: ArchiveIssues, options?: RequestOptions): Promise<IssueArchivalSyncResponse> =>
+        issues.archiveIssues(client, parameters, options),
       createIssues: (parameters: CreateIssues, options?: RequestOptions): Promise<CreatedIssues> =>
         issues.createIssues(client, parameters, options),
       bulkFetchIssues: (parameters: BulkFetchIssues, options?: RequestOptions): Promise<BulkIssueResults> =>
@@ -866,6 +1101,19 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         options?: RequestOptions,
       ): Promise<PageOfCreateMetaIssueTypeWithField> =>
         issues.getCreateIssueMetaIssueTypeId(client, parameters, options),
+      /** @experimental */
+      getIssueAdfLimitReport: (
+        parameters?: GetIssueAdfLimitReport,
+        options?: RequestOptions,
+      ): Promise<IssueLimitReportResponse> => issues.getIssueAdfLimitReport(client, parameters, options),
+      /** @experimental */
+      getIssueLimitReport: (
+        parameters?: GetIssueLimitReport,
+        options?: RequestOptions,
+      ): Promise<IssueLimitReportResponse> => issues.getIssueLimitReport(client, parameters, options),
+      /** @experimental */
+      unarchiveIssues: (parameters: UnarchiveIssues, options?: RequestOptions): Promise<IssueArchivalSyncResponse> =>
+        issues.unarchiveIssues(client, parameters, options),
       getIssue: (parameters: GetIssue, options?: RequestOptions): Promise<Issue> =>
         issues.getIssue(client, parameters, options),
       editIssue: (parameters: EditIssue, options?: RequestOptions): Promise<void> =>
@@ -886,6 +1134,19 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         issues.getTransitions(client, parameters, options),
       doTransition: (parameters: DoTransition, options?: RequestOptions): Promise<void> =>
         issues.doTransition(client, parameters, options),
+      /** @experimental */
+      exportArchivedIssues: (
+        parameters: ExportArchivedIssues,
+        options?: RequestOptions,
+      ): Promise<ExportArchivedIssuesTaskProgressResponse> => issues.exportArchivedIssues(client, parameters, options),
+    },
+    classificationLevels: {
+      /** @experimental */
+      getDataClassificationLevels: (
+        parameters?: GetDataClassificationLevels,
+        options?: RequestOptions,
+      ): Promise<DataClassificationLevels> =>
+        classificationLevels.getDataClassificationLevels(client, parameters, options),
     },
     issueComments: {
       getCommentsByIds: (parameters: GetCommentsByIds, options?: RequestOptions): Promise<Page<Comment>> =>
@@ -936,6 +1197,98 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
       getProjectComponents: (parameters: GetProjectComponents, options?: RequestOptions): Promise<ProjectComponent[]> =>
         projectComponents.getProjectComponents(client, parameters, options),
     },
+    fieldSchemes: {
+      /** @experimental */
+      getFieldAssociationSchemes: (
+        parameters?: GetFieldAssociationSchemes,
+        options?: RequestOptions,
+      ): Promise<Page<GetFieldAssociationSchemeResponse>> =>
+        fieldSchemes.getFieldAssociationSchemes(client, parameters, options),
+      /** @experimental */
+      createFieldAssociationScheme: (
+        parameters: CreateFieldAssociationScheme,
+        options?: RequestOptions,
+      ): Promise<CreateFieldAssociationSchemeResponse> =>
+        fieldSchemes.createFieldAssociationScheme(client, parameters, options),
+      /** @experimental */
+      updateFieldsAssociatedWithSchemes: (
+        parameters: UpdateFieldsAssociatedWithSchemes,
+        options?: RequestOptions,
+      ): Promise<FieldSchemeToFieldsResponse | undefined> =>
+        fieldSchemes.updateFieldsAssociatedWithSchemes(client, parameters, options),
+      /** @experimental */
+      removeFieldsAssociatedWithSchemes: (
+        parameters: RemoveFieldsAssociatedWithSchemes,
+        options?: RequestOptions,
+      ): Promise<MinimalFieldSchemeToFieldsResponse | undefined> =>
+        fieldSchemes.removeFieldsAssociatedWithSchemes(client, parameters, options),
+      /** @experimental */
+      updateFieldAssociationSchemeItemParameters: (
+        parameters: UpdateFieldAssociationSchemeItemParameters,
+        options?: RequestOptions,
+      ): Promise<UpdateFieldSchemeParametersResponse | undefined> =>
+        fieldSchemes.updateFieldAssociationSchemeItemParameters(client, parameters, options),
+      /** @experimental */
+      removeFieldAssociationSchemeItemParameters: (
+        parameters: RemoveFieldAssociationSchemeItemParameters,
+        options?: RequestOptions,
+      ): Promise<RemoveFieldParametersResult | undefined> =>
+        fieldSchemes.removeFieldAssociationSchemeItemParameters(client, parameters, options),
+      /** @experimental */
+      getProjectsWithFieldSchemes: (
+        parameters: GetProjectsWithFieldSchemes,
+        options?: RequestOptions,
+      ): Promise<Page<GetProjectsWithFieldSchemesResponse>> =>
+        fieldSchemes.getProjectsWithFieldSchemes(client, parameters, options),
+      /** @experimental */
+      associateProjectsToFieldAssociationSchemes: (
+        parameters: AssociateProjectsToFieldAssociationSchemes,
+        options?: RequestOptions,
+      ): Promise<FieldSchemeToProjectsResponse | undefined> =>
+        fieldSchemes.associateProjectsToFieldAssociationSchemes(client, parameters, options),
+      /** @experimental */
+      getFieldAssociationScheme: (
+        parameters: GetFieldAssociationScheme,
+        options?: RequestOptions,
+      ): Promise<GetFieldAssociationSchemeByIdResponse> =>
+        fieldSchemes.getFieldAssociationScheme(client, parameters, options),
+      /** @experimental */
+      updateFieldAssociationScheme: (
+        parameters: UpdateFieldAssociationScheme,
+        options?: RequestOptions,
+      ): Promise<UpdateFieldAssociationSchemeResponse> =>
+        fieldSchemes.updateFieldAssociationScheme(client, parameters, options),
+      /** @experimental */
+      deleteFieldAssociationScheme: (
+        parameters: DeleteFieldAssociationScheme,
+        options?: RequestOptions,
+      ): Promise<DeleteFieldAssociationSchemeResponse> =>
+        fieldSchemes.deleteFieldAssociationScheme(client, parameters, options),
+      /** @experimental */
+      cloneFieldAssociationScheme: (
+        parameters: CloneFieldAssociationScheme,
+        options?: RequestOptions,
+      ): Promise<CreateFieldAssociationSchemeResponse> =>
+        fieldSchemes.cloneFieldAssociationScheme(client, parameters, options),
+      /** @experimental */
+      searchFieldAssociationSchemeFields: (
+        parameters: SearchFieldAssociationSchemeFields,
+        options?: RequestOptions,
+      ): Promise<Page<FieldAssociationSchemeFieldSearchResult>> =>
+        fieldSchemes.searchFieldAssociationSchemeFields(client, parameters, options),
+      /** @experimental */
+      getFieldAssociationSchemeItemParameters: (
+        parameters: GetFieldAssociationSchemeItemParameters,
+        options?: RequestOptions,
+      ): Promise<GetFieldAssociationParametersResponse> =>
+        fieldSchemes.getFieldAssociationSchemeItemParameters(client, parameters, options),
+      /** @experimental */
+      searchFieldAssociationSchemeProjects: (
+        parameters: SearchFieldAssociationSchemeProjects,
+        options?: RequestOptions,
+      ): Promise<Page<FieldAssociationSchemeProjectSearchResult>> =>
+        fieldSchemes.searchFieldAssociationSchemeProjects(client, parameters, options),
+    },
     timeTracking: {
       getSelectedTimeTrackingImplementation: (options?: RequestOptions): Promise<void> =>
         timeTracking.getSelectedTimeTrackingImplementation(client, options),
@@ -984,10 +1337,35 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
     dashboards: {
       getAllDashboards: (parameters?: GetAllDashboards, options?: RequestOptions): Promise<PageOfDashboards> =>
         dashboards.getAllDashboards(client, parameters, options),
+      /** @experimental */
+      createDashboard: (parameters: CreateDashboard, options?: RequestOptions): Promise<Dashboard> =>
+        dashboards.createDashboard(client, parameters, options),
+      /** @experimental */
+      bulkEditDashboards: (
+        parameters: BulkEditDashboards,
+        options?: RequestOptions,
+      ): Promise<BulkEditShareableEntityResponse> => dashboards.bulkEditDashboards(client, parameters, options),
+      /** @experimental */
+      getAvailableDashboardGadgets: (options?: RequestOptions): Promise<AvailableDashboardGadgetsResponse> =>
+        dashboards.getAvailableDashboardGadgets(client, options),
       getDashboardsPaginated: (
         parameters?: GetDashboardsPaginated,
         options?: RequestOptions,
       ): Promise<Page<Dashboard>> => dashboards.getDashboardsPaginated(client, parameters, options),
+      /** @experimental */
+      getDashboardGadgets: (
+        parameters: GetDashboardGadgets,
+        options?: RequestOptions,
+      ): Promise<DashboardGadgetResponse> => dashboards.getDashboardGadgets(client, parameters, options),
+      /** @experimental */
+      addGadget: (parameters: AddGadget, options?: RequestOptions): Promise<DashboardGadget> =>
+        dashboards.addGadget(client, parameters, options),
+      /** @experimental */
+      updateGadget: (parameters: UpdateGadget, options?: RequestOptions): Promise<void> =>
+        dashboards.updateGadget(client, parameters, options),
+      /** @experimental */
+      removeGadget: (parameters: RemoveGadget, options?: RequestOptions): Promise<void> =>
+        dashboards.removeGadget(client, parameters, options),
       getDashboardItemPropertyKeys: (
         parameters: GetDashboardItemPropertyKeys,
         options?: RequestOptions,
@@ -1002,6 +1380,15 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         dashboards.deleteDashboardItemProperty(client, parameters, options),
       getDashboard: (parameters: GetDashboard, options?: RequestOptions): Promise<Dashboard> =>
         dashboards.getDashboard(client, parameters, options),
+      /** @experimental */
+      updateDashboard: (parameters: UpdateDashboard, options?: RequestOptions): Promise<Dashboard> =>
+        dashboards.updateDashboard(client, parameters, options),
+      /** @experimental */
+      deleteDashboard: (parameters: DeleteDashboard, options?: RequestOptions): Promise<void> =>
+        dashboards.deleteDashboard(client, parameters, options),
+      /** @experimental */
+      copyDashboard: (parameters: CopyDashboard, options?: RequestOptions): Promise<Dashboard> =>
+        dashboards.copyDashboard(client, parameters, options),
     },
     appDataPolicies: {
       getPolicy: (options?: RequestOptions): Promise<WorkspaceDataPolicy> => appDataPolicies.getPolicy(client, options),
@@ -1036,12 +1423,20 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
       ): Promise<Page<Field>> => issueFields.getTrashedFieldsPaginated(client, parameters, options),
       updateCustomField: (parameters: UpdateCustomField, options?: RequestOptions): Promise<void> =>
         issueFields.updateCustomField(client, parameters, options),
+      /** @experimental */
+      getFieldProjectAssociations: (
+        parameters: GetFieldProjectAssociations,
+        options?: RequestOptions,
+      ): Promise<Page<FieldProjectAssociation>> => issueFields.getFieldProjectAssociations(client, parameters, options),
       deleteCustomField: (parameters: DeleteCustomField, options?: RequestOptions): Promise<TaskProgressObject> =>
         issueFields.deleteCustomField(client, parameters, options),
       restoreCustomField: (parameters: RestoreCustomField, options?: RequestOptions): Promise<void> =>
         issueFields.restoreCustomField(client, parameters, options),
       trashCustomField: (parameters: TrashCustomField, options?: RequestOptions): Promise<void> =>
         issueFields.trashCustomField(client, parameters, options),
+      /** @experimental */
+      getProjectFields: (parameters: GetProjectFields, options?: RequestOptions): Promise<Page<ProjectField>> =>
+        issueFields.getProjectFields(client, parameters, options),
     },
     issueCustomFieldAssociations: {
       createAssociations: (parameters: CreateAssociations, options?: RequestOptions): Promise<void> =>
@@ -1059,11 +1454,13 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         options?: RequestOptions,
       ): Promise<CreateCustomFieldContextModel> =>
         issueCustomFieldContexts.createCustomFieldContext(client, parameters, options),
+      /** @experimental */
       getContextDefaultValues: (
         parameters: GetContextDefaultValues,
         options?: RequestOptions,
       ): Promise<Page<ContextDefaultValues>> =>
         issueCustomFieldContexts.getContextDefaultValues(client, parameters, options),
+      /** @experimental */
       setContextDefaultValues: (parameters: SetContextDefaultValues, options?: RequestOptions): Promise<void> =>
         issueCustomFieldContexts.setContextDefaultValues(client, parameters, options),
       getIssueTypeMappingsForContexts: (
@@ -1103,8 +1500,17 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         screens.getScreensForField(client, parameters, options),
       getScreens: (parameters?: GetScreens, options?: RequestOptions): Promise<Page<Screen>> =>
         screens.getScreens(client, parameters, options),
+      /** @experimental */
+      createScreen: (parameters: CreateScreen, options?: RequestOptions): Promise<Screen> =>
+        screens.createScreen(client, parameters, options),
       addFieldToDefaultScreen: (parameters: AddFieldToDefaultScreen, options?: RequestOptions): Promise<void> =>
         screens.addFieldToDefaultScreen(client, parameters, options),
+      /** @experimental */
+      updateScreen: (parameters: UpdateScreen, options?: RequestOptions): Promise<Screen> =>
+        screens.updateScreen(client, parameters, options),
+      /** @experimental */
+      deleteScreen: (parameters: DeleteScreen, options?: RequestOptions): Promise<void> =>
+        screens.deleteScreen(client, parameters, options),
       getAvailableScreenFields: (
         parameters: GetAvailableScreenFields,
         options?: RequestOptions,
@@ -1169,6 +1575,9 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         filters.setFavouriteForFilter(client, parameters, options),
       deleteFavouriteForFilter: (parameters: DeleteFavouriteForFilter, options?: RequestOptions): Promise<Filter> =>
         filters.deleteFavouriteForFilter(client, parameters, options),
+      /** @experimental */
+      changeFilterOwner: (parameters: ChangeFilterOwner, options?: RequestOptions): Promise<void> =>
+        filters.changeFilterOwner(client, parameters, options),
     },
     filterSharing: {
       getDefaultShareScope: (options?: RequestOptions): Promise<DefaultShareScope> =>
@@ -1200,6 +1609,9 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         groups.createGroup(client, parameters, options),
       removeGroup: (parameters: RemoveGroup, options?: RequestOptions): Promise<void> =>
         groups.removeGroup(client, parameters, options),
+      /** @experimental */
+      bulkGetGroups: (parameters?: BulkGetGroups, options?: RequestOptions): Promise<Page<GroupDetails>> =>
+        groups.bulkGetGroups(client, parameters, options),
       getUsersFromGroup: (parameters?: GetUsersFromGroup, options?: RequestOptions): Promise<Page<UserDetails>> =>
         groups.getUsersFromGroup(client, parameters, options),
       addUserToGroup: (parameters: AddUserToGroup, options?: RequestOptions): Promise<Group> =>
@@ -1212,6 +1624,37 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
     groupAndUserPicker: {
       findUsersAndGroups: (parameters: FindUsersAndGroups, options?: RequestOptions): Promise<FoundUsersAndGroups> =>
         groupAndUserPicker.findUsersAndGroups(client, parameters, options),
+    },
+    licenseMetrics: {
+      /** @experimental */
+      getLicense: (options?: RequestOptions): Promise<License> => licenseMetrics.getLicense(client, options),
+      /** @experimental */
+      getApproximateLicenseCount: (options?: RequestOptions): Promise<LicenseMetric> =>
+        licenseMetrics.getApproximateLicenseCount(client, options),
+      /** @experimental */
+      getApproximateApplicationLicenseCount: (
+        parameters: GetApproximateApplicationLicenseCount,
+        options?: RequestOptions,
+      ): Promise<LicenseMetric> => licenseMetrics.getApproximateApplicationLicenseCount(client, parameters, options),
+    },
+    jql: {
+      /** @experimental */
+      getAuditEntries: (parameters?: GetAuditEntries, options?: RequestOptions): Promise<AuditPage> =>
+        jql.getAuditEntries(client, parameters, options),
+      getAutoComplete: (options?: RequestOptions): Promise<JQLReferenceData> => jql.getAutoComplete(client, options),
+      getAutoCompletePost: (parameters: GetAutoCompletePost, options?: RequestOptions): Promise<JQLReferenceData> =>
+        jql.getAutoCompletePost(client, parameters, options),
+      getFieldAutoCompleteForQueryString: (
+        parameters?: GetFieldAutoCompleteForQueryString,
+        options?: RequestOptions,
+      ): Promise<AutoCompleteSuggestions> => jql.getFieldAutoCompleteForQueryString(client, parameters, options),
+      parseJqlQueries: (parameters: ParseJqlQueries, options?: RequestOptions): Promise<ParsedJqlQueries> =>
+        jql.parseJqlQueries(client, parameters, options),
+      migrateQueries: (parameters: MigrateQueries, options?: RequestOptions): Promise<ConvertedJQLQueries> =>
+        jql.migrateQueries(client, parameters, options),
+      /** @experimental */
+      sanitiseJqlQueries: (parameters: SanitiseJqlQueries, options?: RequestOptions): Promise<SanitizedJqlQueries> =>
+        jql.sanitiseJqlQueries(client, parameters, options),
     },
     issueSearch: {
       getIssuePickerResource: (
@@ -1311,6 +1754,12 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         issueWorklogs.getIssueWorklog(client, parameters, options),
       addWorklog: (parameters: AddWorklog, options?: RequestOptions): Promise<Worklog> =>
         issueWorklogs.addWorklog(client, parameters, options),
+      /** @experimental */
+      bulkDeleteWorklogs: (parameters: BulkDeleteWorklogs, options?: RequestOptions): Promise<void> =>
+        issueWorklogs.bulkDeleteWorklogs(client, parameters, options),
+      /** @experimental */
+      bulkMoveWorklogs: (parameters: BulkMoveWorklogs, options?: RequestOptions): Promise<void> =>
+        issueWorklogs.bulkMoveWorklogs(client, parameters, options),
       getWorklog: (parameters: GetWorklog, options?: RequestOptions): Promise<Worklog> =>
         issueWorklogs.getWorklog(client, parameters, options),
       updateWorklog: (parameters: UpdateWorklog, options?: RequestOptions): Promise<Worklog> =>
@@ -1361,8 +1810,65 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
     issueSecuritySchemes: {
       getIssueSecuritySchemes: (options?: RequestOptions): Promise<SecuritySchemes> =>
         issueSecuritySchemes.getIssueSecuritySchemes(client, options),
+      /** @experimental */
+      createIssueSecurityScheme: (
+        parameters: CreateIssueSecurityScheme,
+        options?: RequestOptions,
+      ): Promise<SecuritySchemeId> => issueSecuritySchemes.createIssueSecurityScheme(client, parameters, options),
+      /** @experimental */
+      getSecurityLevels: (parameters?: GetSecurityLevels, options?: RequestOptions): Promise<Page<SecurityLevel>> =>
+        issueSecuritySchemes.getSecurityLevels(client, parameters, options),
+      /** @experimental */
+      setDefaultSecurityLevels: (parameters: SetDefaultSecurityLevels, options?: RequestOptions): Promise<void> =>
+        issueSecuritySchemes.setDefaultSecurityLevels(client, parameters, options),
+      /** @experimental */
+      getSecurityLevelMembers: (
+        parameters?: GetSecurityLevelMembers,
+        options?: RequestOptions,
+      ): Promise<Page<SecurityLevelMember>> =>
+        issueSecuritySchemes.getSecurityLevelMembers(client, parameters, options),
+      /** @experimental */
+      searchProjectsUsingSecuritySchemes: (
+        parameters?: SearchProjectsUsingSecuritySchemes,
+        options?: RequestOptions,
+      ): Promise<Page<IssueSecuritySchemeToProjectMapping>> =>
+        issueSecuritySchemes.searchProjectsUsingSecuritySchemes(client, parameters, options),
+      /** @experimental */
+      assignSecuritySchemeToProject: (
+        parameters: AssignSecuritySchemeToProject,
+        options?: RequestOptions,
+      ): Promise<TaskProgressObject> => issueSecuritySchemes.assignSecuritySchemeToProject(client, parameters, options),
+      /** @experimental */
+      searchSecuritySchemes: (
+        parameters?: SearchSecuritySchemes,
+        options?: RequestOptions,
+      ): Promise<Page<SecuritySchemeWithProjects>> =>
+        issueSecuritySchemes.searchSecuritySchemes(client, parameters, options),
       getIssueSecurityScheme: (parameters: GetIssueSecurityScheme, options?: RequestOptions): Promise<SecurityScheme> =>
         issueSecuritySchemes.getIssueSecurityScheme(client, parameters, options),
+      /** @experimental */
+      updateIssueSecurityScheme: (parameters: UpdateIssueSecurityScheme, options?: RequestOptions): Promise<void> =>
+        issueSecuritySchemes.updateIssueSecurityScheme(client, parameters, options),
+      /** @experimental */
+      deleteIssueSecurityScheme: (parameters: DeleteIssueSecurityScheme, options?: RequestOptions): Promise<void> =>
+        issueSecuritySchemes.deleteIssueSecurityScheme(client, parameters, options),
+      /** @experimental */
+      addSecurityLevel: (parameters: AddSecurityLevel, options?: RequestOptions): Promise<void> =>
+        issueSecuritySchemes.addSecurityLevel(client, parameters, options),
+      /** @experimental */
+      updateSecurityLevel: (parameters: UpdateSecurityLevel, options?: RequestOptions): Promise<void> =>
+        issueSecuritySchemes.updateSecurityLevel(client, parameters, options),
+      /** @experimental */
+      removeSecurityLevel: (parameters: RemoveSecurityLevel, options?: RequestOptions): Promise<TaskProgressObject> =>
+        issueSecuritySchemes.removeSecurityLevel(client, parameters, options),
+      /** @experimental */
+      addSecurityLevelMembers: (parameters: AddSecurityLevelMembers, options?: RequestOptions): Promise<void> =>
+        issueSecuritySchemes.addSecurityLevelMembers(client, parameters, options),
+      /** @experimental */
+      removeMemberFromSecurityLevel: (
+        parameters: RemoveMemberFromSecurityLevel,
+        options?: RequestOptions,
+      ): Promise<void> => issueSecuritySchemes.removeMemberFromSecurityLevel(client, parameters, options),
     },
     issueSecurityLevel: {
       getIssueSecurityLevelMembers: (
@@ -1378,6 +1884,10 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         issueTypes.getIssueAllTypes(client, options),
       createIssueType: (parameters: CreateIssueType, options?: RequestOptions): Promise<IssueTypeDetails> =>
         issueTypes.createIssueType(client, parameters, options),
+      getIssueTypesForProject: (
+        parameters: GetIssueTypesForProject,
+        options?: RequestOptions,
+      ): Promise<IssueTypeDetails[]> => issueTypes.getIssueTypesForProject(client, parameters, options),
       getIssueType: (parameters: GetIssueType, options?: RequestOptions): Promise<IssueTypeDetails> =>
         issueTypes.getIssueType(client, parameters, options),
       updateIssueType: (parameters: UpdateIssueType, options?: RequestOptions): Promise<IssueTypeDetails> =>
@@ -1488,19 +1998,6 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
       ): Promise<Page<ProjectDetails>> =>
         issueTypeScreenSchemes.getProjectsForIssueTypeScreenScheme(client, parameters, options),
     },
-    jql: {
-      getAutoComplete: (options?: RequestOptions): Promise<JQLReferenceData> => jql.getAutoComplete(client, options),
-      getAutoCompletePost: (parameters: GetAutoCompletePost, options?: RequestOptions): Promise<JQLReferenceData> =>
-        jql.getAutoCompletePost(client, parameters, options),
-      getFieldAutoCompleteForQueryString: (
-        parameters?: GetFieldAutoCompleteForQueryString,
-        options?: RequestOptions,
-      ): Promise<AutoCompleteSuggestions> => jql.getFieldAutoCompleteForQueryString(client, parameters, options),
-      parseJqlQueries: (parameters: ParseJqlQueries, options?: RequestOptions): Promise<ParsedJqlQueries> =>
-        jql.parseJqlQueries(client, parameters, options),
-      migrateQueries: (parameters: MigrateQueries, options?: RequestOptions): Promise<ConvertedJQLQueries> =>
-        jql.migrateQueries(client, parameters, options),
-    },
     jqlFunctionsApps: {
       getPrecomputations: (
         parameters?: GetPrecomputations,
@@ -1545,6 +2042,12 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         options?: RequestOptions,
       ): Promise<Page<NotificationScheme>> =>
         issueNotificationSchemes.getNotificationSchemes(client, parameters, options),
+      /** @experimental */
+      createNotificationScheme: (
+        parameters: CreateNotificationScheme,
+        options?: RequestOptions,
+      ): Promise<NotificationSchemeId> =>
+        issueNotificationSchemes.createNotificationScheme(client, parameters, options),
       getNotificationSchemeToProjectMappings: (
         parameters?: GetNotificationSchemeToProjectMappings,
         options?: RequestOptions,
@@ -1554,8 +2057,14 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         parameters: GetNotificationScheme,
         options?: RequestOptions,
       ): Promise<NotificationScheme> => issueNotificationSchemes.getNotificationScheme(client, parameters, options),
+      /** @experimental */
+      updateNotificationScheme: (parameters: UpdateNotificationScheme, options?: RequestOptions): Promise<void> =>
+        issueNotificationSchemes.updateNotificationScheme(client, parameters, options),
       addNotifications: (parameters: AddNotifications, options?: RequestOptions): Promise<void> =>
         issueNotificationSchemes.addNotifications(client, parameters, options),
+      /** @experimental */
+      deleteNotificationScheme: (parameters: DeleteNotificationScheme, options?: RequestOptions): Promise<void> =>
+        issueNotificationSchemes.deleteNotificationScheme(client, parameters, options),
       removeNotificationFromNotificationScheme: (
         parameters: RemoveNotificationFromNotificationScheme,
         options?: RequestOptions,
@@ -1594,6 +2103,85 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         options?: RequestOptions,
       ): Promise<void> => permissionSchemes.deletePermissionSchemeEntity(client, parameters, options),
     },
+    plans: {
+      /** @experimental */
+      getPlans: (parameters?: GetPlans, options?: RequestOptions): Promise<PageWithCursorGetPlanResponseForPage> =>
+        plans.getPlans(client, parameters, options),
+      /** @experimental */
+      createPlan: (parameters: CreatePlan, options?: RequestOptions): Promise<number> =>
+        plans.createPlan(client, parameters, options),
+      /** @experimental */
+      getPlan: (parameters: GetPlan, options?: RequestOptions): Promise<GetPlanResponse> =>
+        plans.getPlan(client, parameters, options),
+      /** @experimental */
+      updatePlan: (parameters: UpdatePlan, options?: RequestOptions): Promise<void> =>
+        plans.updatePlan(client, parameters, options),
+      /** @experimental */
+      archivePlan: (parameters: ArchivePlan, options?: RequestOptions): Promise<void> =>
+        plans.archivePlan(client, parameters, options),
+      /** @experimental */
+      duplicatePlan: (parameters: DuplicatePlan, options?: RequestOptions): Promise<number> =>
+        plans.duplicatePlan(client, parameters, options),
+      /** @experimental */
+      trashPlan: (parameters: TrashPlan, options?: RequestOptions): Promise<void> =>
+        plans.trashPlan(client, parameters, options),
+    },
+    teamsInPlan: {
+      /** @experimental */
+      getTeams: (parameters: GetTeams, options?: RequestOptions): Promise<PageWithCursorGetTeamResponseForPage> =>
+        teamsInPlan.getTeams(client, parameters, options),
+      /** @experimental */
+      addAtlassianTeam: (parameters: AddAtlassianTeam, options?: RequestOptions): Promise<void> =>
+        teamsInPlan.addAtlassianTeam(client, parameters, options),
+      /** @experimental */
+      getAtlassianTeam: (parameters: GetAtlassianTeam, options?: RequestOptions): Promise<GetAtlassianTeamResponse> =>
+        teamsInPlan.getAtlassianTeam(client, parameters, options),
+      /** @experimental */
+      updateAtlassianTeam: (parameters: UpdateAtlassianTeam, options?: RequestOptions): Promise<void> =>
+        teamsInPlan.updateAtlassianTeam(client, parameters, options),
+      /** @experimental */
+      removeAtlassianTeam: (parameters: RemoveAtlassianTeam, options?: RequestOptions): Promise<void> =>
+        teamsInPlan.removeAtlassianTeam(client, parameters, options),
+      /** @experimental */
+      createPlanOnlyTeam: (parameters: CreatePlanOnlyTeam, options?: RequestOptions): Promise<number> =>
+        teamsInPlan.createPlanOnlyTeam(client, parameters, options),
+      /** @experimental */
+      getPlanOnlyTeam: (parameters: GetPlanOnlyTeam, options?: RequestOptions): Promise<GetPlanOnlyTeamResponse> =>
+        teamsInPlan.getPlanOnlyTeam(client, parameters, options),
+      /** @experimental */
+      updatePlanOnlyTeam: (parameters: UpdatePlanOnlyTeam, options?: RequestOptions): Promise<void> =>
+        teamsInPlan.updatePlanOnlyTeam(client, parameters, options),
+      /** @experimental */
+      deletePlanOnlyTeam: (parameters: DeletePlanOnlyTeam, options?: RequestOptions): Promise<void> =>
+        teamsInPlan.deletePlanOnlyTeam(client, parameters, options),
+    },
+    policies: {
+      /** @experimental */
+      listPolicies: (parameters?: ListPolicies, options?: RequestOptions): Promise<PolicySummaryResponse> =>
+        policies.listPolicies(client, parameters, options),
+      /** @experimental */
+      getPolicyState: (parameters: GetPolicyState, options?: RequestOptions): Promise<StatePolicyDocument[]> =>
+        policies.getPolicyState(client, parameters, options),
+      /** @experimental */
+      setProjectPolicies: (parameters: SetProjectPolicies, options?: RequestOptions): Promise<void> =>
+        policies.setProjectPolicies(client, parameters, options),
+      /** @experimental */
+      getProjectRules: (parameters: GetProjectRules, options?: RequestOptions): Promise<StatePolicyRule[]> =>
+        policies.getProjectRules(client, parameters, options),
+      /** @experimental */
+      validatePolicyApplication: (parameters: ValidatePolicyApplication, options?: RequestOptions): Promise<void> =>
+        policies.validatePolicyApplication(client, parameters, options),
+      /** @experimental */
+      addPolicyToProjects: (
+        parameters: AddPolicyToProjects,
+        options?: RequestOptions,
+      ): Promise<BulkPolicyOperationResponse> => policies.addPolicyToProjects(client, parameters, options),
+      /** @experimental */
+      removePolicyFromProjects: (
+        parameters: RemovePolicyFromProjects,
+        options?: RequestOptions,
+      ): Promise<BulkPolicyOperationResponse> => policies.removePolicyFromProjects(client, parameters, options),
+    },
     issuePriorities: {
       createPriority: (parameters: CreatePriority, options?: RequestOptions): Promise<PriorityId> =>
         issuePriorities.createPriority(client, parameters, options),
@@ -1610,9 +2198,46 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
       deletePriority: (parameters: DeletePriority, options?: RequestOptions): Promise<TaskProgressObject> =>
         issuePriorities.deletePriority(client, parameters, options),
     },
+    prioritySchemes: {
+      getPrioritySchemes: (
+        parameters?: GetPrioritySchemes,
+        options?: RequestOptions,
+      ): Promise<Page<PrioritySchemeWithPaginatedPrioritiesAndProjects>> =>
+        prioritySchemes.getPrioritySchemes(client, parameters, options),
+      createPriorityScheme: (parameters: CreatePriorityScheme, options?: RequestOptions): Promise<PrioritySchemeId> =>
+        prioritySchemes.createPriorityScheme(client, parameters, options),
+      getSuggestedPrioritiesForMappings: (
+        parameters: GetSuggestedPrioritiesForMappings,
+        options?: RequestOptions,
+      ): Promise<Page<PriorityWithSequence>> =>
+        prioritySchemes.getSuggestedPrioritiesForMappings(client, parameters, options),
+      getAvailablePrioritiesByPriorityScheme: (
+        parameters: GetAvailablePrioritiesByPriorityScheme,
+        options?: RequestOptions,
+      ): Promise<Page<PriorityWithSequence>> =>
+        prioritySchemes.getAvailablePrioritiesByPriorityScheme(client, parameters, options),
+      updatePriorityScheme: (
+        parameters: UpdatePriorityScheme,
+        options?: RequestOptions,
+      ): Promise<UpdatePrioritySchemeResponse> => prioritySchemes.updatePriorityScheme(client, parameters, options),
+      deletePriorityScheme: (parameters: DeletePriorityScheme, options?: RequestOptions): Promise<void> =>
+        prioritySchemes.deletePriorityScheme(client, parameters, options),
+      getPrioritiesByPriorityScheme: (
+        parameters: GetPrioritiesByPriorityScheme,
+        options?: RequestOptions,
+      ): Promise<Page<PriorityWithSequence>> =>
+        prioritySchemes.getPrioritiesByPriorityScheme(client, parameters, options),
+      getProjectsByPriorityScheme: (
+        parameters: GetProjectsByPriorityScheme,
+        options?: RequestOptions,
+      ): Promise<Page<Project>> => prioritySchemes.getProjectsByPriorityScheme(client, parameters, options),
+    },
     projects: {
       createProject: (parameters: CreateProject, options?: RequestOptions): Promise<ProjectIdentifiers> =>
         projects.createProject(client, parameters, options),
+      /** @experimental */
+      getRecentProjects: (parameters?: GetRecentProjects, options?: RequestOptions): Promise<Project[]> =>
+        projects.getRecentProjects(client, parameters, options),
       searchProjects: (parameters?: SearchProjects, options?: RequestOptions): Promise<Page<Project>> =>
         projects.searchProjects(client, parameters, options),
       getProject: (parameters: GetProject, options?: RequestOptions): Promise<Project> =>
@@ -1623,6 +2248,12 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         projects.deleteProject(client, parameters, options),
       archiveProject: (parameters: ArchiveProject, options?: RequestOptions): Promise<void> =>
         projects.archiveProject(client, parameters, options),
+      /** @experimental */
+      deleteProjectAsync: (parameters: DeleteProjectAsync, options?: RequestOptions): Promise<TaskProgressObject> =>
+        projects.deleteProjectAsync(client, parameters, options),
+      /** @experimental */
+      restoreProject: (parameters: RestoreProject, options?: RequestOptions): Promise<Project> =>
+        projects.restoreProject(client, parameters, options),
       getAllStatuses: (parameters: GetAllStatuses, options?: RequestOptions): Promise<IssueTypeWithStatus[]> =>
         projects.getAllStatuses(client, parameters, options),
       getHierarchy: (parameters: GetHierarchy, options?: RequestOptions): Promise<ProjectIssueTypeHierarchy> =>
@@ -1637,6 +2268,20 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         parameters: CreateProjectWithCustomTemplate,
         options?: RequestOptions,
       ): Promise<void> => projectTemplates.createProjectWithCustomTemplate(client, parameters, options),
+      /** @experimental */
+      editTemplate: (parameters: EditTemplate, options?: RequestOptions): Promise<void> =>
+        projectTemplates.editTemplate(client, parameters, options),
+      /** @experimental */
+      getLiveProjectTemplate: (
+        parameters?: GetLiveProjectTemplate,
+        options?: RequestOptions,
+      ): Promise<ProjectTemplateModel> => projectTemplates.getLiveProjectTemplate(client, parameters, options),
+      /** @experimental */
+      removeTemplate: (parameters: RemoveTemplate, options?: RequestOptions): Promise<void> =>
+        projectTemplates.removeTemplate(client, parameters, options),
+      /** @experimental */
+      saveTemplate: (parameters: SaveTemplate, options?: RequestOptions): Promise<SaveTemplateResponse> =>
+        projectTemplates.saveTemplate(client, parameters, options),
     },
     projectTypes: {
       getAllProjectTypes: (options?: RequestOptions): Promise<ProjectType[]> =>
@@ -1659,6 +2304,28 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         projectAvatars.createProjectAvatar(client, parameters, options),
       getAllProjectAvatars: (parameters: GetAllProjectAvatars, options?: RequestOptions): Promise<ProjectAvatars> =>
         projectAvatars.getAllProjectAvatars(client, parameters, options),
+    },
+    projectClassificationLevels: {
+      /** @experimental */
+      getProjectClassificationConfig: (
+        parameters: GetProjectClassificationConfig,
+        options?: RequestOptions,
+      ): Promise<void> => projectClassificationLevels.getProjectClassificationConfig(client, parameters, options),
+      /** @experimental */
+      getDefaultProjectClassification: (
+        parameters: GetDefaultProjectClassification,
+        options?: RequestOptions,
+      ): Promise<void> => projectClassificationLevels.getDefaultProjectClassification(client, parameters, options),
+      /** @experimental */
+      updateDefaultProjectClassification: (
+        parameters: UpdateDefaultProjectClassification,
+        options?: RequestOptions,
+      ): Promise<void> => projectClassificationLevels.updateDefaultProjectClassification(client, parameters, options),
+      /** @experimental */
+      removeDefaultProjectClassification: (
+        parameters: RemoveDefaultProjectClassification,
+        options?: RequestOptions,
+      ): Promise<void> => projectClassificationLevels.removeDefaultProjectClassification(client, parameters, options),
     },
     projectFeatures: {
       getFeaturesForProject: (
@@ -1819,10 +2486,31 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
       ): Promise<RedactionJobStatusResponse> => issueRedaction.getRedactionStatus(client, parameters, options),
     },
     issueResolutions: {
+      /** @experimental */
+      createResolution: (parameters: CreateResolution, options?: RequestOptions): Promise<ResolutionId> =>
+        issueResolutions.createResolution(client, parameters, options),
+      /** @experimental */
+      setDefaultResolution: (parameters: SetDefaultResolution, options?: RequestOptions): Promise<void> =>
+        issueResolutions.setDefaultResolution(client, parameters, options),
+      /** @experimental */
+      moveResolutions: (parameters: MoveResolutions, options?: RequestOptions): Promise<void> =>
+        issueResolutions.moveResolutions(client, parameters, options),
+      /** @experimental */
+      searchResolutions: (parameters?: SearchResolutions, options?: RequestOptions): Promise<Page<ResolutionJson>> =>
+        issueResolutions.searchResolutions(client, parameters, options),
       getResolution: (parameters: GetResolution, options?: RequestOptions): Promise<Resolution> =>
         issueResolutions.getResolution(client, parameters, options),
+      /** @experimental */
+      updateResolution: (parameters: UpdateResolution, options?: RequestOptions): Promise<void> =>
+        issueResolutions.updateResolution(client, parameters, options),
+      /** @experimental */
+      deleteResolution: (parameters: DeleteResolution, options?: RequestOptions): Promise<TaskProgressObject> =>
+        issueResolutions.deleteResolution(client, parameters, options),
     },
     screenTabs: {
+      /** @experimental */
+      getTabsForScreens: (parameters?: GetTabsForScreens, options?: RequestOptions): Promise<void> =>
+        screenTabs.getTabsForScreens(client, parameters, options),
       getAllScreenTabs: (parameters: GetAllScreenTabs, options?: RequestOptions): Promise<ScreenableTab[]> =>
         screenTabs.getAllScreenTabs(client, parameters, options),
       addScreenTab: (parameters: AddScreenTab, options?: RequestOptions): Promise<ScreenableTab> =>
@@ -1916,6 +2604,9 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
     tasks: {
       getTask: (parameters: GetTask, options?: RequestOptions): Promise<TaskProgressObject> =>
         tasks.getTask(client, parameters, options),
+      /** @experimental */
+      cancelTask: (parameters: CancelTask, options?: RequestOptions): Promise<void> =>
+        tasks.cancelTask(client, parameters, options),
     },
     uiModificationsApps: {
       getUiModifications: (
@@ -1938,6 +2629,12 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         users.createUser(client, parameters, options),
       removeUser: (parameters: RemoveUser, options?: RequestOptions): Promise<void> =>
         users.removeUser(client, parameters, options),
+      /** @experimental */
+      bulkGetUsers: (parameters: BulkGetUsers, options?: RequestOptions): Promise<Page<DashboardUser>> =>
+        users.bulkGetUsers(client, parameters, options),
+      /** @experimental */
+      getAccountIdsForUsers: (parameters?: GetAccountIdsForUsers, options?: RequestOptions): Promise<UserMigration[]> =>
+        users.getAccountIdsForUsers(client, parameters, options),
       getUserDefaultColumns: (parameters?: GetUserDefaultColumns, options?: RequestOptions): Promise<ColumnItem[]> =>
         users.getUserDefaultColumns(client, parameters, options),
       setUserColumns: (parameters: SetUserColumns, options?: RequestOptions): Promise<void> =>
@@ -2000,6 +2697,9 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
       ): Promise<ContainerForRegisteredWebhooks> => webhooks.registerDynamicWebhooks(client, parameters, options),
       deleteWebhookById: (parameters: DeleteWebhookById, options?: RequestOptions): Promise<void> =>
         webhooks.deleteWebhookById(client, parameters, options),
+      /** @experimental */
+      getFailedWebhooks: (parameters?: GetFailedWebhooks, options?: RequestOptions): Promise<FailedWebhooks> =>
+        webhooks.getFailedWebhooks(client, parameters, options),
       refreshWebhooks: (parameters: RefreshWebhooks, options?: RequestOptions): Promise<WebhooksExpirationDate> =>
         webhooks.refreshWebhooks(client, parameters, options),
     },
@@ -2041,6 +2741,7 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         parameters: ValidateCreateWorkflows,
         options?: RequestOptions,
       ): Promise<WorkflowValidationErrorList> => workflows.validateCreateWorkflows(client, parameters, options),
+      /** @deprecated The legacy workflow editor has been removed. This always returns NEW. */
       getDefaultEditor: (options?: RequestOptions): Promise<DefaultWorkflowEditorResponse> =>
         workflows.getDefaultEditor(client, options),
       readWorkflowPreviews: (
@@ -2080,6 +2781,11 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
       ): Promise<Page<WorkflowScheme>> => workflowSchemes.getAllWorkflowSchemes(client, parameters, options),
       createWorkflowScheme: (parameters: CreateWorkflowScheme, options?: RequestOptions): Promise<WorkflowScheme> =>
         workflowSchemes.createWorkflowScheme(client, parameters, options),
+      /** @experimental */
+      switchWorkflowSchemeForProject: (
+        parameters: SwitchWorkflowSchemeForProject,
+        options?: RequestOptions,
+      ): Promise<TaskProgressObject> => workflowSchemes.switchWorkflowSchemeForProject(client, parameters, options),
       readWorkflowSchemes: (
         parameters: ReadWorkflowSchemes,
         options?: RequestOptions,
@@ -2229,6 +2935,11 @@ export function createCloudClient(clientConfig: ClientConfig | Client) {
         migrationOfConnectModulesToForge.fetchMigrationTask(client, parameters, options),
       submitTask: (parameters: SubmitTask, options?: RequestOptions): Promise<void> =>
         migrationOfConnectModulesToForge.submitTask(client, parameters, options),
+    },
+    serviceRegistry: {
+      /** @experimental */
+      getServices: (parameters: GetServices, options?: RequestOptions): Promise<ServiceRegistry[]> =>
+        serviceRegistry.getServices(client, parameters, options),
     },
     api: {
       getWorklogsByIssueIdAndWorklogId: (

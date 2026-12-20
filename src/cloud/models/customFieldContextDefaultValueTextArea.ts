@@ -5,7 +5,7 @@ import { apiObject } from '#/core';
 export const CustomFieldContextDefaultValueTextAreaSchema = apiObject({
   /** The ID of the context. */
   contextId: z.string(),
-  /** The default text. The maximum length is 32767 characters. */
+  /** The default text. The maximum length is the instance's text field character limit. */
   text: z.string().optional(),
   type: z.enum(['textarea']),
 });

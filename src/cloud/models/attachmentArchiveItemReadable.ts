@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Metadata for an item in an attachment archive. */
+/**
+ * Metadata for an item in an attachment archive.
+ *
+ * @experimental
+ */
 export const AttachmentArchiveItemReadableSchema = apiObject({
   /** The position of the item within the archive. */
   index: z.number().optional(),
@@ -15,4 +19,5 @@ export const AttachmentArchiveItemReadableSchema = apiObject({
   size: z.string().optional(),
 });
 
+/** @experimental */
 export type AttachmentArchiveItemReadable = z.infer<typeof AttachmentArchiveItemReadableSchema>;

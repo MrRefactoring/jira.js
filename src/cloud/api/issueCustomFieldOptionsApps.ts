@@ -13,7 +13,7 @@ import type { GetIssueFieldOption } from '../parameters/getIssueFieldOption';
 import type { UpdateIssueFieldOption } from '../parameters/updateIssueFieldOption';
 import type { DeleteIssueFieldOption } from '../parameters/deleteIssueFieldOption';
 import type { ReplaceIssueFieldOption } from '../parameters/replaceIssueFieldOption';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 
 /**
  * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of all the
@@ -264,7 +264,7 @@ export async function replaceIssueFieldOption(
     method: 'DELETE',
     searchParams: {
       replaceWith: parameters.replaceWith,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       overrideScreenSecurity: parameters.overrideScreenSecurity,
       overrideEditableFlag: parameters.overrideEditableFlag,
     },

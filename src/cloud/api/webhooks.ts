@@ -5,10 +5,12 @@ import {
   ContainerForRegisteredWebhooksSchema,
   type ContainerForRegisteredWebhooks,
 } from '../models/containerForRegisteredWebhooks';
+import { FailedWebhooksSchema, type FailedWebhooks } from '../models/failedWebhooks';
 import { WebhooksExpirationDateSchema, type WebhooksExpirationDate } from '../models/webhooksExpirationDate';
 import type { GetDynamicWebhooksForApp } from '../parameters/getDynamicWebhooksForApp';
 import type { RegisterDynamicWebhooks } from '../parameters/registerDynamicWebhooks';
 import type { DeleteWebhookById } from '../parameters/deleteWebhookById';
+import type { GetFailedWebhooks } from '../parameters/getFailedWebhooks';
 import type { RefreshWebhooks } from '../parameters/refreshWebhooks';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
@@ -87,6 +89,40 @@ export async function deleteWebhookById(
     body: {
       webhookIds: parameters.webhookIds,
     },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns webhooks that have recently failed to be delivered to the requesting app after the maximum number of retries.
+ *
+ * After 72 hours the failure may no longer be returned by this operation.
+ *
+ * The oldest failure is returned first.
+ *
+ * This method uses a cursor-based pagination. To request the next page use the failure time of the last webhook on the
+ * list as the `failedAfter` value or use the URL provided in `next`.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Only
+ * [Connect apps](https://developer.atlassian.com/cloud/jira/platform/index/#connect-apps) can use this operation.
+ *
+ * @experimental
+ */
+export async function getFailedWebhooks(
+  client: Client,
+  parameters?: GetFailedWebhooks,
+  options?: RequestOptions,
+): Promise<FailedWebhooks> {
+  const config: SendRequestOptions<FailedWebhooks> = {
+    url: '/rest/api/3/webhook/failed',
+    method: 'GET',
+    searchParams: {
+      maxResults: parameters?.maxResults,
+      after: parameters?.after,
+    },
+    schema: FailedWebhooksSchema,
     signal: options?.signal,
   };
 

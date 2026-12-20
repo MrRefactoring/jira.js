@@ -3,7 +3,11 @@ import { apiObject } from '#/core';
 import { FieldsSchemeItemParameterSchema } from './fieldsSchemeItemParameter';
 import { FieldsSchemeItemWorkTypeParameterSchema } from './fieldsSchemeItemWorkTypeParameter';
 
-/** Request bean for updating field scheme parameters across multiple schemes and work types. */
+/**
+ * Request bean for updating field scheme parameters across multiple schemes and work types.
+ *
+ * @experimental
+ */
 export const UpdateFieldSchemeParametersRequestSchema = apiObject({
   parameters: FieldsSchemeItemParameterSchema.optional(),
   /** The list of field scheme IDs to update */
@@ -12,4 +16,5 @@ export const UpdateFieldSchemeParametersRequestSchema = apiObject({
   workTypeParameters: z.array(FieldsSchemeItemWorkTypeParameterSchema).optional(),
 });
 
+/** @experimental */
 export type UpdateFieldSchemeParametersRequest = z.infer<typeof UpdateFieldSchemeParametersRequestSchema>;

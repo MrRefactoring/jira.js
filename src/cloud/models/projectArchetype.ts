@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
+/** @experimental */
 export const ProjectArchetypeSchema = apiObject({
   realType: openEnum([
     'BUSINESS',
@@ -14,4 +15,5 @@ export const ProjectArchetypeSchema = apiObject({
   type: openEnum(['BUSINESS', 'SOFTWARE', 'PRODUCT_DISCOVERY', 'SERVICE_DESK', 'CUSTOMER_SERVICE', 'OPS']).optional(),
 });
 
+/** @experimental */
 export type ProjectArchetype = z.infer<typeof ProjectArchetypeSchema>;

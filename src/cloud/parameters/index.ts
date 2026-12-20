@@ -1,10 +1,14 @@
 export * from './addActorUsers';
 
+export * from './addAtlassianTeam';
+
 export * from './addAttachment';
 
 export * from './addComment';
 
 export * from './addFieldToDefaultScreen';
+
+export * from './addGadget';
 
 export * from './addIssueTypesToContext';
 
@@ -12,11 +16,17 @@ export * from './addIssueTypesToIssueTypeScheme';
 
 export * from './addNotifications';
 
+export * from './addPolicyToProjects';
+
 export * from './addProjectRoleActorsToRole';
 
 export * from './addScreenTab';
 
 export * from './addScreenTabField';
+
+export * from './addSecurityLevel';
+
+export * from './addSecurityLevelMembers';
 
 export * from './addSharePermission';
 
@@ -32,6 +42,12 @@ export * from './analyseExpression';
 
 export * from './appendMappingsForIssueTypeScreenScheme';
 
+export * from './archiveIssues';
+
+export * from './archiveIssuesByJql';
+
+export * from './archivePlan';
+
 export * from './archiveProject';
 
 export * from './assignIssue';
@@ -46,9 +62,23 @@ export * from './assignProjectsToCustomFieldContext';
 
 export * from './assignSchemeToProject';
 
+export * from './assignSecuritySchemeToProject';
+
+export * from './associateProjectsToFieldAssociationSchemes';
+
 export * from './bulkDeleteIssueProperty';
 
+export * from './bulkDeleteWorklogs';
+
+export * from './bulkEditDashboards';
+
 export * from './bulkFetchIssues';
+
+export * from './bulkGetGroups';
+
+export * from './bulkGetUsers';
+
+export * from './bulkMoveWorklogs';
 
 export * from './bulkPinUnpinProjectsAsync';
 
@@ -57,6 +87,14 @@ export * from './bulkSetIssuePropertiesByIssue';
 export * from './bulkSetIssueProperty';
 
 export * from './bulkSetIssuesPropertiesList';
+
+export * from './cancelTask';
+
+export * from './changeFilterOwner';
+
+export * from './cloneFieldAssociationScheme';
+
+export * from './copyDashboard';
 
 export * from './copyWorkflow';
 
@@ -72,6 +110,10 @@ export * from './createCustomFieldContext';
 
 export * from './createCustomFieldOption';
 
+export * from './createDashboard';
+
+export * from './createFieldAssociationScheme';
+
 export * from './createFilter';
 
 export * from './createGroup';
@@ -81,6 +123,8 @@ export * from './createIssue';
 export * from './createIssueFieldOption';
 
 export * from './createIssueLinkType';
+
+export * from './createIssueSecurityScheme';
 
 export * from './createIssueType';
 
@@ -92,13 +136,21 @@ export * from './createIssueTypeScreenScheme';
 
 export * from './createIssues';
 
+export * from './createNotificationScheme';
+
 export * from './createOrUpdateRemoteIssueLink';
 
 export * from './createPermissionGrant';
 
 export * from './createPermissionScheme';
 
+export * from './createPlan';
+
+export * from './createPlanOnlyTeam';
+
 export * from './createPriority';
+
+export * from './createPriorityScheme';
 
 export * from './createProject';
 
@@ -111,6 +163,10 @@ export * from './createProjectRole';
 export * from './createProjectWithCustomTemplate';
 
 export * from './createRelatedWork';
+
+export * from './createResolution';
+
+export * from './createScreen';
 
 export * from './createScreenScheme';
 
@@ -148,6 +204,8 @@ export * from './deleteCustomFieldContext';
 
 export * from './deleteCustomFieldOption';
 
+export * from './deleteDashboard';
+
 export * from './deleteDashboardItemProperty';
 
 export * from './deleteDefaultWorkflow';
@@ -157,6 +215,8 @@ export * from './deleteDraftDefaultWorkflow';
 export * from './deleteDraftWorkflowMapping';
 
 export * from './deleteFavouriteForFilter';
+
+export * from './deleteFieldAssociationScheme';
 
 export * from './deleteFilter';
 
@@ -174,6 +234,8 @@ export * from './deleteIssueLinkType';
 
 export * from './deleteIssueProperty';
 
+export * from './deleteIssueSecurityScheme';
+
 export * from './deleteIssueType';
 
 export * from './deleteIssueTypeProperty';
@@ -182,13 +244,21 @@ export * from './deleteIssueTypeScheme';
 
 export * from './deleteIssueTypeScreenScheme';
 
+export * from './deleteNotificationScheme';
+
 export * from './deletePermissionScheme';
 
 export * from './deletePermissionSchemeEntity';
 
+export * from './deletePlanOnlyTeam';
+
 export * from './deletePriority';
 
+export * from './deletePriorityScheme';
+
 export * from './deleteProject';
+
+export * from './deleteProjectAsync';
 
 export * from './deleteProjectAvatar';
 
@@ -203,6 +273,10 @@ export * from './deleteRelatedWork';
 export * from './deleteRemoteIssueLinkByGlobalId';
 
 export * from './deleteRemoteIssueLinkById';
+
+export * from './deleteResolution';
+
+export * from './deleteScreen';
 
 export * from './deleteScreenScheme';
 
@@ -236,11 +310,17 @@ export * from './deleteWorklogProperty';
 
 export * from './doTransition';
 
+export * from './duplicatePlan';
+
 export * from './editIssue';
+
+export * from './editTemplate';
 
 export * from './evaluateExpression';
 
 export * from './evaluateJSISJiraExpression';
+
+export * from './exportArchivedIssues';
 
 export * from './fetchMigrationTask';
 
@@ -269,6 +349,8 @@ export * from './findUsersWithBrowsePermission';
 export * from './fullyUpdateProjectRole';
 
 export * from './getAccessibleProjectTypeByKey';
+
+export * from './getAccountIdsForUsers';
 
 export * from './getAddonProperties';
 
@@ -306,7 +388,11 @@ export * from './getApplicationProperty';
 
 export * from './getApplicationRole';
 
+export * from './getApproximateApplicationLicenseCount';
+
 export * from './getAssignedPermissionScheme';
+
+export * from './getAtlassianTeam';
 
 export * from './getAttachment';
 
@@ -314,9 +400,13 @@ export * from './getAttachmentContent';
 
 export * from './getAttachmentThumbnail';
 
+export * from './getAuditEntries';
+
 export * from './getAuditRecords';
 
 export * from './getAutoCompletePost';
+
+export * from './getAvailablePrioritiesByPriorityScheme';
 
 export * from './getAvailableScreenFields';
 
@@ -372,17 +462,25 @@ export * from './getCurrentUser';
 
 export * from './getCustomFieldConfiguration';
 
+export * from './getCustomFieldConfigurations';
+
 export * from './getCustomFieldContextsForProjectsAndIssueTypes';
 
 export * from './getCustomFieldOption';
 
 export * from './getDashboard';
 
+export * from './getDashboardGadgets';
+
 export * from './getDashboardItemProperty';
 
 export * from './getDashboardItemPropertyKeys';
 
 export * from './getDashboardsPaginated';
+
+export * from './getDataClassificationLevels';
+
+export * from './getDefaultProjectClassification';
 
 export * from './getDefaultWorkflow';
 
@@ -394,11 +492,21 @@ export * from './getDynamicWebhooksForApp';
 
 export * from './getEditIssueMeta';
 
+export * from './getFailedWebhooks';
+
 export * from './getFavouriteFilters';
 
 export * from './getFeaturesForProject';
 
+export * from './getFieldAssociationScheme';
+
+export * from './getFieldAssociationSchemeItemParameters';
+
+export * from './getFieldAssociationSchemes';
+
 export * from './getFieldAutoCompleteForQueryString';
+
+export * from './getFieldProjectAssociations';
 
 export * from './getFieldsPaginated';
 
@@ -418,7 +526,11 @@ export * from './getIsWatchingIssueBulk';
 
 export * from './getIssue';
 
+export * from './getIssueAdfLimitReport';
+
 export * from './getIssueFieldOption';
+
+export * from './getIssueLimitReport';
 
 export * from './getIssueLink';
 
@@ -454,9 +566,13 @@ export * from './getIssueTypeScreenSchemeProjectAssociations';
 
 export * from './getIssueTypeScreenSchemes';
 
+export * from './getIssueTypesForProject';
+
 export * from './getIssueWatchers';
 
 export * from './getIssueWorklog';
+
+export * from './getLiveProjectTemplate';
 
 export * from './getMyFilters';
 
@@ -480,7 +596,15 @@ export * from './getPermissionSchemeGrants';
 
 export * from './getPermittedProjects';
 
+export * from './getPlan';
+
+export * from './getPlanOnlyTeam';
+
+export * from './getPlans';
+
 export * from './getPolicies';
+
+export * from './getPolicyState';
 
 export * from './getPrecomputations';
 
@@ -488,11 +612,17 @@ export * from './getPrecomputationsByID';
 
 export * from './getPreference';
 
+export * from './getPrioritiesByPriorityScheme';
+
 export * from './getPriority';
+
+export * from './getPrioritySchemes';
 
 export * from './getProject';
 
 export * from './getProjectCategoryById';
+
+export * from './getProjectClassificationConfig';
 
 export * from './getProjectComponents';
 
@@ -501,6 +631,8 @@ export * from './getProjectComponentsPaginated';
 export * from './getProjectContextMapping';
 
 export * from './getProjectEmail';
+
+export * from './getProjectFields';
 
 export * from './getProjectIssueSecurityScheme';
 
@@ -520,6 +652,8 @@ export * from './getProjectRoleDetails';
 
 export * from './getProjectRoles';
 
+export * from './getProjectRules';
+
 export * from './getProjectTypeByKey';
 
 export * from './getProjectUsagesForStatus';
@@ -532,7 +666,17 @@ export * from './getProjectVersions';
 
 export * from './getProjectVersionsPaginated';
 
+export * from './getProjectsByPriorityScheme';
+
 export * from './getProjectsForIssueTypeScreenScheme';
+
+export * from './getProjectsWithFieldSchemes';
+
+export * from './getRawAttachmentArchiveMetadata';
+
+export * from './getReadableAttachmentArchiveMetadata';
+
+export * from './getRecentProjects';
 
 export * from './getRedactionStatus';
 
@@ -552,9 +696,15 @@ export * from './getScreens';
 
 export * from './getScreensForField';
 
+export * from './getSecurityLevelMembers';
+
+export * from './getSecurityLevels';
+
 export * from './getSecurityLevelsForProject';
 
 export * from './getSelectableIssueFieldOptions';
+
+export * from './getServices';
 
 export * from './getSharePermission';
 
@@ -568,7 +718,13 @@ export * from './getStatusesById';
 
 export * from './getStatusesByName';
 
+export * from './getSuggestedPrioritiesForMappings';
+
+export * from './getTabsForScreens';
+
 export * from './getTask';
+
+export * from './getTeams';
 
 export * from './getTransitions';
 
@@ -638,6 +794,8 @@ export * from './getWorklogsForIds';
 
 export * from './linkIssues';
 
+export * from './listPolicies';
+
 export * from './listWorkflowHistory';
 
 export * from './matchIssues';
@@ -647,6 +805,8 @@ export * from './mergeVersions';
 export * from './migrateQueries';
 
 export * from './movePriorities';
+
+export * from './moveResolutions';
 
 export * from './moveScreenTab';
 
@@ -684,9 +844,19 @@ export * from './registerModules';
 
 export * from './removeAssociations';
 
+export * from './removeAtlassianTeam';
+
 export * from './removeAttachment';
 
 export * from './removeCustomFieldContextFromProjects';
+
+export * from './removeDefaultProjectClassification';
+
+export * from './removeFieldAssociationSchemeItemParameters';
+
+export * from './removeFieldsAssociatedWithSchemes';
+
+export * from './removeGadget';
 
 export * from './removeGroup';
 
@@ -696,15 +866,23 @@ export * from './removeIssueTypesFromContext';
 
 export * from './removeMappingsFromIssueTypeScreenScheme';
 
+export * from './removeMemberFromSecurityLevel';
+
 export * from './removeModules';
 
 export * from './removeNotificationFromNotificationScheme';
+
+export * from './removePolicyFromProjects';
 
 export * from './removePreference';
 
 export * from './removeProjectCategory';
 
 export * from './removeScreenTabField';
+
+export * from './removeSecurityLevel';
+
+export * from './removeTemplate';
 
 export * from './removeUser';
 
@@ -730,11 +908,23 @@ export * from './resetUserColumns';
 
 export * from './restoreCustomField';
 
+export * from './restoreProject';
+
+export * from './sanitiseJqlQueries';
+
+export * from './saveTemplate';
+
 export * from './search';
+
+export * from './searchAgentSessions';
 
 export * from './searchAndReconsileIssuesUsingJql';
 
 export * from './searchAndReconsileIssuesUsingJqlPost';
+
+export * from './searchFieldAssociationSchemeFields';
+
+export * from './searchFieldAssociationSchemeProjects';
 
 export * from './searchIssues';
 
@@ -743,6 +933,12 @@ export * from './searchIssuesPost';
 export * from './searchPriorities';
 
 export * from './searchProjects';
+
+export * from './searchProjectsUsingSecuritySchemes';
+
+export * from './searchResolutions';
+
+export * from './searchSecuritySchemes';
 
 export * from './searchStatuses';
 
@@ -766,6 +962,10 @@ export * from './setDashboardItemProperty';
 
 export * from './setDefaultPriority';
 
+export * from './setDefaultResolution';
+
+export * from './setDefaultSecurityLevels';
+
 export * from './setDefaultShareScope';
 
 export * from './setFavouriteForFilter';
@@ -777,6 +977,8 @@ export * from './setIssueProperty';
 export * from './setIssueTypeProperty';
 
 export * from './setPreference';
+
+export * from './setProjectPolicies';
 
 export * from './setProjectProperty';
 
@@ -791,6 +993,10 @@ export * from './setWorkflowSchemeDraftIssueType';
 export * from './setWorkflowSchemeIssueType';
 
 export * from './setWorklogProperty';
+
+export * from './startAgentForIssues';
+
+export * from './startAgentSessionsBatch';
 
 export * from './storeAvatar';
 
@@ -808,9 +1014,17 @@ export * from './submitBulkWatch';
 
 export * from './submitTask';
 
+export * from './switchWorkflowSchemeForProject';
+
 export * from './toggleFeatureForProject';
 
 export * from './trashCustomField';
+
+export * from './trashPlan';
+
+export * from './unarchiveIssues';
+
+export * from './updateAtlassianTeam';
 
 export * from './updateComment';
 
@@ -826,6 +1040,10 @@ export * from './updateCustomFieldOption';
 
 export * from './updateCustomFieldValue';
 
+export * from './updateDashboard';
+
+export * from './updateDefaultProjectClassification';
+
 export * from './updateDefaultScreenScheme';
 
 export * from './updateDefaultWorkflow';
@@ -836,13 +1054,23 @@ export * from './updateDraftWorkflowMapping';
 
 export * from './updateEntityPropertiesValue';
 
+export * from './updateFieldAssociationScheme';
+
+export * from './updateFieldAssociationSchemeItemParameters';
+
+export * from './updateFieldsAssociatedWithSchemes';
+
 export * from './updateFilter';
+
+export * from './updateGadget';
 
 export * from './updateIssueFieldOption';
 
 export * from './updateIssueFields';
 
 export * from './updateIssueLinkType';
+
+export * from './updateIssueSecurityScheme';
 
 export * from './updateIssueType';
 
@@ -852,11 +1080,19 @@ export * from './updateIssueTypeScreenScheme';
 
 export * from './updateMultipleCustomFieldValues';
 
+export * from './updateNotificationScheme';
+
 export * from './updatePermissionScheme';
+
+export * from './updatePlan';
+
+export * from './updatePlanOnlyTeam';
 
 export * from './updatePrecomputations';
 
 export * from './updatePriority';
+
+export * from './updatePriorityScheme';
 
 export * from './updateProject';
 
@@ -870,9 +1106,15 @@ export * from './updateRelatedWork';
 
 export * from './updateRemoteIssueLink';
 
+export * from './updateResolution';
+
 export * from './updateSchemes';
 
+export * from './updateScreen';
+
 export * from './updateScreenScheme';
+
+export * from './updateSecurityLevel';
 
 export * from './updateStatuses';
 
@@ -893,6 +1135,8 @@ export * from './updateWorkflows';
 export * from './updateWorklog';
 
 export * from './validateCreateWorkflows';
+
+export * from './validatePolicyApplication';
 
 export * from './validateProjectKey';
 

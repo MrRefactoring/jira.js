@@ -1,6 +1,7 @@
 import { IssueTypeDetailsSchema, type IssueTypeDetails } from '../models/issueTypeDetails';
 import { AvatarSchema, type Avatar } from '../models/avatar';
 import type { CreateIssueType } from '../parameters/createIssueType';
+import type { GetIssueTypesForProject } from '../parameters/getIssueTypesForProject';
 import type { GetIssueType } from '../parameters/getIssueType';
 import type { UpdateIssueType } from '../parameters/updateIssueType';
 import type { DeleteIssueType } from '../parameters/deleteIssueType';
@@ -55,6 +56,34 @@ export async function createIssueType(
       name: parameters.name,
     },
     schema: IssueTypeDetailsSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns issue types for a project.
+ *
+ * This operation can be accessed anonymously.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
+ * projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) in the relevant project or _Administer
+ * Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ */
+export async function getIssueTypesForProject(
+  client: Client,
+  parameters: GetIssueTypesForProject,
+  options?: RequestOptions,
+): Promise<IssueTypeDetails[]> {
+  const config: SendRequestOptions<IssueTypeDetails[]> = {
+    url: '/rest/api/3/issuetype/project',
+    method: 'GET',
+    searchParams: {
+      projectId: parameters.projectId,
+      level: parameters.level,
+    },
+    schema: z.array(IssueTypeDetailsSchema),
     signal: options?.signal,
   };
 

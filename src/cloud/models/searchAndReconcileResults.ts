@@ -23,8 +23,19 @@ export const SearchAndReconcileResultsSchema = apiObject({
    * Experimental. Warnings generated during the search, e.g. when a JQL clause exceeded its argument limit or when the
    * result set was truncated due to an ingestion limit. This field is currently rolling out behind a feature flag and
    * may be absent, empty, or change shape without notice until generally available.
+   *
+   * @experimental
    */
   warnings: z.array(SearchWarningSchema).optional(),
 });
 
-export type SearchAndReconcileResults = z.infer<typeof SearchAndReconcileResultsSchema>;
+export type SearchAndReconcileResults = z.infer<typeof SearchAndReconcileResultsSchema> & {
+  /**
+   * Experimental. Warnings generated during the search, e.g. when a JQL clause exceeded its argument limit or when the
+   * result set was truncated due to an ingestion limit. This field is currently rolling out behind a feature flag and
+   * may be absent, empty, or change shape without notice until generally available.
+   *
+   * @experimental
+   */
+  warnings?: z.infer<typeof SearchAndReconcileResultsSchema>['warnings'];
+};

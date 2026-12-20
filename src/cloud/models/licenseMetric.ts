@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** A metric that provides insight into the active licence details */
+/**
+ * A metric that provides insight into the active licence details
+ *
+ * @experimental
+ */
 export const LicenseMetricSchema = apiObject({
   /** The key of a specific license metric. */
   key: z.string().optional(),
@@ -12,4 +16,5 @@ export const LicenseMetricSchema = apiObject({
   value: z.string().optional(),
 });
 
+/** @experimental */
 export type LicenseMetric = z.infer<typeof LicenseMetricSchema>;

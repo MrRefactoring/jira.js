@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
+/** @experimental */
 export const CreateDateFieldRequestSchema = apiObject({
   /** A date custom field ID. This is required if the type is "DateCustomField". */
   dateCustomFieldId: z.number().optional(),
@@ -8,4 +9,5 @@ export const CreateDateFieldRequestSchema = apiObject({
   type: openEnum(['DueDate', 'TargetStartDate', 'TargetEndDate', 'DateCustomField']),
 });
 
+/** @experimental */
 export type CreateDateFieldRequest = z.infer<typeof CreateDateFieldRequestSchema>;

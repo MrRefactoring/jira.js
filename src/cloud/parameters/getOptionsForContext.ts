@@ -7,6 +7,11 @@ export const GetOptionsForContextSchema = z.object({
   contextId: z.number(),
   /** The ID of the option. */
   optionId: z.number().optional(),
+  /**
+   * Case-insensitive literal substring of the option value. Blank queries do not filter. Combined with optionId and
+   * onlyOptions before pagination; totals count matching options.
+   */
+  query: z.string().optional(),
   /** Whether only options are returned. */
   onlyOptions: z.boolean().optional(),
   /** The index of the first item to return in a page of results (page offset). */

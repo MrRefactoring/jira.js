@@ -15,7 +15,8 @@ import type { SetColumns } from '../parameters/setColumns';
 import type { ResetColumns } from '../parameters/resetColumns';
 import type { SetFavouriteForFilter } from '../parameters/setFavouriteForFilter';
 import type { DeleteFavouriteForFilter } from '../parameters/deleteFavouriteForFilter';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import type { ChangeFilterOwner } from '../parameters/changeFilterOwner';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 import { z } from 'zod';
 
 /**
@@ -45,7 +46,7 @@ export async function createFilter(
       favourite: parameters.favourite,
       favouritedCount: parameters.favouritedCount,
       id: parameters.id,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       name: parameters.name,
       owner: parameters.owner,
       searchUrl: parameters.searchUrl,
@@ -232,7 +233,7 @@ export async function updateFilter(
       expand: parameters.expand,
       overrideSharePermissions: parameters.overrideSharePermissions,
     },
-    body: parameters.body,
+    body: typeof parameters.body.jql === 'object' ? { ...parameters.body, jql: jql.stringify(parameters.body.jql) } : parameters.body,
     schema: FilterSchema,
     signal: options?.signal,
   };
@@ -293,10 +294,8 @@ export async function getColumns(
  * fields](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-fields/#api-rest-api-3-field-get)
  * to get the list fields in Jira. A navigable field has `navigable` set to `true`.
  *
- * The parameters for this resource are expressed as HTML form data. For example, in curl:
- *
- * `curl -X PUT -d columns=summary -d columns=description
- * https://your-domain.atlassian.net/rest/api/3/filter/10000/columns`
+ * Send the columns as a JSON request body, for example `{"columns": ["summary", "description"]}`. To remove all columns
+ * from the filter, send an empty `columns` array or omit `columns` from the request body.
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira, however, columns are only set for:
@@ -395,6 +394,32 @@ export async function deleteFavouriteForFilter(
       expand: parameters.expand,
     },
     schema: FilterSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Changes the owner of the filter.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
+ * to access Jira. However, the user must own the filter or have the _Administer Jira_ [global
+ * permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function changeFilterOwner(
+  client: Client,
+  parameters: ChangeFilterOwner,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/api/3/filter/${parameters.id}/owner`,
+    method: 'PUT',
+    body: {
+      accountId: parameters.accountId,
+    },
     signal: options?.signal,
   };
 

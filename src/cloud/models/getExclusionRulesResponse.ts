@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const GetExclusionRulesResponseSchema = apiObject({
   /** The IDs of the issues excluded from the plan. */
   issueIds: z.array(z.number()).optional(),
@@ -16,4 +17,5 @@ export const GetExclusionRulesResponseSchema = apiObject({
   workStatusIds: z.array(z.number()).optional(),
 });
 
+/** @experimental */
 export type GetExclusionRulesResponse = z.infer<typeof GetExclusionRulesResponseSchema>;

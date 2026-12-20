@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
-/** Represents an association between a field and its operations. */
+/**
+ * Represents an association between a field and its operations.
+ *
+ * @experimental
+ */
 export const UpdateFieldAssociationsRequestItemSchema = apiObject({
   /**
    * (optional) Work types to restrict field to. Replaces any existing work type associations for the field. If not
@@ -12,4 +16,5 @@ export const UpdateFieldAssociationsRequestItemSchema = apiObject({
   schemeIds: z.array(z.number()),
 });
 
+/** @experimental */
 export type UpdateFieldAssociationsRequestItem = z.infer<typeof UpdateFieldAssociationsRequestItemSchema>;

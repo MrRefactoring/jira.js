@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
+/** @experimental */
 export const RequestTypePermissionCheckRequestSchema = apiObject({
   /** The account ID of a user. */
   accountId: z.string().optional(),
@@ -10,4 +11,5 @@ export const RequestTypePermissionCheckRequestSchema = apiObject({
   requestTypeIds: z.array(z.number()).optional(),
 });
 
+/** @experimental */
 export type RequestTypePermissionCheckRequest = z.infer<typeof RequestTypePermissionCheckRequestSchema>;

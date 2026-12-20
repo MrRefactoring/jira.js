@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const SecuritySchemeLevelMemberSchema = apiObject({
   /** The value corresponding to the specified member type. */
   parameter: z.string().optional(),
@@ -8,4 +9,5 @@ export const SecuritySchemeLevelMemberSchema = apiObject({
   type: z.string(),
 });
 
+/** @experimental */
 export type SecuritySchemeLevelMember = z.infer<typeof SecuritySchemeLevelMemberSchema>;

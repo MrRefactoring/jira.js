@@ -44,7 +44,6 @@ export async function getWorkflowTransitionRuleConfigurations(
       keys: parameters.keys,
       workflowNames: parameters.workflowNames,
       withTags: parameters.withTags,
-      draft: parameters.draft,
       expand: parameters.expand,
     },
     schema: PageWorkflowTransitionRulesSchema,
@@ -71,9 +70,6 @@ export async function getWorkflowTransitionRuleConfigurations(
  *   configurations](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-workflow-transition-rules/#api-rest-api-3-workflow-rule-config-get).
  *
  * Rules are enabled if the `disabled` parameter is not provided.
- *
- * **Note:** The `draft` parameter in the request body WorkflowId is deprecated and will be removed from this API on
- * [November 2, 2026](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3147).
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Only
  * [Connect](https://developer.atlassian.com/cloud/jira/platform/index/#connect-apps) or
@@ -105,9 +101,6 @@ export async function updateWorkflowTransitionRuleConfigurations(
  * - [validators](https://developer.atlassian.com/cloud/jira/platform/modules/workflow-validator/)
  *
  * Only rules created by the calling Connect app can be deleted.
- *
- * **Note:** The `draft` parameter in the request body WorkflowId is deprecated and will be removed from this API on
- * [November 2, 2026](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3147).
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Only
  * Connect apps can use this operation.

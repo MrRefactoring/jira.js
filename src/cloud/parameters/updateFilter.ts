@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { openEnum } from '#/core';
+import { openEnum, JqlInputSchema } from '#/core';
 import { FilterSchema } from '../models';
 
 export const UpdateFilterSchema = z.object({
@@ -25,9 +25,19 @@ export const UpdateFilterSchema = z.object({
   /**
    * EXPERIMENTAL: Whether share permissions are overridden to enable the addition of any share permissions to filters.
    * Available to users with _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+   *
+   * @experimental
    */
   overrideSharePermissions: z.boolean().optional(),
-  body: FilterSchema,
+  body: FilterSchema.extend({ jql: JqlInputSchema.optional() }),
 });
 
-export type UpdateFilter = z.input<typeof UpdateFilterSchema>;
+export type UpdateFilter = z.input<typeof UpdateFilterSchema> & {
+  /**
+   * EXPERIMENTAL: Whether share permissions are overridden to enable the addition of any share permissions to filters.
+   * Available to users with _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+   *
+   * @experimental
+   */
+  overrideSharePermissions?: z.input<typeof UpdateFilterSchema>['overrideSharePermissions'];
+};

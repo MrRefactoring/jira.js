@@ -1,10 +1,13 @@
 import { GroupSchema, type Group } from '../models/group';
-import { PageUserDetailsSchema } from '../models/pageUserDetails';
+import { PageGroupDetailsSchema } from '../models/pageGroupDetails';
 import type { Page } from '../models/page';
+import type { GroupDetails } from '../models/groupDetails';
+import { PageUserDetailsSchema } from '../models/pageUserDetails';
 import type { UserDetails } from '../models/userDetails';
 import { FoundGroupsSchema, type FoundGroups } from '../models/foundGroups';
 import type { CreateGroup } from '../parameters/createGroup';
 import type { RemoveGroup } from '../parameters/removeGroup';
+import type { BulkGetGroups } from '../parameters/bulkGetGroups';
 import type { GetUsersFromGroup } from '../parameters/getUsersFromGroup';
 import type { AddUserToGroup } from '../parameters/addUserToGroup';
 import type { RemoveUserFromGroup } from '../parameters/removeUserFromGroup';
@@ -47,6 +50,37 @@ export async function removeGroup(client: Client, parameters: RemoveGroup, optio
       swapGroup: parameters.swapGroup,
       swapGroupId: parameters.swapGroupId,
     },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of groups.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
+ * users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
+ *
+ * @experimental
+ */
+export async function bulkGetGroups(
+  client: Client,
+  parameters?: BulkGetGroups,
+  options?: RequestOptions,
+): Promise<Page<GroupDetails>> {
+  const config: SendRequestOptions<Page<GroupDetails>> = {
+    url: '/rest/api/3/group/bulk',
+    method: 'GET',
+    searchParams: {
+      startAt: parameters?.startAt,
+      maxResults: parameters?.maxResults,
+      groupId: parameters?.groupId,
+      groupName: parameters?.groupName,
+      accessType: parameters?.accessType,
+      applicationKey: parameters?.applicationKey,
+    },
+    schema: PageGroupDetailsSchema,
     signal: options?.signal,
   };
 

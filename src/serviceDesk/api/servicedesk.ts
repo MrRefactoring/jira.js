@@ -2,6 +2,8 @@ import { PagedServiceDeskSchema } from '../models/pagedServiceDesk';
 import type { Page } from '../models/page';
 import { ServiceDeskSchema, type ServiceDesk } from '../models/serviceDesk';
 import { AttachTemporaryFileSchema, type AttachTemporaryFile } from '../models/attachTemporaryFile';
+import { PagedUserSchema } from '../models/pagedUser';
+import type { User } from '../models/user';
 import { PagedArticleSchema } from '../models/pagedArticle';
 import type { Article } from '../models/article';
 import { PagedQueueSchema } from '../models/pagedQueue';
@@ -10,21 +12,37 @@ import { PagedIssueSchema } from '../models/pagedIssue';
 import type { Issue } from '../models/issue';
 import { PagedRequestTypeSchema } from '../models/pagedRequestType';
 import { RequestTypeSchema, type RequestType } from '../models/requestType';
+import {
+  RequestTypePermissionCheckResponseSchema,
+  type RequestTypePermissionCheckResponse,
+} from '../models/requestTypePermissionCheckResponse';
 import { CustomerRequestCreateMetaSchema, type CustomerRequestCreateMeta } from '../models/customerRequestCreateMeta';
+import { PropertyKeysSchema, type PropertyKeys } from '../models/propertyKeys';
+import { EntityPropertySchema, type EntityProperty } from '../models/entityProperty';
 import { PagedRequestTypeGroupSchema } from '../models/pagedRequestTypeGroup';
 import type { RequestTypeGroup } from '../models/requestTypeGroup';
 import type { GetServiceDesks } from '../parameters/getServiceDesks';
 import type { GetServiceDeskById } from '../parameters/getServiceDeskById';
 import type { AttachTemporaryFile as AttachTemporaryFileParameters } from '../parameters/attachTemporaryFile';
+import type { GetCustomers } from '../parameters/getCustomers';
 import type { AddCustomers } from '../parameters/addCustomers';
+import type { RemoveCustomers } from '../parameters/removeCustomers';
+import type { InviteCustomer } from '../parameters/inviteCustomer';
 import type { AddCustomersSkippingPermissionCheck } from '../parameters/addCustomersSkippingPermissionCheck';
 import type { GetServiceDeskArticles } from '../parameters/getServiceDeskArticles';
 import type { GetQueues } from '../parameters/getQueues';
 import type { GetQueue } from '../parameters/getQueue';
 import type { GetIssuesInQueue } from '../parameters/getIssuesInQueue';
 import type { GetRequestTypes } from '../parameters/getRequestTypes';
+import type { CreateRequestType } from '../parameters/createRequestType';
+import type { CheckRequestTypePermissions } from '../parameters/checkRequestTypePermissions';
 import type { GetRequestTypeById } from '../parameters/getRequestTypeById';
+import type { DeleteRequestType } from '../parameters/deleteRequestType';
 import type { GetRequestTypeFields } from '../parameters/getRequestTypeFields';
+import type { GetRequestTypePropertyKeys } from '../parameters/getRequestTypePropertyKeys';
+import type { GetRequestTypeProperty } from '../parameters/getRequestTypeProperty';
+import type { SetRequestTypeProperty } from '../parameters/setRequestTypeProperty';
+import type { DeleteRequestTypeProperty } from '../parameters/deleteRequestTypeProperty';
 import type { GetRequestTypeGroups } from '../parameters/getRequestTypeGroups';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
@@ -123,6 +141,41 @@ export async function attachTemporaryFile(
 }
 
 /**
+ * This method returns a list of the customers on a service desk.
+ *
+ * The returned list of customers can be filtered using the `query` parameter. The parameter is matched against
+ * customers' `displayName`, `name`, or `email`. For example, searching for "John", "Jo", "Smi", or "Smith" will match a
+ * user with display name "John Smith".
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
+ * Permission to view this Service Desk's customers.
+ *
+ * @experimental
+ */
+export async function getCustomers(
+  client: Client,
+  parameters: GetCustomers,
+  options?: RequestOptions,
+): Promise<Page<User>> {
+  const config: SendRequestOptions<Page<User>> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/customer`,
+    method: 'GET',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    searchParams: {
+      query: parameters.query,
+      start: parameters.start,
+      limit: parameters.limit,
+    },
+    schema: PagedUserSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
  * Adds one or more customers to a service desk. If any of the passed customers are associated with the service desk, no
  * changes will be made for those customers and the resource returns a 204 success code.
  *
@@ -136,6 +189,71 @@ export async function addCustomers(client: Client, parameters: AddCustomers, opt
     body: {
       accountIds: parameters.accountIds,
       usernames: parameters.usernames,
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * This method removes one or more customers from a service desk. The service desk must have closed access. If any of
+ * the passed customers are not associated with the service desk, no changes will be made for those customers and the
+ * resource returns a 204 success code.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Services
+ * desk administrator
+ *
+ * @experimental
+ */
+export async function removeCustomers(
+  client: Client,
+  parameters: RemoveCustomers,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/customer`,
+    method: 'DELETE',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    body: {
+      accountIds: parameters.accountIds,
+      usernames: parameters.usernames,
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * This method invites a customer to a specified service desk by sending them an email invitation, creating a new
+ * customer account if one does not already exist. The display name does not need to be unique. The record's
+ * identifiers, `name` and `key`, are automatically generated from the request details.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Jira
+ * Administrator Global permission & Service desk administrator
+ *
+ * @experimental
+ */
+export async function inviteCustomer(
+  client: Client,
+  parameters: InviteCustomer,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/customer/invite`,
+    method: 'POST',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    searchParams: {
+      strictConflictStatusCode: parameters.strictConflictStatusCode,
+    },
+    body: {
+      displayName: parameters.displayName,
+      email: parameters.email,
     },
     signal: options?.signal,
   };
@@ -315,6 +433,97 @@ export async function getRequestTypes(
 }
 
 /**
+ * This method enables a customer request type to be added to a service desk based on an issue type. Note that not all
+ * customer request type fields can be specified in the request and these fields are given the following default
+ * values:
+ *
+ * - Request type icon is given the headset icon.
+ * - Request type groups is left empty, which means this customer request type will not be visible on the [customer
+ *   portal](https://confluence.atlassian.com/servicedeskcloud/configuring-the-customer-portal-732528918.html).
+ * - Request type status mapping is left empty, so the request type has no custom status mapping but inherits the status
+ *   map from the issue type upon which it is based.
+ * - Request type field mapping is set to show the required fields as specified by the issue type used to create the
+ *   customer request type.
+ *
+ * These fields can be updated by a service desk administrator using the **Request types** option in **Project
+ * settings**. Request Types are created in next-gen projects by creating Issue Types. Please use the Jira Cloud
+ * Platform Create issue type endpoint instead.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Service
+ * desk's administrator
+ *
+ * @experimental
+ */
+export async function createRequestType(
+  client: Client,
+  parameters: CreateRequestType,
+  options?: RequestOptions,
+): Promise<RequestType> {
+  const config: SendRequestOptions<RequestType> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype`,
+    method: 'POST',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    body: {
+      description: parameters.description,
+      helpText: parameters.helpText,
+      issueTypeId: parameters.issueTypeId,
+      name: parameters.name,
+    },
+    schema: RequestTypeSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns:
+ *
+ * - A list of request type IDs where the given user has permission to administer.
+ * - A list of request type IDs where the given user has permission to submit the request.
+ *
+ * If no account ID is provided, the operation returns details for the logged in user.
+ *
+ * Note that:
+ *
+ * - Invalid request type IDs are ignored.
+ * - A maximum of 50 request types can be checked.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required:**
+ *
+ * - _Administer Jira_ or _Project Administrator_ to check the permissions for other users.
+ *
+ * However, Connect apps can make a call from the app server to the product to obtain permission details for any user,
+ * without admin permission. This Connect app ability doesn't apply to calls made using AP.request() in a browser.
+ *
+ * @experimental
+ */
+export async function checkRequestTypePermissions(
+  client: Client,
+  parameters: CheckRequestTypePermissions,
+  options?: RequestOptions,
+): Promise<RequestTypePermissionCheckResponse> {
+  const config: SendRequestOptions<RequestTypePermissionCheckResponse> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/permissions/check`,
+    method: 'POST',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    body: {
+      accountId: parameters.accountId,
+      permissions: parameters.permissions,
+      requestTypeIds: parameters.requestTypeIds,
+    },
+    schema: RequestTypePermissionCheckResponseSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
  * This method returns a customer request type from a service desk.
  *
  * This operation can be accessed anonymously.
@@ -334,6 +543,32 @@ export async function getRequestTypeById(
       expand: parameters.expand,
     },
     schema: RequestTypeSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * This method deletes a customer request type from a service desk, and removes it from all customer requests. This only
+ * supports classic projects.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Service
+ * desk administrator.
+ *
+ * @experimental
+ */
+export async function deleteRequestType(
+  client: Client,
+  parameters: DeleteRequestType,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}`,
+    method: 'DELETE',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
     signal: options?.signal,
   };
 
@@ -365,6 +600,128 @@ export async function getRequestTypeFields(
       expand: parameters.expand,
     },
     schema: CustomerRequestCreateMetaSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns the keys of all properties for a request type.
+ *
+ * Properties for a Request Type in next-gen are stored as Issue Type properties and therefore the keys of all
+ * properties for a request type are also available by calling the Jira Cloud Platform [Get issue type property
+ * keys](https://developer.atlassian.com/cloud/jira/platform/rest/v3/#api-rest-api-3-issuetype-issueTypeId-properties-get)
+ * endpoint.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: The user
+ * must have permission to view the request type.
+ *
+ * @experimental
+ */
+export async function getRequestTypePropertyKeys(
+  client: Client,
+  parameters: GetRequestTypePropertyKeys,
+  options?: RequestOptions,
+): Promise<PropertyKeys> {
+  const config: SendRequestOptions<PropertyKeys> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/property`,
+    method: 'GET',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    schema: PropertyKeysSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Returns the value of the property from a request type.
+ *
+ * Properties for a Request Type in next-gen are stored as Issue Type properties and therefore also available by calling
+ * the Jira Cloud Platform [Get issue type
+ * property](https://developer.atlassian.com/cloud/jira/platform/rest/v3/#api-rest-api-3-issuetype-issueTypeId-properties-propertyKey-get)
+ * endpoint.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: User must
+ * have permission to view the request type.
+ *
+ * @experimental
+ */
+export async function getRequestTypeProperty(
+  client: Client,
+  parameters: GetRequestTypeProperty,
+  options?: RequestOptions,
+): Promise<EntityProperty> {
+  const config: SendRequestOptions<EntityProperty> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/property/${parameters.propertyKey}`,
+    method: 'GET',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    schema: EntityPropertySchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Sets the value of a request type property. Use this resource to store custom data against a request type.
+ *
+ * Properties for a Request Type in next-gen are stored as Issue Type properties and therefore can also be set by
+ * calling the Jira Cloud Platform [Set issue type
+ * property](https://developer.atlassian.com/cloud/jira/platform/rest/v3/#api-rest-api-3-issuetype-issueTypeId-properties-propertyKey-put)
+ * endpoint.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Jira
+ * project administrator with a Jira Service Management agent license.
+ *
+ * @experimental
+ */
+export async function setRequestTypeProperty(
+  client: Client,
+  parameters: SetRequestTypeProperty,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/property/${parameters.propertyKey}`,
+    method: 'PUT',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Removes a property from a request type.
+ *
+ * Properties for a Request Type in next-gen are stored as Issue Type properties and therefore can also be deleted by
+ * calling the Jira Cloud Platform [Delete issue type
+ * property](https://developer.atlassian.com/cloud/jira/platform/rest/v3/#api-rest-api-3-issuetype-issueTypeId-properties-propertyKey-delete)
+ * endpoint.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Jira
+ * project administrator with a Jira Service Management agent license.
+ *
+ * @experimental
+ */
+export async function deleteRequestTypeProperty(
+  client: Client,
+  parameters: DeleteRequestTypeProperty,
+  options?: RequestOptions,
+): Promise<void> {
+  const config: SendRequestOptions<void> = {
+    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/property/${parameters.propertyKey}`,
+    method: 'DELETE',
+    headers: {
+      'X-ExperimentalApi': 'opt-in',
+    },
     signal: options?.signal,
   };
 
