@@ -55,6 +55,10 @@ pnpm check:consumers  # packs the tarball and consumes it from a clean project
 pnpm check:browser    # static browser-safety scan of dist/
 ```
 
+After a build, `pnpm check:consumers` compares the packed SDK with the published version pinned in `scripts/lib/checkCompatibility.ts`. It checks public exports, top-level model and parameter schema fields, and client method arguments and results. The TypeScript checks run with the minimum supported compiler and the build compiler.
+
+Before each release, set `baseline` to the previous stable version and remove exceptions that no longer apply. Review new failures against the [API stability policy](docs/guide/installation.md#api-stability). Record the affected calls and migration steps in the changelog. For a response type correction, include evidence from a real response in the pull request. Only add an exception for the affected input, result or field. The comparison does not verify HTTP behavior or every nested schema constraint.
+
 The live suites talk to a real Jira site and need credentials in a repo-root `.env` (`JIRA_BASE_URL`, `JIRA_EMAIL`,
 `JIRA_API_TOKEN`). They are not required for a pull request; CI runs them nightly. The Data Center suites bring their
 own instance up in Docker: Jira Data Center with `pnpm jira-dc:up`, then `pnpm coverage:server`; Service Management
