@@ -34,7 +34,7 @@ import type { SetRefinedVelocity } from '../parameters/setRefinedVelocity';
 import type { GetAllSprints } from '../parameters/getAllSprints';
 import type { GetIssuesForBoardSprint } from '../parameters/getIssuesForBoardSprint';
 import type { GetAllVersions } from '../parameters/getAllVersions';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 
 /** Returns all boards. This only includes boards that the user has permission to view. */
 export async function getAllBoards(
@@ -124,7 +124,7 @@ export async function getIssuesForBacklog(
     method: 'GET',
     searchParams: {
       expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       maxResults: parameters.maxResults,
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
@@ -201,7 +201,7 @@ export async function getIssuesWithoutEpicForBoard(
     method: 'GET',
     searchParams: {
       expand: parameters.expand,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       maxResults: parameters.maxResults,
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
@@ -225,7 +225,7 @@ export async function getIssuesForBoardEpic(
     method: 'GET',
     searchParams: {
       expand: parameters.expand,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       maxResults: parameters.maxResults,
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
@@ -254,7 +254,7 @@ export async function getIssuesForBoard(
     method: 'GET',
     searchParams: {
       expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       maxResults: parameters.maxResults,
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
@@ -442,7 +442,7 @@ export async function getIssuesForBoardSprint(
     method: 'GET',
     searchParams: {
       expand: parameters.expand,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       maxResults: parameters.maxResults,
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,

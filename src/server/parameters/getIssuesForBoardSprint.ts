@@ -1,3 +1,4 @@
+import { JqlInputSchema } from '#/core';
 import { z } from 'zod';
 
 export const GetIssuesForBoardSprintSchema = z.object({
@@ -9,7 +10,7 @@ export const GetIssuesForBoardSprintSchema = z.object({
    * Filters results using a JQL query. If you define an order in your JQL query, it will override the default order of
    * the returned issues.
    */
-  jql: z.string().optional(),
+  jql: JqlInputSchema.optional(),
   /** The maximum number of sprints to return per page. Default: 50. */
   maxResults: z.number().optional(),
   /** Specifies whether to validate the JQL query or not. Default: true. */

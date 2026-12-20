@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 export const GetWebhooksSchema = z.object({
-  /** Only webhooks delivering this event. */
-  event: z.string().optional(),
+  /** Filter by one or more events. */
+  event: z.union([z.string(), z.array(z.string())]).optional(),
   /** Include delivery statistics with each webhook. */
   statistics: z.boolean().optional(),
   start: z.number().optional(),

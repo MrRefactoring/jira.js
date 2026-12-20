@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
+import { WebhookInvocationSchema } from './webhookInvocation';
 
 /** How a webhook has been delivering, over the window the instance keeps. */
 export const WebhookStatisticsSchema = apiObject({
@@ -14,8 +15,9 @@ export const WebhookStatisticsSchema = apiObject({
       duration: z.number().optional(),
     }).optional(),
   }).optional(),
-  /** The most recent delivery failure, absent while there has been none. */
-  lastError: z.record(z.string(), z.any()).optional(),
+  lastError: WebhookInvocationSchema.optional(),
+  lastFailure: WebhookInvocationSchema.optional(),
+  lastSuccess: WebhookInvocationSchema.optional(),
 });
 
 export type WebhookStatistics = z.infer<typeof WebhookStatisticsSchema>;

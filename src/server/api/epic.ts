@@ -7,7 +7,7 @@ import type { PartiallyUpdateEpic } from '../parameters/partiallyUpdateEpic';
 import type { GetIssuesForEpic } from '../parameters/getIssuesForEpic';
 import type { MoveIssuesToEpic } from '../parameters/moveIssuesToEpic';
 import type { RankEpics } from '../parameters/rankEpics';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 
 /**
  * Returns all issues that do not belong to any epic. This only includes issues that the user has permission to view.
@@ -24,7 +24,7 @@ export async function getIssuesWithoutEpic(
     method: 'GET',
     searchParams: {
       expand: parameters?.expand,
-      jql: parameters?.jql,
+      jql: jql.stringify(parameters?.jql),
       maxResults: parameters?.maxResults,
       validateQuery: parameters?.validateQuery,
       fields: Array.isArray(parameters?.fields) ? parameters.fields.join(',') : parameters?.fields,
@@ -110,7 +110,7 @@ export async function getIssuesForEpic(
     method: 'GET',
     searchParams: {
       expand: parameters.expand,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       maxResults: parameters.maxResults,
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,

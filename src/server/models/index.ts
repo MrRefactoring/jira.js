@@ -6,6 +6,8 @@ export * from './actorInput';
 
 export * from './actorsMap';
 
+export * from './addDirectoryRequest';
+
 export * from './addField';
 
 export * from './addGroup';
@@ -152,17 +154,53 @@ export * from './defaultShareScope';
 
 export * from './deleteAndReplaceVersion';
 
+export * from './developmentStatusAccountDiagnostic';
+
+export * from './developmentStatusAppLinkDiagnostic';
+
+export * from './developmentStatusAuthentication';
+
 export * from './developmentStatusBranch';
+
+export * from './developmentStatusBuildApp';
+
+export * from './developmentStatusBulkUpdate';
+
+export * from './developmentStatusDeploymentProject';
 
 export * from './developmentStatusDetail';
 
 export * from './developmentStatusDetailItem';
 
+export * from './developmentStatusDiagnostics';
+
+export * from './developmentStatusEnvironment';
+
+export * from './developmentStatusLabs';
+
+export * from './developmentStatusOverall';
+
+export * from './developmentStatusProviderStatus';
+
 export * from './developmentStatusPullRequest';
 
 export * from './developmentStatusPullRequestBranch';
 
+export * from './developmentStatusRemoteApp';
+
 export * from './developmentStatusRepository';
+
+export * from './developmentStatusSource';
+
+export * from './developmentStatusSummary';
+
+export * from './developmentStatusSummaryItem';
+
+export * from './developmentStatusTargets';
+
+export * from './developmentStatusUpdateRequest';
+
+export * from './directory';
 
 export * from './editMeta';
 
@@ -666,6 +704,8 @@ export * from './typeParameter';
 
 export * from './unmapSprints';
 
+export * from './updateDirectoryRequest';
+
 export * from './updateUserToGroup';
 
 export * from './upgradeResult';
@@ -714,7 +754,11 @@ export * from './webhook';
 
 export * from './webhookInput';
 
+export * from './webhookInvocation';
+
 export * from './webhookStatistics';
+
+export * from './webhookTransition';
 
 export * from './workflow';
 

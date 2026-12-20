@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const UnassignPrioritySchemeSchema = z.object({
   /** Object that contains an id of the scheme */
   schemeId: z.number(),
@@ -7,4 +8,5 @@ export const UnassignPrioritySchemeSchema = z.object({
   projectKeyOrId: z.string(),
 });
 
+/** @experimental */
 export type UnassignPriorityScheme = z.input<typeof UnassignPrioritySchemeSchema>;

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const PrioritySchemeSchema = apiObject({
   defaultOptionId: z.string().optional(),
   defaultScheme: z.boolean().optional(),
@@ -12,4 +13,5 @@ export const PrioritySchemeSchema = apiObject({
   self: z.url().optional(),
 });
 
+/** @experimental */
 export type PriorityScheme = z.infer<typeof PrioritySchemeSchema>;

@@ -59,7 +59,11 @@ export async function createPermissionScheme(
   return await client.sendRequest(config);
 }
 
-/** Returns the attribute for a permission scheme specified by permission scheme id and attribute key. */
+/**
+ * Returns the attribute for a permission scheme specified by permission scheme id and attribute key.
+ *
+ * @experimental
+ */
 export async function getSchemeAttribute(
   client: Client,
   parameters: GetSchemeAttribute,
@@ -78,6 +82,8 @@ export async function getSchemeAttribute(
 /**
  * Updates or inserts the attribute for a permission scheme specified by permission scheme id. The attribute consists of
  * the key and the value. The value will be converted to Boolean using Boolean#valueOf.
+ *
+ * @experimental
  */
 export async function setSchemeAttribute(
   client: Client,

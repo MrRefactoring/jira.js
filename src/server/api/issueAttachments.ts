@@ -54,7 +54,11 @@ export async function removeAttachment(
   return await client.sendRequest(config);
 }
 
-/** Tries to expand an attachment. Output is human-readable and subject to change. */
+/**
+ * Tries to expand an attachment. Output is human-readable and subject to change.
+ *
+ * @experimental
+ */
 export async function expandForHumans(
   client: Client,
   parameters: ExpandForHumans,
@@ -70,7 +74,11 @@ export async function expandForHumans(
   return await client.sendRequest(config);
 }
 
-/** Tries to expand an attachment. Output is raw and should be backwards-compatible through the course of time. */
+/**
+ * Tries to expand an attachment. Output is raw and should be backwards-compatible through the course of time.
+ *
+ * @experimental
+ */
 export async function expandForMachines(
   client: Client,
   parameters: ExpandForMachines,

@@ -10,6 +10,8 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 /**
  * Returns all priority schemes. All project keys associated with the priority scheme will only be returned if
  * additional query parameter is provided `expand=schemes.projectKeys`
+ *
+ * @experimental
  */
 export async function getPrioritySchemes(
   client: Client,
@@ -30,7 +32,11 @@ export async function getPrioritySchemes(
   return await client.sendRequest(config);
 }
 
-/** Creates new priority scheme. */
+/**
+ * Creates new priority scheme.
+ *
+ * @experimental
+ */
 export async function createPriorityScheme(
   client: Client,
   parameters: CreatePriorityScheme,
@@ -53,7 +59,11 @@ export async function createPriorityScheme(
   return await client.sendRequest(config);
 }
 
-/** Gets a full representation of a priority scheme in JSON format. */
+/**
+ * Gets a full representation of a priority scheme in JSON format.
+ *
+ * @experimental
+ */
 export async function getPriorityScheme(
   client: Client,
   parameters: GetPriorityScheme,
@@ -72,6 +82,8 @@ export async function getPriorityScheme(
 /**
  * Updates a priority scheme. Update will be rejected if issue migration would be needed as a result of scheme update.
  * Priority scheme update with migration is possible from the UI.
+ *
+ * @experimental
  */
 export async function updatePriorityScheme(
   client: Client,
@@ -95,7 +107,11 @@ export async function updatePriorityScheme(
   return await client.sendRequest(config);
 }
 
-/** Deletes a priority scheme. All projects using deleted scheme will use default priority scheme afterwards. */
+/**
+ * Deletes a priority scheme. All projects using deleted scheme will use default priority scheme afterwards.
+ *
+ * @experimental
+ */
 export async function deletePriorityScheme(
   client: Client,
   parameters: DeletePriorityScheme,

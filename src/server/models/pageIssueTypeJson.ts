@@ -1,6 +1,7 @@
 import { pageSchema, type Page } from './page';
 import { IssueTypeJsonSchema, type IssueTypeJson } from './issueTypeJson';
 
+/** @experimental */
 export const PageIssueTypeJsonSchema = pageSchema(IssueTypeJsonSchema);
 
 /**

@@ -10,7 +10,7 @@ import type { UpdateQueue } from '../parameters/updateQueue';
 import type { DeleteQueue } from '../parameters/deleteQueue';
 import type { GetIssuesInQueue } from '../parameters/getIssuesInQueue';
 import type { ReorderQueues } from '../parameters/reorderQueues';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 import { z } from 'zod';
 
 /**
@@ -52,7 +52,7 @@ export async function createQueue(client: Client, parameters: CreateQueue, optio
     method: 'POST',
     body: {
       name: parameters.name,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       fields: parameters.fields,
     },
     schema: QueueSchema,
@@ -98,7 +98,7 @@ export async function updateQueue(client: Client, parameters: UpdateQueue, optio
     method: 'POST',
     body: {
       name: parameters.name,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       fields: parameters.fields,
     },
     schema: QueueSchema,

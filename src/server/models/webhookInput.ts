@@ -12,6 +12,11 @@ export const WebhookInputSchema = apiObject({
   /** Deliver the event without its body. */
   excludeBody: z.boolean().optional(),
   configuration: z.record(z.string(), z.any()).optional(),
+  active: z.boolean().optional(),
+  credentials: apiObject({
+    username: z.string().optional(),
+    password: z.string().optional(),
+  }).optional(),
   sslVerificationRequired: z.boolean().optional(),
 });
 

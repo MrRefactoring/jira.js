@@ -128,6 +128,8 @@ export * from './deleteDashboardItemProperty';
 
 export * from './deleteDefault';
 
+export * from './deleteDevelopmentSummary';
+
 export * from './deleteDraftById';
 
 export * from './deleteDraftDefault';
@@ -284,6 +286,10 @@ export * from './getBoardProperty';
 
 export * from './getBoardPropertyKeys';
 
+export * from './getBrokenProviders';
+
+export * from './getBuildTriggerEnvironments';
+
 export * from './getById';
 
 export * from './getComment';
@@ -351,6 +357,10 @@ export * from './getIdsOfWorklogsModifiedSince';
 export * from './getIssue';
 
 export * from './getIssueDevelopmentStatusDetail';
+
+export * from './getIssueDevelopmentStatusSummary';
+
+export * from './getIssueDevelopmentTargets';
 
 export * from './getIssueEstimationForBoard';
 
@@ -468,6 +478,8 @@ export * from './getProjectVersionsPaginated';
 
 export * from './getProjects';
 
+export * from './getProviderAuthenticationStatus';
+
 export * from './getRefinedVelocity';
 
 export * from './getReindexInfo';
@@ -501,6 +513,8 @@ export * from './getSprint';
 export * from './getSprintProperty';
 
 export * from './getSprintPropertyKeys';
+
+export * from './getStaleIssueIds';
 
 export * from './getStatus';
 
@@ -595,6 +609,8 @@ export * from './putBulk';
 export * from './rankEpics';
 
 export * from './rankIssues';
+
+export * from './refreshIssueDevelopmentSummaries';
 
 export * from './reindex';
 
@@ -726,6 +742,8 @@ export * from './updateCurrentUser';
 
 export * from './updateDefault';
 
+export * from './updateDevelopmentSummaryFromWebhook';
+
 export * from './updateDraft';
 
 export * from './updateDraftDefault';
@@ -737,6 +755,8 @@ export * from './updateIssueLinkType';
 export * from './updateIssueType';
 
 export * from './updateIssueTypeScheme';
+
+export * from './updateLabsOptIn';
 
 export * from './updatePermissionScheme';
 

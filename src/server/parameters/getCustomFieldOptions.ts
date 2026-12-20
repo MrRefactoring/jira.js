@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const GetCustomFieldOptionsSchema = z.object({
   /** The maximum number of results to return. */
   maxResults: z.number().optional(),
@@ -19,4 +20,5 @@ export const GetCustomFieldOptionsSchema = z.object({
   projectIds: z.string().optional(),
 });
 
+/** @experimental */
 export type GetCustomFieldOptions = z.input<typeof GetCustomFieldOptionsSchema>;

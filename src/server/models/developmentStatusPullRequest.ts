@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { DevelopmentStatusPullRequestBranchSchema } from './developmentStatusPullRequestBranch';
 
+/** @experimental */
 export const DevelopmentStatusPullRequestSchema = apiObject({
   id: z.string().optional(),
   name: z.string().optional(),
@@ -11,4 +12,5 @@ export const DevelopmentStatusPullRequestSchema = apiObject({
   destination: DevelopmentStatusPullRequestBranchSchema.optional(),
 });
 
+/** @experimental */
 export type DevelopmentStatusPullRequest = z.infer<typeof DevelopmentStatusPullRequestSchema>;

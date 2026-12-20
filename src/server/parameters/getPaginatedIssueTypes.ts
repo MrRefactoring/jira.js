@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const GetPaginatedIssueTypesSchema = z.object({
   'X-Requested-With': z.string().optional(),
   /** The maximum number of issue types to return. */
@@ -12,4 +13,5 @@ export const GetPaginatedIssueTypesSchema = z.object({
   startAt: z.number().optional(),
 });
 
+/** @experimental */
 export type GetPaginatedIssueTypes = z.input<typeof GetPaginatedIssueTypesSchema>;

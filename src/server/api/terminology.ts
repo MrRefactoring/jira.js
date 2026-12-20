@@ -4,7 +4,11 @@ import type { GetTerminologyEntry } from '../parameters/getTerminologyEntry';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
-/** Returns a list of all defined names for the default words 'epic' and 'sprint' */
+/**
+ * Returns a list of all defined names for the default words 'epic' and 'sprint'
+ *
+ * @experimental
+ */
 export async function getAllTerminologyEntries(
   client: Client,
   options?: RequestOptions,
@@ -26,6 +30,8 @@ export async function getAllTerminologyEntries(
  * number 2"}. {"newName"} must be between 1 to 100 characters. It can't use the already defined {"newName"} values or
  * restricted JQL words. To reset {"newName"} to the default value, enter the {"originalName"} value as the value for
  * {"newName"}. For example, if you want to return to {"originalName": "sprint"}, enter {"newName": "sprint"}.
+ *
+ * @experimental
  */
 export async function setTerminologyEntries(
   client: Client,
@@ -46,7 +52,11 @@ export async function setTerminologyEntries(
   return await client.sendRequest(config);
 }
 
-/** Returns epic or sprint name as specified in the {originalName} path param */
+/**
+ * Returns epic or sprint name as specified in the {originalName} path param
+ *
+ * @experimental
+ */
 export async function getTerminologyEntry(
   client: Client,
   parameters: GetTerminologyEntry,

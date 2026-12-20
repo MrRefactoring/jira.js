@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const DeleteCommentPropertySchema = z.object({
   /** The key of the property to remove. */
   propertyKey: z.string(),
@@ -7,4 +8,5 @@ export const DeleteCommentPropertySchema = z.object({
   commentId: z.string(),
 });
 
+/** @experimental */
 export type DeleteCommentProperty = z.input<typeof DeleteCommentPropertySchema>;

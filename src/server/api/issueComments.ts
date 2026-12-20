@@ -6,7 +6,11 @@ import type { SetCommentProperty } from '../parameters/setCommentProperty';
 import type { DeleteCommentProperty } from '../parameters/deleteCommentProperty';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
-/** Returns the keys of all properties for the comment identified by the key or by the id. */
+/**
+ * Returns the keys of all properties for the comment identified by the key or by the id.
+ *
+ * @experimental
+ */
 export async function getCommentPropertyKeys(
   client: Client,
   parameters: GetCommentPropertyKeys,
@@ -25,6 +29,8 @@ export async function getCommentPropertyKeys(
 /**
  * Returns the value of the property with a given key from the comment identified by the key or by the id. The user who
  * retrieves the property is required to have permissions to read the comment.
+ *
+ * @experimental
  */
 export async function getCommentProperty(
   client: Client,
@@ -41,7 +47,11 @@ export async function getCommentProperty(
   return await client.sendRequest(config);
 }
 
-/** Sets the value of the specified comment's property. */
+/**
+ * Sets the value of the specified comment's property.
+ *
+ * @experimental
+ */
 export async function setCommentProperty(
   client: Client,
   parameters: SetCommentProperty,
@@ -60,6 +70,8 @@ export async function setCommentProperty(
 /**
  * Removes the property from the comment identified by the key or by the id. Ths user removing the property is required
  * to have permissions to administer the comment.
+ *
+ * @experimental
  */
 export async function deleteCommentProperty(
   client: Client,

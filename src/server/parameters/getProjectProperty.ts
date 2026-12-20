@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const GetProjectPropertySchema = z.object({
   /** The key of the property to return. */
   propertyKey: z.string(),
@@ -7,4 +8,5 @@ export const GetProjectPropertySchema = z.object({
   projectIdOrKey: z.string(),
 });
 
+/** @experimental */
 export type GetProjectProperty = z.input<typeof GetProjectPropertySchema>;

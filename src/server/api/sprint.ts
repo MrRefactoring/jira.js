@@ -15,7 +15,7 @@ import type { GetSprintProperty } from '../parameters/getSprintProperty';
 import type { SetSprintProperty } from '../parameters/setSprintProperty';
 import type { DeleteSprintProperty } from '../parameters/deleteSprintProperty';
 import type { SwapSprint } from '../parameters/swapSprint';
-import type { Client, RequestOptions, SendRequestOptions } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
 
 /**
  * Creates a future sprint. Sprint name and origin board id are required. Start and end date are optional. Notes: The
@@ -47,7 +47,11 @@ export async function createSprint(
   return await client.sendRequest(config);
 }
 
-/** Sets the Synced flag to false for all sprints in the provided list. */
+/**
+ * Sets the Synced flag to false for all sprints in the provided list.
+ *
+ * @experimental
+ */
 export async function unmapSprints(client: Client, parameters: UnmapSprints, options?: RequestOptions): Promise<void> {
   const config: SendRequestOptions<void> = {
     url: '/rest/agile/1.0/sprint/unmap',
@@ -64,6 +68,8 @@ export async function unmapSprints(client: Client, parameters: UnmapSprints, opt
 /**
  * Sets the Synced flag to false for all sprints on this Jira instance. This operation is intended for cleanup only. It
  * is highly destructive and not reversible. Use with caution.
+ *
+ * @experimental
  */
 export async function unmapAllSprints(client: Client, options?: RequestOptions): Promise<void> {
   const config: SendRequestOptions<void> = {
@@ -209,7 +215,7 @@ export async function getIssuesForSprint(
     method: 'GET',
     searchParams: {
       expand: parameters.expand,
-      jql: parameters.jql,
+      jql: jql.stringify(parameters.jql),
       maxResults: parameters.maxResults,
       validateQuery: parameters.validateQuery,
       fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,

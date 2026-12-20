@@ -18,7 +18,11 @@ export async function getResolutions(client: Client, options?: RequestOptions): 
   return await client.sendRequest(config);
 }
 
-/** Returns paginated list of filtered resolutions. */
+/**
+ * Returns paginated list of filtered resolutions.
+ *
+ * @experimental
+ */
 export async function getPaginatedResolutions(
   client: Client,
   parameters?: GetPaginatedResolutions,

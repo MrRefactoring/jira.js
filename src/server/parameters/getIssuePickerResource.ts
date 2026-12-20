@@ -1,3 +1,4 @@
+import { JqlInputSchema } from '#/core';
 import { z } from 'zod';
 
 export const GetIssuePickerResourceSchema = z.object({
@@ -10,7 +11,7 @@ export const GetIssuePickerResourceSchema = z.object({
   /** If set to false, subtasks will not be included in the list */
   showSubTasks: z.boolean().optional(),
   /** The JQL in context of which the request is executed */
-  currentJQL: z.string().optional(),
+  currentJQL: JqlInputSchema.optional(),
   /**
    * If set to false and request is executed in context of a subtask, the parent issue will not be included in the
    * auto-completion result, even if it matches the query
