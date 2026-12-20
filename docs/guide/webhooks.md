@@ -1,8 +1,8 @@
 # Webhooks
 
-Everything else in this library calls Jira. A webhook is Jira calling you: you register a URL, something happens on the
-site, and a `POST` arrives at a server of yours. There is nothing here to call and no client to build — what was
-missing was the shape of what arrives, and that is what `jira.js/webhooks` is.
+A webhook sends an HTTP `POST` request from Jira to a URL that you register.
+Jira sends the request when an event occurs on the site.
+`jira.js/webhooks` supplies types for this request and a function to verify its signature.
 
 ```typescript
 import type { WebhookHeaders, WebhookPayload } from 'jira.js/webhooks';
@@ -25,13 +25,14 @@ app.post('/jira', (request, response) => {
 });
 ```
 
-The subpath is types only. It compiles to `export {}`, adds nothing to a bundle, and works the same with Express,
-Fastify, Hono, a Lambda handler or a bare `node:http` server.
+The types add no code to a bundle.
+You can use them with Express, Fastify, Hono, a Lambda handler, or a `node:http` server.
 
 ## The payload
 
-`WebhookPayload` is a union discriminated by `webhookEvent`, so a `switch` narrows each branch to exactly one payload.
-Handle every case and the `default` narrows to `never`, which is how you make an unhandled event a compile error:
+`WebhookPayload` is a TypeScript union. In a `switch` on `webhookEvent`, TypeScript selects the payload type for each event.
+Assign the payload to `never` in the `default` branch.
+If the switch does not include an event, this assignment causes a compile error.
 
 ```typescript
 default: {
@@ -41,26 +42,26 @@ default: {
 }
 ```
 
-Fifty-seven events across sixteen groups: issue, issue property, worklog, comment, attachment, issue link, issue type,
-project, version, filter, user, the site-wide `option_*` toggles, sprint, board, the two app-access refusals, and a
-failed Jira expression. Each group has its own exported type — `IssueWebhookPayload`, `SprintWebhookPayload` and so on
-— if you want to name one directly.
+The library has types for 57 events in 16 groups.
+The groups include issue, issue property, worklog, comment, attachment, issue link, issue type, project, version, filter, and user.
+They also include site options (`option_*`), sprint, board, app access, and Jira expression groups.
+The app access group has 2 events for access failures. The Jira expression group has 1 event for an expression failure.
 
-Every payload carries three things:
+The library exports a type for each group. Examples include `IssueWebhookPayload` and `SprintWebhookPayload`.
 
-| | |
+The base type has these fields.
+
+| Field | Value |
 |---|---|
-| `timestamp` | when Jira raised the event, in milliseconds since the epoch |
-| `webhookEvent` | the event, and the field to switch on |
-| `matchedWebhookIds` | which registrations this delivery answered — only on webhooks registered through the REST API |
+| `timestamp` | Time of the event in milliseconds from the epoch |
+| `webhookEvent` | Event type |
+| `matchedWebhookIds` | IDs of matching registrations. Only for webhooks that an app registers with the REST API. |
 
-## What is documented, and what is not
+## Payload documentation {#what-is-documented-and-what-is-not}
 
-Worth knowing before you trust a field: **Atlassian publishes one complete payload**, the one for issue events. Of
-everything else it says only that a callback carries "information about the entity associated with the event".
+Atlassian supplies a full example for issue events. For other events, Atlassian gives only the type of entity in the request.
 
-So the issue payload here is written from that example and from a capture of a real delivery. It is the only one with
-a required entity:
+The library uses this example and a live response for the issue payload. The entity field is mandatory only in the issue payload.
 
 ```typescript
 case 'jira:issue_updated':
@@ -71,44 +72,41 @@ case 'jira:issue_updated':
   break;
 ```
 
-`issue_event_type_name` is finer-grained than `webhookEvent` — an edit, a comment and a transition all arrive as
-`jira:issue_updated` and are told apart only there. It is typed as a plain string on purpose: a site administrator can
-add issue events, so the set is not closed.
+An edit, comment, or transition can each send a `jira:issue_updated` event.
+Read `issue_event_type_name` for the specific event.
+A site administrator can add issue events. The type of this field is a string and accepts custom event names.
 
-Every other group names its entity **optionally**, after the entity the event concerns rather than from a
-specification: `sprint` on a sprint event, `board` on a board event, `worklog`, `attachment`, `project`, `version`,
-`filter`. Nothing here could verify those against Atlassian's documentation, so the type makes you check, and the
-declaration says as much where you hover it.
+The entity field is optional in all other groups.
+The field name identifies the entity. Examples include `sprint`, `board`, `worklog`, `attachment`, `project`, `version`, and `filter`.
+Atlassian gives no complete example for these payloads. Make sure that an optional field has a value before you use it.
 
 ## The headers
 
-Lower-cased, because that is how they arrive — Node lower-cases every incoming header name and so does every framework
-built on it. Every value is a string, including the retry count: an HTTP header has no numbers in it.
+Node.js uses lowercase names for incoming HTTP headers. Node.js frameworks also use these names.
+All header values are strings. This includes the number of retries.
 
-| header | |
+| Header | Value |
 |---|---|
-| `x-atlassian-webhook-identifier` | unique for this delivery within the site, and unchanged across retries — record it to recognise a webhook you have already handled |
-| `x-atlassian-webhook-flow` | `Primary` for the event itself, thirty seconds; `Secondary` for the fallout of a bulk or cascading change, fifteen minutes |
-| `x-atlassian-webhook-retry` | how many retries so far; absent on the first attempt |
-| `x-atlassian-webhook-trace` | whatever a Connect app attached to the request that caused the event |
-| `x-hub-signature` | `sha256=…`, present only on a webhook registered with a secret — pass it to `verifyWebhookSignature` |
+| `x-atlassian-webhook-identifier` | Delivery ID. It is unique on the site and stays the same for retries. Store it to identify a repeat delivery. |
+| `x-atlassian-webhook-flow` | `Primary` for the event itself, with a limit of 30 seconds. `Secondary` for events from a bulk or cascading change, with a limit of 15 minutes. |
+| `x-atlassian-webhook-retry` | Number of retries. The first request has no retry header. |
+| `x-atlassian-webhook-trace` | Value that a Connect app adds to the request that causes the event. |
+| `x-hub-signature` | `sha256=…` for webhooks with a secret. Pass this value to `verifyWebhookSignature`. |
 
-Deleting an issue is the clearest illustration of the flow header: `jira:issue_deleted` goes out as `Primary`, and
-every dependent `comment_deleted`, `attachment_deleted` and `issuelink_deleted` follows as `Secondary`, possibly
-minutes later.
+When you delete an issue, Jira sends `jira:issue_deleted` as `Primary`.
+Jira then sends related `comment_deleted`, `attachment_deleted`, and `issuelink_deleted` events as `Secondary`. These events can arrive after some minutes.
 
-## There is no parser
+## Payload types {#there-is-no-parser}
 
-The casts above are the interface, deliberately. A webhook body is shaped by the site that sent
-it — custom fields under generated keys in `issue.fields`, whatever an installed app adds, a Data Center release that
-differs from Cloud — and a schema strict enough to be worth having would reject bodies that are perfectly valid
-somewhere else. Elsewhere in this library a response is validated because the API documents it; here there is nothing
-to validate against.
+The examples use TypeScript casts for the webhook body and headers. The library does not parse or validate webhook payloads.
+The payload format depends on the site, the custom fields in `issue.fields`, the installed apps, and the Jira version.
+A fixed schema can reject valid requests.
 
-## Verifying the signature
+## Signature verification {#verifying-the-signature}
 
-`x-hub-signature` is the only thing that proves a request came from Jira rather than from whoever found your URL. A
-webhook registered with a secret carries it as `sha256=<hex>`, over HMAC-SHA256 of the exact bytes of the body.
+A webhook that you register with a secret includes the `x-hub-signature` header.
+The header has the format `sha256=<hex>`. Its value is the HMAC-SHA256 digest of the raw request body with that secret.
+Use `verifyWebhookSignature` to make sure that the sender used the same secret.
 
 ```ts
 import express from 'express';
@@ -129,29 +127,25 @@ app.post('/jira', express.raw({ type: 'application/json' }), async (request, res
 });
 ```
 
-**The body must be the bytes that arrived.** This is where the check usually goes wrong: `express.json()` and every
-equivalent hand you a parsed object, and `JSON.stringify` of that object is a different byte sequence for the same
-data — key order, whitespace and number formatting are not preserved — so the signature will never match. Reach for
-whatever your framework calls a raw body.
+Use the original bytes of the request body.
+`express.json()` supplies a parsed object. `JSON.stringify` can change the key order, spaces, or format of numbers.
+If the bytes change, the signature check fails. Use the raw body option in your framework.
 
-The answer is `false` for every way a delivery can fail to be trustworthy: no header, an algorithm other than
-`sha256`, a digest that is not hexadecimal, a digest of the right shape and the wrong value. Your response to all four
-is the same, and distinguishing them would distinguish them for whoever is probing the endpoint too. The one thing it
-throws on is an empty secret, which is a mistake of yours rather than a failed check.
+The function returns `false` if the request has no signature header or the algorithm is different from `sha256`.
+It also returns `false` if the digest is not hexadecimal or has an incorrect value.
+Use the same HTTP response for all these failures. This gives the sender the same response for each failure.
+The function throws an error if the secret is empty.
 
-The comparison is constant-time, and nothing is imported to do any of it: `crypto.subtle` is a global in Node and in
-browsers alike, so this subpath still adds nothing to a browser bundle.
+The function compares the digests in constant time.
+It uses the global `crypto.subtle` in Node.js and browsers. It adds no external dependencies to a browser bundle.
 
-## Registering one
+## Webhook registration {#registering-one}
 
-Two ways, and they behave differently:
+You can register webhooks from 2 locations.
 
-- **The admin page**, `https://your-domain.atlassian.net/plugins/servlet/webhooks`. What most people mean by a Jira
-  webhook. Registered by a person, lives until someone removes it.
-- **The REST API**, `POST /rest/api/3/webhook` — Connect and OAuth 2.0 apps only, and the registration expires after
-  thirty days unless `refreshWebhooks` extends it. These are the deliveries that carry `matchedWebhookIds`, and this
-  library covers the endpoints: `jira.webhooks.registerDynamicWebhooks`, `getDynamicWebhooksForApp`,
-  `refreshWebhooks`, `deleteWebhookById`.
+- **Administration page.** Open `https://your-domain.atlassian.net/plugins/servlet/webhooks`. These webhooks stay active until you remove them.
+- **REST API.** Connect and OAuth 2.0 apps can use `POST /rest/api/3/webhook`.
+  The registration expires after 30 days unless `refreshWebhooks` extends it. These requests include `matchedWebhookIds`.
+  The library supplies `jira.webhooks.registerDynamicWebhooks`, `getDynamicWebhooksForApp`, `refreshWebhooks`, and `deleteWebhookById`.
 
-Atlassian's own reference is
-[Webhooks](https://developer.atlassian.com/cloud/jira/platform/webhooks/) on the Jira Cloud platform.
+Refer to [Webhooks](https://developer.atlassian.com/cloud/jira/platform/webhooks/) in the Jira Cloud platform documentation.

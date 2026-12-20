@@ -1,3 +1,5 @@
+import { copyFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vitepress';
 import typedocSidebar from '../api/typedoc-sidebar.json' with { type: 'json' };
 
@@ -27,6 +29,7 @@ const guideSidebar = (prefix = '') => [
       { text: prefix ? 'Администрирование организации' : 'Organization Administration', link: `${prefix}/guide/administration` },
       { text: prefix ? 'Вебхуки' : 'Webhooks', link: `${prefix}/guide/webhooks` },
       { text: prefix ? 'Обработка ошибок' : 'Error Handling', link: `${prefix}/guide/error-handling` },
+      { text: 'JQL', link: '/guide/jql' },
       { text: prefix ? 'Пагинация' : 'Pagination', link: `${prefix}/guide/pagination` },
       { text: prefix ? 'Валидация ответов' : 'Response Validation', link: `${prefix}/guide/response-validation` },
       { text: 'Tree-Shaking', link: `${prefix}/guide/tree-shaking` },
@@ -37,11 +40,27 @@ const guideSidebar = (prefix = '') => [
 const apiSidebar = [{ text: 'API Reference', items: typedocSidebar }];
 
 export default defineConfig({
+  buildEnd: site => copyFile(resolve(site.root, '../llms.txt'), resolve(site.outDir, 'llms.txt')),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION_EN,
   base: BASE,
   cleanUrls: true,
   metaChunk: true,
+  vite: {
+    build: {
+      rollupOptions: { maxParallelFileOps: 64 },
+    },
+  },
+  markdown: {
+    config(md) {
+      const fence = md.renderer.rules.fence!;
+      const signature = (code: string) => `<pre tabindex="0" v-pre><code>${md.utils.escapeHtml(code)}</code></pre>`;
+      md.renderer.rules.fence = (tokens, index, options, env, renderer) => {
+        const generated = env.relativePath?.startsWith('api/') && tokens[index].info.trim() === 'ts';
+        return fence(tokens, index, generated ? { ...options, highlight: signature } : options, env, renderer);
+      };
+    },
+  },
   lastUpdated: false,
   ignoreDeadLinks: true,
 

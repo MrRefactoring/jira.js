@@ -1,24 +1,22 @@
 # Assets
 
-Assets is Jira Service Management's configuration management database — the objects an organisation tracks, the
-schemas and types that describe them, and the AQL that searches them. `jira.js` covers it on both deployments,
-through two clients, because Atlassian ships two different APIs under one name.
+Assets is the configuration management database in Jira Service Management.
+It contains objects, schemas, and object types. Use AQL to find objects.
+`jira.js` supplies a client for each Assets API.
 
-| | client | endpoints | where it answers |
+| Deployment | Client | Endpoints | API location |
 |---|---|---|---|
-| Cloud | `createAssetsClient` | 60 | `api.atlassian.com`, per workspace |
-| Data Center | `createAssetsServerClient` | 58 | your instance, under `/rest/assets/1.0` |
+| Cloud | `createAssetsClient` | 60 | `api.atlassian.com`, One workspace for each client |
+| Data Center | `createAssetsServerClient` | 58 | Your instance, at `/rest/assets/1.0` |
 
-They are not two modes of one API. Data Center has attachments, comments, archiving and restoring, QR codes and
-index control that Cloud does not; Cloud has the import sources a third-party integration feeds data through,
-tenant usage and global configuration that Data Center does not. Where both describe the same endpoint, the two
-surfaces name it the same way.
+Data Center has operations for attachments, comments, archiving, restoring, QR codes, and index control.
+Cloud has operations for import sources for integrations, tenant usage, and global configuration.
+The clients use the same method names for equivalent endpoints.
 
 ## Assets on Cloud
 
-Assets is the one surface in this library that does not answer on your site's own host. Its base URL is
-`https://api.atlassian.com/ex/jira/{cloudId}/jsm/assets/workspace/{workspaceId}/v1`, so the client is built from
-its own configuration rather than shared with the others.
+The Assets client uses an Assets configuration.
+The base URL is `https://api.atlassian.com/ex/jira/{cloudId}/jsm/assets/workspace/{workspaceId}/v1`.
 
 ```typescript
 import { createServiceDeskClient, createAssetsClient } from 'jira.js';
@@ -33,23 +31,19 @@ const assets = createAssetsClient({ workspaceId: workspace.workspaceId, auth });
 const object = await assets.objects.loadObject({ id: '42' });
 ```
 
-`workspaceId` is required and explicit. A site has one, `serviceDesk.assets.getAssetsWorkspaces()` is what returns
-it, and it does not change — so fetch it once and keep it in configuration rather than paying for the lookup on
-every start.
+The workspace ID of each site stays the same. `serviceDesk.assets.getAssetsWorkspaces()` returns this ID.
+Get the ID one time. Store it as `workspaceId` in the Assets client configuration.
 
-Assets needs **Jira Service Management Premium**. On a site without it the workspace list comes back empty, and
-there is nothing to point a client at.
+**Jira Service Management Premium** is necessary for Assets Cloud. If the site has no Premium license, the API returns an empty workspace list.
 
 ### Authentication
 
-Every strategy the rest of the library takes works here, with one difference in how the address is found.
+The Assets client uses the same authentication methods as the other Cloud clients.
 
-- **API token or personal access token** — the client goes to `https://api.atlassian.com` directly. Nothing else
-  to configure.
-- **OAuth 2.0 (3LO)** — leave `host` unset. The client resolves your cloud id and routes through
-  `https://api.atlassian.com/ex/jira/{cloudId}`, exactly as it does for every other surface. The scopes Assets
-  uses are the `cmdb` family: `read:cmdb-object:jira`, `write:cmdb-object:jira`, `read:cmdb-schema:jira` and so
-  on, granted per operation and named in each endpoint's documentation.
+- **API token or personal access token.** The client sends requests to `https://api.atlassian.com`.
+- **OAuth 2.0 (3LO).** Do not set `host`. The client gets the cloud ID and sends requests through `https://api.atlassian.com/ex/jira/{cloudId}`.
+  Assets uses `cmdb` scopes. Examples include `read:cmdb-object:jira`, `write:cmdb-object:jira`, and `read:cmdb-schema:jira`.
+  The endpoint documentation gives the scopes that are necessary for each operation.
 
 ```typescript
 const assets = createAssetsClient({
@@ -58,8 +52,8 @@ const assets = createAssetsClient({
 });
 ```
 
-To send requests through the gateway address explicitly — inside a Connect or Forge app, for instance, where the
-cloud id is already known — pass it as `host`:
+If you have the cloud ID, you can set the gateway URL as `host`.
+For example, a Connect or Forge app can supply this ID.
 
 ```typescript
 const assets = createAssetsClient({
@@ -71,7 +65,8 @@ const assets = createAssetsClient({
 
 ## Assets on Data Center
 
-Self-hosted Assets answers on your own instance, so it takes the same client every other self-hosted surface does.
+The Assets Data Center API uses the host of your instance.
+Use the same client for the Data Center factories.
 
 ```typescript
 import { createClient } from 'jira.js/core';
@@ -89,33 +84,29 @@ const schemas = await assets.objectSchemas.findSchemas();
 const objects = await assets.aql.findObjects({ qlQuery: 'objectType = "Laptop"' });
 ```
 
-Building the client once and handing it to both factories is what the library recommends everywhere: one set of
-credentials, and under OAuth 2.0 one token that refreshes in a single place.
+A shared client uses one set of credentials. With OAuth 2.0, that client refreshes the token for the two APIs.
 
-Generated from the Jira Service Management Data Center 11.3 specification. Assets ships with the product rather
-than as a separate app, so any licensed Service Management instance has it.
+The client uses the Jira Service Management Data Center 11.3 specification.
+Jira Service Management includes Assets on every licensed Service Management instance.
 
-### What the specification gets wrong
+### Specification corrections {#what-the-specification-gets-wrong}
 
-Atlassian generates the Data Center document from Java annotations, and it describes several endpoints
-incorrectly. Every one of the following is corrected in the types this library ships, and each was measured
-against a running instance rather than reasoned about:
+Atlassian generates the Data Center specification from Java annotations.
+The library types use the response and request formats that the live tests show.
 
-- ten endpoints that answer with an array while the document names a single item;
-- `getArchivedObjects`, which answers with a page of a shape the document does not describe at all;
-- `archiveObjectsByKeys`, named after ids and declared as a string, which archives by key and takes an array;
-- an attribute's `value`, `displayValue` and `searchValue`, typed as objects and returned as strings;
-- an attachment's `created`, which is a date when listed and `{ seconds, nanos }` when uploaded — so the upload
-  has a response type of its own;
-- an object schema's id, spelt as a string for reading and an integer for writing.
+- 10 endpoints return arrays. The specification shows a single item for each endpoint.
+- `getArchivedObjects` returns a page. The specification does not give its format.
+- `archiveObjectsByKeys` accepts an array of keys. The specification gives a string and uses a parameter name for IDs.
+- The attribute fields `value`, `displayValue`, and `searchValue` contain strings. The specification shows objects.
+- Attachment lists contain a date in `created`. An upload returns `{ seconds, nanos }` in this field and has a different response type.
+- The API gives the object schema ID as a string. It accepts an integer for this ID in write requests.
 
-All fifty-eight Data Center endpoints are exercised against a real instance on every run of the live suite, which
-is how the list above was built.
+The live test suite tests all 58 Data Center endpoints against a Data Center instance.
 
 ## Working with objects
 
-An object belongs to an object type, which belongs to a schema. Its values are attributes, each naming the object
-type attribute it fills in:
+Each object has an object type. Each schema contains one or more object types.
+The attributes of an object give the values for its object type attributes.
 
 ```typescript
 const type = await assets.objectTypes.createObjectType({
@@ -134,9 +125,9 @@ const object = await assets.objects.createObject({
 });
 ```
 
-Assets rejects `=`, `;`, `:`, `?`, `.` and `"` in the name of a schema, an object type or an object, with a 400
-naming them reserved characters. A schema key has to be unique on the instance, and every object key is built
-from it.
+Assets returns `400` if a schema, object type, or object name contains `=`, `;`, `:`, `?`, `.`, or `"`.
+The response identifies these as reserved characters.
+Use a different key for each schema on the instance. Assets uses the schema key to make each object key.
 
 ## Searching with AQL
 
@@ -148,5 +139,5 @@ const page = await assets.objects.findObjectsByAql({
 const total = await assets.objects.countObjectsByAql({ qlQuery: 'objectType = "Laptop"' });
 ```
 
-On Data Center the same search is `assets.aql.findObjects({ qlQuery })`, and the navigator list —
-`assets.objects.findObject` — takes an object type and a schema instead of a query.
+On Data Center, use `assets.aql.findObjects({ qlQuery })` for the same search.
+For the navigator list, use `assets.objects.findObject` with an object type and a schema.
