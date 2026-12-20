@@ -1,3 +1,4 @@
+import { JqlInputSchema } from '#/core';
 import { z } from 'zod';
 
 export const GetIssuesForEpicSchema = z.object({
@@ -7,7 +8,7 @@ export const GetIssuesForEpicSchema = z.object({
    * Filters results using a JQL query. If you define an order in your JQL query, it will override the default order of
    * the returned issues.
    */
-  jql: z.string().optional(),
+  jql: JqlInputSchema.optional(),
   /**
    * The maximum number of issues to return per page. Default: 50. See the 'Pagination' section at the top of this page
    * for more details. Note, the total number of issues returned is limited by the property

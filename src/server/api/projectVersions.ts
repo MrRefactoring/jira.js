@@ -26,7 +26,11 @@ import type { CreateOrUpdateRemoteVersionLinkByGlobalId } from '../parameters/cr
 import type { DeleteRemoteVersionLink } from '../parameters/deleteRemoteVersionLink';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
-/** Retrieve paginated collection of versions matching given query optionally filtered by given project IDs. */
+/**
+ * Retrieve paginated collection of versions matching given query optionally filtered by given project IDs.
+ *
+ * @experimental
+ */
 export async function getPaginatedVersions(
   client: Client,
   parameters?: GetPaginatedVersions,

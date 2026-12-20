@@ -396,7 +396,11 @@ export async function getProjectComponents(
   return await client.sendRequest(config);
 }
 
-/** Returns the keys of all properties for the project identified by the key or by the id. */
+/**
+ * Returns the keys of all properties for the project identified by the key or by the id.
+ *
+ * @experimental
+ */
 export async function getProjectPropertyKeys(
   client: Client,
   parameters: GetProjectPropertyKeys,
@@ -412,7 +416,11 @@ export async function getProjectPropertyKeys(
   return await client.sendRequest(config);
 }
 
-/** Returns the value of the property with a given key from the project identified by the key or by the id. */
+/**
+ * Returns the value of the property with a given key from the project identified by the key or by the id.
+ *
+ * @experimental
+ */
 export async function getProjectProperty(
   client: Client,
   parameters: GetProjectProperty,
@@ -432,6 +440,8 @@ export async function getProjectProperty(
  * Sets the value of the specified project's property. You can use this resource to store a custom data against the
  * project identified by the key or by the id. The user who stores the data is required to have permissions to
  * administer the project.
+ *
+ * @experimental
  */
 export async function setProjectProperty(
   client: Client,
@@ -448,7 +458,11 @@ export async function setProjectProperty(
   return await client.sendRequest(config);
 }
 
-/** Removes the property from the project identified by the key or by the id. */
+/**
+ * Removes the property from the project identified by the key or by the id.
+ *
+ * @experimental
+ */
 export async function deleteProjectProperty(
   client: Client,
   parameters: DeleteProjectProperty,
@@ -720,6 +734,8 @@ export async function assignPermissionScheme(
  * Gets a full representation of a priority scheme in JSON format used by specified project. User must be global
  * administrator or project administrator. All project keys associated with the priority scheme will only be returned if
  * additional query parameter is provided expand=projectKeys.
+ *
+ * @experimental
  */
 export async function getAssignedPriorityScheme(
   client: Client,
@@ -741,6 +757,8 @@ export async function getAssignedPriorityScheme(
  * fail if migration is needed as a result of operation eg. there are issues with priorities invalid in the destination
  * scheme. All project keys associated with the priority scheme will only be returned if additional query parameter is
  * provided expand=projectKeys.
+ *
+ * @experimental
  */
 export async function assignPriorityScheme(
   client: Client,
@@ -764,6 +782,8 @@ export async function assignPriorityScheme(
  * Unassigns project from priority scheme. Operation will fail for defualt priority scheme, project is not found or
  * project is not associated with provided priority scheme. All project keys associated with the priority scheme will
  * only be returned if additional query parameter is provided expand=projectKeys.
+ *
+ * @experimental
  */
 export async function unassignPriorityScheme(
   client: Client,

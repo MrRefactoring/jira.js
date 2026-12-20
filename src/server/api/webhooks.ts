@@ -4,6 +4,8 @@ import {
   GetWebhookStatisticsSummarySchema,
   type GetWebhookStatisticsSummary,
 } from '../models/getWebhookStatisticsSummary';
+import { WebhookTransitionSchema, type WebhookTransition } from '../models/webhookTransition';
+import { WebhookInvocationSchema, type WebhookInvocation } from '../models/webhookInvocation';
 import type { GetWebhooks } from '../parameters/getWebhooks';
 import type { CreateWebhook } from '../parameters/createWebhook';
 import type { GetWebhook } from '../parameters/getWebhook';
@@ -54,6 +56,8 @@ export async function createWebhook(
       filters: parameters.filters,
       excludeBody: parameters.excludeBody,
       configuration: parameters.configuration,
+      active: parameters.active,
+      credentials: parameters.credentials,
       sslVerificationRequired: parameters.sslVerificationRequired,
     },
     schema: WebhookSchema,
@@ -68,6 +72,9 @@ export async function getWebhook(client: Client, parameters: GetWebhook, options
   const config: SendRequestOptions<Webhook> = {
     url: `/rest/jira-webhook/1.0/webhooks/${encodeURIComponent(parameters.webhookId)}`,
     method: 'GET',
+    searchParams: {
+      statistics: parameters.statistics,
+    },
     schema: WebhookSchema,
     signal: options?.signal,
   };
@@ -91,6 +98,8 @@ export async function updateWebhook(
       filters: parameters.filters,
       excludeBody: parameters.excludeBody,
       configuration: parameters.configuration,
+      active: parameters.active,
+      credentials: parameters.credentials,
       sslVerificationRequired: parameters.sslVerificationRequired,
     },
     schema: WebhookSchema,
@@ -124,6 +133,9 @@ export async function getWebhookStatistics(
   const config: SendRequestOptions<WebhookStatistics> = {
     url: `/rest/jira-webhook/1.0/webhooks/${encodeURIComponent(parameters.webhookId)}/statistics`,
     method: 'GET',
+    searchParams: {
+      event: parameters.event,
+    },
     schema: WebhookStatisticsSchema,
     signal: options?.signal,
   };
@@ -147,38 +159,39 @@ export async function getWebhookStatisticsSummary(
   return await client.sendRequest(config);
 }
 
-/**
- * Returns the transitions a webhook has been through. Requires administrator permission. The shape of an entry is not
- * described here: an instance that has never delivered a webhook answers with an empty list, and guessing what a
- * populated one holds would be worse than leaving it to the caller.
- */
+/** Returns the workflow transitions linked to this webhook. Requires administrator permission. */
 export async function getWebhookTransitions(
   client: Client,
   parameters: GetWebhookTransitions,
   options?: RequestOptions,
-): Promise<unknown> {
-  const config: SendRequestOptions<unknown> = {
+): Promise<WebhookTransition[]> {
+  const config: SendRequestOptions<WebhookTransition[]> = {
     url: `/rest/jira-webhook/1.0/webhooks/${encodeURIComponent(parameters.webhookId)}/transitions`,
     method: 'GET',
+    searchParams: {
+      statistics: parameters.statistics,
+    },
+    schema: z.array(WebhookTransitionSchema),
     signal: options?.signal,
   };
 
   return await client.sendRequest(config);
 }
 
-/**
- * Returns the most recent delivery of a webhook. Requires administrator permission. Until the webhook has been
- * delivered once Jira answers 204 and this resolves to `undefined`; the 204 is deliberately not declared, because
- * declaring it is what makes the whole call type as `void` and hides the body that does arrive.
- */
+/** Returns the most recent matching delivery, or undefined if none exists. Requires administrator permission. */
 export async function getLatestWebhookInvocation(
   client: Client,
   parameters: GetLatestWebhookInvocation,
   options?: RequestOptions,
-): Promise<unknown> {
-  const config: SendRequestOptions<unknown> = {
+): Promise<WebhookInvocation | undefined> {
+  const config: SendRequestOptions<WebhookInvocation> = {
     url: `/rest/jira-webhook/1.0/webhooks/${encodeURIComponent(parameters.webhookId)}/latest`,
     method: 'GET',
+    searchParams: {
+      event: parameters.event,
+      outcome: parameters.outcome,
+    },
+    schema: WebhookInvocationSchema,
     signal: options?.signal,
   };
 

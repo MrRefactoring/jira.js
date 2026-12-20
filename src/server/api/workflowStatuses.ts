@@ -18,7 +18,11 @@ export async function getStatuses(client: Client, options?: RequestOptions): Pro
   return await client.sendRequest(config);
 }
 
-/** Returns paginated list of filtered statuses */
+/**
+ * Returns paginated list of filtered statuses
+ *
+ * @experimental
+ */
 export async function getPaginatedStatuses(
   client: Client,
   parameters?: GetPaginatedStatuses,

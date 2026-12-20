@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const UserWriteSchema = apiObject({
   active: z.boolean().optional(),
   applicationKeys: z.array(z.string()).optional(),
@@ -13,4 +14,5 @@ export const UserWriteSchema = apiObject({
   self: z.string().optional(),
 });
 
+/** @experimental */
 export type UserWrite = z.infer<typeof UserWriteSchema>;

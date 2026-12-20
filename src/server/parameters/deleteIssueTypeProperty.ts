@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** @experimental */
 export const DeleteIssueTypePropertySchema = z.object({
   /** The key of the property to remove. */
   propertyKey: z.string(),
@@ -7,4 +8,5 @@ export const DeleteIssueTypePropertySchema = z.object({
   issueTypeId: z.string(),
 });
 
+/** @experimental */
 export type DeleteIssueTypeProperty = z.input<typeof DeleteIssueTypePropertySchema>;

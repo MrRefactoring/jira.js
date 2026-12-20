@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { PrioritySchemeSchema } from './priorityScheme';
 
+/** @experimental */
 export const PrioritySchemeListSchema = apiObject({
   maxResults: z.number().optional(),
   schemes: z.array(PrioritySchemeSchema).optional(),
@@ -9,4 +10,5 @@ export const PrioritySchemeListSchema = apiObject({
   total: z.number().optional(),
 });
 
+/** @experimental */
 export type PrioritySchemeList = z.infer<typeof PrioritySchemeListSchema>;

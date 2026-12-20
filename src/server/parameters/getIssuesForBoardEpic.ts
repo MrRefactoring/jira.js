@@ -1,3 +1,4 @@
+import { JqlInputSchema } from '#/core';
 import { z } from 'zod';
 
 export const GetIssuesForBoardEpicSchema = z.object({
@@ -7,7 +8,7 @@ export const GetIssuesForBoardEpicSchema = z.object({
    * Filters results using a JQL query. If you define an order in your JQL query, it will override the default order of
    * the returned issues.
    */
-  jql: z.string().optional(),
+  jql: JqlInputSchema.optional(),
   /** The Id of the epic that contains the requested issues. */
   epicId: z.number(),
   /**

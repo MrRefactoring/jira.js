@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { apiObject } from '#/core';
 
+/** @experimental */
 export const TerminologyResponseSchema = apiObject({
   isDefault: z.boolean().optional(),
   newName: z.string().optional(),
@@ -9,4 +10,5 @@ export const TerminologyResponseSchema = apiObject({
   originalNamePlural: z.string().optional(),
 });
 
+/** @experimental */
 export type TerminologyResponse = z.infer<typeof TerminologyResponseSchema>;

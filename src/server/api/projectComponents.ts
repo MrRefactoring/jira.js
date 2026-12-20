@@ -37,7 +37,11 @@ export async function createComponent(
   return await client.sendRequest(config);
 }
 
-/** Returns paginated list of filtered active components */
+/**
+ * Returns paginated list of filtered active components
+ *
+ * @experimental
+ */
 export async function getPaginatedComponents(
   client: Client,
   parameters?: GetPaginatedComponents,

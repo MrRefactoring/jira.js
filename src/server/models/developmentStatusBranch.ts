@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { DevelopmentStatusRepositorySchema } from './developmentStatusRepository';
 
+/** @experimental */
 export const DevelopmentStatusBranchSchema = apiObject({
   name: z.string().optional(),
   url: z.string().optional(),
@@ -9,4 +10,5 @@ export const DevelopmentStatusBranchSchema = apiObject({
   repository: DevelopmentStatusRepositorySchema.optional(),
 });
 
+/** @experimental */
 export type DevelopmentStatusBranch = z.infer<typeof DevelopmentStatusBranchSchema>;
