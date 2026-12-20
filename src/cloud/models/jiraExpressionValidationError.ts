@@ -18,6 +18,7 @@ export const JiraExpressionValidationErrorSchema = apiObject({
   message: z.string(),
   /** The error type. */
   type: openEnum(['syntax', 'type', 'other']),
+  localizedMessage: z.string().optional(),
 });
 
 export type JiraExpressionValidationError = z.infer<typeof JiraExpressionValidationErrorSchema>;
