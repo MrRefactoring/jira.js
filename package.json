@@ -1,6 +1,6 @@
 {
   "name": "jira.js",
-  "version": "6.4.0",
+  "version": "6.5.0",
   "description": "Modern Jira REST API client for JavaScript and TypeScript. Full-featured library for the Jira Cloud platform API, Jira Agile API, Jira Service Management API, the Assets API, and the self-hosted Jira Data Center and Service Management APIs, with every response validated at runtime. Works in Node.js and browsers with TypeScript support, tree-shaking, and comprehensive type definitions.",
   "repository": {
     "type": "git",
@@ -240,32 +240,33 @@
     "docs:og": "node scripts/build-og-image.ts"
   },
   "dependencies": {
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@resvg/resvg-js": "^2.6.2",
-    "@stylistic/eslint-plugin": "^5.10.0",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/jscodeshift": "^17.3.0",
-    "@types/node": "^22.20.5",
-    "eslint": "^10.12.0",
-    "globals": "^17.13.0",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "jiti": "^2.7.0",
-    "jscodeshift": "^17.4.0",
-    "playwright": "^1.63.0",
-    "prettier": "^3.9.9",
+    "jscodeshift": "^17.4.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
     "prettier-plugin-jsdoc": "^1.8.1",
-    "tsc-alias": "^1.9.7",
+    "tsc-alias": "^1.9.12",
     "typedoc": "^0.28.20",
-    "typedoc-plugin-markdown": "4.13.1",
+    "typedoc-plugin-markdown": "4.14.1",
     "typedoc-vitepress-theme": "1.1.4",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.71.1",
-    "vite": "^8.3.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.76.0",
+    "typescript-native": "npm:typescript@^7.1.2",
+    "vite": "^8.4.4",
     "vitepress": "^1.6.4",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.6.0",
+  "packageManager": "pnpm@12.30.1",
   "imports": {
     "#/*": "./src/*"
   },
@@ -274,6 +275,7 @@
     "src",
     "tools",
     "CHANGELOG.md",
+    "llms.txt",
     "MIGRATION.md"
   ]
 }
