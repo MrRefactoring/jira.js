@@ -1,6 +1,7 @@
 import { type ClientConfig, type RequestOptions, ATLASSIAN_GATEWAY, createClient } from '#/core';
 import type { AuthBearer } from '#/core';
 import * as orgs from './api/orgs';
+import * as units from './api/units';
 import * as users from './api/users';
 import * as groups from './api/groups';
 import * as directory from './api/directory';
@@ -8,9 +9,15 @@ import * as domains from './api/domains';
 import * as events from './api/events';
 import * as policies from './api/policies';
 import * as workspaces from './api/workspaces';
+import * as meters from './api/meters';
 import type {
   GetOrgs,
   GetOrgById,
+  GetUnits,
+  CreateUnit,
+  GetUnitJobStatus,
+  GetUnit,
+  UpdateUnit,
   SearchDirectoryUsers,
   GetUsers,
   InviteUsers,
@@ -34,6 +41,7 @@ import type {
   AddUserToGroup,
   RemoveUserFromGroup,
   GetGroup,
+  UpdateGroup,
   DeleteGroup,
   GetGroupsCount,
   GetGroupsStats,
@@ -56,10 +64,26 @@ import type {
   DeletePolicyResource,
   ValidatePolicy,
   QueryWorkspaces,
+  ListMeters,
+  GetMeter,
+  GetMeterSummary,
+  SearchAccountMeterUsage,
+  SearchAccountMeterLimits,
+  ListAccountMeterLimits,
+  SetAccountMeterLimits,
+  GetAccountMeterLimit,
+  SetAccountMeterLimit,
+  DeleteAccountMeterLimit,
+  ListAccountMeterUsage,
+  GetAccountMeterUsage,
 } from './parameters';
 import type {
   OrgPage,
   Org,
+  UnitPage,
+  CreateUnitResponse,
+  JobStatus,
+  UnitResponse,
   MultiDirectoryUserSearchPage,
   UserPage,
   MultidirectoryInviteSuccessResponse,
@@ -85,6 +109,16 @@ import type {
   PolicyPage,
   Policy,
   PageDataResponseV2,
+  MeterListResponse,
+  UbpMeterResponse,
+  UbpMeterSummaryResponse,
+  AccountMeterUsageSearchResults,
+  AccountMeterLimitSearchResults,
+  UbpLimitPage,
+  UbpSetLimitsResponse,
+  UbpLimitResponse,
+  UbpUsagePage,
+  UbpUsageResponse,
 } from './models';
 
 export type AdminClientConfig = Omit<ClientConfig, 'auth' | 'host'> & {
@@ -113,6 +147,18 @@ export function createAdminClient(config: AdminClientConfig) {
         orgs.getOrgs(client, parameters, options),
       getOrgById: (parameters: GetOrgById, options?: RequestOptions): Promise<Org> =>
         orgs.getOrgById(client, parameters, options),
+    },
+    units: {
+      getUnits: (parameters: GetUnits, options?: RequestOptions): Promise<UnitPage> =>
+        units.getUnits(client, parameters, options),
+      createUnit: (parameters: CreateUnit, options?: RequestOptions): Promise<CreateUnitResponse> =>
+        units.createUnit(client, parameters, options),
+      getUnitJobStatus: (parameters: GetUnitJobStatus, options?: RequestOptions): Promise<JobStatus> =>
+        units.getUnitJobStatus(client, parameters, options),
+      getUnit: (parameters: GetUnit, options?: RequestOptions): Promise<UnitResponse> =>
+        units.getUnit(client, parameters, options),
+      updateUnit: (parameters: UpdateUnit, options?: RequestOptions): Promise<UnitResponse> =>
+        units.updateUnit(client, parameters, options),
     },
     users: {
       searchDirectoryUsers: (
@@ -183,6 +229,8 @@ export function createAdminClient(config: AdminClientConfig) {
         groups.removeUserFromGroup(client, parameters, options),
       getGroup: (parameters: GetGroup, options?: RequestOptions): Promise<MultiDirectoryGroupDetails> =>
         groups.getGroup(client, parameters, options),
+      updateGroup: (parameters: UpdateGroup, options?: RequestOptions): Promise<void> =>
+        groups.updateGroup(client, parameters, options),
       deleteGroup: (parameters: DeleteGroup, options?: RequestOptions): Promise<void> =>
         groups.deleteGroup(client, parameters, options),
       getGroupsCount: (parameters: GetGroupsCount, options?: RequestOptions): Promise<GetGroupsCountModel> =>
@@ -217,6 +265,7 @@ export function createAdminClient(config: AdminClientConfig) {
         events.getEvents(client, parameters, options),
       pollEvents: (parameters: PollEvents, options?: RequestOptions): Promise<PollingEventPage> =>
         events.pollEvents(client, parameters, options),
+      /** @deprecated Requests start failing on December 21, 2026. Use `getEvents` or `pollEvents`. */
       getEventById: (parameters: GetEventById, options?: RequestOptions): Promise<Event> =>
         events.getEventById(client, parameters, options),
       getEventActions: (parameters: GetEventActions, options?: RequestOptions): Promise<EventActions> =>
@@ -245,6 +294,38 @@ export function createAdminClient(config: AdminClientConfig) {
     workspaces: {
       queryWorkspaces: (parameters: QueryWorkspaces, options?: RequestOptions): Promise<PageDataResponseV2> =>
         workspaces.queryWorkspaces(client, parameters, options),
+    },
+    meters: {
+      listMeters: (parameters: ListMeters, options?: RequestOptions): Promise<MeterListResponse> =>
+        meters.listMeters(client, parameters, options),
+      getMeter: (parameters: GetMeter, options?: RequestOptions): Promise<UbpMeterResponse> =>
+        meters.getMeter(client, parameters, options),
+      getMeterSummary: (parameters: GetMeterSummary, options?: RequestOptions): Promise<UbpMeterSummaryResponse> =>
+        meters.getMeterSummary(client, parameters, options),
+      searchAccountMeterUsage: (
+        parameters: SearchAccountMeterUsage,
+        options?: RequestOptions,
+      ): Promise<AccountMeterUsageSearchResults> => meters.searchAccountMeterUsage(client, parameters, options),
+      searchAccountMeterLimits: (
+        parameters: SearchAccountMeterLimits,
+        options?: RequestOptions,
+      ): Promise<AccountMeterLimitSearchResults> => meters.searchAccountMeterLimits(client, parameters, options),
+      listAccountMeterLimits: (parameters: ListAccountMeterLimits, options?: RequestOptions): Promise<UbpLimitPage> =>
+        meters.listAccountMeterLimits(client, parameters, options),
+      setAccountMeterLimits: (
+        parameters: SetAccountMeterLimits,
+        options?: RequestOptions,
+      ): Promise<UbpSetLimitsResponse> => meters.setAccountMeterLimits(client, parameters, options),
+      getAccountMeterLimit: (parameters: GetAccountMeterLimit, options?: RequestOptions): Promise<UbpLimitResponse> =>
+        meters.getAccountMeterLimit(client, parameters, options),
+      setAccountMeterLimit: (parameters: SetAccountMeterLimit, options?: RequestOptions): Promise<UbpLimitResponse> =>
+        meters.setAccountMeterLimit(client, parameters, options),
+      deleteAccountMeterLimit: (parameters: DeleteAccountMeterLimit, options?: RequestOptions): Promise<void> =>
+        meters.deleteAccountMeterLimit(client, parameters, options),
+      listAccountMeterUsage: (parameters: ListAccountMeterUsage, options?: RequestOptions): Promise<UbpUsagePage> =>
+        meters.listAccountMeterUsage(client, parameters, options),
+      getAccountMeterUsage: (parameters: GetAccountMeterUsage, options?: RequestOptions): Promise<UbpUsageResponse> =>
+        meters.getAccountMeterUsage(client, parameters, options),
     },
   };
 }

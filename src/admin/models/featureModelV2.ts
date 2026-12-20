@@ -5,16 +5,18 @@ export const FeatureModelV2Schema = apiObject({
   id: z.string().optional(),
   type: z.string().optional(),
   attributes: apiObject({
+    fields: z.record(z.string(), z.any()).optional(),
     allowances: z
       .array(
         apiObject({
           reference: z.string().optional(),
           type: z.string().optional(),
-          config: apiObject({ usageKey: z.string().optional() }).optional(),
+          config: apiObject({
+            usageKey: z.string().optional(),
+          }).optional(),
         }),
       )
       .optional(),
-    fields: z.record(z.string(), z.any()).optional(),
     allInclusive: z.boolean().optional(),
     available: z.boolean().optional(),
     enabled: z.boolean().optional(),

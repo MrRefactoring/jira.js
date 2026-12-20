@@ -16,6 +16,16 @@ export const TicketSchema = apiObject({
   status: TicketStatusSchema.optional(),
   type: TicketTypeSchema,
   priority: TicketPrioritySchema,
+  /**
+   * The cloudId of the Jira site that hosts this issue. Returned when the Assets workspace is part of a Unit with
+   * multiple connected Jira sites.
+   */
+  cloudId: z.string().optional(),
+  /**
+   * The full base URL of the Jira site that hosts this issue (e.g. https://site-b.atlassian.net). Use this to render
+   * issue links and icons against the correct tenant in a Units context.
+   */
+  siteUrl: z.string().optional(),
 });
 
 export type Ticket = z.infer<typeof TicketSchema>;

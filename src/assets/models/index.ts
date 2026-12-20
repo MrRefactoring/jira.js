@@ -64,6 +64,8 @@ export * from './objectTypeAttributeCreate';
 
 export * from './objectTypeAttributeUpdate';
 
+export * from './objectTypeAttributeWithSiteInfo';
+
 export * from './objectTypeAttributesToDisplay';
 
 export * from './objectTypeIn';
@@ -85,6 +87,8 @@ export * from './referenceTypeIn';
 export * from './scheduledImportDetails';
 
 export * from './schemaUsageInfo';
+
+export * from './sitePickerEntry';
 
 export * from './status';
 

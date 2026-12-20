@@ -7,6 +7,7 @@ import type { StatusPayload, TaskProgressJsonNode, User } from '#/cloud/models';
 import { AvatarSchema, UserSchema } from '#/cloud/models';
 import type { FormAnswer } from '#/serviceDesk/models';
 import {
+  JobStatusSchema,
   WorkspaceModelSchema,
   type WorkspaceModel,
   type PolicyModelV2,
@@ -62,6 +63,24 @@ describe('the shapes Atlassian documents', () => {
 
   it('leaves a status project-scoped with scope: null', () => {
     expect(request<StatusPayload>({ name: 'Done', scope: null }).scope).toBeNull();
+  });
+
+  it('reads null unit job results and errors in the documented 207 response', () => {
+    const body = {
+      data: [
+        { status: 'SUCCESS', jobType: 'UNIT_CREATE', result: { unitId: 'u-1' }, error: null },
+        { status: 'PENDING', jobType: 'UNIT_CREATE', result: null, error: null },
+        {
+          status: 'FAILED',
+          jobType: 'UNIT_CREATE',
+          result: null,
+          error: { status: '500', code: 'ADMIN-500-1', title: 'Internal error', detail: 'Unit creation failed.' },
+        },
+      ],
+      links: { self: '/v1/orgs/org-1/units/jobs/job-1' },
+    };
+
+    expect(JobStatusSchema.parse(body)).toEqual(body);
   });
 
   it('reads workspace relationships as arrays of the resource their name selects', () => {

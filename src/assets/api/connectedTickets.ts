@@ -11,6 +11,10 @@ export async function findObjectTickets(
   const config: SendRequestOptions<Tickets> = {
     url: `/objectconnectedtickets/${parameters.objectId}/tickets`,
     method: 'GET',
+    searchParams: {
+      filterId: parameters.filterId,
+      filterCloudId: parameters.filterCloudId,
+    },
     schema: TicketsSchema,
     signal: options?.signal,
   };
