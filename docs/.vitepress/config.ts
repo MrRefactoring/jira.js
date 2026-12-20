@@ -57,6 +57,7 @@ export default defineConfig({
       const signature = (code: string) => `<pre tabindex="0" v-pre><code>${md.utils.escapeHtml(code)}</code></pre>`;
       md.renderer.rules.fence = (tokens, index, options, env, renderer) => {
         const generated = env.relativePath?.startsWith('api/') && tokens[index].info.trim() === 'ts';
+
         return fence(tokens, index, generated ? { ...options, highlight: signature } : options, env, renderer);
       };
     },
@@ -124,7 +125,7 @@ export default defineConfig({
 
     const isRu = relativePath === 'ru' || relativePath.startsWith('ru/');
     const enRelative = isRu ? relativePath.replace(/^ru\/?/, '') : relativePath;
-    const ruRelative = isRu ? relativePath : relativePath ? `ru/${relativePath}` : 'ru';
+    const ruRelative = isRu ? relativePath : ['ru', relativePath].filter(Boolean).join('/');
 
     const url = (p: string) => `${SITE_URL}${BASE}${p ? p + '/' : ''}`.replace(/\/+$/, '/');
 
