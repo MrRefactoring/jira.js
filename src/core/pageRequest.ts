@@ -1,8 +1,12 @@
 import { iterableRequest, PaginationError, type PaginatedResponse } from './iterableRequest.js';
 
 type Selected<Page, Key> = Key extends `${infer Outer}.${infer Inner}`
-  ? Outer extends keyof Page ? Selected<NonNullable<Page[Outer]>, Inner> : never
-  : Key extends keyof Page ? Page[Key] : Page;
+  ? Outer extends keyof Page
+    ? Selected<NonNullable<Page[Outer]>, Inner>
+    : never
+  : Key extends keyof Page
+    ? Page[Key]
+    : Page;
 type Item<Page, Key> = NonNullable<Selected<Page, Key>> extends readonly (infer T)[] ? T : never;
 export type PageRequest<Page, Key extends string | null = null> = PaginatedResponse<Page, Item<Page, Key>>;
 
@@ -34,12 +38,28 @@ function linkParameter(link: string, key: string) {
   return new URL(link, 'https://localhost').searchParams.get(key);
 }
 
+function offsetComplete(total: number | undefined, start: number, count: number, base: number) {
+  return total === undefined ? !count : start + count >= total + base;
+}
+
+function lastPage(page: Metadata) {
+  return page.isLast ?? page.isLastPage ?? page.last ?? page.lastPage;
+}
+
+function cursorValue(page: Metadata) {
+  return page.nextPageCursor ?? page.nextCursor ?? page.cursor;
+}
+
+function isOffset(strategy: string): strategy is Offset {
+  return ['startAt', 'start', 'offset', 'startIndex'].includes(strategy);
+}
+
 function nextCursor(page: Metadata, strategy: Cursor) {
   switch (strategy) {
     case 'nextPageToken':
       return page.nextPageToken;
     case 'cursor':
-      return page.nextPageCursor ?? page.nextCursor ?? page.cursor;
+      return cursorValue(page);
     case 'linkCursor':
       return page.links?.next;
     case 'poll':
@@ -53,7 +73,11 @@ function nextCursor(page: Metadata, strategy: Cursor) {
   }
 }
 
-export function requestPages<P extends Record<string, unknown> | undefined, Page extends object, Key extends string | null>(
+export function requestPages<
+  P extends Record<string, unknown> | undefined,
+  Page extends object,
+  Key extends string | null,
+>(
   method: string,
   initial: P,
   key: Key,
@@ -83,13 +107,13 @@ export function requestPages<P extends Record<string, unknown> | undefined, Page
       if (strategy === 'single') return;
 
       const root = response as Record<string, unknown>;
-      const page = (inner && strategy === 'nextPageToken' ? root[outer] ?? {} : root) as Metadata;
-      const last = page.isLast ?? page.isLastPage ?? page.last ?? page.lastPage;
+      const page = (inner && strategy === 'nextPageToken' ? (root[outer] ?? {}) : root) as Metadata;
+      const last = lastPage(page);
       const input: Record<string, unknown> = current ?? {};
 
       if (last || (strategy === 'poll' && !count)) return;
 
-      if (strategy === 'page') {
+      function nextNumber() {
         if (!count) return;
 
         const number = Number(input.page ?? 1);
@@ -107,7 +131,7 @@ export function requestPages<P extends Record<string, unknown> | undefined, Page
         return { ...current, page: number + 1 };
       }
 
-      if (strategy === 'after' || strategy === 'since') {
+      function nextLinked(strategy: 'after' | 'since') {
         const link = strategy === 'after' ? page.next : page.nextPage;
 
         if (strategy === 'after' && (!count || (page.maxResults !== undefined && count < page.maxResults))) return;
@@ -122,7 +146,7 @@ export function requestPages<P extends Record<string, unknown> | undefined, Page
         return { ...current, [strategy]: value };
       }
 
-      if (strategy === 'startAt' || strategy === 'start' || strategy === 'offset' || strategy === 'startIndex') {
+      function nextOffset(strategy: Offset) {
         const base = strategy === 'startIndex' ? 1 : 0;
         const offset = Number(input[strategy] ?? base);
         const start = page[strategy] ?? offset;
@@ -131,7 +155,7 @@ export function requestPages<P extends Record<string, unknown> | undefined, Page
         const next = linked == null ? start + count : Number(linked);
         const total = page.total ?? page.totalResults;
 
-        if (last === undefined && !link && (total === undefined ? !count : start + count >= total + base)) return;
+        if (last === undefined && !link && offsetComplete(total, start, count, base)) return;
         if (!Number.isSafeInteger(next) || start < offset || next <= offset) {
           throw new PaginationError(method, index, 'invalid-offset');
         }
@@ -139,37 +163,45 @@ export function requestPages<P extends Record<string, unknown> | undefined, Page
         return { ...current, [strategy]: next };
       }
 
-      const token = nextCursor(page, strategy);
+      function nextToken(strategy: Cursor) {
+        const token = nextCursor(page, strategy);
 
-      if (!token) {
-        if (last === false || page.links?.next || page._links?.next) {
-          throw new PaginationError(method, index, 'missing-cursor');
+        if (!token) {
+          if (last === false || page.links?.next || page._links?.next) {
+            throw new PaginationError(method, index, 'missing-cursor');
+          }
+
+          return;
         }
 
-        return;
+        const parameter = strategy === 'nextPageToken' ? strategy : 'cursor';
+        const previous = input[parameter];
+
+        if (typeof previous === 'string') seen.add(previous);
+        if (seen.has(token)) throw new PaginationError(method, index, 'repeated-cursor');
+
+        const next = { ...input, [parameter]: token };
+
+        if (method === 'listAccountMeterUsage' || method === 'listAccountMeterLimits') delete next.limit;
+        if (method === 'queryWorkspaces') {
+          delete next.query;
+          delete next.sort;
+          delete next.limit;
+        }
+
+        if (strategy === 'articleCursor') {
+          delete next.start;
+          delete next.prev;
+        }
+
+        return next as P;
       }
 
-      const parameter = strategy === 'nextPageToken' ? strategy : 'cursor';
-      const previous = input[parameter];
+      if (strategy === 'page') return nextNumber();
+      if (strategy === 'after' || strategy === 'since') return nextLinked(strategy);
+      if (isOffset(strategy)) return nextOffset(strategy);
 
-      if (typeof previous === 'string') seen.add(previous);
-      if (seen.has(token)) throw new PaginationError(method, index, 'repeated-cursor');
-
-      const next = { ...input, [parameter]: token };
-
-      if (method === 'listAccountMeterUsage' || method === 'listAccountMeterLimits') delete next.limit;
-      if (method === 'queryWorkspaces') {
-        delete next.query;
-        delete next.sort;
-        delete next.limit;
-      }
-
-      if (strategy === 'articleCursor') {
-        delete next.start;
-        delete next.prev;
-      }
-
-      return next as P;
+      return nextToken(strategy);
     },
     signal,
     (key === null && strategy !== 'single') || strategy === 'page' ? method : undefined,
