@@ -1,3 +1,5 @@
+import { resolveJql } from '#/core/customFields';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { CustomFieldOptionSchema, type CustomFieldOption } from '../models/customFieldOption';
 import { PageCustomFieldContextOptionSchema } from '../models/pageCustomFieldContextOption';
 import type { Page } from '../models/page';
@@ -21,7 +23,7 @@ import type { UpdateCustomFieldOption } from '../parameters/updateCustomFieldOpt
 import type { ReorderCustomFieldOptions } from '../parameters/reorderCustomFieldOptions';
 import type { DeleteCustomFieldOption } from '../parameters/deleteCustomFieldOption';
 import type { ReplaceCustomFieldOption } from '../parameters/replaceCustomFieldOption';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 
 /**
  * Returns a custom field option. For example, an option in a select list.
@@ -70,26 +72,35 @@ export async function getCustomFieldOption(
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg). _Edit Workflow_ [edit workflow
  * permission](https://support.atlassian.com/jira-cloud-administration/docs/permissions-for-company-managed-projects/#Edit-Workflows)
  */
-export async function getOptionsForContext(
+export function getOptionsForContext(
   client: Client,
   parameters: GetOptionsForContext,
   options?: RequestOptions,
-): Promise<Page<CustomFieldContextOption>> {
-  const config: SendRequestOptions<Page<CustomFieldContextOption>> = {
-    url: `/rest/api/3/field/${parameters.fieldId}/context/${parameters.contextId}/option`,
-    method: 'GET',
-    searchParams: {
-      optionId: parameters.optionId,
-      query: parameters.query,
-      onlyOptions: parameters.onlyOptions,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageCustomFieldContextOptionSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomFieldContextOption>, 'values'> {
+  return requestPages(
+    'getOptionsForContext',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomFieldContextOption>> = {
+        url: `/rest/api/3/field/${parameters.fieldId}/context/${parameters.contextId}/option`,
+        method: 'GET',
+        searchParams: {
+          optionId: parameters.optionId,
+          query: parameters.query,
+          onlyOptions: parameters.onlyOptions,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageCustomFieldContextOptionSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -235,7 +246,7 @@ export async function replaceCustomFieldOption(
     method: 'DELETE',
     searchParams: {
       replaceWith: parameters.replaceWith,
-      jql: jql.stringify(parameters.jql),
+      jql: await resolveJql(client, parameters.jql),
     },
     schema: TaskProgressRemoveOptionFromIssuesResultSchema,
     signal: options?.signal,

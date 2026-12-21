@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedOrganizationSchema } from '../models/pagedOrganization';
 import type { Page } from '../models/page';
 import { OrganizationSchema, type Organization } from '../models/organization';
@@ -31,24 +32,33 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **Response limitations**: If the user is a customer, only those organizations of which the customer is a member are
  * listed.
  */
-export async function getOrganizations(
+export function getOrganizations(
   client: Client,
   parameters?: GetOrganizations,
   options?: RequestOptions,
-): Promise<Page<Organization>> {
-  const config: SendRequestOptions<Page<Organization>> = {
-    url: '/rest/servicedeskapi/organization',
-    method: 'GET',
-    searchParams: {
-      start: parameters?.start,
-      limit: parameters?.limit,
-      accountId: parameters?.accountId,
-    },
-    schema: PagedOrganizationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Organization>, 'values'> {
+  return requestPages(
+    'getOrganizations',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Organization>> = {
+        url: '/rest/servicedeskapi/organization',
+        method: 'GET',
+        searchParams: {
+          start: parameters?.start,
+          limit: parameters?.limit,
+          accountId: parameters?.accountId,
+        },
+        schema: PagedOrganizationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -139,19 +149,28 @@ export async function deleteOrganization(
  *
  * **Response limitations**: Customers can only access properties of organizations of which they are members.
  */
-export async function getPropertiesKeys(
+export function getPropertiesKeys(
   client: Client,
   parameters: GetPropertiesKeys,
   options?: RequestOptions,
-): Promise<PropertyKeys> {
-  const config: SendRequestOptions<PropertyKeys> = {
-    url: `/rest/servicedeskapi/organization/${parameters.organizationId}/property`,
-    method: 'GET',
-    schema: PropertyKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PropertyKeys, 'keys'> {
+  return requestPages(
+    'getPropertiesKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PropertyKeys> = {
+        url: `/rest/servicedeskapi/organization/${parameters.organizationId}/property`,
+        method: 'GET',
+        schema: PropertyKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -248,23 +267,32 @@ export async function deleteProperty(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Service
  * desk administrator or agent.
  */
-export async function getUsersInOrganization(
+export function getUsersInOrganization(
   client: Client,
   parameters: GetUsersInOrganization,
   options?: RequestOptions,
-): Promise<Page<User>> {
-  const config: SendRequestOptions<Page<User>> = {
-    url: `/rest/servicedeskapi/organization/${parameters.organizationId}/user`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedUserSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<User>, 'values'> {
+  return requestPages(
+    'getUsersInOrganization',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<User>> = {
+        url: `/rest/servicedeskapi/organization/${parameters.organizationId}/user`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedUserSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -321,24 +349,33 @@ export async function removeUsersFromOrganization(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Service
  * desk's agent.
  */
-export async function getServiceDeskOrganizations(
+export function getServiceDeskOrganizations(
   client: Client,
   parameters: GetServiceDeskOrganizations,
   options?: RequestOptions,
-): Promise<Page<Organization>> {
-  const config: SendRequestOptions<Page<Organization>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/organization`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-      accountId: parameters.accountId,
-    },
-    schema: PagedOrganizationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Organization>, 'values'> {
+  return requestPages(
+    'getServiceDeskOrganizations',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Organization>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/organization`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+          accountId: parameters.accountId,
+        },
+        schema: PagedOrganizationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

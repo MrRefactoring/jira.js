@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { isSchemaMismatchError } from '#/core';
 import { createServerClient, getAgileIssue, getIssue } from '#/server';
-import { IssueSchema, type Issue } from '#/server/models';
+import type { CreateIssue, EditIssue } from '#/server/parameters';
+import { IssueSchema, type Issue, type IssueFields } from '#/server/models';
 
 function fixture(name: string): unknown {
   return JSON.parse(readFileSync(new URL(`../fixtures/issue-minimal/${name}.json`, import.meta.url), 'utf8'));
@@ -45,11 +46,69 @@ describe('Data Center minimal issue fields', () => {
       host: 'https://jira.example',
       sendRequest: async <T>() => body as T,
     };
-    const result = await getIssue(client, { issueIdOrKey: 'JMIG-1', fields: ['id'] });
+    const fields: string[] = ['id'];
+    const result = await getIssue(client, { issueIdOrKey: 'JMIG-1', fields });
 
     expectTypeOf(result).toEqualTypeOf<Issue>();
-    expectTypeOf(result.fields).toEqualTypeOf<Record<string, any> | null | undefined>();
+    expectTypeOf(result.fields).toEqualTypeOf<IssueFields | null | undefined>();
     await expect(getAgileIssue(client, { issueIdOrKey: 'JMIG-1', fields: ['id'] })).resolves.toEqual(body);
+  });
+
+  it('distinguishes system fields, opaque custom values and write references', () => {
+    type Write = NonNullable<EditIssue['fields']>;
+    expectTypeOf<Write>().toEqualTypeOf<NonNullable<CreateIssue['fields']>>();
+    expectTypeOf<Write['description']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<Write['summary']>().toEqualTypeOf<string | undefined>();
+    expectTypeOf<Write['customfield_10000']>().toBeUnknown();
+    expectTypeOf<Write>().not.toHaveProperty('status');
+    expectTypeOf<Write>().not.toHaveProperty('created');
+    expectTypeOf<NonNullable<Write['assignee']>>().not.toHaveProperty('displayName');
+    const fields = IssueSchema.parse({
+      fields: {
+        summary: 'Task',
+        description: null,
+        assignee: { name: 'sam', displayName: 'Sam' },
+        status: { statusCategory: { key: 'done' } },
+        customfield_10000: 3,
+        sprint: { id: 8, name: 'Sprint' },
+        epic: { key: 'TEST-1' },
+        flagged: false,
+        pluginField: { enabled: true },
+      },
+    }).fields!;
+    expectTypeOf(fields.summary).toEqualTypeOf<string | undefined>();
+    expectTypeOf(fields.description).toEqualTypeOf<string | null | undefined>();
+    expectTypeOf(fields.customfield_10000).toBeUnknown();
+    expectTypeOf(fields.sprint?.id).toEqualTypeOf<number | undefined>();
+    expectTypeOf(fields.epic?.key).toEqualTypeOf<string | undefined>();
+    expectTypeOf(fields.flagged).toEqualTypeOf<boolean | undefined>();
+    expect(fields.pluginField).toEqual({ enabled: true });
+    expect(fields.status?.statusCategory?.key).toBe('done');
+    expect(fields.assignee?.displayName).toBe('Sam');
+    expect(IssueSchema.safeParse({ fields: { summary: 123 } }).success).toBe(false);
+  });
+
+  it('accepts a null Agile result window and a numeric platform limit', async () => {
+    const { jira } = connect({ issues: [], total: 0, maxResultWindow: null });
+    const page = await jira.board.getIssuesForBoard({ boardId: 1 });
+    expectTypeOf(page.maxResultWindow).toEqualTypeOf<number | null | undefined>();
+    expect(page.maxResultWindow).toBeNull();
+    const search = connect({ issues: [], total: 0, maxResultWindow: 10000 });
+    expect((await search.jira.issueSearch.search()).maxResultWindow).toBe(10000);
+  });
+
+  it('preserves string dates and nullable fields when reading a search page', async () => {
+    const fields = {
+      summary: 'Task',
+      fixVersions: [{ id: '1', releaseDate: '2026-12-01' }],
+      attachment: [{ filename: 'file.txt', created: '2026-12-01T10:12:34.000+0000' }],
+      assignee: null,
+      timespent: null,
+    };
+    const { jira } = connect({ issues: [{ fields }], total: 1 });
+    const first = await jira.issueSearch.search({ jql: 'project = TEST' }).first();
+    expectTypeOf(first?.fields).toEqualTypeOf<IssueFields | null | undefined>();
+    expect(first?.fields).toEqual(fields);
   });
 
   it.each([
@@ -82,7 +141,7 @@ describe('Data Center minimal issue fields', () => {
 
     await expect(jira.issues.getIssue({ issueIdOrKey: 'JMIG-1' })).resolves.toEqual(body);
     expect(onSchemaMismatch).toHaveBeenCalledWith(
-      expect.objectContaining({ issues: [expect.objectContaining({ path: 'fields', expected: 'record' })] }),
+      expect.objectContaining({ issues: [expect.objectContaining({ path: 'fields', expected: 'object' })] }),
     );
   });
 });

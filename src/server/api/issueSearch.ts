@@ -1,8 +1,11 @@
+import { resolveJql } from '#/core/customFields';
+import type { IssueSelection, SelectParameters, SelectedPage } from '#/core/issueSelection';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { SearchResultsSchema, type SearchResults } from '../models/searchResults';
 import { ResponseValueSchema, type ResponseValue } from '../models/responseValue';
 import type { Search } from '../parameters/search';
 import type { SearchUsingSearchRequest } from '../parameters/searchUsingSearchRequest';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 
 /**
  * Searches for issues using JQL. Sorting the jql parameter is a full
@@ -18,47 +21,92 @@ import { type Client, type RequestOptions, type SendRequestOptions, jql } from '
  * specifying the expansion on the expand parameter passed in to this resources. For instance, to expand the changelog
  * for all the issues on the search result, it is necessary to specify changelog as one of the values to expand.
  */
-export async function search(client: Client, parameters?: Search, options?: RequestOptions): Promise<SearchResults> {
-  const config: SendRequestOptions<SearchResults> = {
-    url: '/rest/api/2/search',
-    method: 'GET',
-    searchParams: {
-      expand: parameters?.expand,
-      jql: jql.stringify(parameters?.jql),
-      maxResults: parameters?.maxResults,
-      validateQuery: parameters?.validateQuery,
-      fields: Array.isArray(parameters?.fields) ? parameters.fields.join(',') : parameters?.fields,
-      startAt: parameters?.startAt,
-    },
-    schema: SearchResultsSchema,
-    signal: options?.signal,
-  };
+export function search<const F extends IssueSelection = undefined, const E extends IssueSelection = undefined>(
+  client: Client,
+  parameters: SelectParameters<Search, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchResults, F, E>, 'issues'>;
+export function search(
+  client: Client,
+  parameters?: Search,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'>;
+export function search(
+  client: Client,
+  parameters?: Search,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'> {
+  return requestPages(
+    'search',
+    parameters,
+    'issues',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<SearchResults> = {
+        url: '/rest/api/2/search',
+        method: 'GET',
+        searchParams: {
+          expand: parameters?.expand,
+          jql: await resolveJql(client, parameters?.jql),
+          maxResults: parameters?.maxResults,
+          validateQuery: parameters?.validateQuery,
+          fields: Array.isArray(parameters?.fields) ? parameters.fields.join(',') : parameters?.fields,
+          startAt: parameters?.startAt,
+        },
+        schema: SearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Performs a search using JQL. */
-export async function searchUsingSearchRequest(
+export function searchUsingSearchRequest<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<SearchUsingSearchRequest, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchResults, F, E>, 'issues'>;
+export function searchUsingSearchRequest(
   client: Client,
   parameters: SearchUsingSearchRequest,
   options?: RequestOptions,
-): Promise<SearchResults> {
-  const config: SendRequestOptions<SearchResults> = {
-    url: '/rest/api/2/search',
-    method: 'POST',
-    body: {
-      expand: parameters.expand,
-      fields: parameters.fields,
-      jql: jql.stringify(parameters.jql),
-      maxResults: parameters.maxResults,
-      startAt: parameters.startAt,
-      validateQuery: parameters.validateQuery,
-    },
-    schema: SearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchResults, 'issues'>;
+export function searchUsingSearchRequest(
+  client: Client,
+  parameters: SearchUsingSearchRequest,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'> {
+  return requestPages(
+    'searchUsingSearchRequest',
+    parameters,
+    'issues',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<SearchResults> = {
+        url: '/rest/api/2/search',
+        method: 'POST',
+        body: {
+          expand: parameters.expand,
+          fields: parameters.fields,
+          jql: await resolveJql(client, parameters.jql),
+          maxResults: parameters.maxResults,
+          startAt: parameters.startAt,
+          validateQuery: parameters.validateQuery,
+        },
+        schema: SearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Available since Jira Data Center 11.3. */

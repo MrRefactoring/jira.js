@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { AutoCompleteResponseSchema, type AutoCompleteResponse } from '../models/autoCompleteResponse';
 import { AutoCompleteResultWrapperSchema, type AutoCompleteResultWrapper } from '../models/autoCompleteResultWrapper';
 import type { GetFieldAutoCompleteForQueryString } from '../parameters/getFieldAutoCompleteForQueryString';
@@ -16,23 +17,32 @@ export async function getAutoComplete(client: Client, options?: RequestOptions):
 }
 
 /** Returns auto complete suggestions for JQL search */
-export async function getFieldAutoCompleteForQueryString(
+export function getFieldAutoCompleteForQueryString(
   client: Client,
   parameters?: GetFieldAutoCompleteForQueryString,
   options?: RequestOptions,
-): Promise<AutoCompleteResultWrapper> {
-  const config: SendRequestOptions<AutoCompleteResultWrapper> = {
-    url: '/rest/api/2/jql/autocompletedata/suggestions',
-    method: 'GET',
-    searchParams: {
-      predicateValue: parameters?.predicateValue,
-      predicateName: parameters?.predicateName,
-      fieldName: parameters?.fieldName,
-      fieldValue: parameters?.fieldValue,
-    },
-    schema: AutoCompleteResultWrapperSchema,
-    signal: options?.signal,
-  };
+): PageRequest<AutoCompleteResultWrapper, 'results'> {
+  return requestPages(
+    'getFieldAutoCompleteForQueryString',
+    parameters,
+    'results',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<AutoCompleteResultWrapper> = {
+        url: '/rest/api/2/jql/autocompletedata/suggestions',
+        method: 'GET',
+        searchParams: {
+          predicateValue: parameters?.predicateValue,
+          predicateName: parameters?.predicateName,
+          fieldName: parameters?.fieldName,
+          fieldValue: parameters?.fieldValue,
+        },
+        schema: AutoCompleteResultWrapperSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

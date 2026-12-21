@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { AuditPageSchema, type AuditPage } from '../models/auditPage';
 import { JQLReferenceDataSchema, type JQLReferenceData } from '../models/jqlReferenceData';
 import { AutoCompleteSuggestionsSchema, type AutoCompleteSuggestions } from '../models/autoCompleteSuggestions';
@@ -24,24 +25,33 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * @experimental
  */
-export async function getAuditEntries(
+export function getAuditEntries(
   client: Client,
   parameters?: GetAuditEntries,
   options?: RequestOptions,
-): Promise<AuditPage> {
-  const config: SendRequestOptions<AuditPage> = {
-    url: '/rest/api/3/invalid-jqls-access-log',
-    method: 'GET',
-    searchParams: {
-      userAccountId: parameters?.userAccountId,
-      nextPageToken: parameters?.nextPageToken,
-      maxResults: parameters?.maxResults,
-    },
-    schema: AuditPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<AuditPage, 'entries'> {
+  return requestPages(
+    'getAuditEntries',
+    parameters,
+    'entries',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<AuditPage> = {
+        url: '/rest/api/3/invalid-jqls-access-log',
+        method: 'GET',
+        searchParams: {
+          userAccountId: parameters?.userAccountId,
+          nextPageToken: parameters?.nextPageToken,
+          maxResults: parameters?.maxResults,
+        },
+        schema: AuditPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -121,26 +131,35 @@ export async function getAutoCompletePost(
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
-export async function getFieldAutoCompleteForQueryString(
+export function getFieldAutoCompleteForQueryString(
   client: Client,
   parameters?: GetFieldAutoCompleteForQueryString,
   options?: RequestOptions,
-): Promise<AutoCompleteSuggestions> {
-  const config: SendRequestOptions<AutoCompleteSuggestions> = {
-    url: '/rest/api/3/jql/autocompletedata/suggestions',
-    method: 'GET',
-    searchParams: {
-      fieldName: parameters?.fieldName,
-      fieldValue: parameters?.fieldValue,
-      predicateName: parameters?.predicateName,
-      predicateValue: parameters?.predicateValue,
-      maxResults: parameters?.maxResults,
-    },
-    schema: AutoCompleteSuggestionsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<AutoCompleteSuggestions, 'results'> {
+  return requestPages(
+    'getFieldAutoCompleteForQueryString',
+    parameters,
+    'results',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<AutoCompleteSuggestions> = {
+        url: '/rest/api/3/jql/autocompletedata/suggestions',
+        method: 'GET',
+        searchParams: {
+          fieldName: parameters?.fieldName,
+          fieldValue: parameters?.fieldValue,
+          predicateName: parameters?.predicateName,
+          predicateValue: parameters?.predicateValue,
+          maxResults: parameters?.maxResults,
+        },
+        schema: AutoCompleteSuggestionsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

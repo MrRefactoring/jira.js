@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ProjectCategorySchema, type ProjectCategory } from '../models/projectCategory';
 import type { CreateProjectCategory } from '../parameters/createProjectCategory';
 import type { GetProjectCategoryById } from '../parameters/getProjectCategoryById';
@@ -7,15 +8,24 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Returns all project categories */
-export async function getAllProjectCategories(client: Client, options?: RequestOptions): Promise<ProjectCategory[]> {
-  const config: SendRequestOptions<ProjectCategory[]> = {
-    url: '/rest/api/2/projectCategory',
-    method: 'GET',
-    schema: z.array(ProjectCategorySchema),
-    signal: options?.signal,
-  };
+export function getAllProjectCategories(client: Client, options?: RequestOptions): PageRequest<ProjectCategory[]> {
+  return requestPages(
+    'getAllProjectCategories',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ProjectCategory[]> = {
+        url: '/rest/api/2/projectCategory',
+        method: 'GET',
+        schema: z.array(ProjectCategorySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Create a project category. */

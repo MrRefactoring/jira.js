@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ProjectIdentifiersSchema, type ProjectIdentifiers } from '../models/projectIdentifiers';
 import { ProjectSchema, type Project } from '../models/project';
 import { PageProjectSchema } from '../models/pageProject';
@@ -93,23 +94,32 @@ export async function createProject(
  *
  * @experimental
  */
-export async function getRecentProjects(
+export function getRecentProjects(
   client: Client,
   parameters?: GetRecentProjects,
   options?: RequestOptions,
-): Promise<Project[]> {
-  const config: SendRequestOptions<Project[]> = {
-    url: '/rest/api/3/project/recent',
-    method: 'GET',
-    searchParams: {
-      expand: parameters?.expand,
-      properties: parameters?.properties,
-    },
-    schema: z.array(ProjectSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Project[]> {
+  return requestPages(
+    'getRecentProjects',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Project[]> = {
+        url: '/rest/api/3/project/recent',
+        method: 'GET',
+        searchParams: {
+          expand: parameters?.expand,
+          properties: parameters?.properties,
+        },
+        schema: z.array(ProjectSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -125,35 +135,44 @@ export async function getRecentProjects(
  * - _Administer Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
  * - _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function searchProjects(
+export function searchProjects(
   client: Client,
   parameters?: SearchProjects,
   options?: RequestOptions,
-): Promise<Page<Project>> {
-  const config: SendRequestOptions<Page<Project>> = {
-    url: '/rest/api/3/project/search',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      orderBy: parameters?.orderBy,
-      id: parameters?.id,
-      keys: parameters?.keys,
-      query: parameters?.query,
-      typeKey: parameters?.typeKey,
-      categoryId: parameters?.categoryId,
-      action: parameters?.action,
-      expand: parameters?.expand,
-      status: parameters?.status,
-      properties: parameters?.properties,
-      propertyQuery: parameters?.propertyQuery,
-      nullsLast: parameters?.nullsLast,
-    },
-    schema: PageProjectSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Project>, 'values'> {
+  return requestPages(
+    'searchProjects',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Project>> = {
+        url: '/rest/api/3/project/search',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          orderBy: parameters?.orderBy,
+          id: parameters?.id,
+          keys: parameters?.keys,
+          query: parameters?.query,
+          typeKey: parameters?.typeKey,
+          categoryId: parameters?.categoryId,
+          action: parameters?.action,
+          expand: parameters?.expand,
+          status: parameters?.status,
+          properties: parameters?.properties,
+          propertyQuery: parameters?.propertyQuery,
+          nullsLast: parameters?.nullsLast,
+        },
+        schema: PageProjectSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -335,19 +354,28 @@ export async function restoreProject(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
  */
-export async function getAllStatuses(
+export function getAllStatuses(
   client: Client,
   parameters: GetAllStatuses,
   options?: RequestOptions,
-): Promise<IssueTypeWithStatus[]> {
-  const config: SendRequestOptions<IssueTypeWithStatus[]> = {
-    url: `/rest/api/3/project/${parameters.projectIdOrKey}/statuses`,
-    method: 'GET',
-    schema: z.array(IssueTypeWithStatusSchema),
-    signal: options?.signal,
-  };
+): PageRequest<IssueTypeWithStatus[]> {
+  return requestPages(
+    'getAllStatuses',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<IssueTypeWithStatus[]> = {
+        url: `/rest/api/3/project/${parameters.projectIdOrKey}/statuses`,
+        method: 'GET',
+        schema: z.array(IssueTypeWithStatusSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -364,19 +392,28 @@ export async function getAllStatuses(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
  */
-export async function getHierarchy(
+export function getHierarchy(
   client: Client,
   parameters: GetHierarchy,
   options?: RequestOptions,
-): Promise<ProjectIssueTypeHierarchy> {
-  const config: SendRequestOptions<ProjectIssueTypeHierarchy> = {
-    url: `/rest/api/3/project/${parameters.projectId}/hierarchy`,
-    method: 'GET',
-    schema: ProjectIssueTypeHierarchySchema,
-    signal: options?.signal,
-  };
+): PageRequest<ProjectIssueTypeHierarchy, 'hierarchy'> {
+  return requestPages(
+    'getHierarchy',
+    parameters,
+    'hierarchy',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ProjectIssueTypeHierarchy> = {
+        url: `/rest/api/3/project/${parameters.projectId}/hierarchy`,
+        method: 'GET',
+        schema: ProjectIssueTypeHierarchySchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { IconSchema, type Icon } from '../models/icon';
 import type { GetIcon } from '../parameters/getIcon';
 import type { GetIconImage } from '../parameters/getIconImage';
@@ -39,13 +40,22 @@ export async function getIconImage(
 }
 
 /** Return all global icons i.e. icons not associated with a particular object schema */
-export async function findGlobalIcons(client: Client, options?: RequestOptions): Promise<Icon[]> {
-  const config: SendRequestOptions<Icon[]> = {
-    url: '/icon/global',
-    method: 'GET',
-    schema: z.array(IconSchema),
-    signal: options?.signal,
-  };
+export function findGlobalIcons(client: Client, options?: RequestOptions): PageRequest<Icon[]> {
+  return requestPages(
+    'findGlobalIcons',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<Icon[]> = {
+        url: '/icon/global',
+        method: 'GET',
+        schema: z.array(IconSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

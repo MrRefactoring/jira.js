@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PriorityJsonSchema, type PriorityJson } from '../models/priorityJson';
 import { PagePriorityJsonSchema } from '../models/pagePriorityJson';
 import type { Page } from '../models/page';
@@ -7,37 +8,55 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Returns a list of all issue priorities */
-export async function getPriorities(client: Client, options?: RequestOptions): Promise<PriorityJson[]> {
-  const config: SendRequestOptions<PriorityJson[]> = {
-    url: '/rest/api/2/priority',
-    method: 'GET',
-    schema: z.array(PriorityJsonSchema),
-    signal: options?.signal,
-  };
+export function getPriorities(client: Client, options?: RequestOptions): PageRequest<PriorityJson[]> {
+  return requestPages(
+    'getPriorities',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<PriorityJson[]> = {
+        url: '/rest/api/2/priority',
+        method: 'GET',
+        schema: z.array(PriorityJsonSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a page with list of issue priorities whose names (or their translations) match query */
-export async function getPrioritiesPaginated(
+export function getPrioritiesPaginated(
   client: Client,
   parameters?: GetPrioritiesPaginated,
   options?: RequestOptions,
-): Promise<Page<PriorityJson>> {
-  const config: SendRequestOptions<Page<PriorityJson>> = {
-    url: '/rest/api/2/priority/page',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      query: parameters?.query,
-      projectIds: parameters?.projectIds,
-      startAt: parameters?.startAt,
-    },
-    schema: PagePriorityJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<PriorityJson>, 'values'> {
+  return requestPages(
+    'getPrioritiesPaginated',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<PriorityJson>> = {
+        url: '/rest/api/2/priority/page',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          query: parameters?.query,
+          projectIds: parameters?.projectIds,
+          startAt: parameters?.startAt,
+        },
+        schema: PagePriorityJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns an issue priority */

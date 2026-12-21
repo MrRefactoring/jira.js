@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { AppMonitoringRestEntitySchema, type AppMonitoringRestEntity } from '../models/appMonitoringRestEntity';
 import { IpdMonitoringRestEntitySchema, type IpdMonitoringRestEntity } from '../models/ipdMonitoringRestEntity';
 import type { SetAppMonitoringEnabled } from '../parameters/setAppMonitoringEnabled';
@@ -84,15 +85,24 @@ export async function areMetricsExposed(client: Client, options?: RequestOptions
 }
 
 /** Gets the available JMX metrics */
-export async function getAvailableMetrics(client: Client, options?: RequestOptions): Promise<string[]> {
-  const config: SendRequestOptions<string[]> = {
-    url: '/rest/api/2/monitoring/jmx/getAvailableMetrics',
-    method: 'GET',
-    schema: z.array(z.string()),
-    signal: options?.signal,
-  };
+export function getAvailableMetrics(client: Client, options?: RequestOptions): PageRequest<string[]> {
+  return requestPages(
+    'getAvailableMetrics',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<string[]> = {
+        url: '/rest/api/2/monitoring/jmx/getAvailableMetrics',
+        method: 'GET',
+        schema: z.array(z.string()),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Starts exposing JMX metrics */

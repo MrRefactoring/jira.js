@@ -1,3 +1,6 @@
+import { resolveJql } from '#/core/customFields';
+import type { IssueSelection, SelectParameters, SelectedIssue } from '#/core/issueSelection';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { BulkChangelogResponseSchema, type BulkChangelogResponse } from '../models/bulkChangelogResponse';
 import { IssueEventSchema, type IssueEvent } from '../models/issueEvent';
 import { CreatedIssueSchema, type CreatedIssue } from '../models/createdIssue';
@@ -46,7 +49,7 @@ import type { Notify } from '../parameters/notify';
 import type { GetTransitions } from '../parameters/getTransitions';
 import type { DoTransition } from '../parameters/doTransition';
 import type { ExportArchivedIssues } from '../parameters/exportArchivedIssues';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /**
@@ -65,25 +68,34 @@ import { z } from 'zod';
  * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
  *   to view the issues.
  */
-export async function getBulkChangelogs(
+export function getBulkChangelogs(
   client: Client,
   parameters: GetBulkChangelogs,
   options?: RequestOptions,
-): Promise<BulkChangelogResponse> {
-  const config: SendRequestOptions<BulkChangelogResponse> = {
-    url: '/rest/api/3/changelog/bulkfetch',
-    method: 'POST',
-    body: {
-      fieldIds: parameters.fieldIds,
-      issueIdsOrKeys: parameters.issueIdsOrKeys,
-      maxResults: parameters.maxResults,
-      nextPageToken: parameters.nextPageToken,
-    },
-    schema: BulkChangelogResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<BulkChangelogResponse, 'issueChangeLogs'> {
+  return requestPages(
+    'getBulkChangelogs',
+    parameters,
+    'issueChangeLogs',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<BulkChangelogResponse> = {
+        url: '/rest/api/3/changelog/bulkfetch',
+        method: 'POST',
+        body: {
+          fieldIds: parameters.fieldIds,
+          issueIdsOrKeys: parameters.issueIdsOrKeys,
+          maxResults: parameters.maxResults,
+          nextPageToken: parameters.nextPageToken,
+        },
+        schema: BulkChangelogResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -94,15 +106,24 @@ export async function getBulkChangelogs(
  *
  * @experimental
  */
-export async function getIssueEvents(client: Client, options?: RequestOptions): Promise<IssueEvent[]> {
-  const config: SendRequestOptions<IssueEvent[]> = {
-    url: '/rest/api/3/events',
-    method: 'GET',
-    schema: z.array(IssueEventSchema),
-    signal: options?.signal,
-  };
+export function getIssueEvents(client: Client, options?: RequestOptions): PageRequest<IssueEvent[]> {
+  return requestPages(
+    'getIssueEvents',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<IssueEvent[]> = {
+        url: '/rest/api/3/events',
+        method: 'GET',
+        schema: z.array(IssueEventSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -172,7 +193,6 @@ export async function createIssue(
       signal: options?.signal,
     });
   }
-
   const config: SendRequestOptions<CreatedIssue> = {
     url: '/rest/api/3/issue',
     method: 'POST',
@@ -234,7 +254,7 @@ export async function archiveIssuesByJql(
     url: '/rest/api/3/issue/archive',
     method: 'POST',
     body: {
-      jql: jql.stringify(parameters.jql),
+      jql: await resolveJql(client, parameters.jql),
     },
     schema: z.string(),
     signal: options?.signal,
@@ -393,23 +413,32 @@ export async function bulkFetchIssues(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Create
  * issues_ [project permission](https://confluence.atlassian.com/x/yodKLg) in the requested projects.
  */
-export async function getCreateIssueMetaIssueTypes(
+export function getCreateIssueMetaIssueTypes(
   client: Client,
   parameters: GetCreateIssueMetaIssueTypes,
   options?: RequestOptions,
-): Promise<PageOfCreateMetaIssueTypes> {
-  const config: SendRequestOptions<PageOfCreateMetaIssueTypes> = {
-    url: `/rest/api/3/issue/createmeta/${parameters.projectIdOrKey}/issuetypes`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageOfCreateMetaIssueTypesSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageOfCreateMetaIssueTypes, 'issueTypes'> {
+  return requestPages(
+    'getCreateIssueMetaIssueTypes',
+    parameters,
+    'issueTypes',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<PageOfCreateMetaIssueTypes> = {
+        url: `/rest/api/3/issue/createmeta/${parameters.projectIdOrKey}/issuetypes`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageOfCreateMetaIssueTypesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -424,23 +453,32 @@ export async function getCreateIssueMetaIssueTypes(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Create
  * issues_ [project permission](https://confluence.atlassian.com/x/yodKLg) in the requested projects.
  */
-export async function getCreateIssueMetaIssueTypeId(
+export function getCreateIssueMetaIssueTypeId(
   client: Client,
   parameters: GetCreateIssueMetaIssueTypeId,
   options?: RequestOptions,
-): Promise<PageOfCreateMetaIssueTypeWithField> {
-  const config: SendRequestOptions<PageOfCreateMetaIssueTypeWithField> = {
-    url: `/rest/api/3/issue/createmeta/${parameters.projectIdOrKey}/issuetypes/${parameters.issueTypeId}`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageOfCreateMetaIssueTypeWithFieldSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageOfCreateMetaIssueTypeWithField, 'fields'> {
+  return requestPages(
+    'getCreateIssueMetaIssueTypeId',
+    parameters,
+    'fields',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<PageOfCreateMetaIssueTypeWithField> = {
+        url: `/rest/api/3/issue/createmeta/${parameters.projectIdOrKey}/issuetypes/${parameters.issueTypeId}`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageOfCreateMetaIssueTypeWithFieldSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -564,6 +602,12 @@ export async function unarchiveIssues(
  * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
  *   to view the issue.
  */
+export function getIssue<const F extends IssueSelection = undefined, const E extends IssueSelection = undefined>(
+  client: Client,
+  parameters: SelectParameters<GetIssue, F, E>,
+  options?: RequestOptions,
+): Promise<SelectedIssue<Issue, F, E>>;
+export function getIssue(client: Client, parameters: GetIssue, options?: RequestOptions): Promise<Issue>;
 export async function getIssue(client: Client, parameters: GetIssue, options?: RequestOptions): Promise<Issue> {
   const config: SendRequestOptions<Issue> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}`,
@@ -659,7 +703,6 @@ export async function editIssue(client: Client, parameters: EditIssue, options?:
       signal: options?.signal,
     });
   }
-
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}`,
     method: 'PUT',
@@ -768,23 +811,32 @@ export async function assignIssue(client: Client, parameters: AssignIssue, optio
  * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
  *   to view the issue.
  */
-export async function getChangeLogs(
+export function getChangeLogs(
   client: Client,
   parameters: GetChangeLogs,
   options?: RequestOptions,
-): Promise<Page<Changelog>> {
-  const config: SendRequestOptions<Page<Changelog>> = {
-    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/changelog`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageChangelogSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Changelog>, 'values'> {
+  return requestPages(
+    'getChangeLogs',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Changelog>> = {
+        url: `/rest/api/3/issue/${parameters.issueIdOrKey}/changelog`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageChangelogSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -799,22 +851,31 @@ export async function getChangeLogs(
  * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
  *   to view the issue.
  */
-export async function getChangeLogsByIds(
+export function getChangeLogsByIds(
   client: Client,
   parameters: GetChangeLogsByIds,
   options?: RequestOptions,
-): Promise<PageOfChangelogs> {
-  const config: SendRequestOptions<PageOfChangelogs> = {
-    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/changelog/list`,
-    method: 'POST',
-    body: {
-      changelogIds: parameters.changelogIds,
-    },
-    schema: PageOfChangelogsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageOfChangelogs, 'histories'> {
+  return requestPages(
+    'getChangeLogsByIds',
+    parameters,
+    'histories',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PageOfChangelogs> = {
+        url: `/rest/api/3/issue/${parameters.issueIdOrKey}/changelog/list`,
+        method: 'POST',
+        body: {
+          changelogIds: parameters.changelogIds,
+        },
+        schema: PageOfChangelogsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -936,26 +997,35 @@ export async function notify(client: Client, parameters: Notify, options?: Reque
  * However, if the user does not have the _Transition issues_ [ project
  * permission](https://confluence.atlassian.com/x/yodKLg) the response will not list any transitions.
  */
-export async function getTransitions(
+export function getTransitions(
   client: Client,
   parameters: GetTransitions,
   options?: RequestOptions,
-): Promise<Transitions> {
-  const config: SendRequestOptions<Transitions> = {
-    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/transitions`,
-    method: 'GET',
-    searchParams: {
-      expand: parameters.expand,
-      transitionId: parameters.transitionId,
-      skipRemoteOnlyCondition: parameters.skipRemoteOnlyCondition,
-      includeUnavailableTransitions: parameters.includeUnavailableTransitions,
-      sortByOpsBarAndStatus: parameters.sortByOpsBarAndStatus,
-    },
-    schema: TransitionsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Transitions, 'transitions'> {
+  return requestPages(
+    'getTransitions',
+    parameters,
+    'transitions',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Transitions> = {
+        url: `/rest/api/3/issue/${parameters.issueIdOrKey}/transitions`,
+        method: 'GET',
+        searchParams: {
+          expand: parameters.expand,
+          transitionId: parameters.transitionId,
+          skipRemoteOnlyCondition: parameters.skipRemoteOnlyCondition,
+          includeUnavailableTransitions: parameters.includeUnavailableTransitions,
+          sortByOpsBarAndStatus: parameters.sortByOpsBarAndStatus,
+        },
+        schema: TransitionsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -1012,7 +1082,6 @@ export async function doTransition(client: Client, parameters: DoTransition, opt
       signal: options?.signal,
     });
   }
-
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/transitions`,
     method: 'POST',

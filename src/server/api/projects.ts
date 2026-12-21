@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ProjectSchema, type Project } from '../models/project';
 import { ProjectIdentitySchema, type ProjectIdentity } from '../models/projectIdentity';
 import { ProjectTypeSchema, type ProjectType } from '../models/projectType';
@@ -72,25 +73,34 @@ import { z } from 'zod';
  * Returns all projects which are visible for the currently logged in user. If no user is logged in, it returns the list
  * of projects that are visible when using anonymous access.
  */
-export async function getAllProjects(
+export function getAllProjects(
   client: Client,
   parameters?: GetAllProjects,
   options?: RequestOptions,
-): Promise<Project[]> {
-  const config: SendRequestOptions<Project[]> = {
-    url: '/rest/api/2/project',
-    method: 'GET',
-    searchParams: {
-      includeArchived: parameters?.includeArchived,
-      expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
-      recent: parameters?.recent,
-      browseArchive: parameters?.browseArchive,
-    },
-    schema: z.array(ProjectSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Project[]> {
+  return requestPages(
+    'getAllProjects',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Project[]> = {
+        url: '/rest/api/2/project',
+        method: 'GET',
+        searchParams: {
+          includeArchived: parameters?.includeArchived,
+          expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
+          recent: parameters?.recent,
+          browseArchive: parameters?.browseArchive,
+        },
+        schema: z.array(ProjectSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Creates a new project */
@@ -129,15 +139,24 @@ export async function createProject(
  * Returns all the project types defined on the Jira instance, not taking into account whether the license to use those
  * project types is valid or not. In case of anonymous checks if they can access at least one project.
  */
-export async function getAllProjectTypes(client: Client, options?: RequestOptions): Promise<ProjectType[]> {
-  const config: SendRequestOptions<ProjectType[]> = {
-    url: '/rest/api/2/project/type',
-    method: 'GET',
-    schema: z.array(ProjectTypeSchema),
-    signal: options?.signal,
-  };
+export function getAllProjectTypes(client: Client, options?: RequestOptions): PageRequest<ProjectType[]> {
+  return requestPages(
+    'getAllProjectTypes',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ProjectType[]> = {
+        url: '/rest/api/2/project/type',
+        method: 'GET',
+        schema: z.array(ProjectTypeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns the project type with the given key. In case of anonymous checks if they can access at least one project. */
@@ -381,19 +400,28 @@ export async function getAllProjectAvatars(
 }
 
 /** Contains a full representation of the specified project's components. */
-export async function getProjectComponents(
+export function getProjectComponents(
   client: Client,
   parameters: GetProjectComponents,
   options?: RequestOptions,
-): Promise<Component[]> {
-  const config: SendRequestOptions<Component[]> = {
-    url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/components`,
-    method: 'GET',
-    schema: z.array(ComponentSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Component[]> {
+  return requestPages(
+    'getProjectComponents',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Component[]> = {
+        url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/components`,
+        method: 'GET',
+        schema: z.array(ComponentSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -401,19 +429,28 @@ export async function getProjectComponents(
  *
  * @experimental
  */
-export async function getProjectPropertyKeys(
+export function getProjectPropertyKeys(
   client: Client,
   parameters: GetProjectPropertyKeys,
   options?: RequestOptions,
-): Promise<EntityPropertiesKeys> {
-  const config: SendRequestOptions<EntityPropertiesKeys> = {
-    url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/properties`,
-    method: 'GET',
-    schema: EntityPropertiesKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<EntityPropertiesKeys, 'keys'> {
+  return requestPages(
+    'getProjectPropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<EntityPropertiesKeys> = {
+        url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/properties`,
+        method: 'GET',
+        schema: EntityPropertiesKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -576,19 +613,28 @@ export async function deleteActor(client: Client, parameters: DeleteActor, optio
 }
 
 /** Get all issue types with valid status values for a project */
-export async function getAllStatuses(
+export function getAllStatuses(
   client: Client,
   parameters: GetAllStatuses,
   options?: RequestOptions,
-): Promise<IssueTypeWithStatusJson[]> {
-  const config: SendRequestOptions<IssueTypeWithStatusJson[]> = {
-    url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/statuses`,
-    method: 'GET',
-    schema: z.array(IssueTypeWithStatusJsonSchema),
-    signal: options?.signal,
-  };
+): PageRequest<IssueTypeWithStatusJson[]> {
+  return requestPages(
+    'getAllStatuses',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<IssueTypeWithStatusJson[]> = {
+        url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/statuses`,
+        method: 'GET',
+        schema: z.array(IssueTypeWithStatusJsonSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Updates the type of a project */
@@ -611,44 +657,62 @@ export async function updateProjectType(
  * Returns all versions for the specified project. Results are paginated. Results can be ordered by the following
  * fields: sequence, name, startDate, releaseDate.
  */
-export async function getProjectVersionsPaginated(
+export function getProjectVersionsPaginated(
   client: Client,
   parameters: GetProjectVersionsPaginated,
   options?: RequestOptions,
-): Promise<PageOfVersions> {
-  const config: SendRequestOptions<PageOfVersions> = {
-    url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/version`,
-    method: 'GET',
-    searchParams: {
-      expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
-      maxResults: parameters.maxResults,
-      orderBy: parameters.orderBy,
-      startAt: parameters.startAt,
-    },
-    schema: PageOfVersionsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageOfVersions, 'values'> {
+  return requestPages(
+    'getProjectVersionsPaginated',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<PageOfVersions> = {
+        url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/version`,
+        method: 'GET',
+        searchParams: {
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
+          maxResults: parameters.maxResults,
+          orderBy: parameters.orderBy,
+          startAt: parameters.startAt,
+        },
+        schema: PageOfVersionsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Contains a full representation of a the specified project's versions. */
-export async function getProjectVersions(
+export function getProjectVersions(
   client: Client,
   parameters: GetProjectVersions,
   options?: RequestOptions,
-): Promise<Version[]> {
-  const config: SendRequestOptions<Version[]> = {
-    url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/versions`,
-    method: 'GET',
-    searchParams: {
-      expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
-    },
-    schema: z.array(VersionSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Version[]> {
+  return requestPages(
+    'getProjectVersions',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Version[]> = {
+        url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/versions`,
+        method: 'GET',
+        searchParams: {
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
+        },
+        schema: z.array(VersionSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns the issue security scheme for project. */
@@ -804,19 +868,28 @@ export async function unassignPriorityScheme(
  * Returns all security levels for the project that the current logged in user has access to. If the user does not have
  * the Set Issue Security permission, the list will be empty.
  */
-export async function getSecurityLevelsForProject(
+export function getSecurityLevelsForProject(
   client: Client,
   parameters: GetSecurityLevelsForProject,
   options?: RequestOptions,
-): Promise<SecurityListLevelJson> {
-  const config: SendRequestOptions<SecurityListLevelJson> = {
-    url: `/rest/api/2/project/${encodeURIComponent(parameters.projectKeyOrId)}/securitylevel`,
-    method: 'GET',
-    schema: SecurityListLevelJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SecurityListLevelJson, 'levels'> {
+  return requestPages(
+    'getSecurityLevelsForProject',
+    parameters,
+    'levels',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<SecurityListLevelJson> = {
+        url: `/rest/api/2/project/${encodeURIComponent(parameters.projectKeyOrId)}/securitylevel`,
+        method: 'GET',
+        schema: SecurityListLevelJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns the workflow scheme that is associated with requested project. */
@@ -843,22 +916,31 @@ export async function getWorkflowSchemeForProject(
  * for use in the picker, specifically 'Showing X of Y matching projects' and the total number of matches for the
  * query.
  */
-export async function searchForProjects(
+export function searchForProjects(
   client: Client,
   parameters?: SearchForProjects,
   options?: RequestOptions,
-): Promise<ProjectPickerResultWrapper> {
-  const config: SendRequestOptions<ProjectPickerResultWrapper> = {
-    url: '/rest/api/2/projects/picker',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      query: parameters?.query,
-      allowEmptyQuery: parameters?.allowEmptyQuery,
-    },
-    schema: ProjectPickerResultWrapperSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ProjectPickerResultWrapper, 'projects'> {
+  return requestPages(
+    'searchForProjects',
+    parameters,
+    'projects',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ProjectPickerResultWrapper> = {
+        url: '/rest/api/2/projects/picker',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          query: parameters?.query,
+          allowEmptyQuery: parameters?.allowEmptyQuery,
+        },
+        schema: ProjectPickerResultWrapperSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

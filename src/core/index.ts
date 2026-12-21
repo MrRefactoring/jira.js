@@ -110,5 +110,11 @@ export { resetSchemaMismatchReporting } from './schemaMismatch.js';
 
 export type { SchemaMismatchBehavior, SchemaMismatchIssue, SchemaMismatchReport } from './schemaMismatch.js';
 
+export { PaginationError, type PaginatedResponse } from './iterableRequest.js';
+
 export { jql, JqlInputSchema } from './jql.js';
 export type { JqlQuery, JqlBuilder, JqlOrderedQuery, JqlClause, JqlStandardField, JqlField, JqlFunction, JqlExpression, JqlObject, JqlValue, JqlLiteral, JqlCondition, JqlOrder } from './jql.js';
+
+export { CustomFieldResolutionError, type CustomField } from './customFields.js';
+export { BulkOperationError } from './bulk.js';
+export { IssueRefreshError, SequenceError } from './issueOperations.js';

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { OrgPageSchema, type OrgPage } from '../models/orgPage';
 import { OrgSchema, type Org } from '../models/org';
 import type { GetOrgs } from '../parameters/getOrgs';
@@ -5,18 +6,27 @@ import type { GetOrgById } from '../parameters/getOrgById';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /** Returns a list of your organizations (based on your API key). */
-export async function getOrgs(client: Client, parameters?: GetOrgs, options?: RequestOptions): Promise<OrgPage> {
-  const config: SendRequestOptions<OrgPage> = {
-    url: '/admin/v1/orgs',
-    method: 'GET',
-    searchParams: {
-      cursor: parameters?.cursor,
-    },
-    schema: OrgPageSchema,
-    signal: options?.signal,
-  };
+export function getOrgs(client: Client, parameters?: GetOrgs, options?: RequestOptions): PageRequest<OrgPage, 'data'> {
+  return requestPages(
+    'getOrgs',
+    parameters,
+    'data',
+    'linkUrl',
+    async parameters => {
+      const config: SendRequestOptions<OrgPage> = {
+        url: '/admin/v1/orgs',
+        method: 'GET',
+        searchParams: {
+          cursor: parameters?.cursor,
+        },
+        schema: OrgPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

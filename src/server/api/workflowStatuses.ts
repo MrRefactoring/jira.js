@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { StatusJsonSchema, type StatusJson } from '../models/statusJson';
 import { PageStatusJsonSchema } from '../models/pageStatusJson';
 import type { Page } from '../models/page';
@@ -7,15 +8,24 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Returns a list of all statuses */
-export async function getStatuses(client: Client, options?: RequestOptions): Promise<StatusJson[]> {
-  const config: SendRequestOptions<StatusJson[]> = {
-    url: '/rest/api/2/status',
-    method: 'GET',
-    schema: z.array(StatusJsonSchema),
-    signal: options?.signal,
-  };
+export function getStatuses(client: Client, options?: RequestOptions): PageRequest<StatusJson[]> {
+  return requestPages(
+    'getStatuses',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<StatusJson[]> = {
+        url: '/rest/api/2/status',
+        method: 'GET',
+        schema: z.array(StatusJsonSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -23,26 +33,35 @@ export async function getStatuses(client: Client, options?: RequestOptions): Pro
  *
  * @experimental
  */
-export async function getPaginatedStatuses(
+export function getPaginatedStatuses(
   client: Client,
   parameters?: GetPaginatedStatuses,
   options?: RequestOptions,
-): Promise<Page<StatusJson>> {
-  const config: SendRequestOptions<Page<StatusJson>> = {
-    url: '/rest/api/2/status/page',
-    method: 'GET',
-    searchParams: {
-      issueTypeIds: parameters?.issueTypeIds,
-      maxResults: parameters?.maxResults,
-      query: parameters?.query,
-      projectIds: parameters?.projectIds,
-      startAt: parameters?.startAt,
-    },
-    schema: PageStatusJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<StatusJson>, 'values'> {
+  return requestPages(
+    'getPaginatedStatuses',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<StatusJson>> = {
+        url: '/rest/api/2/status/page',
+        method: 'GET',
+        searchParams: {
+          issueTypeIds: parameters?.issueTypeIds,
+          maxResults: parameters?.maxResults,
+          query: parameters?.query,
+          projectIds: parameters?.projectIds,
+          startAt: parameters?.startAt,
+        },
+        schema: PageStatusJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a full representation of the Status having the given id or name. */

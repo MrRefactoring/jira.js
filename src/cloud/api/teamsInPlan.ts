@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import {
   PageWithCursorGetTeamResponseForPageSchema,
   type PageWithCursorGetTeamResponseForPage,
@@ -25,23 +26,32 @@ import { z } from 'zod';
  *
  * @experimental
  */
-export async function getTeams(
+export function getTeams(
   client: Client,
   parameters: GetTeams,
   options?: RequestOptions,
-): Promise<PageWithCursorGetTeamResponseForPage> {
-  const config: SendRequestOptions<PageWithCursorGetTeamResponseForPage> = {
-    url: `/rest/api/3/plans/plan/${parameters.planId}/team`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageWithCursorGetTeamResponseForPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageWithCursorGetTeamResponseForPage, 'values'> {
+  return requestPages(
+    'getTeams',
+    parameters,
+    'values',
+    'cursor',
+    async parameters => {
+      const config: SendRequestOptions<PageWithCursorGetTeamResponseForPage> = {
+        url: `/rest/api/3/plans/plan/${parameters.planId}/team`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageWithCursorGetTeamResponseForPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

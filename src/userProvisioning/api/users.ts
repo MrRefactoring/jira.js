@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ScimUserSchema, type ScimUser } from '../models/scimUser';
 import { ScimUserListResponseSchema, type ScimUserListResponse } from '../models/scimUserListResponse';
 import type { GetUser } from '../parameters/getUser';
@@ -123,26 +124,35 @@ export async function patchUser(client: Client, parameters: PatchUser, options?:
  *
  * **Note**: While this API enables pagination, sorting functionality is not supported.
  */
-export async function getUsers(
+export function getUsers(
   client: Client,
   parameters: GetUsers,
   options?: RequestOptions,
-): Promise<ScimUserListResponse> {
-  const config: SendRequestOptions<ScimUserListResponse> = {
-    url: `/scim/directory/${parameters.directoryId}/Users`,
-    method: 'GET',
-    searchParams: {
-      attributes: parameters.attributes,
-      excludedAttributes: parameters.excludedAttributes,
-      filter: parameters.filter,
-      startIndex: parameters.startIndex,
-      count: parameters.count,
-    },
-    schema: ScimUserListResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ScimUserListResponse, 'Resources'> {
+  return requestPages(
+    'getUsers',
+    parameters,
+    'Resources',
+    'startIndex',
+    async parameters => {
+      const config: SendRequestOptions<ScimUserListResponse> = {
+        url: `/scim/directory/${parameters.directoryId}/Users`,
+        method: 'GET',
+        searchParams: {
+          attributes: parameters.attributes,
+          excludedAttributes: parameters.excludedAttributes,
+          filter: parameters.filter,
+          startIndex: parameters.startIndex,
+          count: parameters.count,
+        },
+        schema: ScimUserListResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

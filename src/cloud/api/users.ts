@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { DashboardUserSchema, type DashboardUser } from '../models/dashboardUser';
 import { PageUserSchema } from '../models/pageUser';
 import type { Page } from '../models/page';
@@ -108,24 +109,33 @@ export async function removeUser(client: Client, parameters: RemoveUser, options
  *
  * @experimental
  */
-export async function bulkGetUsers(
+export function bulkGetUsers(
   client: Client,
   parameters: BulkGetUsers,
   options?: RequestOptions,
-): Promise<Page<DashboardUser>> {
-  const config: SendRequestOptions<Page<DashboardUser>> = {
-    url: '/rest/api/3/user/bulk',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      accountId: parameters.accountId,
-    },
-    schema: PageUserSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<DashboardUser>, 'values'> {
+  return requestPages(
+    'bulkGetUsers',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<DashboardUser>> = {
+        url: '/rest/api/3/user/bulk',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          accountId: parameters.accountId,
+        },
+        schema: PageUserSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -137,25 +147,34 @@ export async function bulkGetUsers(
  *
  * @experimental
  */
-export async function getAccountIdsForUsers(
+export function getAccountIdsForUsers(
   client: Client,
   parameters?: GetAccountIdsForUsers,
   options?: RequestOptions,
-): Promise<UserMigration[]> {
-  const config: SendRequestOptions<UserMigration[]> = {
-    url: '/rest/api/3/user/bulk/migration',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      username: parameters?.username,
-      key: parameters?.key,
-    },
-    schema: z.array(UserMigrationSchema),
-    signal: options?.signal,
-  };
+): PageRequest<UserMigration[]> {
+  return requestPages(
+    'getAccountIdsForUsers',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<UserMigration[]> = {
+        url: '/rest/api/3/user/bulk/migration',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          username: parameters?.username,
+          key: parameters?.key,
+        },
+        schema: z.array(UserMigrationSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -168,22 +187,31 @@ export async function getAccountIdsForUsers(
  *   user.
  * - Permission to access Jira, to get the calling user's column details.
  */
-export async function getUserDefaultColumns(
+export function getUserDefaultColumns(
   client: Client,
   parameters?: GetUserDefaultColumns,
   options?: RequestOptions,
-): Promise<ColumnItem[]> {
-  const config: SendRequestOptions<ColumnItem[]> = {
-    url: '/rest/api/3/user/columns',
-    method: 'GET',
-    searchParams: {
-      accountId: parameters?.accountId,
-    },
-    schema: z.array(ColumnItemSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ColumnItem[]> {
+  return requestPages(
+    'getUserDefaultColumns',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ColumnItem[]> = {
+        url: '/rest/api/3/user/columns',
+        method: 'GET',
+        searchParams: {
+          accountId: parameters?.accountId,
+        },
+        schema: z.array(ColumnItemSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -301,22 +329,31 @@ export async function getUserEmailBulk(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getUserGroups(
+export function getUserGroups(
   client: Client,
   parameters: GetUserGroups,
   options?: RequestOptions,
-): Promise<GroupName[]> {
-  const config: SendRequestOptions<GroupName[]> = {
-    url: '/rest/api/3/user/groups',
-    method: 'GET',
-    searchParams: {
-      accountId: parameters.accountId,
-    },
-    schema: z.array(GroupNameSchema),
-    signal: options?.signal,
-  };
+): PageRequest<GroupName[]> {
+  return requestPages(
+    'getUserGroups',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<GroupName[]> = {
+        url: '/rest/api/3/user/groups',
+        method: 'GET',
+        searchParams: {
+          accountId: parameters.accountId,
+        },
+        schema: z.array(GroupNameSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -330,24 +367,33 @@ export async function getUserGroups(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getAllUsersDefault(
+export function getAllUsersDefault(
   client: Client,
   parameters?: GetAllUsersDefault,
   options?: RequestOptions,
-): Promise<DashboardUser[]> {
-  const config: SendRequestOptions<DashboardUser[]> = {
-    url: '/rest/api/3/users',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
-    },
-    schema: z.array(DashboardUserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DashboardUser[]> {
+  return requestPages(
+    'getAllUsersDefault',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<DashboardUser[]> = {
+        url: '/rest/api/3/users',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
+        },
+        schema: z.array(DashboardUserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -361,22 +407,31 @@ export async function getAllUsersDefault(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getAllUsers(
+export function getAllUsers(
   client: Client,
   parameters?: GetAllUsers,
   options?: RequestOptions,
-): Promise<DashboardUser[]> {
-  const config: SendRequestOptions<DashboardUser[]> = {
-    url: '/rest/api/3/users/search',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
-    },
-    schema: z.array(DashboardUserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DashboardUser[]> {
+  return requestPages(
+    'getAllUsers',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<DashboardUser[]> = {
+        url: '/rest/api/3/users/search',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
+        },
+        schema: z.array(DashboardUserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

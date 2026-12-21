@@ -1,3 +1,6 @@
+import { resolveJql } from '#/core/customFields';
+import type { IssueSelection, SelectParameters, SelectedIssue } from '#/core/issueSelection';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PartialSuccessSchema, type PartialSuccess } from '../models/partialSuccess';
 import { IssueSchema, type Issue } from '../models/issue';
 import { FieldValueSchema, type FieldValue } from '../models/fieldValue';
@@ -83,7 +86,7 @@ import type { AddWorklog } from '../parameters/addWorklog';
 import type { GetWorklog } from '../parameters/getWorklog';
 import type { UpdateWorklog } from '../parameters/updateWorklog';
 import type { DeleteWorklog } from '../parameters/deleteWorklog';
-import { type Client, type RequestOptions, type SendRequestOptions, toFormDataFile, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions, toFormDataFile } from '#/core';
 import { z } from 'zod';
 
 /**
@@ -117,6 +120,12 @@ export async function rankIssues(
  * Returns a single issue, for a given issue Id or issue key. Issues returned from this resource include Agile fields,
  * like sprint, closedSprints, flagged, and epic.
  */
+export function getAgileIssue<const F extends IssueSelection = undefined, const E extends IssueSelection = undefined>(
+  client: Client,
+  parameters: SelectParameters<GetAgileIssue, F, E>,
+  options?: RequestOptions,
+): Promise<SelectedIssue<Issue, F, E>>;
+export function getAgileIssue(client: Client, parameters: GetAgileIssue, options?: RequestOptions): Promise<Issue>;
 export async function getAgileIssue(
   client: Client,
   parameters: GetAgileIssue,
@@ -276,70 +285,97 @@ export async function createIssues(
  * Returns the metadata for issue types used for creating issues. Data will not be returned if the user does not have
  * permission to create issues in that project.
  */
-export async function getCreateIssueMetaProjectIssueTypes(
+export function getCreateIssueMetaProjectIssueTypes(
   client: Client,
   parameters: GetCreateIssueMetaProjectIssueTypes,
   options?: RequestOptions,
-): Promise<Page<CreateMetaIssueType>> {
-  const config: SendRequestOptions<Page<CreateMetaIssueType>> = {
-    url: `/rest/api/2/issue/createmeta/${encodeURIComponent(parameters.projectIdOrKey)}/issuetypes`,
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters.maxResults,
-      startAt: parameters.startAt,
-    },
-    schema: PageCreateMetaIssueTypeSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CreateMetaIssueType>, 'values'> {
+  return requestPages(
+    'getCreateIssueMetaProjectIssueTypes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<CreateMetaIssueType>> = {
+        url: `/rest/api/2/issue/createmeta/${encodeURIComponent(parameters.projectIdOrKey)}/issuetypes`,
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters.maxResults,
+          startAt: parameters.startAt,
+        },
+        schema: PageCreateMetaIssueTypeSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
  * Returns the metadata for issue types used for creating issues. Data will not be returned if the user does not have
  * permission to create issues in that project.
  */
-export async function getCreateIssueMetaFields(
+export function getCreateIssueMetaFields(
   client: Client,
   parameters: GetCreateIssueMetaFields,
   options?: RequestOptions,
-): Promise<Page<FieldMeta>> {
-  const config: SendRequestOptions<Page<FieldMeta>> = {
-    url: `/rest/api/2/issue/createmeta/${encodeURIComponent(parameters.projectIdOrKey)}/issuetypes/${encodeURIComponent(parameters.issueTypeId)}`,
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters.maxResults,
-      startAt: parameters.startAt,
-    },
-    schema: PageFieldMetaSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<FieldMeta>, 'values'> {
+  return requestPages(
+    'getCreateIssueMetaFields',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<FieldMeta>> = {
+        url: `/rest/api/2/issue/createmeta/${encodeURIComponent(parameters.projectIdOrKey)}/issuetypes/${encodeURIComponent(parameters.issueTypeId)}`,
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters.maxResults,
+          startAt: parameters.startAt,
+        },
+        schema: PageFieldMetaSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Get issue picker resource */
-export async function getIssuePickerResource(
+export function getIssuePickerResource(
   client: Client,
   parameters?: GetIssuePickerResource,
   options?: RequestOptions,
-): Promise<IssuePickerResult> {
-  const config: SendRequestOptions<IssuePickerResult> = {
-    url: '/rest/api/2/issue/picker',
-    method: 'GET',
-    searchParams: {
-      currentProjectId: parameters?.currentProjectId,
-      query: parameters?.query,
-      currentIssueKey: parameters?.currentIssueKey,
-      showSubTasks: parameters?.showSubTasks,
-      currentJQL: jql.stringify(parameters?.currentJQL),
-      showSubTaskParent: parameters?.showSubTaskParent,
-    },
-    schema: IssuePickerResultSchema,
-    signal: options?.signal,
-  };
+): PageRequest<IssuePickerResult, 'sections'> {
+  return requestPages(
+    'getIssuePickerResource',
+    parameters,
+    'sections',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<IssuePickerResult> = {
+        url: '/rest/api/2/issue/picker',
+        method: 'GET',
+        searchParams: {
+          currentProjectId: parameters?.currentProjectId,
+          query: parameters?.query,
+          currentIssueKey: parameters?.currentIssueKey,
+          showSubTasks: parameters?.showSubTasks,
+          currentJQL: await resolveJql(client, parameters?.currentJQL),
+          showSubTaskParent: parameters?.showSubTaskParent,
+        },
+        schema: IssuePickerResultSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -410,6 +446,12 @@ export async function createReciprocalRemoteIssueLink(
  *   the most recent version is used. version for these fields which provide a more recent REST representation. After
  *   including versionedRepresentations "fields" field become hidden.
  */
+export function getIssue<const F extends IssueSelection = undefined, const E extends IssueSelection = undefined>(
+  client: Client,
+  parameters: SelectParameters<GetIssue, F, E>,
+  options?: RequestOptions,
+): Promise<SelectedIssue<Issue, F, E>>;
+export function getIssue(client: Client, parameters: GetIssue, options?: RequestOptions): Promise<Issue>;
 export async function getIssue(client: Client, parameters: GetIssue, options?: RequestOptions): Promise<Issue> {
   const config: SendRequestOptions<Issue> = {
     url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}`,
@@ -549,25 +591,34 @@ export async function addAttachment(
  * Returns all comments for an issue. Results can be ordered by the 'created' field which means the date a comment was
  * added.
  */
-export async function getComments(
+export function getComments(
   client: Client,
   parameters: GetComments,
   options?: RequestOptions,
-): Promise<CommentsWithPaginationJson> {
-  const config: SendRequestOptions<CommentsWithPaginationJson> = {
-    url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/comment`,
-    method: 'GET',
-    searchParams: {
-      expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
-      maxResults: parameters.maxResults,
-      orderBy: parameters.orderBy,
-      startAt: parameters.startAt,
-    },
-    schema: CommentsWithPaginationJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<CommentsWithPaginationJson, 'comments'> {
+  return requestPages(
+    'getComments',
+    parameters,
+    'comments',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<CommentsWithPaginationJson> = {
+        url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/comment`,
+        method: 'GET',
+        searchParams: {
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
+          maxResults: parameters.maxResults,
+          orderBy: parameters.orderBy,
+          startAt: parameters.startAt,
+        },
+        schema: CommentsWithPaginationJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Adds a new comment to an issue. */
@@ -709,19 +760,28 @@ export async function notify(client: Client, parameters: Notify, options?: Reque
 }
 
 /** Returns all pinned to the issue comments. */
-export async function getPinnedComments(
+export function getPinnedComments(
   client: Client,
   parameters: GetPinnedComments,
   options?: RequestOptions,
-): Promise<PinnedCommentJson[]> {
-  const config: SendRequestOptions<PinnedCommentJson[]> = {
-    url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/pinned-comments`,
-    method: 'GET',
-    schema: z.array(PinnedCommentJsonSchema),
-    signal: options?.signal,
-  };
+): PageRequest<PinnedCommentJson[]> {
+  return requestPages(
+    'getPinnedComments',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PinnedCommentJson[]> = {
+        url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/pinned-comments`,
+        method: 'GET',
+        schema: z.array(PinnedCommentJsonSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -729,19 +789,28 @@ export async function getPinnedComments(
  *
  * @experimental
  */
-export async function getIssuePropertyKeys(
+export function getIssuePropertyKeys(
   client: Client,
   parameters: GetIssuePropertyKeys,
   options?: RequestOptions,
-): Promise<EntityPropertiesKeys> {
-  const config: SendRequestOptions<EntityPropertiesKeys> = {
-    url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/properties`,
-    method: 'GET',
-    schema: EntityPropertiesKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<EntityPropertiesKeys, 'keys'> {
+  return requestPages(
+    'getIssuePropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<EntityPropertiesKeys> = {
+        url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/properties`,
+        method: 'GET',
+        schema: EntityPropertiesKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -804,22 +873,31 @@ export async function deleteIssueProperty(
 }
 
 /** Get remote issue links for an issue. */
-export async function getRemoteIssueLinks(
+export function getRemoteIssueLinks(
   client: Client,
   parameters: GetRemoteIssueLinks,
   options?: RequestOptions,
-): Promise<RemoteIssueLink[]> {
-  const config: SendRequestOptions<RemoteIssueLink[]> = {
-    url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/remotelink`,
-    method: 'GET',
-    searchParams: {
-      globalId: parameters.globalId,
-    },
-    schema: z.array(RemoteIssueLinkSchema),
-    signal: options?.signal,
-  };
+): PageRequest<RemoteIssueLink[]> {
+  return requestPages(
+    'getRemoteIssueLinks',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<RemoteIssueLink[]> = {
+        url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/remotelink`,
+        method: 'GET',
+        searchParams: {
+          globalId: parameters.globalId,
+        },
+        schema: z.array(RemoteIssueLinkSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -932,19 +1010,28 @@ export async function restoreIssue(client: Client, parameters: RestoreIssue, opt
 }
 
 /** Returns an issue's subtask list */
-export async function getSubTasks(
+export function getSubTasks(
   client: Client,
   parameters: GetSubTasks,
   options?: RequestOptions,
-): Promise<IssueRefJson[]> {
-  const config: SendRequestOptions<IssueRefJson[]> = {
-    url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/subtask`,
-    method: 'GET',
-    schema: z.array(IssueRefJsonSchema),
-    signal: options?.signal,
-  };
+): PageRequest<IssueRefJson[]> {
+  return requestPages(
+    'getSubTasks',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<IssueRefJson[]> = {
+        url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/subtask`,
+        method: 'GET',
+        schema: z.array(IssueRefJsonSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Checks if a subtask can be moved */
@@ -983,22 +1070,31 @@ export async function moveSubTasks(client: Client, parameters: MoveSubTasks, opt
  * their types. Fields will only be returned if `expand=transitions.fields`. The fields in the metadata correspond to
  * the fields in the transition screen for that transition. Fields not in the screen will not be in the metadata.
  */
-export async function getTransitions(
+export function getTransitions(
   client: Client,
   parameters: GetTransitions,
   options?: RequestOptions,
-): Promise<TransitionsMeta> {
-  const config: SendRequestOptions<TransitionsMeta> = {
-    url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/transitions`,
-    method: 'GET',
-    searchParams: {
-      transitionId: parameters.transitionId,
-    },
-    schema: TransitionsMetaSchema,
-    signal: options?.signal,
-  };
+): PageRequest<TransitionsMeta, 'transitions'> {
+  return requestPages(
+    'getTransitions',
+    parameters,
+    'transitions',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<TransitionsMeta> = {
+        url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/transitions`,
+        method: 'GET',
+        searchParams: {
+          transitionId: parameters.transitionId,
+        },
+        schema: TransitionsMetaSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -1029,15 +1125,24 @@ export async function doTransition(client: Client, parameters: DoTransition, opt
 }
 
 /** A REST sub-resource representing the voters on the issue. */
-export async function getVotes(client: Client, parameters: GetVotes, options?: RequestOptions): Promise<Vote> {
-  const config: SendRequestOptions<Vote> = {
-    url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/votes`,
-    method: 'GET',
-    schema: VoteSchema,
-    signal: options?.signal,
-  };
+export function getVotes(client: Client, parameters: GetVotes, options?: RequestOptions): PageRequest<Vote, 'voters'> {
+  return requestPages(
+    'getVotes',
+    parameters,
+    'voters',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Vote> = {
+        url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/votes`,
+        method: 'GET',
+        schema: VoteSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Adds voter (currently logged user) to particular ticket. You need to be logged in to use this method. */
@@ -1063,19 +1168,28 @@ export async function removeVote(client: Client, parameters: RemoveVote, options
 }
 
 /** Returns the list of watchers for the issue with the given key. */
-export async function getIssueWatchers(
+export function getIssueWatchers(
   client: Client,
   parameters: GetIssueWatchers,
   options?: RequestOptions,
-): Promise<Watchers> {
-  const config: SendRequestOptions<Watchers> = {
-    url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/watchers`,
-    method: 'GET',
-    schema: WatchersSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Watchers, 'watchers'> {
+  return requestPages(
+    'getIssueWatchers',
+    parameters,
+    'watchers',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Watchers> = {
+        url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/watchers`,
+        method: 'GET',
+        schema: WatchersSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Adds a user to an issue's watcher list. */

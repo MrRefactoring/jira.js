@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageVersionSchema } from '../models/pageVersion';
 import type { Page } from '../models/page';
 import { VersionSchema, type Version } from '../models/version';
@@ -35,27 +36,36 @@ import { z } from 'zod';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
  */
-export async function getProjectVersionsPaginated(
+export function getProjectVersionsPaginated(
   client: Client,
   parameters: GetProjectVersionsPaginated,
   options?: RequestOptions,
-): Promise<Page<Version>> {
-  const config: SendRequestOptions<Page<Version>> = {
-    url: `/rest/api/3/project/${parameters.projectIdOrKey}/version`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      orderBy: parameters.orderBy,
-      query: parameters.query,
-      status: parameters.status,
-      expand: parameters.expand,
-    },
-    schema: PageVersionSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Version>, 'values'> {
+  return requestPages(
+    'getProjectVersionsPaginated',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Version>> = {
+        url: `/rest/api/3/project/${parameters.projectIdOrKey}/version`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          orderBy: parameters.orderBy,
+          query: parameters.query,
+          status: parameters.status,
+          expand: parameters.expand,
+        },
+        schema: PageVersionSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -68,22 +78,31 @@ export async function getProjectVersionsPaginated(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
  */
-export async function getProjectVersions(
+export function getProjectVersions(
   client: Client,
   parameters: GetProjectVersions,
   options?: RequestOptions,
-): Promise<Version[]> {
-  const config: SendRequestOptions<Version[]> = {
-    url: `/rest/api/3/project/${parameters.projectIdOrKey}/versions`,
-    method: 'GET',
-    searchParams: {
-      expand: parameters.expand,
-    },
-    schema: z.array(VersionSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Version[]> {
+  return requestPages(
+    'getProjectVersions',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Version[]> = {
+        url: `/rest/api/3/project/${parameters.projectIdOrKey}/versions`,
+        method: 'GET',
+        searchParams: {
+          expand: parameters.expand,
+        },
+        schema: z.array(VersionSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -263,19 +282,28 @@ export async function getVersionRelatedIssues(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project containing the version.
  */
-export async function getRelatedWork(
+export function getRelatedWork(
   client: Client,
   parameters: GetRelatedWork,
   options?: RequestOptions,
-): Promise<VersionRelatedWork[]> {
-  const config: SendRequestOptions<VersionRelatedWork[]> = {
-    url: `/rest/api/3/version/${parameters.id}/relatedwork`,
-    method: 'GET',
-    schema: z.array(VersionRelatedWorkSchema),
-    signal: options?.signal,
-  };
+): PageRequest<VersionRelatedWork[]> {
+  return requestPages(
+    'getRelatedWork',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<VersionRelatedWork[]> = {
+        url: `/rest/api/3/version/${parameters.id}/relatedwork`,
+        method: 'GET',
+        schema: z.array(VersionRelatedWorkSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

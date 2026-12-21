@@ -1,3 +1,6 @@
+import { resolveJql } from '#/core/customFields';
+import type { IssueSelection, SelectParameters, SelectedPage } from '#/core/issueSelection';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { SoftwareIssueResultsSchema, type SoftwareIssueResults } from '../models/softwareIssueResults';
 import { EpicSchema, type Epic } from '../models/epic';
 import type { RemoveIssuesFromEpic } from '../parameters/removeIssuesFromEpic';
@@ -7,7 +10,7 @@ import type { PartiallyUpdateEpic } from '../parameters/partiallyUpdateEpic';
 import type { MoveIssuesToEpic } from '../parameters/moveIssuesToEpic';
 import type { GetIssuesForEpic } from '../parameters/getIssuesForEpic';
 import type { RankEpics } from '../parameters/rankEpics';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 
 /**
  * Removes issues from epics. The user needs to have the edit issue permission for all issue they want to remove from
@@ -42,28 +45,50 @@ export async function removeIssuesFromEpic(
  * information on the `parent` JQL field, see [Advanced
  * searching](https://confluence.atlassian.com/x/dAiiLQ#Advancedsearching-fieldsreference-Parent).
  */
-export async function getIssuesWithoutEpic(
+export function getIssuesWithoutEpic<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesWithoutEpic, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SoftwareIssueResults, F, E>, 'issues'>;
+export function getIssuesWithoutEpic(
   client: Client,
   parameters?: GetIssuesWithoutEpic,
   options?: RequestOptions,
-): Promise<SoftwareIssueResults> {
-  const config: SendRequestOptions<SoftwareIssueResults> = {
-    url: '/rest/software/1.0/epic/none/issue',
-    method: 'GET',
-    searchParams: {
-      nextPageToken: parameters?.nextPageToken,
-      maxResults: parameters?.maxResults,
-      reconcileIssues: parameters?.reconcileIssues,
-      jql: jql.stringify(parameters?.jql),
-      validateQuery: parameters?.validateQuery,
-      fields: Array.isArray(parameters?.fields) ? parameters.fields.join(',') : parameters?.fields,
-      expand: parameters?.expand,
-    },
-    schema: SoftwareIssueResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SoftwareIssueResults, 'issues'>;
+export function getIssuesWithoutEpic(
+  client: Client,
+  parameters?: GetIssuesWithoutEpic,
+  options?: RequestOptions,
+): PageRequest<SoftwareIssueResults, 'issues'> {
+  return requestPages(
+    'getIssuesWithoutEpic',
+    parameters,
+    'issues',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<SoftwareIssueResults> = {
+        url: '/rest/software/1.0/epic/none/issue',
+        method: 'GET',
+        searchParams: {
+          nextPageToken: parameters?.nextPageToken,
+          maxResults: parameters?.maxResults,
+          reconcileIssues: parameters?.reconcileIssues,
+          jql: await resolveJql(client, parameters?.jql),
+          validateQuery: parameters?.validateQuery,
+          fields: Array.isArray(parameters?.fields) ? parameters.fields.join(',') : parameters?.fields,
+          expand: parameters?.expand,
+        },
+        schema: SoftwareIssueResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -141,28 +166,50 @@ export async function moveIssuesToEpic(
  * `parent` JQL field, see [Advanced
  * searching](https://confluence.atlassian.com/x/dAiiLQ#Advancedsearching-fieldsreference-Parent).
  */
-export async function getIssuesForEpic(
+export function getIssuesForEpic<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesForEpic, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SoftwareIssueResults, F, E>, 'issues'>;
+export function getIssuesForEpic(
   client: Client,
   parameters: GetIssuesForEpic,
   options?: RequestOptions,
-): Promise<SoftwareIssueResults> {
-  const config: SendRequestOptions<SoftwareIssueResults> = {
-    url: `/rest/software/1.0/epic/${parameters.epicIdOrKey}/issue`,
-    method: 'GET',
-    searchParams: {
-      nextPageToken: parameters.nextPageToken,
-      maxResults: parameters.maxResults,
-      reconcileIssues: parameters.reconcileIssues,
-      jql: jql.stringify(parameters.jql),
-      validateQuery: parameters.validateQuery,
-      fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-      expand: parameters.expand,
-    },
-    schema: SoftwareIssueResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SoftwareIssueResults, 'issues'>;
+export function getIssuesForEpic(
+  client: Client,
+  parameters: GetIssuesForEpic,
+  options?: RequestOptions,
+): PageRequest<SoftwareIssueResults, 'issues'> {
+  return requestPages(
+    'getIssuesForEpic',
+    parameters,
+    'issues',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<SoftwareIssueResults> = {
+        url: `/rest/software/1.0/epic/${parameters.epicIdOrKey}/issue`,
+        method: 'GET',
+        searchParams: {
+          nextPageToken: parameters.nextPageToken,
+          maxResults: parameters.maxResults,
+          reconcileIssues: parameters.reconcileIssues,
+          jql: await resolveJql(client, parameters.jql),
+          validateQuery: parameters.validateQuery,
+          fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
+          expand: parameters.expand,
+        },
+        schema: SoftwareIssueResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

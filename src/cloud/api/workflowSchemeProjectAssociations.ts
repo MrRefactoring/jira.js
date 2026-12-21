@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import {
   ContainerOfWorkflowSchemeAssociationsSchema,
   type ContainerOfWorkflowSchemeAssociations,
@@ -17,22 +18,31 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getWorkflowSchemeProjectAssociations(
+export function getWorkflowSchemeProjectAssociations(
   client: Client,
   parameters: GetWorkflowSchemeProjectAssociations,
   options?: RequestOptions,
-): Promise<ContainerOfWorkflowSchemeAssociations> {
-  const config: SendRequestOptions<ContainerOfWorkflowSchemeAssociations> = {
-    url: '/rest/api/3/workflowscheme/project',
-    method: 'GET',
-    searchParams: {
-      projectId: parameters.projectId,
-    },
-    schema: ContainerOfWorkflowSchemeAssociationsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ContainerOfWorkflowSchemeAssociations, 'values'> {
+  return requestPages(
+    'getWorkflowSchemeProjectAssociations',
+    parameters,
+    'values',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ContainerOfWorkflowSchemeAssociations> = {
+        url: '/rest/api/3/workflowscheme/project',
+        method: 'GET',
+        searchParams: {
+          projectId: parameters.projectId,
+        },
+        schema: ContainerOfWorkflowSchemeAssociationsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

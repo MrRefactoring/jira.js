@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { WorkspaceDataPolicySchema, type WorkspaceDataPolicy } from '../models/workspaceDataPolicy';
 import { ProjectDataPoliciesSchema, type ProjectDataPolicies } from '../models/projectDataPolicies';
 import type { GetPolicies } from '../parameters/getPolicies';
@@ -16,20 +17,29 @@ export async function getPolicy(client: Client, options?: RequestOptions): Promi
 }
 
 /** Returns data policies for the projects specified in the request. */
-export async function getPolicies(
+export function getPolicies(
   client: Client,
   parameters?: GetPolicies,
   options?: RequestOptions,
-): Promise<ProjectDataPolicies> {
-  const config: SendRequestOptions<ProjectDataPolicies> = {
-    url: '/rest/api/3/data-policy/project',
-    method: 'GET',
-    searchParams: {
-      ids: parameters?.ids,
-    },
-    schema: ProjectDataPoliciesSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ProjectDataPolicies, 'projectDataPolicies'> {
+  return requestPages(
+    'getPolicies',
+    parameters,
+    'projectDataPolicies',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ProjectDataPolicies> = {
+        url: '/rest/api/3/data-policy/project',
+        method: 'GET',
+        searchParams: {
+          ids: parameters?.ids,
+        },
+        schema: ProjectDataPoliciesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

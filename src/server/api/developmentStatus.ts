@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { DevelopmentStatusSummarySchema, type DevelopmentStatusSummary } from '../models/developmentStatusSummary';
 import { DevelopmentStatusTargetsSchema, type DevelopmentStatusTargets } from '../models/developmentStatusTargets';
 import {
@@ -62,23 +63,32 @@ export async function getIssueDevelopmentStatusSummary(
  *
  * @experimental
  */
-export async function getIssueDevelopmentTargets(
+export function getIssueDevelopmentTargets(
   client: Client,
   parameters: GetIssueDevelopmentTargets,
   options?: RequestOptions,
-): Promise<DevelopmentStatusTargets> {
-  const config: SendRequestOptions<DevelopmentStatusTargets> = {
-    url: '/rest/dev-status/1.0/issue/targets',
-    method: 'GET',
-    searchParams: {
-      cta: parameters.cta,
-      issueId: parameters.issueId,
-    },
-    schema: DevelopmentStatusTargetsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<DevelopmentStatusTargets, 'remoteApps'> {
+  return requestPages(
+    'getIssueDevelopmentTargets',
+    parameters,
+    'remoteApps',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<DevelopmentStatusTargets> = {
+        url: '/rest/dev-status/1.0/issue/targets',
+        method: 'GET',
+        searchParams: {
+          cta: parameters.cta,
+          issueId: parameters.issueId,
+        },
+        schema: DevelopmentStatusTargetsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -109,23 +119,32 @@ export async function refreshIssueDevelopmentSummaries(
  *
  * @experimental
  */
-export async function getStaleIssueIds(
+export function getStaleIssueIds(
   client: Client,
   parameters: GetStaleIssueIds,
   options?: RequestOptions,
-): Promise<number[]> {
-  const config: SendRequestOptions<number[]> = {
-    url: '/rest/dev-status/1.0/issue/stale-issues',
-    method: 'GET',
-    searchParams: {
-      versionId: parameters.versionId,
-      maxResults: parameters.maxResults,
-    },
-    schema: z.array(z.number()),
-    signal: options?.signal,
-  };
+): PageRequest<number[]> {
+  return requestPages(
+    'getStaleIssueIds',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<number[]> = {
+        url: '/rest/dev-status/1.0/issue/stale-issues',
+        method: 'GET',
+        searchParams: {
+          versionId: parameters.versionId,
+          maxResults: parameters.maxResults,
+        },
+        schema: z.array(z.number()),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -133,22 +152,31 @@ export async function getStaleIssueIds(
  *
  * @experimental
  */
-export async function getBrokenProviders(
+export function getBrokenProviders(
   client: Client,
   parameters: GetBrokenProviders,
   options?: RequestOptions,
-): Promise<DevelopmentStatusSource[]> {
-  const config: SendRequestOptions<DevelopmentStatusSource[]> = {
-    url: '/rest/dev-status/1.0/issue/broken-providers',
-    method: 'GET',
-    searchParams: {
-      versionId: parameters.versionId,
-    },
-    schema: z.array(DevelopmentStatusSourceSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DevelopmentStatusSource[]> {
+  return requestPages(
+    'getBrokenProviders',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<DevelopmentStatusSource[]> = {
+        url: '/rest/dev-status/1.0/issue/broken-providers',
+        method: 'GET',
+        searchParams: {
+          versionId: parameters.versionId,
+        },
+        schema: z.array(DevelopmentStatusSourceSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -179,18 +207,27 @@ export async function getProviderAuthenticationStatus(
  *
  * @experimental
  */
-export async function getBuildTriggerApps(
+export function getBuildTriggerApps(
   client: Client,
   options?: RequestOptions,
-): Promise<DevelopmentStatusBuildApp[]> {
-  const config: SendRequestOptions<DevelopmentStatusBuildApp[]> = {
-    url: '/rest/dev-status/1.0/trigger/build/config/apps',
-    method: 'GET',
-    schema: z.array(DevelopmentStatusBuildAppSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DevelopmentStatusBuildApp[]> {
+  return requestPages(
+    'getBuildTriggerApps',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<DevelopmentStatusBuildApp[]> = {
+        url: '/rest/dev-status/1.0/trigger/build/config/apps',
+        method: 'GET',
+        schema: z.array(DevelopmentStatusBuildAppSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -198,19 +235,28 @@ export async function getBuildTriggerApps(
  *
  * @experimental
  */
-export async function getBuildTriggerEnvironments(
+export function getBuildTriggerEnvironments(
   client: Client,
   parameters: GetBuildTriggerEnvironments,
   options?: RequestOptions,
-): Promise<DevelopmentStatusDeploymentProject[]> {
-  const config: SendRequestOptions<DevelopmentStatusDeploymentProject[]> = {
-    url: `/rest/dev-status/1.0/trigger/build/config/apps/${encodeURIComponent(parameters.appLinkId)}/environments`,
-    method: 'GET',
-    schema: z.array(DevelopmentStatusDeploymentProjectSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DevelopmentStatusDeploymentProject[]> {
+  return requestPages(
+    'getBuildTriggerEnvironments',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<DevelopmentStatusDeploymentProject[]> = {
+        url: `/rest/dev-status/1.0/trigger/build/config/apps/${encodeURIComponent(parameters.appLinkId)}/environments`,
+        method: 'GET',
+        schema: z.array(DevelopmentStatusDeploymentProjectSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -218,18 +264,27 @@ export async function getBuildTriggerEnvironments(
  *
  * @experimental
  */
-export async function getPullRequestTriggerDiagnostics(
+export function getPullRequestTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
-): Promise<DevelopmentStatusDiagnostics> {
-  const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
-    url: '/rest/dev-status/1.0/trigger/diagnostics/pullrequests',
-    method: 'GET',
-    schema: DevelopmentStatusDiagnosticsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
+  return requestPages(
+    'getPullRequestTriggerDiagnostics',
+    undefined,
+    'appLinkDiagnosticResults',
+    'single',
+    async () => {
+      const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
+        url: '/rest/dev-status/1.0/trigger/diagnostics/pullrequests',
+        method: 'GET',
+        schema: DevelopmentStatusDiagnosticsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -237,18 +292,27 @@ export async function getPullRequestTriggerDiagnostics(
  *
  * @experimental
  */
-export async function getPullRequestReopenedTriggerDiagnostics(
+export function getPullRequestReopenedTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
-): Promise<DevelopmentStatusDiagnostics> {
-  const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
-    url: '/rest/dev-status/1.0/trigger/diagnostics/pullrequestreopened',
-    method: 'GET',
-    schema: DevelopmentStatusDiagnosticsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
+  return requestPages(
+    'getPullRequestReopenedTriggerDiagnostics',
+    undefined,
+    'appLinkDiagnosticResults',
+    'single',
+    async () => {
+      const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
+        url: '/rest/dev-status/1.0/trigger/diagnostics/pullrequestreopened',
+        method: 'GET',
+        schema: DevelopmentStatusDiagnosticsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -256,18 +320,27 @@ export async function getPullRequestReopenedTriggerDiagnostics(
  *
  * @experimental
  */
-export async function getBranchCreatedTriggerDiagnostics(
+export function getBranchCreatedTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
-): Promise<DevelopmentStatusDiagnostics> {
-  const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
-    url: '/rest/dev-status/1.0/trigger/diagnostics/branchcreated',
-    method: 'GET',
-    schema: DevelopmentStatusDiagnosticsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
+  return requestPages(
+    'getBranchCreatedTriggerDiagnostics',
+    undefined,
+    'appLinkDiagnosticResults',
+    'single',
+    async () => {
+      const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
+        url: '/rest/dev-status/1.0/trigger/diagnostics/branchcreated',
+        method: 'GET',
+        schema: DevelopmentStatusDiagnosticsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -275,18 +348,27 @@ export async function getBranchCreatedTriggerDiagnostics(
  *
  * @experimental
  */
-export async function getCommitTriggerDiagnostics(
+export function getCommitTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
-): Promise<DevelopmentStatusDiagnostics> {
-  const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
-    url: '/rest/dev-status/1.0/trigger/diagnostics/commit',
-    method: 'GET',
-    schema: DevelopmentStatusDiagnosticsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
+  return requestPages(
+    'getCommitTriggerDiagnostics',
+    undefined,
+    'appLinkDiagnosticResults',
+    'single',
+    async () => {
+      const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
+        url: '/rest/dev-status/1.0/trigger/diagnostics/commit',
+        method: 'GET',
+        schema: DevelopmentStatusDiagnosticsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -294,18 +376,27 @@ export async function getCommitTriggerDiagnostics(
  *
  * @experimental
  */
-export async function getReviewTriggerDiagnostics(
+export function getReviewTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
-): Promise<DevelopmentStatusDiagnostics> {
-  const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
-    url: '/rest/dev-status/1.0/trigger/diagnostics/review',
-    method: 'GET',
-    schema: DevelopmentStatusDiagnosticsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
+  return requestPages(
+    'getReviewTriggerDiagnostics',
+    undefined,
+    'appLinkDiagnosticResults',
+    'single',
+    async () => {
+      const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
+        url: '/rest/dev-status/1.0/trigger/diagnostics/review',
+        method: 'GET',
+        schema: DevelopmentStatusDiagnosticsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

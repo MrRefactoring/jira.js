@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedAssetsWorkspaceSchema } from '../models/pagedAssetsWorkspace';
 import type { Page } from '../models/page';
 import type { AssetsWorkspace } from '../models/assetsWorkspace';
@@ -13,44 +14,62 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Any
  */
-export async function getAssetsWorkspaces(
+export function getAssetsWorkspaces(
   client: Client,
   parameters?: GetAssetsWorkspaces,
   options?: RequestOptions,
-): Promise<Page<AssetsWorkspace>> {
-  const config: SendRequestOptions<Page<AssetsWorkspace>> = {
-    url: '/rest/servicedeskapi/assets/workspace',
-    method: 'GET',
-    searchParams: {
-      start: parameters?.start,
-      limit: parameters?.limit,
-    },
-    schema: PagedAssetsWorkspaceSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<AssetsWorkspace>, 'values'> {
+  return requestPages(
+    'getAssetsWorkspaces',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<AssetsWorkspace>> = {
+        url: '/rest/servicedeskapi/assets/workspace',
+        method: 'GET',
+        searchParams: {
+          start: parameters?.start,
+          limit: parameters?.limit,
+        },
+        schema: PagedAssetsWorkspaceSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
  * @deprecated This endpoint is deprecated, please use /assets/workspace/. In this library that is
  *   `getAssetsWorkspaces`.
  */
-export async function getInsightWorkspaces(
+export function getInsightWorkspaces(
   client: Client,
   parameters?: GetInsightWorkspaces,
   options?: RequestOptions,
-): Promise<Page<InsightWorkspace>> {
-  const config: SendRequestOptions<Page<InsightWorkspace>> = {
-    url: '/rest/servicedeskapi/insight/workspace',
-    method: 'GET',
-    searchParams: {
-      start: parameters?.start,
-      limit: parameters?.limit,
-    },
-    schema: PagedInsightWorkspaceSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<InsightWorkspace>, 'values'> {
+  return requestPages(
+    'getInsightWorkspaces',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<InsightWorkspace>> = {
+        url: '/rest/servicedeskapi/insight/workspace',
+        method: 'GET',
+        searchParams: {
+          start: parameters?.start,
+          limit: parameters?.limit,
+        },
+        schema: PagedInsightWorkspaceSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

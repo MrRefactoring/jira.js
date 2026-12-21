@@ -1,3 +1,7 @@
+import { fieldClient, type FieldConfig, type WithFields, type WithIssues } from '#/core/customFields';
+import { resource } from '#/core/resource';
+import type { IssuePageMethod, IssueMethod } from '#/core/issueSelection';
+import type { PageRequest } from '#/core/pageRequest';
 import { type ClientConfig, type Client, type RequestOptions, createClient } from '#/core';
 import * as backlog from './api/backlog';
 import * as board from './api/board';
@@ -158,10 +162,13 @@ import type {
   GetComponentById as GetComponentByIdModel,
 } from './models';
 
-export function createAgileClient(clientConfig: ClientConfig | Client) {
-  const client = createClient(clientConfig);
+export function createAgileClient<F extends object = {}>(clientConfig: (ClientConfig | Client) & FieldConfig<F>) {
+  const { client, customFields, jql: query } = fieldClient<F>(createClient(clientConfig), clientConfig, false);
 
-  return {
+  const endpoints = {
+    /** @experimental */
+    customFields,
+    jql: query,
     backlog: {
       moveIssuesToBacklog: (parameters: MoveIssuesToBacklog, options?: RequestOptions): Promise<void> =>
         backlog.moveIssuesToBacklog(client, parameters, options),
@@ -169,34 +176,50 @@ export function createAgileClient(clientConfig: ClientConfig | Client) {
         backlog.moveIssuesToBacklogForBoard(client, parameters, options),
     },
     board: {
-      getAllBoards: (parameters?: GetAllBoards, options?: RequestOptions): Promise<Page<Board>> =>
+      getAllBoards: (parameters?: GetAllBoards, options?: RequestOptions): PageRequest<Page<Board>, 'values'> =>
         board.getAllBoards(client, parameters, options),
       createBoard: (parameters: CreateBoard, options?: RequestOptions): Promise<Board> =>
         board.createBoard(client, parameters, options),
-      getBoardByFilterId: (parameters: GetBoardByFilterId, options?: RequestOptions): Promise<Page<BoardFilter>> =>
-        board.getBoardByFilterId(client, parameters, options),
+      getBoardByFilterId: (
+        parameters: GetBoardByFilterId,
+        options?: RequestOptions,
+      ): PageRequest<Page<BoardFilter>, 'values'> => board.getBoardByFilterId(client, parameters, options),
       getBoard: (parameters: GetBoard, options?: RequestOptions): Promise<Board> =>
         board.getBoard(client, parameters, options),
       deleteBoard: (parameters: DeleteBoard, options?: RequestOptions): Promise<void> =>
         board.deleteBoard(client, parameters, options),
-      getIssuesForBacklog: (parameters: GetIssuesForBacklog, options?: RequestOptions): Promise<SoftwareIssueResults> =>
-        board.getIssuesForBacklog(client, parameters, options),
+      getIssuesForBacklog: ((
+        parameters: GetIssuesForBacklog,
+        options?: RequestOptions,
+      ): PageRequest<SoftwareIssueResults, 'issues'> =>
+        board.getIssuesForBacklog(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForBacklog,
+        WithIssues<SoftwareIssueResults, F>
+      >,
       getApproximateIssueCountForBacklog: (
         parameters: GetApproximateIssueCountForBacklog,
         options?: RequestOptions,
       ): Promise<IssueCount> => board.getApproximateIssueCountForBacklog(client, parameters, options),
       getConfiguration: (parameters: GetConfiguration, options?: RequestOptions): Promise<GetConfigurationModel> =>
         board.getConfiguration(client, parameters, options),
-      getEpics: (parameters: GetEpics, options?: RequestOptions): Promise<GetEpicsModel> =>
+      getEpics: (parameters: GetEpics, options?: RequestOptions): PageRequest<GetEpicsModel, 'values'> =>
         board.getEpics(client, parameters, options),
-      getIssuesWithoutEpicForBoard: (
+      getIssuesWithoutEpicForBoard: ((
         parameters: GetIssuesWithoutEpicForBoard,
         options?: RequestOptions,
-      ): Promise<SoftwareIssueResults> => board.getIssuesWithoutEpicForBoard(client, parameters, options),
-      getBoardIssuesForEpic: (
+      ): PageRequest<SoftwareIssueResults, 'issues'> =>
+        board.getIssuesWithoutEpicForBoard(client, parameters, options)) as IssuePageMethod<
+        GetIssuesWithoutEpicForBoard,
+        WithIssues<SoftwareIssueResults, F>
+      >,
+      getBoardIssuesForEpic: ((
         parameters: GetBoardIssuesForEpic,
         options?: RequestOptions,
-      ): Promise<SoftwareIssueResults> => board.getBoardIssuesForEpic(client, parameters, options),
+      ): PageRequest<SoftwareIssueResults, 'issues'> =>
+        board.getBoardIssuesForEpic(client, parameters, options)) as IssuePageMethod<
+        GetBoardIssuesForEpic,
+        WithIssues<SoftwareIssueResults, F>
+      >,
       getFeaturesForBoard: (
         parameters: GetFeaturesForBoard,
         options?: RequestOptions,
@@ -205,64 +228,91 @@ export function createAgileClient(clientConfig: ClientConfig | Client) {
         board.toggleFeatures(client, parameters, options),
       moveIssuesToBoard: (parameters: MoveIssuesToBoard, options?: RequestOptions): Promise<void> =>
         board.moveIssuesToBoard(client, parameters, options),
-      getIssuesForBoard: (parameters: GetIssuesForBoard, options?: RequestOptions): Promise<SoftwareIssueResults> =>
-        board.getIssuesForBoard(client, parameters, options),
+      getIssuesForBoard: ((
+        parameters: GetIssuesForBoard,
+        options?: RequestOptions,
+      ): PageRequest<SoftwareIssueResults, 'issues'> =>
+        board.getIssuesForBoard(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForBoard,
+        WithIssues<SoftwareIssueResults, F>
+      >,
       getApproximateIssueCountForBoard: (
         parameters: GetApproximateIssueCountForBoard,
         options?: RequestOptions,
       ): Promise<IssueCount> => board.getApproximateIssueCountForBoard(client, parameters, options),
-      getProjects: (parameters: GetProjects, options?: RequestOptions): Promise<GetProjectsModel> =>
+      getProjects: (parameters: GetProjects, options?: RequestOptions): PageRequest<GetProjectsModel, 'values'> =>
         board.getProjects(client, parameters, options),
       getProjectsFull: (parameters: GetProjectsFull, options?: RequestOptions): Promise<GetProjectsFullModel> =>
         board.getProjectsFull(client, parameters, options),
-      getBoardPropertyKeys: (parameters: GetBoardPropertyKeys, options?: RequestOptions): Promise<PropertyKeys> =>
-        board.getBoardPropertyKeys(client, parameters, options),
+      getBoardPropertyKeys: (
+        parameters: GetBoardPropertyKeys,
+        options?: RequestOptions,
+      ): PageRequest<PropertyKeys, 'keys'> => board.getBoardPropertyKeys(client, parameters, options),
       getBoardProperty: (parameters: GetBoardProperty, options?: RequestOptions): Promise<EntityProperty> =>
         board.getBoardProperty(client, parameters, options),
       setBoardProperty: (parameters: SetBoardProperty, options?: RequestOptions): Promise<void> =>
         board.setBoardProperty(client, parameters, options),
       deleteBoardProperty: (parameters: DeleteBoardProperty, options?: RequestOptions): Promise<void> =>
         board.deleteBoardProperty(client, parameters, options),
-      getAllQuickFilters: (parameters: GetAllQuickFilters, options?: RequestOptions): Promise<Page<QuickFilter>> =>
-        board.getAllQuickFilters(client, parameters, options),
+      getAllQuickFilters: (
+        parameters: GetAllQuickFilters,
+        options?: RequestOptions,
+      ): PageRequest<Page<QuickFilter>, 'values'> => board.getAllQuickFilters(client, parameters, options),
       getQuickFilter: (parameters: GetQuickFilter, options?: RequestOptions): Promise<QuickFilter> =>
         board.getQuickFilter(client, parameters, options),
       getReportsForBoard: (
         parameters: GetReportsForBoard,
         options?: RequestOptions,
       ): Promise<GetReportsForBoardModel> => board.getReportsForBoard(client, parameters, options),
-      getAllSprints: (parameters: GetAllSprints, options?: RequestOptions): Promise<GetAllSprintsModel> =>
+      getAllSprints: (parameters: GetAllSprints, options?: RequestOptions): PageRequest<GetAllSprintsModel, 'values'> =>
         board.getAllSprints(client, parameters, options),
-      getBoardIssuesForSprint: (
+      getBoardIssuesForSprint: ((
         parameters: GetBoardIssuesForSprint,
         options?: RequestOptions,
-      ): Promise<SoftwareIssueResults> => board.getBoardIssuesForSprint(client, parameters, options),
-      getAllVersions: (parameters: GetAllVersions, options?: RequestOptions): Promise<GetAllVersionsModel> =>
-        board.getAllVersions(client, parameters, options),
+      ): PageRequest<SoftwareIssueResults, 'issues'> =>
+        board.getBoardIssuesForSprint(client, parameters, options)) as IssuePageMethod<
+        GetBoardIssuesForSprint,
+        WithIssues<SoftwareIssueResults, F>
+      >,
+      getAllVersions: (
+        parameters: GetAllVersions,
+        options?: RequestOptions,
+      ): PageRequest<GetAllVersionsModel, 'values'> => board.getAllVersions(client, parameters, options),
     },
     epic: {
       removeIssuesFromEpic: (parameters: RemoveIssuesFromEpic, options?: RequestOptions): Promise<void> =>
         epic.removeIssuesFromEpic(client, parameters, options),
-      getIssuesWithoutEpic: (
+      getIssuesWithoutEpic: ((
         parameters?: GetIssuesWithoutEpic,
         options?: RequestOptions,
-      ): Promise<SoftwareIssueResults> => epic.getIssuesWithoutEpic(client, parameters, options),
+      ): PageRequest<SoftwareIssueResults, 'issues'> =>
+        epic.getIssuesWithoutEpic(client, parameters, options)) as IssuePageMethod<
+        GetIssuesWithoutEpic,
+        WithIssues<SoftwareIssueResults, F>,
+        true
+      >,
       getEpic: (parameters: GetEpic, options?: RequestOptions): Promise<Epic> =>
         epic.getEpic(client, parameters, options),
       partiallyUpdateEpic: (parameters: PartiallyUpdateEpic, options?: RequestOptions): Promise<Epic> =>
         epic.partiallyUpdateEpic(client, parameters, options),
       moveIssuesToEpic: (parameters: MoveIssuesToEpic, options?: RequestOptions): Promise<void> =>
         epic.moveIssuesToEpic(client, parameters, options),
-      getIssuesForEpic: (parameters: GetIssuesForEpic, options?: RequestOptions): Promise<SoftwareIssueResults> =>
-        epic.getIssuesForEpic(client, parameters, options),
+      getIssuesForEpic: ((
+        parameters: GetIssuesForEpic,
+        options?: RequestOptions,
+      ): PageRequest<SoftwareIssueResults, 'issues'> =>
+        epic.getIssuesForEpic(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForEpic,
+        WithIssues<SoftwareIssueResults, F>
+      >,
       rankEpics: (parameters: RankEpics, options?: RequestOptions): Promise<void> =>
         epic.rankEpics(client, parameters, options),
     },
     issue: {
       rankIssues: (parameters: RankIssues, options?: RequestOptions): Promise<void> =>
         issue.rankIssues(client, parameters, options),
-      getIssue: (parameters: GetIssue, options?: RequestOptions): Promise<Issue> =>
-        issue.getIssue(client, parameters, options),
+      getIssue: ((parameters: GetIssue, options?: RequestOptions): Promise<Issue> =>
+        issue.getIssue(client, parameters, options)) as IssueMethod<GetIssue, WithFields<Issue, F>>,
       getIssueEstimationForBoard: (
         parameters: GetIssueEstimationForBoard,
         options?: RequestOptions,
@@ -285,9 +335,15 @@ export function createAgileClient(clientConfig: ClientConfig | Client) {
         sprint.deleteSprint(client, parameters, options),
       moveIssuesToSprintAndRank: (parameters: MoveIssuesToSprintAndRank, options?: RequestOptions): Promise<void> =>
         sprint.moveIssuesToSprintAndRank(client, parameters, options),
-      getIssuesForSprint: (parameters: GetIssuesForSprint, options?: RequestOptions): Promise<SoftwareIssueResults> =>
-        sprint.getIssuesForSprint(client, parameters, options),
-      getPropertiesKeys: (parameters: GetPropertiesKeys, options?: RequestOptions): Promise<PropertyKeys> =>
+      getIssuesForSprint: ((
+        parameters: GetIssuesForSprint,
+        options?: RequestOptions,
+      ): PageRequest<SoftwareIssueResults, 'issues'> =>
+        sprint.getIssuesForSprint(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForSprint,
+        WithIssues<SoftwareIssueResults, F>
+      >,
+      getPropertiesKeys: (parameters: GetPropertiesKeys, options?: RequestOptions): PageRequest<PropertyKeys, 'keys'> =>
         sprint.getPropertiesKeys(client, parameters, options),
       getProperty: (parameters: GetProperty, options?: RequestOptions): Promise<EntityProperty> =>
         sprint.getProperty(client, parameters, options),
@@ -430,6 +486,35 @@ export function createAgileClient(clientConfig: ClientConfig | Client) {
         devopsComponents.deleteComponentById(client, parameters, options),
     },
   };
+
+  return {
+    ...endpoints,
+    /** @experimental */
+    board: Object.assign(
+      (boardId: number) => ({
+        ...resource(o => endpoints.board.getBoard({ boardId }, o)),
+        /** @experimental */
+        issues: () => endpoints.board.getIssuesForBoard({ boardId }),
+        /** @experimental */
+        sprints: () => endpoints.board.getAllSprints({ boardId }),
+      }),
+      endpoints.board,
+    ),
+    /** @experimental */
+    sprint: Object.assign(
+      (sprintId: number) => ({
+        ...resource(o => endpoints.sprint.getSprint({ sprintId }, o)),
+        /** @experimental */
+        issues: () => endpoints.sprint.getIssuesForSprint({ sprintId }),
+      }),
+      endpoints.sprint,
+    ),
+    /** @experimental */
+    issue: Object.assign(
+      (issueIdOrKey: string) => resource(o => endpoints.issue.getIssue({ issueIdOrKey }, o)),
+      endpoints.issue,
+    ),
+  };
 }
 
-export type AgileClient = ReturnType<typeof createAgileClient>;
+export type AgileClient<F extends object = {}> = ReturnType<typeof createAgileClient<F>>;

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ScimGroupSchema, type ScimGroup } from '../models/scimGroup';
 import { ScimGroupListResponseSchema, type ScimGroupListResponse } from '../models/scimGroupListResponse';
 import type { GetGroup } from '../parameters/getGroup';
@@ -170,24 +171,33 @@ export async function patchGroup(client: Client, parameters: PatchGroup, options
  *
  * **Note**: While this API enables pagination, sorting functionality is not supported.
  */
-export async function getGroups(
+export function getGroups(
   client: Client,
   parameters: GetGroups,
   options?: RequestOptions,
-): Promise<ScimGroupListResponse> {
-  const config: SendRequestOptions<ScimGroupListResponse> = {
-    url: `/scim/directory/${parameters.directoryId}/Groups`,
-    method: 'GET',
-    searchParams: {
-      filter: parameters.filter,
-      startIndex: parameters.startIndex,
-      count: parameters.count,
-    },
-    schema: ScimGroupListResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ScimGroupListResponse, 'Resources'> {
+  return requestPages(
+    'getGroups',
+    parameters,
+    'Resources',
+    'startIndex',
+    async parameters => {
+      const config: SendRequestOptions<ScimGroupListResponse> = {
+        url: `/scim/directory/${parameters.directoryId}/Groups`,
+        method: 'GET',
+        searchParams: {
+          filter: parameters.filter,
+          startIndex: parameters.startIndex,
+          count: parameters.count,
+        },
+        schema: ScimGroupListResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

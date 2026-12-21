@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedArticleSchema } from '../models/pagedArticle';
 import type { Page } from '../models/page';
 import type { Article } from '../models/article';
@@ -13,27 +14,36 @@ import { z } from 'zod';
  * Permission to access the [customer
  * portal](https://confluence.atlassian.com/servicedeskcloud/configuring-the-customer-portal-732528918.html).
  */
-export async function getArticles(
+export function getArticles(
   client: Client,
   parameters: GetArticles,
   options?: RequestOptions,
-): Promise<Page<Article>> {
-  const config: SendRequestOptions<Page<Article>> = {
-    url: '/rest/servicedeskapi/knowledgebase/article',
-    method: 'GET',
-    searchParams: {
-      query: parameters.query,
-      highlight: parameters.highlight,
-      start: parameters.start,
-      limit: parameters.limit,
-      cursor: parameters.cursor,
-      prev: parameters.prev,
-    },
-    schema: PagedArticleSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Article>, 'values'> {
+  return requestPages(
+    'getArticles',
+    parameters,
+    'values',
+    'articleCursor',
+    async parameters => {
+      const config: SendRequestOptions<Page<Article>> = {
+        url: '/rest/servicedeskapi/knowledgebase/article',
+        method: 'GET',
+        searchParams: {
+          query: parameters.query,
+          highlight: parameters.highlight,
+          start: parameters.start,
+          limit: parameters.limit,
+          cursor: parameters.cursor,
+          prev: parameters.prev,
+        },
+        schema: PagedArticleSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 export async function viewArticle(client: Client, parameters: ViewArticle, options?: RequestOptions): Promise<string> {

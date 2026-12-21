@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ApprovalSchema, type Approval } from '../models/approval';
 import { ApprovalCommentConfigSchema, type ApprovalCommentConfig } from '../models/approvalCommentConfig';
 import { PagedApprovalSchema } from '../models/pagedApproval';
@@ -62,21 +63,30 @@ export async function getApprovalCommentConfig(
 }
 
 /** Returns all approvals on a request, for a given request Id/key. */
-export async function getApprovals(
+export function getApprovals(
   client: Client,
   parameters: GetApprovals,
   options?: RequestOptions,
-): Promise<Page<Approval>> {
-  const config: SendRequestOptions<Page<Approval>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/approval`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedApprovalSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Approval>, 'values'> {
+  return requestPages(
+    'getApprovals',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Approval>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/approval`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedApprovalSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

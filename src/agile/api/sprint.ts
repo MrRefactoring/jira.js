@@ -1,3 +1,6 @@
+import { resolveJql } from '#/core/customFields';
+import type { IssueSelection, SelectParameters, SelectedPage } from '#/core/issueSelection';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { SprintSchema, type Sprint } from '../models/sprint';
 import { SoftwareIssueResultsSchema, type SoftwareIssueResults } from '../models/softwareIssueResults';
 import { PropertyKeysSchema, type PropertyKeys } from '../models/propertyKeys';
@@ -14,7 +17,7 @@ import type { GetProperty } from '../parameters/getProperty';
 import type { SetProperty } from '../parameters/setProperty';
 import type { DeleteProperty } from '../parameters/deleteProperty';
 import type { SwapSprint } from '../parameters/swapSprint';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 
 /**
  * Creates a future sprint. Sprint name and origin board id are required. Start date, end date, and goal are optional.
@@ -180,47 +183,78 @@ export async function moveIssuesToSprintAndRank(
  * include Software project fields, like sprint, closedSprints, flagged, and epic. By default, the returned issues are
  * ordered by rank.
  */
-export async function getIssuesForSprint(
+export function getIssuesForSprint<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesForSprint, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SoftwareIssueResults, F, E>, 'issues'>;
+export function getIssuesForSprint(
   client: Client,
   parameters: GetIssuesForSprint,
   options?: RequestOptions,
-): Promise<SoftwareIssueResults> {
-  const config: SendRequestOptions<SoftwareIssueResults> = {
-    url: `/rest/software/1.0/sprint/${parameters.sprintId}/issue`,
-    method: 'GET',
-    searchParams: {
-      nextPageToken: parameters.nextPageToken,
-      maxResults: parameters.maxResults,
-      reconcileIssues: parameters.reconcileIssues,
-      jql: jql.stringify(parameters.jql),
-      validateQuery: parameters.validateQuery,
-      fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-      expand: parameters.expand,
-    },
-    schema: SoftwareIssueResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SoftwareIssueResults, 'issues'>;
+export function getIssuesForSprint(
+  client: Client,
+  parameters: GetIssuesForSprint,
+  options?: RequestOptions,
+): PageRequest<SoftwareIssueResults, 'issues'> {
+  return requestPages(
+    'getIssuesForSprint',
+    parameters,
+    'issues',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<SoftwareIssueResults> = {
+        url: `/rest/software/1.0/sprint/${parameters.sprintId}/issue`,
+        method: 'GET',
+        searchParams: {
+          nextPageToken: parameters.nextPageToken,
+          maxResults: parameters.maxResults,
+          reconcileIssues: parameters.reconcileIssues,
+          jql: await resolveJql(client, parameters.jql),
+          validateQuery: parameters.validateQuery,
+          fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
+          expand: parameters.expand,
+        },
+        schema: SoftwareIssueResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
  * Returns the keys of all properties for the sprint identified by the id. The user who retrieves the property keys is
  * required to have permissions to view the sprint.
  */
-export async function getPropertiesKeys(
+export function getPropertiesKeys(
   client: Client,
   parameters: GetPropertiesKeys,
   options?: RequestOptions,
-): Promise<PropertyKeys> {
-  const config: SendRequestOptions<PropertyKeys> = {
-    url: `/rest/agile/1.0/sprint/${parameters.sprintId}/properties`,
-    method: 'GET',
-    schema: PropertyKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PropertyKeys, 'keys'> {
+  return requestPages(
+    'getPropertiesKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PropertyKeys> = {
+        url: `/rest/agile/1.0/sprint/${parameters.sprintId}/properties`,
+        method: 'GET',
+        schema: PropertyKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

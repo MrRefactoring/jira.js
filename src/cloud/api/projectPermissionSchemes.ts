@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { SecuritySchemeSchema, type SecurityScheme } from '../models/securityScheme';
 import { PermissionSchemeSchema, type PermissionScheme } from '../models/permissionScheme';
 import {
@@ -96,17 +97,26 @@ export async function assignPermissionScheme(
  * levels are only returned for authenticated user with _Set Issue Security_ [global
  * permission](https://confluence.atlassian.com/x/x4dKLg) for the project.
  */
-export async function getSecurityLevelsForProject(
+export function getSecurityLevelsForProject(
   client: Client,
   parameters: GetSecurityLevelsForProject,
   options?: RequestOptions,
-): Promise<ProjectIssueSecurityLevels> {
-  const config: SendRequestOptions<ProjectIssueSecurityLevels> = {
-    url: `/rest/api/3/project/${parameters.projectKeyOrId}/securitylevel`,
-    method: 'GET',
-    schema: ProjectIssueSecurityLevelsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ProjectIssueSecurityLevels, 'levels'> {
+  return requestPages(
+    'getSecurityLevelsForProject',
+    parameters,
+    'levels',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ProjectIssueSecurityLevels> = {
+        url: `/rest/api/3/project/${parameters.projectKeyOrId}/securitylevel`,
+        method: 'GET',
+        schema: ProjectIssueSecurityLevelsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

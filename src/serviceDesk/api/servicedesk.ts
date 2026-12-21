@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedServiceDeskSchema } from '../models/pagedServiceDesk';
 import type { Page } from '../models/page';
 import { ServiceDeskSchema, type ServiceDesk } from '../models/serviceDesk';
@@ -57,23 +58,32 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Any
  */
-export async function getServiceDesks(
+export function getServiceDesks(
   client: Client,
   parameters?: GetServiceDesks,
   options?: RequestOptions,
-): Promise<Page<ServiceDesk>> {
-  const config: SendRequestOptions<Page<ServiceDesk>> = {
-    url: '/rest/servicedeskapi/servicedesk',
-    method: 'GET',
-    searchParams: {
-      start: parameters?.start,
-      limit: parameters?.limit,
-    },
-    schema: PagedServiceDeskSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ServiceDesk>, 'values'> {
+  return requestPages(
+    'getServiceDesks',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<ServiceDesk>> = {
+        url: '/rest/servicedeskapi/servicedesk',
+        method: 'GET',
+        searchParams: {
+          start: parameters?.start,
+          limit: parameters?.limit,
+        },
+        schema: PagedServiceDeskSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -152,27 +162,36 @@ export async function attachTemporaryFile(
  *
  * @experimental
  */
-export async function getCustomers(
+export function getCustomers(
   client: Client,
   parameters: GetCustomers,
   options?: RequestOptions,
-): Promise<Page<User>> {
-  const config: SendRequestOptions<Page<User>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/customer`,
-    method: 'GET',
-    headers: {
-      'X-ExperimentalApi': 'opt-in',
-    },
-    searchParams: {
-      query: parameters.query,
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedUserSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<User>, 'values'> {
+  return requestPages(
+    'getCustomers',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<User>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/customer`,
+        method: 'GET',
+        headers: {
+          'X-ExperimentalApi': 'opt-in',
+        },
+        searchParams: {
+          query: parameters.query,
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedUserSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -298,27 +317,36 @@ export async function addCustomersSkippingPermissionCheck(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
  * Permission to access the service desk.
  */
-export async function getServiceDeskArticles(
+export function getServiceDeskArticles(
   client: Client,
   parameters: GetServiceDeskArticles,
   options?: RequestOptions,
-): Promise<Page<Article>> {
-  const config: SendRequestOptions<Page<Article>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/knowledgebase/article`,
-    method: 'GET',
-    searchParams: {
-      query: parameters.query,
-      highlight: parameters.highlight,
-      start: parameters.start,
-      limit: parameters.limit,
-      cursor: parameters.cursor,
-      prev: parameters.prev,
-    },
-    schema: PagedArticleSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Article>, 'values'> {
+  return requestPages(
+    'getServiceDeskArticles',
+    parameters,
+    'values',
+    'articleCursor',
+    async parameters => {
+      const config: SendRequestOptions<Page<Article>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/knowledgebase/article`,
+        method: 'GET',
+        searchParams: {
+          query: parameters.query,
+          highlight: parameters.highlight,
+          start: parameters.start,
+          limit: parameters.limit,
+          cursor: parameters.cursor,
+          prev: parameters.prev,
+        },
+        schema: PagedArticleSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -328,20 +356,33 @@ export async function getServiceDeskArticles(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: service
  * desk's Agent.
  */
-export async function getQueues(client: Client, parameters: GetQueues, options?: RequestOptions): Promise<Page<Queue>> {
-  const config: SendRequestOptions<Page<Queue>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue`,
-    method: 'GET',
-    searchParams: {
-      includeCount: parameters.includeCount,
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedQueueSchema,
-    signal: options?.signal,
-  };
+export function getQueues(
+  client: Client,
+  parameters: GetQueues,
+  options?: RequestOptions,
+): PageRequest<Page<Queue>, 'values'> {
+  return requestPages(
+    'getQueues',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Queue>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue`,
+        method: 'GET',
+        searchParams: {
+          includeCount: parameters.includeCount,
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedQueueSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -373,23 +414,32 @@ export async function getQueue(client: Client, parameters: GetQueue, options?: R
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Service
  * desk's agent.
  */
-export async function getIssuesInQueue(
+export function getIssuesInQueue(
   client: Client,
   parameters: GetIssuesInQueue,
   options?: RequestOptions,
-): Promise<Page<Issue>> {
-  const config: SendRequestOptions<Page<Issue>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue/${parameters.queueId}/issue`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedIssueSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Issue>, 'values'> {
+  return requestPages(
+    'getIssuesInQueue',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Issue>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue/${parameters.queueId}/issue`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedIssueSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -408,28 +458,37 @@ export async function getIssuesInQueue(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
  * Permission to access the service desk.
  */
-export async function getRequestTypes(
+export function getRequestTypes(
   client: Client,
   parameters: GetRequestTypes,
   options?: RequestOptions,
-): Promise<Page<RequestType>> {
-  const config: SendRequestOptions<Page<RequestType>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype`,
-    method: 'GET',
-    searchParams: {
-      groupId: parameters.groupId,
-      expand: parameters.expand,
-      searchQuery: parameters.searchQuery,
-      start: parameters.start,
-      limit: parameters.limit,
-      includeHiddenRequestTypesInSearch: parameters.includeHiddenRequestTypesInSearch,
-      restrictionStatus: parameters.restrictionStatus,
-    },
-    schema: PagedRequestTypeSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<RequestType>, 'values'> {
+  return requestPages(
+    'getRequestTypes',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<RequestType>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype`,
+        method: 'GET',
+        searchParams: {
+          groupId: parameters.groupId,
+          expand: parameters.expand,
+          searchQuery: parameters.searchQuery,
+          start: parameters.start,
+          limit: parameters.limit,
+          includeHiddenRequestTypesInSearch: parameters.includeHiddenRequestTypesInSearch,
+          restrictionStatus: parameters.restrictionStatus,
+        },
+        schema: PagedRequestTypeSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -446,8 +505,9 @@ export async function getRequestTypes(
  *   customer request type.
  *
  * These fields can be updated by a service desk administrator using the **Request types** option in **Project
- * settings**. Request Types are created in next-gen projects by creating Issue Types. Please use the Jira Cloud
- * Platform Create issue type endpoint instead.
+ * settings**.\
+ * Request Types are created in next-gen projects by creating Issue Types. Please use the Jira Cloud Platform Create
+ * issue type endpoint instead.
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Service
  * desk's administrator
@@ -550,8 +610,8 @@ export async function getRequestTypeById(
 }
 
 /**
- * This method deletes a customer request type from a service desk, and removes it from all customer requests. This only
- * supports classic projects.
+ * This method deletes a customer request type from a service desk, and removes it from all customer requests.\
+ * This only supports classic projects.
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Service
  * desk administrator.
@@ -588,22 +648,31 @@ export async function deleteRequestType(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
  * Permission to view the Service Desk. However, hidden fields would be visible to only Service desk's Administrator.
  */
-export async function getRequestTypeFields(
+export function getRequestTypeFields(
   client: Client,
   parameters: GetRequestTypeFields,
   options?: RequestOptions,
-): Promise<CustomerRequestCreateMeta> {
-  const config: SendRequestOptions<CustomerRequestCreateMeta> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/field`,
-    method: 'GET',
-    searchParams: {
-      expand: parameters.expand,
-    },
-    schema: CustomerRequestCreateMetaSchema,
-    signal: options?.signal,
-  };
+): PageRequest<CustomerRequestCreateMeta, 'requestTypeFields'> {
+  return requestPages(
+    'getRequestTypeFields',
+    parameters,
+    'requestTypeFields',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<CustomerRequestCreateMeta> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/field`,
+        method: 'GET',
+        searchParams: {
+          expand: parameters.expand,
+        },
+        schema: CustomerRequestCreateMetaSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -619,22 +688,31 @@ export async function getRequestTypeFields(
  *
  * @experimental
  */
-export async function getRequestTypePropertyKeys(
+export function getRequestTypePropertyKeys(
   client: Client,
   parameters: GetRequestTypePropertyKeys,
   options?: RequestOptions,
-): Promise<PropertyKeys> {
-  const config: SendRequestOptions<PropertyKeys> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/property`,
-    method: 'GET',
-    headers: {
-      'X-ExperimentalApi': 'opt-in',
-    },
-    schema: PropertyKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PropertyKeys, 'keys'> {
+  return requestPages(
+    'getRequestTypePropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PropertyKeys> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/property`,
+        method: 'GET',
+        headers: {
+          'X-ExperimentalApi': 'opt-in',
+        },
+        schema: PropertyKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -736,21 +814,30 @@ export async function deleteRequestTypeProperty(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
  * Permission to view the service desk.
  */
-export async function getRequestTypeGroups(
+export function getRequestTypeGroups(
   client: Client,
   parameters: GetRequestTypeGroups,
   options?: RequestOptions,
-): Promise<Page<RequestTypeGroup>> {
-  const config: SendRequestOptions<Page<RequestTypeGroup>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttypegroup`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedRequestTypeGroupSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<RequestTypeGroup>, 'values'> {
+  return requestPages(
+    'getRequestTypeGroups',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<RequestTypeGroup>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttypegroup`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedRequestTypeGroupSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

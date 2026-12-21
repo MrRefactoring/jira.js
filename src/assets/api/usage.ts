@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { TenantUsageResponseSchema, type TenantUsageResponse } from '../models/tenantUsageResponse';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
@@ -5,13 +6,25 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * Retrieves comprehensive usage statistics for the current tenant including total object counts and a per-schema
  * breakdown for billing and analytics.
  */
-export async function getTenantUsageInfo(client: Client, options?: RequestOptions): Promise<TenantUsageResponse> {
-  const config: SendRequestOptions<TenantUsageResponse> = {
-    url: '/usage',
-    method: 'GET',
-    schema: TenantUsageResponseSchema,
-    signal: options?.signal,
-  };
+export function getTenantUsageInfo(
+  client: Client,
+  options?: RequestOptions,
+): PageRequest<TenantUsageResponse, 'perSchemaUsageInfo'> {
+  return requestPages(
+    'getTenantUsageInfo',
+    undefined,
+    'perSchemaUsageInfo',
+    'single',
+    async () => {
+      const config: SendRequestOptions<TenantUsageResponse> = {
+        url: '/usage',
+        method: 'GET',
+        schema: TenantUsageResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

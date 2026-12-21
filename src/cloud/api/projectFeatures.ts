@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import {
   ContainerForProjectFeaturesSchema,
   type ContainerForProjectFeatures,
@@ -7,19 +8,28 @@ import type { ToggleFeatureForProject } from '../parameters/toggleFeatureForProj
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /** Returns the list of features for a project. */
-export async function getFeaturesForProject(
+export function getFeaturesForProject(
   client: Client,
   parameters: GetFeaturesForProject,
   options?: RequestOptions,
-): Promise<ContainerForProjectFeatures> {
-  const config: SendRequestOptions<ContainerForProjectFeatures> = {
-    url: `/rest/api/3/project/${parameters.projectIdOrKey}/features`,
-    method: 'GET',
-    schema: ContainerForProjectFeaturesSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ContainerForProjectFeatures, 'features'> {
+  return requestPages(
+    'getFeaturesForProject',
+    parameters,
+    'features',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ContainerForProjectFeatures> = {
+        url: `/rest/api/3/project/${parameters.projectIdOrKey}/features`,
+        method: 'GET',
+        schema: ContainerForProjectFeaturesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Sets the state of a project feature. */

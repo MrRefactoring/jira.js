@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { DomainPageSchema, type DomainPage } from '../models/domainPage';
 import { DomainSchema, type Domain } from '../models/domain';
 import type { GetDomains } from '../parameters/getDomains';
@@ -11,22 +12,31 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:domains:admin`
  */
-export async function getDomains(
+export function getDomains(
   client: Client,
   parameters: GetDomains,
   options?: RequestOptions,
-): Promise<DomainPage> {
-  const config: SendRequestOptions<DomainPage> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/domains`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-    },
-    schema: DomainPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<DomainPage, 'data'> {
+  return requestPages(
+    'getDomains',
+    parameters,
+    'data',
+    'linkUrl',
+    async parameters => {
+      const config: SendRequestOptions<DomainPage> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/domains`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+        },
+        schema: DomainPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

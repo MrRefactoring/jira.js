@@ -85,7 +85,26 @@ Use `satisfies JqlQuery` for a reusable TypeScript object. Import the type from 
 
 Pass user input as a value in an object or builder expression. Omit optional conditions that have no value. Empty conditions and empty lists cause an error before the request. For `WAS` or `CHANGED`, supply a complete JQL string. The client sends strings without changes.
 
+## Pagination and issue operations
+
+- Use `await request` for the first page of a paginated endpoint.
+- Use `for await (const item of request)` for all items. The iterator reuses the first page.
+- Use `paginatedResponse` from `jira.js/tests` for mocks. Version 6.6 deprecates `paginate`.
+- Include each field that you read in the request field list.
+- Use the experimental `jira.search.where({ project: 'EX' }).select('summary').limit(10)` to read up to ten issues.
+- Use `await jira.jql.resolve(query)` to convert field aliases to Jira field identifiers. Supply an object or a builder.
+- Use `jira.issue('EX-1').setSummary('Review').build()` to inspect a change. This call does not send a request.
+- Await the edit to write the change. The client then reads the issue.
+- If the read fails, call `refresh()` on the `IssueRefreshError`. Do not repeat the write.
+- A sequence stops on failure. Jira keeps earlier changes.
+- Use `jira.issues.getMany(keys).settled()` on Cloud to check each result.
+- Save the bulk task ID. Use `jira.bulk.task(id).wait()` to resume polling.
+- An abort signal stops polling. The Jira task can continue.
+
 ## Documentation
+
+- [Issue operations](https://mrrefactoring.github.io/jira.js/guide/issue-operations)
+- [Pagination](https://mrrefactoring.github.io/jira.js/guide/pagination)
 
 - [API reference](https://mrrefactoring.github.io/jira.js/) — TypeDoc reference for endpoints, parameters, and models.
 - [Getting started](https://mrrefactoring.github.io/jira.js/guide/getting-started) — Package installation and the first request.

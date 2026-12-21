@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ObjectSchemaListSchema, type ObjectSchemaList } from '../models/objectSchemaList';
 import { ObjectSchemaSchema, type ObjectSchema } from '../models/objectSchema';
 import {
@@ -17,25 +18,34 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Resource to find object schemas in Assets */
-export async function findSchemas(
+export function findSchemas(
   client: Client,
   parameters?: FindSchemas,
   options?: RequestOptions,
-): Promise<ObjectSchemaList> {
-  const config: SendRequestOptions<ObjectSchemaList> = {
-    url: '/objectschema/list',
-    method: 'GET',
-    searchParams: {
-      query: parameters?.query,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      includeCounts: parameters?.includeCounts,
-    },
-    schema: ObjectSchemaListSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ObjectSchemaList, 'values'> {
+  return requestPages(
+    'findSchemas',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<ObjectSchemaList> = {
+        url: '/objectschema/list',
+        method: 'GET',
+        searchParams: {
+          query: parameters?.query,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          includeCounts: parameters?.includeCounts,
+        },
+        schema: ObjectSchemaListSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Create a new object schema */
@@ -115,62 +125,89 @@ export async function deleteSchema(
 }
 
 /** Find all object type attributes for this object schema */
-export async function findSchemaAttributes(
+export function findSchemaAttributes(
   client: Client,
   parameters: FindSchemaAttributes,
   options?: RequestOptions,
-): Promise<ObjectTypeAttributeWithSiteInfo[]> {
-  const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo[]> = {
-    url: `/objectschema/${parameters.id}/attributes`,
-    method: 'GET',
-    searchParams: {
-      onlyValueEditable: parameters.onlyValueEditable,
-      extended: parameters.extended,
-      query: parameters.query,
-    },
-    schema: z.array(ObjectTypeAttributeWithSiteInfoSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectTypeAttributeWithSiteInfo[]> {
+  return requestPages(
+    'findSchemaAttributes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo[]> = {
+        url: `/objectschema/${parameters.id}/attributes`,
+        method: 'GET',
+        searchParams: {
+          onlyValueEditable: parameters.onlyValueEditable,
+          extended: parameters.extended,
+          query: parameters.query,
+        },
+        schema: z.array(ObjectTypeAttributeWithSiteInfoSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Find all object types for this object schema */
-export async function findSchemaObjectTypes(
+export function findSchemaObjectTypes(
   client: Client,
   parameters: FindSchemaObjectTypes,
   options?: RequestOptions,
-): Promise<ObjectType[]> {
-  const config: SendRequestOptions<ObjectType[]> = {
-    url: `/objectschema/${parameters.id}/objecttypes`,
-    method: 'GET',
-    searchParams: {
-      excludeAbstract: parameters.excludeAbstract,
-    },
-    schema: z.array(ObjectTypeSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectType[]> {
+  return requestPages(
+    'findSchemaObjectTypes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectType[]> = {
+        url: `/objectschema/${parameters.id}/objecttypes`,
+        method: 'GET',
+        searchParams: {
+          excludeAbstract: parameters.excludeAbstract,
+        },
+        schema: z.array(ObjectTypeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Find all object types for this object schema */
-export async function findSchemaObjectTypesFlat(
+export function findSchemaObjectTypesFlat(
   client: Client,
   parameters: FindSchemaObjectTypesFlat,
   options?: RequestOptions,
-): Promise<ObjectType[]> {
-  const config: SendRequestOptions<ObjectType[]> = {
-    url: `/objectschema/${parameters.id}/objecttypes/flat`,
-    method: 'GET',
-    searchParams: {
-      query: parameters.query,
-      exclude: parameters.exclude,
-      includeObjectCounts: parameters.includeObjectCounts,
-    },
-    schema: z.array(ObjectTypeSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectType[]> {
+  return requestPages(
+    'findSchemaObjectTypesFlat',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectType[]> = {
+        url: `/objectschema/${parameters.id}/objecttypes/flat`,
+        method: 'GET',
+        searchParams: {
+          query: parameters.query,
+          exclude: parameters.exclude,
+          includeObjectCounts: parameters.includeObjectCounts,
+        },
+        schema: z.array(ObjectTypeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

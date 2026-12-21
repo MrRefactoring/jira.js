@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PropertyKeysSchema, type PropertyKeys } from '../models/propertyKeys';
 import { EntityPropertySchema, type EntityProperty } from '../models/entityProperty';
 import { OperationMessageSchema, type OperationMessage } from '../models/operationMessage';
@@ -20,19 +21,28 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * Connect app whose key matches `addonKey` can make this request. Additionally, Forge apps can access Connect app
  * properties (stored against the same `app.connect.key`).
  */
-export async function getAddonProperties(
+export function getAddonProperties(
   client: Client,
   parameters: GetAddonProperties,
   options?: RequestOptions,
-): Promise<PropertyKeys> {
-  const config: SendRequestOptions<PropertyKeys> = {
-    url: `/rest/atlassian-connect/1/addons/${parameters.addonKey}/properties`,
-    method: 'GET',
-    schema: PropertyKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PropertyKeys, 'keys'> {
+  return requestPages(
+    'getAddonProperties',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PropertyKeys> = {
+        url: `/rest/atlassian-connect/1/addons/${parameters.addonKey}/properties`,
+        method: 'GET',
+        schema: PropertyKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

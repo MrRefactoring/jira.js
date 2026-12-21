@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ArchivedObjectsPageSchema, type ArchivedObjectsPage } from '../models/archivedObjectsPage';
 import { AssetObjectSchema, type AssetObject } from '../models/assetObject';
 import { ProgressOutSchema, type ProgressOut } from '../models/progressOut';
@@ -28,28 +29,37 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Retrieve archived objects. */
-export async function getArchivedObjects(
+export function getArchivedObjects(
   client: Client,
   parameters?: GetArchivedObjects,
   options?: RequestOptions,
-): Promise<ArchivedObjectsPage> {
-  const config: SendRequestOptions<ArchivedObjectsPage> = {
-    url: '/rest/assets/1.0/object/archived',
-    method: 'GET',
-    searchParams: {
-      objectSchemaId: parameters?.objectSchemaId,
-      archivedFromDate: parameters?.archivedFromDate,
-      offset: parameters?.offset,
-      objectTypeIds: parameters?.objectTypeIds,
-      limit: parameters?.limit,
-      archivedToDate: parameters?.archivedToDate,
-      archivedBy: parameters?.archivedBy,
-    },
-    schema: ArchivedObjectsPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ArchivedObjectsPage, 'results'> {
+  return requestPages(
+    'getArchivedObjects',
+    parameters,
+    'results',
+    'offset',
+    async parameters => {
+      const config: SendRequestOptions<ArchivedObjectsPage> = {
+        url: '/rest/assets/1.0/object/archived',
+        method: 'GET',
+        searchParams: {
+          objectSchemaId: parameters?.objectSchemaId,
+          archivedFromDate: parameters?.archivedFromDate,
+          offset: parameters?.offset,
+          objectTypeIds: parameters?.objectTypeIds,
+          limit: parameters?.limit,
+          archivedToDate: parameters?.archivedToDate,
+          archivedBy: parameters?.archivedBy,
+        },
+        schema: ArchivedObjectsPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Archive the referenced object. */
@@ -312,83 +322,119 @@ export async function deleteObject(
 }
 
 /** Retrieve a list of objects based on an AQL query. */
-export async function findObject(
+export function findObject(
   client: Client,
   parameters: FindObject,
   options?: RequestOptions,
-): Promise<ObjectListResult> {
-  const config: SendRequestOptions<ObjectListResult> = {
-    url: '/rest/assets/1.0/object/navlist/aql',
-    method: 'POST',
-    body: {
-      page: parameters.page,
-      asc: parameters.asc,
-      objectTypeId: parameters.objectTypeId,
-      objectId: parameters.objectId,
-      objectSchemaId: parameters.objectSchemaId,
-      qlQuery: parameters.qlQuery,
-      resultsPerPage: parameters.resultsPerPage,
-      orderByTypeAttrId: parameters.orderByTypeAttrId,
-      includeAttributes: parameters.includeAttributes,
-      attributesToDisplay: parameters.attributesToDisplay,
-      iql: parameters.iql,
-    },
-    schema: ObjectListResultSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ObjectListResult, 'objectEntries'> {
+  return requestPages(
+    'findObject',
+    parameters,
+    'objectEntries',
+    'page',
+    async parameters => {
+      const config: SendRequestOptions<ObjectListResult> = {
+        url: '/rest/assets/1.0/object/navlist/aql',
+        method: 'POST',
+        body: {
+          page: parameters.page,
+          asc: parameters.asc,
+          objectTypeId: parameters.objectTypeId,
+          objectId: parameters.objectId,
+          objectSchemaId: parameters.objectSchemaId,
+          qlQuery: parameters.qlQuery,
+          resultsPerPage: parameters.resultsPerPage,
+          orderByTypeAttrId: parameters.orderByTypeAttrId,
+          includeAttributes: parameters.includeAttributes,
+          attributesToDisplay: parameters.attributesToDisplay,
+          iql: parameters.iql,
+        },
+        schema: ObjectListResultSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Get all attributes for the given object. */
-export async function findObjectAttributes(
+export function findObjectAttributes(
   client: Client,
   parameters: FindObjectAttributes,
   options?: RequestOptions,
-): Promise<ObjectAttribute[]> {
-  const config: SendRequestOptions<ObjectAttribute[]> = {
-    url: `/rest/assets/1.0/object/${parameters.id}/attributes`,
-    method: 'GET',
-    schema: z.array(ObjectAttributeSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectAttribute[]> {
+  return requestPages(
+    'findObjectAttributes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectAttribute[]> = {
+        url: `/rest/assets/1.0/object/${parameters.id}/attributes`,
+        method: 'GET',
+        schema: z.array(ObjectAttributeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Retrieve the history entries for this object. */
-export async function findObjectHistory(
+export function findObjectHistory(
   client: Client,
   parameters: FindObjectHistory,
   options?: RequestOptions,
-): Promise<ObjectHistory[]> {
-  const config: SendRequestOptions<ObjectHistory[]> = {
-    url: `/rest/assets/1.0/object/${parameters.id}/history`,
-    method: 'GET',
-    searchParams: {
-      asc: parameters.asc,
-      abbreviate: parameters.abbreviate,
-      orderAsc: parameters.orderAsc,
-    },
-    schema: z.array(ObjectHistorySchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectHistory[]> {
+  return requestPages(
+    'findObjectHistory',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectHistory[]> = {
+        url: `/rest/assets/1.0/object/${parameters.id}/history`,
+        method: 'GET',
+        searchParams: {
+          asc: parameters.asc,
+          abbreviate: parameters.abbreviate,
+          orderAsc: parameters.orderAsc,
+        },
+        schema: z.array(ObjectHistorySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Find all inbound references for an object. */
-export async function findObjectReferenceInfo(
+export function findObjectReferenceInfo(
   client: Client,
   parameters: FindObjectReferenceInfo,
   options?: RequestOptions,
-): Promise<ReferenceTypeObjectInfo[]> {
-  const config: SendRequestOptions<ReferenceTypeObjectInfo[]> = {
-    url: `/rest/assets/1.0/object/${parameters.id}/referenceinfo`,
-    method: 'GET',
-    schema: z.array(ReferenceTypeObjectInfoSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ReferenceTypeObjectInfo[]> {
+  return requestPages(
+    'findObjectReferenceInfo',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ReferenceTypeObjectInfo[]> = {
+        url: `/rest/assets/1.0/object/${parameters.id}/referenceinfo`,
+        method: 'GET',
+        schema: z.array(ReferenceTypeObjectInfoSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

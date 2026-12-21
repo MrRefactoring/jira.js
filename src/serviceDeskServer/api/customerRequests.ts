@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedCommentSchema } from '../models/pagedComment';
 import type { Page } from '../models/page';
 import { CommentSchema, type Comment } from '../models/comment';
@@ -30,25 +31,34 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * Only comments that the calling user can see are returned.
  */
-export async function getRequestComments(
+export function getRequestComments(
   client: Client,
   parameters: GetRequestComments,
   options?: RequestOptions,
-): Promise<Page<Comment>> {
-  const config: SendRequestOptions<Page<Comment>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment`,
-    method: 'GET',
-    searchParams: {
-      internal: parameters.internal,
-      public: parameters.public,
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedCommentSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Comment>, 'values'> {
+  return requestPages(
+    'getRequestComments',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Comment>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment`,
+        method: 'GET',
+        searchParams: {
+          internal: parameters.internal,
+          public: parameters.public,
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedCommentSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -114,29 +124,38 @@ export async function getRequestCommentById(
  * maxResultWindow, which is defined by the underlying search engine. The current value is returned in the
  * `maxResultWindow` property of the response. If not set, it means there is no limit.
  */
-export async function getMyCustomerRequests(
+export function getMyCustomerRequests(
   client: Client,
   parameters?: GetMyCustomerRequests,
   options?: RequestOptions,
-): Promise<Page<CustomerRequest>> {
-  const config: SendRequestOptions<Page<CustomerRequest>> = {
-    url: '/rest/servicedeskapi/request',
-    method: 'GET',
-    searchParams: {
-      expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
-      searchTerm: parameters?.searchTerm,
-      serviceDeskId: parameters?.serviceDeskId,
-      requestOwnership: parameters?.requestOwnership,
-      requestTypeId: parameters?.requestTypeId,
-      requestStatus: parameters?.requestStatus,
-      start: parameters?.start,
-      limit: parameters?.limit,
-    },
-    schema: PagedCustomerRequestSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomerRequest>, 'values'> {
+  return requestPages(
+    'getMyCustomerRequests',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomerRequest>> = {
+        url: '/rest/servicedeskapi/request',
+        method: 'GET',
+        searchParams: {
+          expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
+          searchTerm: parameters?.searchTerm,
+          serviceDeskId: parameters?.serviceDeskId,
+          requestOwnership: parameters?.requestOwnership,
+          requestTypeId: parameters?.requestTypeId,
+          requestStatus: parameters?.requestStatus,
+          start: parameters?.start,
+          limit: parameters?.limit,
+        },
+        schema: PagedCustomerRequestSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -201,23 +220,32 @@ export async function getCustomerRequestByIdOrKey(
 }
 
 /** Returns all users participating in a customer request, for a given request Id/key. */
-export async function getRequestParticipants(
+export function getRequestParticipants(
   client: Client,
   parameters: GetRequestParticipants,
   options?: RequestOptions,
-): Promise<Page<User>> {
-  const config: SendRequestOptions<Page<User>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/participant`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedUserSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<User>, 'values'> {
+  return requestPages(
+    'getRequestParticipants',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<User>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/participant`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedUserSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -290,23 +318,32 @@ export async function removeRequestParticipants(
  *
  * The calling user must be an agent.
  */
-export async function getSlaInformation(
+export function getSlaInformation(
   client: Client,
   parameters: GetSlaInformation,
   options?: RequestOptions,
-): Promise<Page<SlaInformation>> {
-  const config: SendRequestOptions<Page<SlaInformation>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/sla`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedSlaInformationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<SlaInformation>, 'values'> {
+  return requestPages(
+    'getSlaInformation',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<SlaInformation>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/sla`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedSlaInformationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -337,21 +374,30 @@ export async function getSlaInformationById(
  * Returns the status transitions for a customer request for a given request Id/key. The status transitions are returned
  * in chronological order.
  */
-export async function getCustomerRequestStatus(
+export function getCustomerRequestStatus(
   client: Client,
   parameters: GetCustomerRequestStatus,
   options?: RequestOptions,
-): Promise<Page<CustomerRequestStatus>> {
-  const config: SendRequestOptions<Page<CustomerRequestStatus>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/status`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedCustomerRequestStatusSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomerRequestStatus>, 'values'> {
+  return requestPages(
+    'getCustomerRequestStatus',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomerRequestStatus>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/status`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedCustomerRequestStatusSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { VotesSchema, type Votes } from '../models/votes';
 import type { GetVotes } from '../parameters/getVotes';
 import type { AddVote } from '../parameters/addVote';
@@ -23,15 +24,24 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * Note that users with the necessary permissions for this operation but without the _View voters and watchers_ project
  * permissions are not returned details in the `voters` field.
  */
-export async function getVotes(client: Client, parameters: GetVotes, options?: RequestOptions): Promise<Votes> {
-  const config: SendRequestOptions<Votes> = {
-    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/votes`,
-    method: 'GET',
-    schema: VotesSchema,
-    signal: options?.signal,
-  };
+export function getVotes(client: Client, parameters: GetVotes, options?: RequestOptions): PageRequest<Votes, 'voters'> {
+  return requestPages(
+    'getVotes',
+    parameters,
+    'voters',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Votes> = {
+        url: `/rest/api/3/issue/${parameters.issueIdOrKey}/votes`,
+        method: 'GET',
+        schema: VotesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

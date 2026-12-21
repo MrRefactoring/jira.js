@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { UserSchema, type User } from '../models/user';
 import { UserWriteSchema, type UserWrite } from '../models/userWrite';
 import { A11yPersonalSettingSchema, type A11yPersonalSetting } from '../models/a11yPersonalSetting';
@@ -146,18 +147,24 @@ export async function removeUser(client: Client, parameters: RemoveUser, options
  * Returns available accessibility personal settings along with `enabled` property that indicates the currently
  * logged-in user preference.
  */
-export async function getA11yPersonalSettings(
-  client: Client,
-  options?: RequestOptions,
-): Promise<A11yPersonalSetting[]> {
-  const config: SendRequestOptions<A11yPersonalSetting[]> = {
-    url: '/rest/api/2/user/a11y/personal-settings',
-    method: 'GET',
-    schema: z.array(A11yPersonalSettingSchema),
-    signal: options?.signal,
-  };
+export function getA11yPersonalSettings(client: Client, options?: RequestOptions): PageRequest<A11yPersonalSetting[]> {
+  return requestPages(
+    'getA11yPersonalSettings',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<A11yPersonalSetting[]> = {
+        url: '/rest/api/2/user/a11y/personal-settings',
+        method: 'GET',
+        schema: z.array(A11yPersonalSettingSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Validates user anonymization process. */
@@ -321,24 +328,33 @@ export async function removeUserFromApplication(
 }
 
 /** Returns a list of users that match the search string and can be assigned issues for all the given projects. */
-export async function findBulkAssignableUsers(
+export function findBulkAssignableUsers(
   client: Client,
   parameters: FindBulkAssignableUsers,
   options?: RequestOptions,
-): Promise<User[]> {
-  const config: SendRequestOptions<User[]> = {
-    url: '/rest/api/2/user/assignable/multiProjectSearch',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters.maxResults,
-      projectKeys: parameters.projectKeys,
-      username: parameters.username,
-    },
-    schema: z.array(UserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<User[]> {
+  return requestPages(
+    'findBulkAssignableUsers',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<User[]> = {
+        url: '/rest/api/2/user/assignable/multiProjectSearch',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters.maxResults,
+          projectKeys: parameters.projectKeys,
+          username: parameters.username,
+        },
+        schema: z.array(UserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -347,26 +363,35 @@ export async function findBulkAssignableUsers(
  * project key should be supplied. The list of assignable users may be incorrect if it's called with the project key for
  * editing.
  */
-export async function findAssignableUsers(
+export function findAssignableUsers(
   client: Client,
   parameters?: FindAssignableUsers,
   options?: RequestOptions,
-): Promise<User[]> {
-  const config: SendRequestOptions<User[]> = {
-    url: '/rest/api/2/user/assignable/search',
-    method: 'GET',
-    searchParams: {
-      issueKey: parameters?.issueKey,
-      maxResults: parameters?.maxResults,
-      project: parameters?.project,
-      actionDescriptorId: parameters?.actionDescriptorId,
-      username: parameters?.username,
-    },
-    schema: z.array(UserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<User[]> {
+  return requestPages(
+    'findAssignableUsers',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<User[]> = {
+        url: '/rest/api/2/user/assignable/search',
+        method: 'GET',
+        searchParams: {
+          issueKey: parameters?.issueKey,
+          maxResults: parameters?.maxResults,
+          project: parameters?.project,
+          actionDescriptorId: parameters?.actionDescriptorId,
+          username: parameters?.username,
+        },
+        schema: z.array(UserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Converts temporary avatar into a real avatar */
@@ -505,22 +530,31 @@ export async function getAllUserAvatars(
  * Returns the default columns for the given user. Admin permission will be required to get columns for a user other
  * than the currently logged in user.
  */
-export async function defaultColumns(
+export function defaultColumns(
   client: Client,
   parameters?: DefaultColumns,
   options?: RequestOptions,
-): Promise<ColumnOptions[]> {
-  const config: SendRequestOptions<ColumnOptions[]> = {
-    url: '/rest/api/2/user/columns',
-    method: 'GET',
-    searchParams: {
-      username: parameters?.username,
-    },
-    schema: z.array(ColumnOptionsSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ColumnOptions[]> {
+  return requestPages(
+    'defaultColumns',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ColumnOptions[]> = {
+        url: '/rest/api/2/user/columns',
+        method: 'GET',
+        searchParams: {
+          username: parameters?.username,
+        },
+        schema: z.array(ColumnOptionsSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -635,23 +669,32 @@ export async function getDuplicatedUsersMapping(
  *
  * Available since Jira Data Center 11.0, and in 10.3 LTS.
  */
-export async function getUserList(
+export function getUserList(
   client: Client,
   parameters?: GetUserList,
   options?: RequestOptions,
-): Promise<StreamPage> {
-  const config: SendRequestOptions<StreamPage> = {
-    url: '/rest/api/2/user/list',
-    method: 'GET',
-    searchParams: {
-      cursor: parameters?.cursor,
-      maxResults: parameters?.maxResults,
-    },
-    schema: StreamPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<StreamPage, 'values'> {
+  return requestPages(
+    'getUserList',
+    parameters,
+    'values',
+    'cursor',
+    async parameters => {
+      const config: SendRequestOptions<StreamPage> = {
+        url: '/rest/api/2/user/list',
+        method: 'GET',
+        searchParams: {
+          cursor: parameters?.cursor,
+          maxResults: parameters?.maxResults,
+        },
+        schema: StreamPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -682,45 +725,63 @@ export async function changeUserPassword(
 }
 
 /** Returns a list of users matching query with highlighting. */
-export async function findUsersForPicker(
+export function findUsersForPicker(
   client: Client,
   parameters: FindUsersForPicker,
   options?: RequestOptions,
-): Promise<UserPickerResults> {
-  const config: SendRequestOptions<UserPickerResults> = {
-    url: '/rest/api/2/user/picker',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters.maxResults,
-      query: parameters.query,
-      exclude: parameters.exclude,
-      showAvatar: parameters.showAvatar,
-    },
-    schema: UserPickerResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<UserPickerResults, 'users'> {
+  return requestPages(
+    'findUsersForPicker',
+    parameters,
+    'users',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<UserPickerResults> = {
+        url: '/rest/api/2/user/picker',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters.maxResults,
+          query: parameters.query,
+          exclude: parameters.exclude,
+          showAvatar: parameters.showAvatar,
+        },
+        schema: UserPickerResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns the keys of all properties for the user identified by the key or by the id. */
-export async function getUserPropertyKeys(
+export function getUserPropertyKeys(
   client: Client,
   parameters?: GetUserPropertyKeys,
   options?: RequestOptions,
-): Promise<EntityPropertiesKeys> {
-  const config: SendRequestOptions<EntityPropertiesKeys> = {
-    url: '/rest/api/2/user/properties',
-    method: 'GET',
-    searchParams: {
-      userKey: parameters?.userKey,
-      username: parameters?.username,
-    },
-    schema: EntityPropertiesKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<EntityPropertiesKeys, 'keys'> {
+  return requestPages(
+    'getUserPropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<EntityPropertiesKeys> = {
+        url: '/rest/api/2/user/properties',
+        method: 'GET',
+        searchParams: {
+          userKey: parameters?.userKey,
+          username: parameters?.username,
+        },
+        schema: EntityPropertiesKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns the value of the property with a given key from the user identified by the key or by the id. */
@@ -790,22 +851,31 @@ export async function deleteUserProperty(
 }
 
 /** Finds users. */
-export async function findUsers(client: Client, parameters?: FindUsers, options?: RequestOptions): Promise<User[]> {
-  const config: SendRequestOptions<User[]> = {
-    url: '/rest/api/2/user/search',
-    method: 'GET',
-    searchParams: {
-      includeInactive: parameters?.includeInactive,
-      maxResults: parameters?.maxResults,
-      includeActive: parameters?.includeActive,
-      startAt: parameters?.startAt,
-      username: parameters?.username,
-    },
-    schema: z.array(UserSchema),
-    signal: options?.signal,
-  };
+export function findUsers(client: Client, parameters?: FindUsers, options?: RequestOptions): PageRequest<User[]> {
+  return requestPages(
+    'findUsers',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<User[]> = {
+        url: '/rest/api/2/user/search',
+        method: 'GET',
+        searchParams: {
+          includeInactive: parameters?.includeInactive,
+          maxResults: parameters?.maxResults,
+          includeActive: parameters?.includeActive,
+          startAt: parameters?.startAt,
+          username: parameters?.username,
+        },
+        schema: z.array(UserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Invalidates session of given user. */
@@ -828,23 +898,32 @@ export async function deleteSession(
  * requires the Browse Users global permission. Given an issue key this resource will provide a list of users that match
  * the search string and have the browse issue permission for the issue provided.
  */
-export async function findUsersWithBrowsePermission(
+export function findUsersWithBrowsePermission(
   client: Client,
   parameters?: FindUsersWithBrowsePermission,
   options?: RequestOptions,
-): Promise<User[]> {
-  const config: SendRequestOptions<User[]> = {
-    url: '/rest/api/2/user/viewissue/search',
-    method: 'GET',
-    searchParams: {
-      projectKey: parameters?.projectKey,
-      issueKey: parameters?.issueKey,
-      maxResults: parameters?.maxResults,
-      username: parameters?.username,
-    },
-    schema: z.array(UserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<User[]> {
+  return requestPages(
+    'findUsersWithBrowsePermission',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<User[]> = {
+        url: '/rest/api/2/user/viewissue/search',
+        method: 'GET',
+        searchParams: {
+          projectKey: parameters?.projectKey,
+          issueKey: parameters?.issueKey,
+          maxResults: parameters?.maxResults,
+          username: parameters?.username,
+        },
+        schema: z.array(UserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

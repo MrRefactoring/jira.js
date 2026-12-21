@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import {
   MultiDirectoryUserDirectoryPageSchema,
   type MultiDirectoryUserDirectoryPage,
@@ -12,24 +13,33 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:directories:admin`
  */
-export async function getDirectoriesForOrg(
+export function getDirectoriesForOrg(
   client: Client,
   parameters: GetDirectoriesForOrg,
   options?: RequestOptions,
-): Promise<MultiDirectoryUserDirectoryPage> {
-  const config: SendRequestOptions<MultiDirectoryUserDirectoryPage> = {
-    url: `/admin/v2/orgs/${parameters.orgId}/directories`,
-    method: 'GET',
-    searchParams: {
-      accountId: parameters.accountId,
-      directoryIds: parameters.directoryIds,
-      searchTerm: parameters.searchTerm,
-      cursor: parameters.cursor,
-      limit: parameters.limit,
-    },
-    schema: MultiDirectoryUserDirectoryPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<MultiDirectoryUserDirectoryPage, 'data'> {
+  return requestPages(
+    'getDirectoriesForOrg',
+    parameters,
+    'data',
+    'linkCursor',
+    async parameters => {
+      const config: SendRequestOptions<MultiDirectoryUserDirectoryPage> = {
+        url: `/admin/v2/orgs/${parameters.orgId}/directories`,
+        method: 'GET',
+        searchParams: {
+          accountId: parameters.accountId,
+          directoryIds: parameters.directoryIds,
+          searchTerm: parameters.searchTerm,
+          cursor: parameters.cursor,
+          limit: parameters.limit,
+        },
+        schema: MultiDirectoryUserDirectoryPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

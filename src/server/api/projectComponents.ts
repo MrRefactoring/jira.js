@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ComponentSchema, type Component } from '../models/component';
 import { PagedResultsSchema, type PagedResults } from '../models/pagedResults';
 import { ComponentIssueCountsSchema, type ComponentIssueCounts } from '../models/componentIssueCounts';
@@ -42,25 +43,34 @@ export async function createComponent(
  *
  * @experimental
  */
-export async function getPaginatedComponents(
+export function getPaginatedComponents(
   client: Client,
   parameters?: GetPaginatedComponents,
   options?: RequestOptions,
-): Promise<PagedResults> {
-  const config: SendRequestOptions<PagedResults> = {
-    url: '/rest/api/2/component/page',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      query: parameters?.query,
-      projectIds: parameters?.projectIds,
-      startAt: parameters?.startAt,
-    },
-    schema: PagedResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PagedResults, 'values'> {
+  return requestPages(
+    'getPaginatedComponents',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<PagedResults> = {
+        url: '/rest/api/2/component/page',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          query: parameters?.query,
+          projectIds: parameters?.projectIds,
+          startAt: parameters?.startAt,
+        },
+        schema: PagedResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a project component. */

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageGetFieldAssociationSchemeResponseSchema } from '../models/pageGetFieldAssociationSchemeResponse';
 import type { Page } from '../models/page';
 import type { GetFieldAssociationSchemeResponse } from '../models/getFieldAssociationSchemeResponse';
@@ -81,25 +82,34 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * @experimental
  */
-export async function getFieldAssociationSchemes(
+export function getFieldAssociationSchemes(
   client: Client,
   parameters?: GetFieldAssociationSchemes,
   options?: RequestOptions,
-): Promise<Page<GetFieldAssociationSchemeResponse>> {
-  const config: SendRequestOptions<Page<GetFieldAssociationSchemeResponse>> = {
-    url: '/rest/api/3/config/fieldschemes',
-    method: 'GET',
-    searchParams: {
-      projectId: parameters?.projectId,
-      query: parameters?.query,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-    },
-    schema: PageGetFieldAssociationSchemeResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<GetFieldAssociationSchemeResponse>, 'values'> {
+  return requestPages(
+    'getFieldAssociationSchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<GetFieldAssociationSchemeResponse>> = {
+        url: '/rest/api/3/config/fieldschemes',
+        method: 'GET',
+        searchParams: {
+          projectId: parameters?.projectId,
+          query: parameters?.query,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+        },
+        schema: PageGetFieldAssociationSchemeResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -254,24 +264,33 @@ export async function removeFieldAssociationSchemeItemParameters(
  *
  * @experimental
  */
-export async function getProjectsWithFieldSchemes(
+export function getProjectsWithFieldSchemes(
   client: Client,
   parameters: GetProjectsWithFieldSchemes,
   options?: RequestOptions,
-): Promise<Page<GetProjectsWithFieldSchemesResponse>> {
-  const config: SendRequestOptions<Page<GetProjectsWithFieldSchemesResponse>> = {
-    url: '/rest/api/3/config/fieldschemes/projects',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      projectId: parameters.projectId,
-    },
-    schema: PageGetProjectsWithFieldSchemesResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<GetProjectsWithFieldSchemesResponse>, 'values'> {
+  return requestPages(
+    'getProjectsWithFieldSchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<GetProjectsWithFieldSchemesResponse>> = {
+        url: '/rest/api/3/config/fieldschemes/projects',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          projectId: parameters.projectId,
+        },
+        schema: PageGetProjectsWithFieldSchemesResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -406,24 +425,33 @@ export async function cloneFieldAssociationScheme(
  *
  * @experimental
  */
-export async function searchFieldAssociationSchemeFields(
+export function searchFieldAssociationSchemeFields(
   client: Client,
   parameters: SearchFieldAssociationSchemeFields,
   options?: RequestOptions,
-): Promise<Page<FieldAssociationSchemeFieldSearchResult>> {
-  const config: SendRequestOptions<Page<FieldAssociationSchemeFieldSearchResult>> = {
-    url: `/rest/api/3/config/fieldschemes/${parameters.id}/fields`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      fieldId: parameters.fieldId,
-    },
-    schema: PageFieldAssociationSchemeFieldSearchResultSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<FieldAssociationSchemeFieldSearchResult>, 'values'> {
+  return requestPages(
+    'searchFieldAssociationSchemeFields',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<FieldAssociationSchemeFieldSearchResult>> = {
+        url: `/rest/api/3/config/fieldschemes/${parameters.id}/fields`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          fieldId: parameters.fieldId,
+        },
+        schema: PageFieldAssociationSchemeFieldSearchResultSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -434,19 +462,28 @@ export async function searchFieldAssociationSchemeFields(
  *
  * @experimental
  */
-export async function getFieldAssociationSchemeItemParameters(
+export function getFieldAssociationSchemeItemParameters(
   client: Client,
   parameters: GetFieldAssociationSchemeItemParameters,
   options?: RequestOptions,
-): Promise<GetFieldAssociationParametersResponse> {
-  const config: SendRequestOptions<GetFieldAssociationParametersResponse> = {
-    url: `/rest/api/3/config/fieldschemes/${parameters.id}/fields/${parameters.fieldId}/parameters`,
-    method: 'GET',
-    schema: GetFieldAssociationParametersResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<GetFieldAssociationParametersResponse, 'workTypeParameters'> {
+  return requestPages(
+    'getFieldAssociationSchemeItemParameters',
+    parameters,
+    'workTypeParameters',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<GetFieldAssociationParametersResponse> = {
+        url: `/rest/api/3/config/fieldschemes/${parameters.id}/fields/${parameters.fieldId}/parameters`,
+        method: 'GET',
+        schema: GetFieldAssociationParametersResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -457,23 +494,32 @@ export async function getFieldAssociationSchemeItemParameters(
  *
  * @experimental
  */
-export async function searchFieldAssociationSchemeProjects(
+export function searchFieldAssociationSchemeProjects(
   client: Client,
   parameters: SearchFieldAssociationSchemeProjects,
   options?: RequestOptions,
-): Promise<Page<FieldAssociationSchemeProjectSearchResult>> {
-  const config: SendRequestOptions<Page<FieldAssociationSchemeProjectSearchResult>> = {
-    url: `/rest/api/3/config/fieldschemes/${parameters.id}/projects`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      projectId: parameters.projectId,
-      query: parameters.query,
-    },
-    schema: PageFieldAssociationSchemeProjectSearchResultSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<FieldAssociationSchemeProjectSearchResult>, 'values'> {
+  return requestPages(
+    'searchFieldAssociationSchemeProjects',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<FieldAssociationSchemeProjectSearchResult>> = {
+        url: `/rest/api/3/config/fieldschemes/${parameters.id}/projects`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          projectId: parameters.projectId,
+          query: parameters.query,
+        },
+        schema: PageFieldAssociationSchemeProjectSearchResultSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

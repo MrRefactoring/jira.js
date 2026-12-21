@@ -1,3 +1,4 @@
+import type { PageRequest } from '#/core/pageRequest';
 import { type ClientConfig, type RequestOptions, createClient } from '#/core';
 import type { AuthBasic, AuthBearer } from '#/core';
 import * as teams from './api/teams';
@@ -47,7 +48,7 @@ export function createTeamsClient(config: TeamsClientConfig) {
 
   return {
     teams: {
-      queryTeams: (parameters: QueryTeams, options?: RequestOptions): Promise<TeamPaginationResult> =>
+      queryTeams: (parameters: QueryTeams, options?: RequestOptions): PageRequest<TeamPaginationResult, 'entities'> =>
         teams.queryTeams(client, parameters, options),
       createTeam: (parameters: CreateTeam, options?: RequestOptions): Promise<TeamResponseWithMembers> =>
         teams.createTeam(client, parameters, options),

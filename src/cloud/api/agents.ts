@@ -1,11 +1,14 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { BulkAgentSessionsResponseSchema, type BulkAgentSessionsResponse } from '../models/bulkAgentSessionsResponse';
 import {
   AgentSessionSearchResponseSchema,
   type AgentSessionSearchResponse,
 } from '../models/agentSessionSearchResponse';
+import { AgentSessionRepositoriesSchema, type AgentSessionRepositories } from '../models/agentSessionRepositories';
 import type { StartAgentSessionsBatch } from '../parameters/startAgentSessionsBatch';
 import type { StartAgentForIssues } from '../parameters/startAgentForIssues';
 import type { SearchAgentSessions } from '../parameters/searchAgentSessions';
+import type { GetRepositories } from '../parameters/getRepositories';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
@@ -97,18 +100,67 @@ export async function startAgentForIssues(
  *
  * @experimental
  */
-export async function searchAgentSessions(
+export function searchAgentSessions(
   client: Client,
   parameters: SearchAgentSessions,
   options?: RequestOptions,
-): Promise<AgentSessionSearchResponse> {
-  const config: SendRequestOptions<AgentSessionSearchResponse> = {
-    url: '/rest/api/3/agents/sessions/search',
-    method: 'POST',
-    body: {
-      workItems: parameters.workItems,
+): PageRequest<AgentSessionSearchResponse, 'workItems'> {
+  return requestPages(
+    'searchAgentSessions',
+    parameters,
+    'workItems',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<AgentSessionSearchResponse> = {
+        url: '/rest/api/3/agents/sessions/search',
+        method: 'POST',
+        body: {
+          workItems: parameters.workItems,
+        },
+        schema: AgentSessionSearchResponseSchema,
+        signal: options?.signal,
+      };
+
+      return await client.sendRequest(config);
     },
-    schema: AgentSessionSearchResponseSchema,
+    options?.signal,
+  );
+}
+
+/**
+ * Returns verified repository choices or selection validation for the current repository question on one agent session.
+ * Use the conversation ID returned when the session was started or listed. Every read checks access to the work item,
+ * that the session is associated with this work item, that the agent is supported, that you started it, and that a
+ * supported repository action is currently pending.
+ *
+ * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
+ *
+ * - Browse [project permission](https://support.atlassian.com/jira-cloud-administration/docs/manage-project-permissions/)
+ *   in the project that contains the work item.
+ * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
+ *   to view the work item.
+ * - You started the agent session.
+ *
+ * With no query parameters, Jira resolves verified repositories suggested by the current action and preserves their
+ * order. It does not enumerate the site catalog. Pass `repositorySearch` to find connected repositories by name among
+ * those the question accepts and that you can currently read. Before answering, pass the chosen stable ID as
+ * `selectedRepositoryId` together with its canonical name as `repositorySearch`.
+ *
+ * @experimental
+ */
+export async function getRepositories(
+  client: Client,
+  parameters: GetRepositories,
+  options?: RequestOptions,
+): Promise<AgentSessionRepositories> {
+  const config: SendRequestOptions<AgentSessionRepositories> = {
+    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/agents/sessions/${parameters.conversationId}/repositories`,
+    method: 'GET',
+    searchParams: {
+      repositorySearch: parameters.repositorySearch,
+      selectedRepositoryId: parameters.selectedRepositoryId,
+    },
+    schema: AgentSessionRepositoriesSchema,
     signal: options?.signal,
   };
 

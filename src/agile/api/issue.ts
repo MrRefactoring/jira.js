@@ -1,3 +1,4 @@
+import type { IssueSelection, SelectParameters, SelectedIssue } from '#/core/issueSelection';
 import { IssueSchema, type Issue } from '../models/issue';
 import {
   GetIssueEstimationForBoardSchema,
@@ -38,6 +39,12 @@ export async function rankIssues(client: Client, parameters: RankIssues, options
  * Returns a single issue, for a given issue ID or issue key. Issues returned from this resource include Agile fields,
  * like sprint, closedSprints, flagged, and epic.
  */
+export function getIssue<const F extends IssueSelection = undefined, const E extends IssueSelection = undefined>(
+  client: Client,
+  parameters: SelectParameters<GetIssue, F, E>,
+  options?: RequestOptions,
+): Promise<SelectedIssue<Issue, F, E>>;
+export function getIssue(client: Client, parameters: GetIssue, options?: RequestOptions): Promise<Issue>;
 export async function getIssue(client: Client, parameters: GetIssue, options?: RequestOptions): Promise<Issue> {
   const config: SendRequestOptions<Issue> = {
     url: `/rest/agile/1.0/issue/${parameters.issueIdOrKey}`,

@@ -30,6 +30,7 @@ const guideSidebar = (prefix = '') => [
       { text: prefix ? 'Вебхуки' : 'Webhooks', link: `${prefix}/guide/webhooks` },
       { text: prefix ? 'Обработка ошибок' : 'Error Handling', link: `${prefix}/guide/error-handling` },
       { text: 'JQL', link: '/guide/jql' },
+      { text: prefix ? 'Работа с задачами' : 'Issue operations', link: `${prefix}/guide/issue-operations` },
       { text: prefix ? 'Пагинация' : 'Pagination', link: `${prefix}/guide/pagination` },
       { text: prefix ? 'Валидация ответов' : 'Response Validation', link: `${prefix}/guide/response-validation` },
       { text: 'Tree-Shaking', link: `${prefix}/guide/tree-shaking` },

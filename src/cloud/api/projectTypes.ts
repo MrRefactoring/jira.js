@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ProjectTypeSchema, type ProjectType } from '../models/projectType';
 import type { GetProjectTypeByKey } from '../parameters/getProjectTypeByKey';
 import type { GetAccessibleProjectTypeByKey } from '../parameters/getAccessibleProjectTypeByKey';
@@ -12,27 +13,45 @@ import { z } from 'zod';
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
-export async function getAllProjectTypes(client: Client, options?: RequestOptions): Promise<ProjectType[]> {
-  const config: SendRequestOptions<ProjectType[]> = {
-    url: '/rest/api/3/project/type',
-    method: 'GET',
-    schema: z.array(ProjectTypeSchema),
-    signal: options?.signal,
-  };
+export function getAllProjectTypes(client: Client, options?: RequestOptions): PageRequest<ProjectType[]> {
+  return requestPages(
+    'getAllProjectTypes',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ProjectType[]> = {
+        url: '/rest/api/3/project/type',
+        method: 'GET',
+        schema: z.array(ProjectTypeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns all [project types](https://confluence.atlassian.com/x/Var1Nw) with a valid license. */
-export async function getAllAccessibleProjectTypes(client: Client, options?: RequestOptions): Promise<ProjectType[]> {
-  const config: SendRequestOptions<ProjectType[]> = {
-    url: '/rest/api/3/project/type/accessible',
-    method: 'GET',
-    schema: z.array(ProjectTypeSchema),
-    signal: options?.signal,
-  };
+export function getAllAccessibleProjectTypes(client: Client, options?: RequestOptions): PageRequest<ProjectType[]> {
+  return requestPages(
+    'getAllAccessibleProjectTypes',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ProjectType[]> = {
+        url: '/rest/api/3/project/type/accessible',
+        method: 'GET',
+        schema: z.array(ProjectTypeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

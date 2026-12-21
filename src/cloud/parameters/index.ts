@@ -686,6 +686,8 @@ export * from './getRemoteIssueLinkById';
 
 export * from './getRemoteIssueLinks';
 
+export * from './getRepositories';
+
 export * from './getRequiredWorkflowSchemeMappings';
 
 export * from './getResolution';

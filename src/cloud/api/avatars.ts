@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { SystemAvatarsSchema, type SystemAvatars } from '../models/systemAvatars';
 import { AvatarsSchema, type Avatars } from '../models/avatars';
 import { AvatarSchema, type Avatar } from '../models/avatar';
@@ -18,19 +19,28 @@ import { type Client, type RequestOptions, type SendRequestOptions, BlobSchema }
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
-export async function getAllSystemAvatars(
+export function getAllSystemAvatars(
   client: Client,
   parameters: GetAllSystemAvatars,
   options?: RequestOptions,
-): Promise<SystemAvatars> {
-  const config: SendRequestOptions<SystemAvatars> = {
-    url: `/rest/api/3/avatar/${parameters.type}/system`,
-    method: 'GET',
-    schema: SystemAvatarsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SystemAvatars, 'system'> {
+  return requestPages(
+    'getAllSystemAvatars',
+    parameters,
+    'system',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<SystemAvatars> = {
+        url: `/rest/api/3/avatar/${parameters.type}/system`,
+        method: 'GET',
+        schema: SystemAvatarsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -67,7 +77,8 @@ export async function getAvatars(client: Client, parameters: GetAvatars, options
  *   Headers](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#special-request-headers).
  * - `Content-Type: image/image type` Valid image types are JPEG, GIF, or PNG.
  *
- * For example: `curl --request POST `
+ * For example:\
+ * `curl --request POST `
  *
  * `--user email@example.com:<api_token> `
  *

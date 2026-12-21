@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { AttachmentSchema, type Attachment } from '../models/attachment';
 import { UploadedAttachmentSchema, type UploadedAttachment } from '../models/uploadedAttachment';
 import type { GetAttachments } from '../parameters/getAttachments';
@@ -7,19 +8,28 @@ import { type Client, type RequestOptions, type SendRequestOptions, toFormDataFi
 import { z } from 'zod';
 
 /** Get the attachments for an object by object ID. */
-export async function getAttachments(
+export function getAttachments(
   client: Client,
   parameters: GetAttachments,
   options?: RequestOptions,
-): Promise<Attachment[]> {
-  const config: SendRequestOptions<Attachment[]> = {
-    url: `/rest/assets/1.0/attachments/object/${parameters.objectId}`,
-    method: 'GET',
-    schema: z.array(AttachmentSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Attachment[]> {
+  return requestPages(
+    'getAttachments',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Attachment[]> = {
+        url: `/rest/assets/1.0/attachments/object/${parameters.objectId}`,
+        method: 'GET',
+        schema: z.array(AttachmentSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Add an attachment to an object by object ID. */

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageWebhookSchema } from '../models/pageWebhook';
 import type { Page } from '../models/page';
 import type { Webhook } from '../models/webhook';
@@ -22,23 +23,32 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * [Connect](https://developer.atlassian.com/cloud/jira/platform/#connect-apps) and [OAuth
  * 2.0](https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps) apps can use this operation.
  */
-export async function getDynamicWebhooksForApp(
+export function getDynamicWebhooksForApp(
   client: Client,
   parameters?: GetDynamicWebhooksForApp,
   options?: RequestOptions,
-): Promise<Page<Webhook>> {
-  const config: SendRequestOptions<Page<Webhook>> = {
-    url: '/rest/api/3/webhook',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-    },
-    schema: PageWebhookSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Webhook>, 'values'> {
+  return requestPages(
+    'getDynamicWebhooksForApp',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Webhook>> = {
+        url: '/rest/api/3/webhook',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+        },
+        schema: PageWebhookSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -110,23 +120,32 @@ export async function deleteWebhookById(
  *
  * @experimental
  */
-export async function getFailedWebhooks(
+export function getFailedWebhooks(
   client: Client,
   parameters?: GetFailedWebhooks,
   options?: RequestOptions,
-): Promise<FailedWebhooks> {
-  const config: SendRequestOptions<FailedWebhooks> = {
-    url: '/rest/api/3/webhook/failed',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      after: parameters?.after,
-    },
-    schema: FailedWebhooksSchema,
-    signal: options?.signal,
-  };
+): PageRequest<FailedWebhooks, 'values'> {
+  return requestPages(
+    'getFailedWebhooks',
+    parameters,
+    'values',
+    'after',
+    async parameters => {
+      const config: SendRequestOptions<FailedWebhooks> = {
+        url: '/rest/api/3/webhook/failed',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          after: parameters?.after,
+        },
+        schema: FailedWebhooksSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

@@ -12,6 +12,8 @@ export * from './createUnit';
 
 export * from './deleteAccountMeterLimit';
 
+export * from './deleteAccountMeterLimits';
+
 export * from './deleteGroup';
 
 export * from './deletePolicy';

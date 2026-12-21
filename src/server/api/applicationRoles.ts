@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ApplicationRoleSchema, type ApplicationRole } from '../models/applicationRole';
 import type { PutBulk } from '../parameters/putBulk';
 import type { GetApplicationRole } from '../parameters/getApplicationRole';
@@ -6,15 +7,24 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Returns all application roles in the system. */
-export async function getAll(client: Client, options?: RequestOptions): Promise<ApplicationRole[]> {
-  const config: SendRequestOptions<ApplicationRole[]> = {
-    url: '/rest/api/2/applicationrole',
-    method: 'GET',
-    schema: z.array(ApplicationRoleSchema),
-    signal: options?.signal,
-  };
+export function getAll(client: Client, options?: RequestOptions): PageRequest<ApplicationRole[]> {
+  return requestPages(
+    'getAll',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ApplicationRole[]> = {
+        url: '/rest/api/2/applicationrole',
+        method: 'GET',
+        schema: z.array(ApplicationRoleSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

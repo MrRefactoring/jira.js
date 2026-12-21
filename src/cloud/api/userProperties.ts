@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PropertyKeysSchema, type PropertyKeys } from '../models/propertyKeys';
 import { EntityPropertySchema, type EntityProperty } from '../models/entityProperty';
 import type { GetUserPropertyKeys } from '../parameters/getUserPropertyKeys';
@@ -18,22 +19,31 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *   user.
  * - Access to Jira, to access the calling user's property keys.
  */
-export async function getUserPropertyKeys(
+export function getUserPropertyKeys(
   client: Client,
   parameters?: GetUserPropertyKeys,
   options?: RequestOptions,
-): Promise<PropertyKeys> {
-  const config: SendRequestOptions<PropertyKeys> = {
-    url: '/rest/api/3/user/properties',
-    method: 'GET',
-    searchParams: {
-      accountId: parameters?.accountId,
-    },
-    schema: PropertyKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PropertyKeys, 'keys'> {
+  return requestPages(
+    'getUserPropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PropertyKeys> = {
+        url: '/rest/api/3/user/properties',
+        method: 'GET',
+        searchParams: {
+          accountId: parameters?.accountId,
+        },
+        schema: PropertyKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

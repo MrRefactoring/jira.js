@@ -332,13 +332,21 @@ export * from './issue';
 
 export * from './issueAssignRequest';
 
+export * from './issueAttachment';
+
 export * from './issueContextParam';
 
 export * from './issueCreateResponse';
 
+export * from './issueFieldReference';
+
+export * from './issueFields';
+
 export * from './issueIndexSummary';
 
 export * from './issueInvolvement';
+
+export * from './issueKeyReference';
 
 export * from './issueLink';
 
@@ -354,6 +362,8 @@ export * from './issuePickerIssue';
 
 export * from './issuePickerResult';
 
+export * from './issueProgress';
+
 export * from './issueRankRequest';
 
 export * from './issueRefJson';
@@ -361,6 +371,10 @@ export * from './issueRefJson';
 export * from './issueSection';
 
 export * from './issueSubTaskMovePosition';
+
+export * from './issueTimeTracking';
+
+export * from './issueTimeTrackingInput';
 
 export * from './issueTypeCreate';
 
@@ -379,6 +393,12 @@ export * from './issueTypeUpdate';
 export * from './issueTypeWithStatusJson';
 
 export * from './issueUpdate';
+
+export * from './issueUserReference';
+
+export * from './issueVersion';
+
+export * from './issueWriteFields';
 
 export * from './issuesCreateResponse';
 

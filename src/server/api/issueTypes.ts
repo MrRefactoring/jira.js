@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { IssueTypeJsonSchema, type IssueTypeJson } from '../models/issueTypeJson';
 import { PageIssueTypeJsonSchema } from '../models/pageIssueTypeJson';
 import type { Page } from '../models/page';
@@ -26,15 +27,24 @@ import {
 import { z } from 'zod';
 
 /** Returns a list of all issue types visible to the user */
-export async function getIssueAllTypes(client: Client, options?: RequestOptions): Promise<IssueTypeJson[]> {
-  const config: SendRequestOptions<IssueTypeJson[]> = {
-    url: '/rest/api/2/issuetype',
-    method: 'GET',
-    schema: z.array(IssueTypeJsonSchema),
-    signal: options?.signal,
-  };
+export function getIssueAllTypes(client: Client, options?: RequestOptions): PageRequest<IssueTypeJson[]> {
+  return requestPages(
+    'getIssueAllTypes',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<IssueTypeJson[]> = {
+        url: '/rest/api/2/issuetype',
+        method: 'GET',
+        schema: z.array(IssueTypeJsonSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -66,28 +76,37 @@ export async function createIssueType(
  *
  * @experimental
  */
-export async function getPaginatedIssueTypes(
+export function getPaginatedIssueTypes(
   client: Client,
   parameters?: GetPaginatedIssueTypes,
   options?: RequestOptions,
-): Promise<Page<IssueTypeJson>> {
-  const config: SendRequestOptions<Page<IssueTypeJson>> = {
-    url: '/rest/api/2/issuetype/page',
-    method: 'GET',
-    headers: {
-      'X-Requested-With': parameters?.['X-Requested-With'],
-    },
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      query: parameters?.query,
-      projectIds: parameters?.projectIds,
-      startAt: parameters?.startAt,
-    },
-    schema: PageIssueTypeJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueTypeJson>, 'values'> {
+  return requestPages(
+    'getPaginatedIssueTypes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueTypeJson>> = {
+        url: '/rest/api/2/issuetype/page',
+        method: 'GET',
+        headers: {
+          'X-Requested-With': parameters?.['X-Requested-With'],
+        },
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          query: parameters?.query,
+          projectIds: parameters?.projectIds,
+          startAt: parameters?.startAt,
+        },
+        schema: PageIssueTypeJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a full representation of the issue type that has the given id. */
@@ -149,19 +168,28 @@ export async function deleteIssueType(
 }
 
 /** Returns a list of all alternative issue types for the given issue type id. */
-export async function getAlternativeIssueTypes(
+export function getAlternativeIssueTypes(
   client: Client,
   parameters: GetAlternativeIssueTypes,
   options?: RequestOptions,
-): Promise<IssueTypeJson[]> {
-  const config: SendRequestOptions<IssueTypeJson[]> = {
-    url: `/rest/api/2/issuetype/${encodeURIComponent(parameters.id)}/alternatives`,
-    method: 'GET',
-    schema: z.array(IssueTypeJsonSchema),
-    signal: options?.signal,
-  };
+): PageRequest<IssueTypeJson[]> {
+  return requestPages(
+    'getAlternativeIssueTypes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<IssueTypeJson[]> = {
+        url: `/rest/api/2/issuetype/${encodeURIComponent(parameters.id)}/alternatives`,
+        method: 'GET',
+        schema: z.array(IssueTypeJsonSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Converts temporary avatar into a real avatar */
@@ -229,19 +257,28 @@ export async function storeTemporaryIssueTypeAvatarUsingMultiPart(
  *
  * @experimental
  */
-export async function getIssueTypePropertyKeys(
+export function getIssueTypePropertyKeys(
   client: Client,
   parameters: GetIssueTypePropertyKeys,
   options?: RequestOptions,
-): Promise<EntityPropertiesKeys> {
-  const config: SendRequestOptions<EntityPropertiesKeys> = {
-    url: `/rest/api/2/issuetype/${encodeURIComponent(parameters.issueTypeId)}/properties`,
-    method: 'GET',
-    schema: EntityPropertiesKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<EntityPropertiesKeys, 'keys'> {
+  return requestPages(
+    'getIssueTypePropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<EntityPropertiesKeys> = {
+        url: `/rest/api/2/issuetype/${encodeURIComponent(parameters.issueTypeId)}/properties`,
+        method: 'GET',
+        schema: EntityPropertiesKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

@@ -1,3 +1,4 @@
+import type { PageRequest } from '#/core/pageRequest';
 import { type ClientConfig, type RequestOptions, ATLASSIAN_GATEWAY, createClient } from '#/core';
 import type { AuthBearer } from '#/core';
 import * as manage from './api/manage';
@@ -43,7 +44,10 @@ export type UserManagementClientConfig = Omit<ClientConfig, 'auth' | 'host'> & {
 };
 
 export function createUserManagementClient(config: UserManagementClientConfig) {
-  const client = createClient({ ...config, host: config.host ?? ATLASSIAN_GATEWAY });
+  const client = createClient({
+    ...config,
+    host: config.host ?? ATLASSIAN_GATEWAY,
+  });
 
   return {
     manage: {
@@ -63,7 +67,7 @@ export function createUserManagementClient(config: UserManagementClientConfig) {
         email.setEmail(client, parameters, options),
     },
     apiTokens: {
-      getApiTokens: (parameters: GetApiTokens, options?: RequestOptions): Promise<ApiTokenModel[]> =>
+      getApiTokens: (parameters: GetApiTokens, options?: RequestOptions): PageRequest<ApiTokenModel[]> =>
         apiTokens.getApiTokens(client, parameters, options),
       deleteApiToken: (parameters: DeleteApiToken, options?: RequestOptions): Promise<void> =>
         apiTokens.deleteApiToken(client, parameters, options),

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { GetProjectRolesSchema, type GetProjectRoles } from '../models/getProjectRoles';
 import { ProjectRoleSchema, type ProjectRole } from '../models/projectRole';
 import { ProjectRoleDetailsSchema, type ProjectRoleDetails } from '../models/projectRoleDetails';
@@ -84,24 +85,33 @@ export async function getProjectRole(
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg) or _Administer projects_ [project
  * permission](https://confluence.atlassian.com/x/yodKLg) for the project.
  */
-export async function getProjectRoleDetails(
+export function getProjectRoleDetails(
   client: Client,
   parameters: GetProjectRoleDetails,
   options?: RequestOptions,
-): Promise<ProjectRoleDetails[]> {
-  const config: SendRequestOptions<ProjectRoleDetails[]> = {
-    url: `/rest/api/3/project/${parameters.projectIdOrKey}/roledetails`,
-    method: 'GET',
-    searchParams: {
-      currentMember: parameters.currentMember,
-      excludeConnectAddons: parameters.excludeConnectAddons,
-      excludeOtherServiceRoles: parameters.excludeOtherServiceRoles,
-    },
-    schema: z.array(ProjectRoleDetailsSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ProjectRoleDetails[]> {
+  return requestPages(
+    'getProjectRoleDetails',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ProjectRoleDetails[]> = {
+        url: `/rest/api/3/project/${parameters.projectIdOrKey}/roledetails`,
+        method: 'GET',
+        searchParams: {
+          currentMember: parameters.currentMember,
+          excludeConnectAddons: parameters.excludeConnectAddons,
+          excludeOtherServiceRoles: parameters.excludeOtherServiceRoles,
+        },
+        schema: z.array(ProjectRoleDetailsSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -141,15 +151,24 @@ export async function getProjectRoleDetails(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getAllProjectRoles(client: Client, options?: RequestOptions): Promise<ProjectRole[]> {
-  const config: SendRequestOptions<ProjectRole[]> = {
-    url: '/rest/api/3/role',
-    method: 'GET',
-    schema: z.array(ProjectRoleSchema),
-    signal: options?.signal,
-  };
+export function getAllProjectRoles(client: Client, options?: RequestOptions): PageRequest<ProjectRole[]> {
+  return requestPages(
+    'getAllProjectRoles',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ProjectRole[]> = {
+        url: '/rest/api/3/role',
+        method: 'GET',
+        schema: z.array(ProjectRoleSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

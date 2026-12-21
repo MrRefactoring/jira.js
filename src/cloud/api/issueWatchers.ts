@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { BulkIssueIsWatchingSchema, type BulkIssueIsWatching } from '../models/bulkIssueIsWatching';
 import { WatchersSchema, type Watchers } from '../models/watchers';
 import type { GetIsWatchingIssueBulk } from '../parameters/getIsWatchingIssueBulk';
@@ -57,19 +58,28 @@ export async function getIsWatchingIssueBulk(
  * - To see details of users on the watchlist other than themselves, _View voters and watchers_ [project
  *   permission](https://confluence.atlassian.com/x/yodKLg) for the project that the issue is in.
  */
-export async function getIssueWatchers(
+export function getIssueWatchers(
   client: Client,
   parameters: GetIssueWatchers,
   options?: RequestOptions,
-): Promise<Watchers> {
-  const config: SendRequestOptions<Watchers> = {
-    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/watchers`,
-    method: 'GET',
-    schema: WatchersSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Watchers, 'watchers'> {
+  return requestPages(
+    'getIssueWatchers',
+    parameters,
+    'watchers',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Watchers> = {
+        url: `/rest/api/3/issue/${parameters.issueIdOrKey}/watchers`,
+        method: 'GET',
+        schema: WatchersSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

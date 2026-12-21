@@ -1,3 +1,13 @@
+import { fieldClient, type FieldConfig, type WithFields, type WithIssues, type WriteFields } from '#/core/customFields';
+import { querySearch } from '#/core/querySearch';
+import { resource } from '#/core/resource';
+
+import { issueTools } from '#/core/issueOperations';
+
+import type { IssuePageMethod, IssueMethod } from '#/core/issueSelection';
+import type { JqlQuery } from '#/core';
+import { searchCollection, type IssueSearch } from '#/core/issueSearch';
+import type { PageRequest } from '#/core/pageRequest';
 import { type ClientConfig, type Client, type RequestOptions, createClient, type Buffer } from '#/core';
 import type { AuthBasic, AuthBearer, AuthOAuth2Server } from '#/core';
 import * as backlog from './api/backlog';
@@ -635,16 +645,30 @@ export type ServerClientConfig = Omit<ClientConfig, 'auth' | 'host'> & {
   auth?: AuthBasic | AuthBearer | AuthOAuth2Server;
 };
 
-export function createServerClient(clientConfig: ServerClientConfig | Client) {
-  const client = createClient(clientConfig);
+function createEndpoints<F extends object = {}>(clientConfig: (ServerClientConfig | Client) & FieldConfig<F>) {
+  const { client, customFields, jql: query } = fieldClient<F>(createClient(clientConfig), clientConfig, true);
 
-  return {
+  const endpoints = {
+    /** @experimental */
+    customFields,
+    /** @experimental */
+    search: querySearch<WithFields<Issue, F>, false>(
+      (
+        jql: JqlQuery | string,
+        options?: RequestOptions,
+        fields: string[] | undefined = undefined,
+      ): IssueSearch<WithFields<Issue, F>> =>
+        searchCollection<Issue, SearchResults>(
+          maxResults => issueSearch.searchUsingSearchRequest(client, { jql, maxResults, fields }, options),
+          { total: page => page.total },
+        ) as IssueSearch<WithFields<Issue, F>>,
+    ),
     backlog: {
       moveIssuesToBacklog: (parameters: MoveIssuesToBacklog, options?: RequestOptions): Promise<void> =>
         backlog.moveIssuesToBacklog(client, parameters, options),
     },
     board: {
-      getAllBoards: (parameters?: GetAllBoards, options?: RequestOptions): Promise<Page<Board>> =>
+      getAllBoards: (parameters?: GetAllBoards, options?: RequestOptions): PageRequest<Page<Board>, 'values'> =>
         board.getAllBoards(client, parameters, options),
       createBoard: (parameters: CreateBoard, options?: RequestOptions): Promise<Board> =>
         board.createBoard(client, parameters, options),
@@ -652,26 +676,48 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         board.getBoard(client, parameters, options),
       deleteBoard: (parameters: DeleteBoard, options?: RequestOptions): Promise<void> =>
         board.deleteBoard(client, parameters, options),
-      getIssuesForBacklog: (parameters: GetIssuesForBacklog, options?: RequestOptions): Promise<SearchResults> =>
-        board.getIssuesForBacklog(client, parameters, options),
+      getIssuesForBacklog: ((
+        parameters: GetIssuesForBacklog,
+        options?: RequestOptions,
+      ): PageRequest<SearchResults, 'issues'> =>
+        board.getIssuesForBacklog(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForBacklog,
+        WithIssues<SearchResults, F>
+      >,
       getBoardConfiguration: (parameters: GetBoardConfiguration, options?: RequestOptions): Promise<BoardConfig> =>
         board.getBoardConfiguration(client, parameters, options),
-      getEpics: (parameters: GetEpics, options?: RequestOptions): Promise<Page<Epic>> =>
+      getEpics: (parameters: GetEpics, options?: RequestOptions): PageRequest<Page<Epic>, 'values'> =>
         board.getEpics(client, parameters, options),
-      getIssuesWithoutEpicForBoard: (
+      getIssuesWithoutEpicForBoard: ((
         parameters: GetIssuesWithoutEpicForBoard,
         options?: RequestOptions,
-      ): Promise<SearchResults> => board.getIssuesWithoutEpicForBoard(client, parameters, options),
-      getIssuesForBoardEpic: (parameters: GetIssuesForBoardEpic, options?: RequestOptions): Promise<SearchResults> =>
-        board.getIssuesForBoardEpic(client, parameters, options),
-      getIssuesForBoard: (parameters: GetIssuesForBoard, options?: RequestOptions): Promise<SearchResults> =>
-        board.getIssuesForBoard(client, parameters, options),
-      getProjects: (parameters: GetProjects, options?: RequestOptions): Promise<Page<ProjectJson>> =>
+      ): PageRequest<SearchResults, 'issues'> =>
+        board.getIssuesWithoutEpicForBoard(client, parameters, options)) as IssuePageMethod<
+        GetIssuesWithoutEpicForBoard,
+        WithIssues<SearchResults, F>
+      >,
+      getIssuesForBoardEpic: ((
+        parameters: GetIssuesForBoardEpic,
+        options?: RequestOptions,
+      ): PageRequest<SearchResults, 'issues'> =>
+        board.getIssuesForBoardEpic(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForBoardEpic,
+        WithIssues<SearchResults, F>
+      >,
+      getIssuesForBoard: ((
+        parameters: GetIssuesForBoard,
+        options?: RequestOptions,
+      ): PageRequest<SearchResults, 'issues'> =>
+        board.getIssuesForBoard(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForBoard,
+        WithIssues<SearchResults, F>
+      >,
+      getProjects: (parameters: GetProjects, options?: RequestOptions): PageRequest<Page<ProjectJson>, 'values'> =>
         board.getProjects(client, parameters, options),
       getBoardPropertyKeys: (
         parameters: GetBoardPropertyKeys,
         options?: RequestOptions,
-      ): Promise<EntityPropertiesKeys> => board.getBoardPropertyKeys(client, parameters, options),
+      ): PageRequest<EntityPropertiesKeys, 'keys'> => board.getBoardPropertyKeys(client, parameters, options),
       getBoardProperty: (parameters: GetBoardProperty, options?: RequestOptions): Promise<EntityProperty> =>
         board.getBoardProperty(client, parameters, options),
       setBoardProperty: (
@@ -684,26 +730,44 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         board.getRefinedVelocity(client, parameters, options),
       setRefinedVelocity: (parameters: SetRefinedVelocity, options?: RequestOptions): Promise<void> =>
         board.setRefinedVelocity(client, parameters, options),
-      getAllSprints: (parameters: GetAllSprints, options?: RequestOptions): Promise<Page<Sprint>> =>
+      getAllSprints: (parameters: GetAllSprints, options?: RequestOptions): PageRequest<Page<Sprint>, 'values'> =>
         board.getAllSprints(client, parameters, options),
-      getIssuesForBoardSprint: (
+      getIssuesForBoardSprint: ((
         parameters: GetIssuesForBoardSprint,
         options?: RequestOptions,
-      ): Promise<SearchResults> => board.getIssuesForBoardSprint(client, parameters, options),
-      getAllVersions: (parameters: GetAllVersions, options?: RequestOptions): Promise<Page<AgileVersion>> =>
-        board.getAllVersions(client, parameters, options),
+      ): PageRequest<SearchResults, 'issues'> =>
+        board.getIssuesForBoardSprint(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForBoardSprint,
+        WithIssues<SearchResults, F>
+      >,
+      getAllVersions: (
+        parameters: GetAllVersions,
+        options?: RequestOptions,
+      ): PageRequest<Page<AgileVersion>, 'values'> => board.getAllVersions(client, parameters, options),
     },
     epic: {
-      getIssuesWithoutEpic: (parameters?: GetIssuesWithoutEpic, options?: RequestOptions): Promise<SearchResults> =>
-        epic.getIssuesWithoutEpic(client, parameters, options),
+      getIssuesWithoutEpic: ((
+        parameters?: GetIssuesWithoutEpic,
+        options?: RequestOptions,
+      ): PageRequest<SearchResults, 'issues'> =>
+        epic.getIssuesWithoutEpic(client, parameters, options)) as IssuePageMethod<
+        GetIssuesWithoutEpic,
+        WithIssues<SearchResults, F>,
+        true
+      >,
       removeIssuesFromEpic: (parameters: RemoveIssuesFromEpic, options?: RequestOptions): Promise<void> =>
         epic.removeIssuesFromEpic(client, parameters, options),
       getEpic: (parameters: GetEpic, options?: RequestOptions): Promise<Epic> =>
         epic.getEpic(client, parameters, options),
       partiallyUpdateEpic: (parameters: PartiallyUpdateEpic, options?: RequestOptions): Promise<Epic> =>
         epic.partiallyUpdateEpic(client, parameters, options),
-      getIssuesForEpic: (parameters: GetIssuesForEpic, options?: RequestOptions): Promise<SearchResults> =>
-        epic.getIssuesForEpic(client, parameters, options),
+      getIssuesForEpic: ((
+        parameters: GetIssuesForEpic,
+        options?: RequestOptions,
+      ): PageRequest<SearchResults, 'issues'> => epic.getIssuesForEpic(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForEpic,
+        WithIssues<SearchResults, F>
+      >,
       moveIssuesToEpic: (parameters: MoveIssuesToEpic, options?: RequestOptions): Promise<void> =>
         epic.moveIssuesToEpic(client, parameters, options),
       rankEpics: (parameters: RankEpics, options?: RequestOptions): Promise<void> =>
@@ -712,41 +776,44 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
     issues: {
       rankIssues: (parameters: RankIssues, options?: RequestOptions): Promise<PartialSuccess | undefined> =>
         issues.rankIssues(client, parameters, options),
-      getAgileIssue: (parameters: GetAgileIssue, options?: RequestOptions): Promise<Issue> =>
-        issues.getAgileIssue(client, parameters, options),
+      getAgileIssue: ((parameters: GetAgileIssue, options?: RequestOptions): Promise<Issue> =>
+        issues.getAgileIssue(client, parameters, options)) as IssueMethod<GetAgileIssue, WithFields<Issue, F>>,
       getIssueEstimationForBoard: (
         parameters: GetIssueEstimationForBoard,
         options?: RequestOptions,
       ): Promise<FieldValue> => issues.getIssueEstimationForBoard(client, parameters, options),
       estimateIssueForBoard: (parameters: EstimateIssueForBoard, options?: RequestOptions): Promise<FieldValue> =>
         issues.estimateIssueForBoard(client, parameters, options),
-      createIssue: (parameters: CreateIssue, options?: RequestOptions): Promise<IssueCreateResponse> =>
-        issues.createIssue(client, parameters, options),
+      createIssue: (parameters: WriteFields<CreateIssue, F>, options?: RequestOptions): Promise<IssueCreateResponse> =>
+        issues.createIssue(client, parameters as CreateIssue, options),
       archiveIssues: (parameters: ArchiveIssues, options?: RequestOptions): Promise<unknown> =>
         issues.archiveIssues(client, parameters, options),
-      createIssues: (parameters: CreateIssues, options?: RequestOptions): Promise<IssuesCreateResponse> =>
-        issues.createIssues(client, parameters, options),
+      createIssues: (
+        parameters: WriteFields<CreateIssues, F>,
+        options?: RequestOptions,
+      ): Promise<IssuesCreateResponse> => issues.createIssues(client, parameters as CreateIssues, options),
       getCreateIssueMetaProjectIssueTypes: (
         parameters: GetCreateIssueMetaProjectIssueTypes,
         options?: RequestOptions,
-      ): Promise<Page<CreateMetaIssueType>> => issues.getCreateIssueMetaProjectIssueTypes(client, parameters, options),
+      ): PageRequest<Page<CreateMetaIssueType>, 'values'> =>
+        issues.getCreateIssueMetaProjectIssueTypes(client, parameters, options),
       getCreateIssueMetaFields: (
         parameters: GetCreateIssueMetaFields,
         options?: RequestOptions,
-      ): Promise<Page<FieldMeta>> => issues.getCreateIssueMetaFields(client, parameters, options),
+      ): PageRequest<Page<FieldMeta>, 'values'> => issues.getCreateIssueMetaFields(client, parameters, options),
       getIssuePickerResource: (
         parameters?: GetIssuePickerResource,
         options?: RequestOptions,
-      ): Promise<IssuePickerResult> => issues.getIssuePickerResource(client, parameters, options),
+      ): PageRequest<IssuePickerResult, 'sections'> => issues.getIssuePickerResource(client, parameters, options),
       createReciprocalRemoteIssueLink: (
         parameters: CreateReciprocalRemoteIssueLink,
         options?: RequestOptions,
       ): Promise<RemoteReciprocalIssueLinkCreateResponse> =>
         issues.createReciprocalRemoteIssueLink(client, parameters, options),
-      getIssue: (parameters: GetIssue, options?: RequestOptions): Promise<Issue> =>
-        issues.getIssue(client, parameters, options),
-      editIssue: (parameters: EditIssue, options?: RequestOptions): Promise<void> =>
-        issues.editIssue(client, parameters, options),
+      getIssue: ((parameters: GetIssue, options?: RequestOptions): Promise<Issue> =>
+        issues.getIssue(client, parameters, options)) as IssueMethod<GetIssue, WithFields<Issue, F>>,
+      editIssue: (parameters: WriteFields<EditIssue, F>, options?: RequestOptions): Promise<void> =>
+        issues.editIssue(client, parameters as EditIssue, options),
       deleteIssue: (parameters: DeleteIssue, options?: RequestOptions): Promise<void> =>
         issues.deleteIssue(client, parameters, options),
       archiveIssue: (parameters: ArchiveIssue, options?: RequestOptions): Promise<void> =>
@@ -755,8 +822,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issues.assign(client, parameters, options),
       addAttachment: (parameters: AddAttachment, options?: RequestOptions): Promise<AttachmentJson[]> =>
         issues.addAttachment(client, parameters, options),
-      getComments: (parameters: GetComments, options?: RequestOptions): Promise<CommentsWithPaginationJson> =>
-        issues.getComments(client, parameters, options),
+      getComments: (
+        parameters: GetComments,
+        options?: RequestOptions,
+      ): PageRequest<CommentsWithPaginationJson, 'comments'> => issues.getComments(client, parameters, options),
       addComment: (parameters: AddComment, options?: RequestOptions): Promise<CommentJson> =>
         issues.addComment(client, parameters, options),
       getComment: (parameters: GetComment, options?: RequestOptions): Promise<CommentJson> =>
@@ -771,13 +840,13 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issues.getEditIssueMeta(client, parameters, options),
       notify: (parameters: Notify, options?: RequestOptions): Promise<void> =>
         issues.notify(client, parameters, options),
-      getPinnedComments: (parameters: GetPinnedComments, options?: RequestOptions): Promise<PinnedCommentJson[]> =>
+      getPinnedComments: (parameters: GetPinnedComments, options?: RequestOptions): PageRequest<PinnedCommentJson[]> =>
         issues.getPinnedComments(client, parameters, options),
       /** @experimental */
       getIssuePropertyKeys: (
         parameters: GetIssuePropertyKeys,
         options?: RequestOptions,
-      ): Promise<EntityPropertiesKeys> => issues.getIssuePropertyKeys(client, parameters, options),
+      ): PageRequest<EntityPropertiesKeys, 'keys'> => issues.getIssuePropertyKeys(client, parameters, options),
       /** @experimental */
       getIssueProperty: (parameters: GetIssueProperty, options?: RequestOptions): Promise<EntityProperty> =>
         issues.getIssueProperty(client, parameters, options),
@@ -787,8 +856,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       /** @experimental */
       deleteIssueProperty: (parameters: DeleteIssueProperty, options?: RequestOptions): Promise<void> =>
         issues.deleteIssueProperty(client, parameters, options),
-      getRemoteIssueLinks: (parameters: GetRemoteIssueLinks, options?: RequestOptions): Promise<RemoteIssueLink[]> =>
-        issues.getRemoteIssueLinks(client, parameters, options),
+      getRemoteIssueLinks: (
+        parameters: GetRemoteIssueLinks,
+        options?: RequestOptions,
+      ): PageRequest<RemoteIssueLink[]> => issues.getRemoteIssueLinks(client, parameters, options),
       createOrUpdateRemoteIssueLink: (
         parameters: CreateOrUpdateRemoteIssueLink,
         options?: RequestOptions,
@@ -807,23 +878,25 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issues.deleteRemoteIssueLinkById(client, parameters, options),
       restoreIssue: (parameters: RestoreIssue, options?: RequestOptions): Promise<void> =>
         issues.restoreIssue(client, parameters, options),
-      getSubTasks: (parameters: GetSubTasks, options?: RequestOptions): Promise<IssueRefJson[]> =>
+      getSubTasks: (parameters: GetSubTasks, options?: RequestOptions): PageRequest<IssueRefJson[]> =>
         issues.getSubTasks(client, parameters, options),
       canMoveSubTask: (parameters: CanMoveSubTask, options?: RequestOptions): Promise<boolean> =>
         issues.canMoveSubTask(client, parameters, options),
       moveSubTasks: (parameters: MoveSubTasks, options?: RequestOptions): Promise<void> =>
         issues.moveSubTasks(client, parameters, options),
-      getTransitions: (parameters: GetTransitions, options?: RequestOptions): Promise<TransitionsMeta> =>
-        issues.getTransitions(client, parameters, options),
-      doTransition: (parameters: DoTransition, options?: RequestOptions): Promise<void> =>
-        issues.doTransition(client, parameters, options),
-      getVotes: (parameters: GetVotes, options?: RequestOptions): Promise<Vote> =>
+      getTransitions: (
+        parameters: GetTransitions,
+        options?: RequestOptions,
+      ): PageRequest<TransitionsMeta, 'transitions'> => issues.getTransitions(client, parameters, options),
+      doTransition: (parameters: WriteFields<DoTransition, F>, options?: RequestOptions): Promise<void> =>
+        issues.doTransition(client, parameters as DoTransition, options),
+      getVotes: (parameters: GetVotes, options?: RequestOptions): PageRequest<Vote, 'voters'> =>
         issues.getVotes(client, parameters, options),
       addVote: (parameters: AddVote, options?: RequestOptions): Promise<void> =>
         issues.addVote(client, parameters, options),
       removeVote: (parameters: RemoveVote, options?: RequestOptions): Promise<void> =>
         issues.removeVote(client, parameters, options),
-      getIssueWatchers: (parameters: GetIssueWatchers, options?: RequestOptions): Promise<Watchers> =>
+      getIssueWatchers: (parameters: GetIssueWatchers, options?: RequestOptions): PageRequest<Watchers, 'watchers'> =>
         issues.getIssueWatchers(client, parameters, options),
       addWatcher: (parameters: AddWatcher, options?: RequestOptions): Promise<void> =>
         issues.addWatcher(client, parameters, options),
@@ -856,14 +929,20 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         sprint.updateSprint(client, parameters, options),
       deleteSprint: (parameters: DeleteSprint, options?: RequestOptions): Promise<void> =>
         sprint.deleteSprint(client, parameters, options),
-      getIssuesForSprint: (parameters: GetIssuesForSprint, options?: RequestOptions): Promise<SearchResults> =>
-        sprint.getIssuesForSprint(client, parameters, options),
+      getIssuesForSprint: ((
+        parameters: GetIssuesForSprint,
+        options?: RequestOptions,
+      ): PageRequest<SearchResults, 'issues'> =>
+        sprint.getIssuesForSprint(client, parameters, options)) as IssuePageMethod<
+        GetIssuesForSprint,
+        WithIssues<SearchResults, F>
+      >,
       moveIssuesToSprint: (parameters: MoveIssuesToSprint, options?: RequestOptions): Promise<void> =>
         sprint.moveIssuesToSprint(client, parameters, options),
       getSprintPropertyKeys: (
         parameters: GetSprintPropertyKeys,
         options?: RequestOptions,
-      ): Promise<EntityPropertiesKeys> => sprint.getSprintPropertyKeys(client, parameters, options),
+      ): PageRequest<EntityPropertiesKeys, 'keys'> => sprint.getSprintPropertyKeys(client, parameters, options),
       getSprintProperty: (parameters: GetSprintProperty, options?: RequestOptions): Promise<EntityProperty> =>
         sprint.getSprintProperty(client, parameters, options),
       setSprintProperty: (parameters: SetSprintProperty, options?: RequestOptions): Promise<void> =>
@@ -877,8 +956,9 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getApplicationProperties: (
         parameters?: GetApplicationProperties,
         options?: RequestOptions,
-      ): Promise<ApplicationProperty[]> => applicationProperties.getApplicationProperties(client, parameters, options),
-      getAdvancedSettings: (options?: RequestOptions): Promise<ApplicationProperty[]> =>
+      ): PageRequest<ApplicationProperty[]> =>
+        applicationProperties.getApplicationProperties(client, parameters, options),
+      getAdvancedSettings: (options?: RequestOptions): PageRequest<ApplicationProperty[]> =>
         applicationProperties.getAdvancedSettings(client, options),
       setPropertyViaRestfulTable: (
         parameters: SetPropertyViaRestfulTable,
@@ -886,7 +966,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<ApplicationProperty> => applicationProperties.setPropertyViaRestfulTable(client, parameters, options),
     },
     applicationRoles: {
-      getAll: (options?: RequestOptions): Promise<ApplicationRole[]> => applicationRoles.getAll(client, options),
+      getAll: (options?: RequestOptions): PageRequest<ApplicationRole[]> => applicationRoles.getAll(client, options),
       putBulk: (parameters: PutBulk, options?: RequestOptions): Promise<ApplicationRole[]> =>
         applicationRoles.putBulk(client, parameters, options),
       getApplicationRole: (parameters: GetApplicationRole, options?: RequestOptions): Promise<ApplicationRole> =>
@@ -905,7 +985,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       expandForHumans: (parameters: ExpandForHumans, options?: RequestOptions): Promise<HumanReadableArchive> =>
         issueAttachments.expandForHumans(client, parameters, options),
       /** @experimental */
-      expandForMachines: (parameters: ExpandForMachines, options?: RequestOptions): Promise<AttachmentArchiveImpl> =>
+      expandForMachines: (
+        parameters: ExpandForMachines,
+        options?: RequestOptions,
+      ): PageRequest<AttachmentArchiveImpl, 'entries'> =>
         issueAttachments.expandForMachines(client, parameters, options),
     },
     avatars: {
@@ -930,7 +1013,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         cluster.deleteNode(client, parameters, options),
       changeNodeStateToOffline: (parameters: ChangeNodeStateToOffline, options?: RequestOptions): Promise<void> =>
         cluster.changeNodeStateToOffline(client, parameters, options),
-      getAllNodes: (options?: RequestOptions): Promise<Node[]> => cluster.getAllNodes(client, options),
+      getAllNodes: (options?: RequestOptions): PageRequest<Node[]> => cluster.getAllNodes(client, options),
       approveUpgrade: (options?: RequestOptions): Promise<void> => cluster.approveUpgrade(client, options),
       cancelUpgrade: (options?: RequestOptions): Promise<void> => cluster.cancelUpgrade(client, options),
       acknowledgeErrors: (options?: RequestOptions): Promise<void> => cluster.acknowledgeErrors(client, options),
@@ -942,7 +1025,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getCommentPropertyKeys: (
         parameters: GetCommentPropertyKeys,
         options?: RequestOptions,
-      ): Promise<EntityPropertiesKeys> => issueComments.getCommentPropertyKeys(client, parameters, options),
+      ): PageRequest<EntityPropertiesKeys, 'keys'> => issueComments.getCommentPropertyKeys(client, parameters, options),
       /** @experimental */
       getCommentProperty: (parameters: GetCommentProperty, options?: RequestOptions): Promise<EntityProperty> =>
         issueComments.getCommentProperty(client, parameters, options),
@@ -957,8 +1040,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       createComponent: (parameters: CreateComponent, options?: RequestOptions): Promise<Component> =>
         projectComponents.createComponent(client, parameters, options),
       /** @experimental */
-      getPaginatedComponents: (parameters?: GetPaginatedComponents, options?: RequestOptions): Promise<PagedResults> =>
-        projectComponents.getPaginatedComponents(client, parameters, options),
+      getPaginatedComponents: (
+        parameters?: GetPaginatedComponents,
+        options?: RequestOptions,
+      ): PageRequest<PagedResults, 'values'> => projectComponents.getPaginatedComponents(client, parameters, options),
       getComponent: (parameters: GetComponent, options?: RequestOptions): Promise<Component> =>
         projectComponents.getComponent(client, parameters, options),
       updateComponent: (parameters: UpdateComponent, options?: RequestOptions): Promise<Component> =>
@@ -979,8 +1064,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issueCustomFieldOptions.getCustomFieldOption(client, parameters, options),
     },
     issueFields: {
-      getCustomFields: (parameters?: GetCustomFields, options?: RequestOptions): Promise<Page<CustomField>> =>
-        issueFields.getCustomFields(client, parameters, options),
+      getCustomFields: (
+        parameters?: GetCustomFields,
+        options?: RequestOptions,
+      ): PageRequest<Page<CustomField>, 'values'> => issueFields.getCustomFields(client, parameters, options),
       bulkDeleteCustomFields: (
         parameters: BulkDeleteCustomFields,
         options?: RequestOptions,
@@ -989,18 +1076,19 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getCustomFieldOptions: (
         parameters: GetCustomFieldOptions,
         options?: RequestOptions,
-      ): Promise<CustomFieldOptions> => issueFields.getCustomFieldOptions(client, parameters, options),
-      getFields: (options?: RequestOptions): Promise<Field[]> => issueFields.getFields(client, options),
+      ): PageRequest<CustomFieldOptions, 'options'> => issueFields.getCustomFieldOptions(client, parameters, options),
+      getFields: (options?: RequestOptions): PageRequest<Field[]> => issueFields.getFields(client, options),
       createCustomField: (parameters: CreateCustomField, options?: RequestOptions): Promise<Field> =>
         issueFields.createCustomField(client, parameters, options),
     },
     dashboards: {
-      list: (parameters?: List, options?: RequestOptions): Promise<Dashboards> =>
+      list: (parameters?: List, options?: RequestOptions): PageRequest<Dashboards, 'dashboards'> =>
         dashboards.list(client, parameters, options),
       getDashboardItemPropertyKeys: (
         parameters: GetDashboardItemPropertyKeys,
         options?: RequestOptions,
-      ): Promise<EntityPropertiesKeys> => dashboards.getDashboardItemPropertyKeys(client, parameters, options),
+      ): PageRequest<EntityPropertiesKeys, 'keys'> =>
+        dashboards.getDashboardItemPropertyKeys(client, parameters, options),
       getDashboardItemProperty: (
         parameters: GetDashboardItemProperty,
         options?: RequestOptions,
@@ -1021,7 +1109,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         emailTemplates.applyEmailTemplates(client, options),
       revertEmailTemplatesToDefault: (options?: RequestOptions): Promise<void> =>
         emailTemplates.revertEmailTemplatesToDefault(client, options),
-      getEmailTypes: (options?: RequestOptions): Promise<EmailTemplateTypes> =>
+      getEmailTypes: (options?: RequestOptions): PageRequest<EmailTemplateTypes, 'emailTypes'> =>
         emailTemplates.getEmailTypes(client, options),
     },
     filters: {
@@ -1031,7 +1119,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         filters.getDefaultShareScope(client, options),
       setDefaultShareScope: (parameters: SetDefaultShareScope, options?: RequestOptions): Promise<DefaultShareScope> =>
         filters.setDefaultShareScope(client, parameters, options),
-      getFavouriteFilters: (parameters?: GetFavouriteFilters, options?: RequestOptions): Promise<Filter[]> =>
+      getFavouriteFilters: (parameters?: GetFavouriteFilters, options?: RequestOptions): PageRequest<Filter[]> =>
         filters.getFavouriteFilters(client, parameters, options),
       getFilter: (parameters: GetFilter, options?: RequestOptions): Promise<Filter> =>
         filters.getFilter(client, parameters, options),
@@ -1039,14 +1127,16 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         filters.editFilter(client, parameters, options),
       deleteFilter: (parameters: DeleteFilter, options?: RequestOptions): Promise<void> =>
         filters.deleteFilter(client, parameters, options),
-      getFilterColumns: (parameters: GetFilterColumns, options?: RequestOptions): Promise<ColumnLayout[]> =>
+      getFilterColumns: (parameters: GetFilterColumns, options?: RequestOptions): PageRequest<ColumnLayout[]> =>
         filters.getFilterColumns(client, parameters, options),
       setColumns: (parameters: SetColumns, options?: RequestOptions): Promise<void> =>
         filters.setColumns(client, parameters, options),
       resetColumns: (parameters: ResetColumns, options?: RequestOptions): Promise<void> =>
         filters.resetColumns(client, parameters, options),
-      getSharePermissions: (parameters: GetSharePermissions, options?: RequestOptions): Promise<FilterPermission[]> =>
-        filters.getSharePermissions(client, parameters, options),
+      getSharePermissions: (
+        parameters: GetSharePermissions,
+        options?: RequestOptions,
+      ): PageRequest<FilterPermission[]> => filters.getSharePermissions(client, parameters, options),
       addSharePermission: (parameters: AddSharePermission, options?: RequestOptions): Promise<FilterPermission[]> =>
         filters.addSharePermission(client, parameters, options),
       getSharePermission: (parameters: GetSharePermission, options?: RequestOptions): Promise<FilterPermission> =>
@@ -1059,21 +1149,27 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         groups.createGroup(client, parameters, options),
       removeGroup: (parameters: RemoveGroup, options?: RequestOptions): Promise<void> =>
         groups.removeGroup(client, parameters, options),
-      getUsersFromGroup: (parameters: GetUsersFromGroup, options?: RequestOptions): Promise<GetUsersFromGroupModel> =>
-        groups.getUsersFromGroup(client, parameters, options),
+      getUsersFromGroup: (
+        parameters: GetUsersFromGroup,
+        options?: RequestOptions,
+      ): PageRequest<GetUsersFromGroupModel, 'values'> => groups.getUsersFromGroup(client, parameters, options),
       addUserToGroup: (parameters: AddUserToGroup, options?: RequestOptions): Promise<Group> =>
         groups.addUserToGroup(client, parameters, options),
       removeUserFromGroup: (parameters: RemoveUserFromGroup, options?: RequestOptions): Promise<void> =>
         groups.removeUserFromGroup(client, parameters, options),
-      findGroups: (parameters?: FindGroups, options?: RequestOptions): Promise<GroupSuggestions> =>
+      findGroups: (parameters?: FindGroups, options?: RequestOptions): PageRequest<GroupSuggestions, 'groups'> =>
         groups.findGroups(client, parameters, options),
     },
     groupAndUserPicker: {
+      findUsers: (parameters: FindUsersAndGroups, options?: RequestOptions) =>
+        groupAndUserPicker.findPickerUsers(client, parameters, options),
+      findGroups: (parameters: FindUsersAndGroups, options?: RequestOptions) =>
+        groupAndUserPicker.findPickerGroups(client, parameters, options),
       findUsersAndGroups: (parameters: FindUsersAndGroups, options?: RequestOptions): Promise<UsersAndGroups> =>
         groupAndUserPicker.findUsersAndGroups(client, parameters, options),
     },
     indexing: {
-      listIndexSnapshot: (options?: RequestOptions): Promise<IndexSnapshot[]> =>
+      listIndexSnapshot: (options?: RequestOptions): PageRequest<IndexSnapshot[]> =>
         indexing.listIndexSnapshot(client, options),
       createIndexSnapshot: (options?: RequestOptions): Promise<IndexSnapshotPromise> =>
         indexing.createIndexSnapshot(client, options),
@@ -1122,7 +1218,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issueLinkTypes.moveIssueLinkType(client, parameters, options),
     },
     issueSecuritySchemes: {
-      getIssueSecuritySchemes: (options?: RequestOptions): Promise<SecuritySchemesJson> =>
+      getIssueSecuritySchemes: (options?: RequestOptions): PageRequest<SecuritySchemesJson, 'issueSecuritySchemes'> =>
         issueSecuritySchemes.getIssueSecuritySchemes(client, options),
       getIssueSecurityScheme: (
         parameters: GetIssueSecurityScheme,
@@ -1130,7 +1226,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<SecuritySchemeJson> => issueSecuritySchemes.getIssueSecurityScheme(client, parameters, options),
     },
     issueTypes: {
-      getIssueAllTypes: (options?: RequestOptions): Promise<IssueTypeJson[]> =>
+      getIssueAllTypes: (options?: RequestOptions): PageRequest<IssueTypeJson[]> =>
         issueTypes.getIssueAllTypes(client, options),
       createIssueType: (parameters: CreateIssueType, options?: RequestOptions): Promise<IssueTypeJson> =>
         issueTypes.createIssueType(client, parameters, options),
@@ -1138,7 +1234,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getPaginatedIssueTypes: (
         parameters?: GetPaginatedIssueTypes,
         options?: RequestOptions,
-      ): Promise<Page<IssueTypeJson>> => issueTypes.getPaginatedIssueTypes(client, parameters, options),
+      ): PageRequest<Page<IssueTypeJson>, 'values'> => issueTypes.getPaginatedIssueTypes(client, parameters, options),
       getIssueType: (parameters: GetIssueType, options?: RequestOptions): Promise<IssueTypeJson> =>
         issueTypes.getIssueType(client, parameters, options),
       updateIssueType: (parameters: UpdateIssueType, options?: RequestOptions): Promise<IssueTypeJson> =>
@@ -1148,7 +1244,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getAlternativeIssueTypes: (
         parameters: GetAlternativeIssueTypes,
         options?: RequestOptions,
-      ): Promise<IssueTypeJson[]> => issueTypes.getAlternativeIssueTypes(client, parameters, options),
+      ): PageRequest<IssueTypeJson[]> => issueTypes.getAlternativeIssueTypes(client, parameters, options),
       createIssueTypeAvatarFromTemporary: (
         parameters: CreateIssueTypeAvatarFromTemporary,
         options?: RequestOptions,
@@ -1161,7 +1257,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getIssueTypePropertyKeys: (
         parameters: GetIssueTypePropertyKeys,
         options?: RequestOptions,
-      ): Promise<EntityPropertiesKeys> => issueTypes.getIssueTypePropertyKeys(client, parameters, options),
+      ): PageRequest<EntityPropertiesKeys, 'keys'> => issueTypes.getIssueTypePropertyKeys(client, parameters, options),
       /** @experimental */
       getIssueTypeProperty: (parameters: GetIssueTypeProperty, options?: RequestOptions): Promise<EntityProperty> =>
         issueTypes.getIssueTypeProperty(client, parameters, options),
@@ -1173,7 +1269,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issueTypes.deleteIssueTypeProperty(client, parameters, options),
     },
     issueTypeSchemes: {
-      getAllIssueTypeSchemes: (options?: RequestOptions): Promise<IssueTypeSchemeList> =>
+      getAllIssueTypeSchemes: (options?: RequestOptions): PageRequest<IssueTypeSchemeList, 'schemes'> =>
         issueTypeSchemes.getAllIssueTypeSchemes(client, options),
       createIssueTypeScheme: (parameters: CreateIssueTypeScheme, options?: RequestOptions): Promise<IssueTypeScheme> =>
         issueTypeSchemes.createIssueTypeScheme(client, parameters, options),
@@ -1183,7 +1279,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issueTypeSchemes.updateIssueTypeScheme(client, parameters, options),
       deleteIssueTypeScheme: (parameters: DeleteIssueTypeScheme, options?: RequestOptions): Promise<void> =>
         issueTypeSchemes.deleteIssueTypeScheme(client, parameters, options),
-      getAssociatedProjects: (parameters: GetAssociatedProjects, options?: RequestOptions): Promise<Project[]> =>
+      getAssociatedProjects: (parameters: GetAssociatedProjects, options?: RequestOptions): PageRequest<Project[]> =>
         issueTypeSchemes.getAssociatedProjects(client, parameters, options),
       addProjectAssociationsToScheme: (
         parameters: AddProjectAssociationsToScheme,
@@ -1201,12 +1297,14 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         issueTypeSchemes.removeProjectAssociation(client, parameters, options),
     },
     jql: {
+      ...query,
       getAutoComplete: (options?: RequestOptions): Promise<AutoCompleteResponse> =>
         jql.getAutoComplete(client, options),
       getFieldAutoCompleteForQueryString: (
         parameters?: GetFieldAutoCompleteForQueryString,
         options?: RequestOptions,
-      ): Promise<AutoCompleteResultWrapper> => jql.getFieldAutoCompleteForQueryString(client, parameters, options),
+      ): PageRequest<AutoCompleteResultWrapper, 'results'> =>
+        jql.getFieldAutoCompleteForQueryString(client, parameters, options),
     },
     licenseValidator: {
       validate: (parameters: Validate, options?: RequestOptions): Promise<LicenseValidationResults> =>
@@ -1222,7 +1320,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       setIpdMonitoringEnabled: (parameters: SetIpdMonitoringEnabled, options?: RequestOptions): Promise<void> =>
         monitoring.setIpdMonitoringEnabled(client, parameters, options),
       areMetricsExposed: (options?: RequestOptions): Promise<boolean> => monitoring.areMetricsExposed(client, options),
-      getAvailableMetrics: (options?: RequestOptions): Promise<string[]> =>
+      getAvailableMetrics: (options?: RequestOptions): PageRequest<string[]> =>
         monitoring.getAvailableMetrics(client, options),
       start: (options?: RequestOptions): Promise<void> => monitoring.start(client, options),
       stop: (options?: RequestOptions): Promise<void> => monitoring.stop(client, options),
@@ -1255,7 +1353,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getNotificationSchemes: (
         parameters?: GetNotificationSchemes,
         options?: RequestOptions,
-      ): Promise<PageOfNotificationSchemes> =>
+      ): PageRequest<PageOfNotificationSchemes, 'values'> =>
         issueNotificationSchemes.getNotificationSchemes(client, parameters, options),
       getNotificationScheme: (
         parameters: GetNotificationScheme,
@@ -1263,7 +1361,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<NotificationScheme> => issueNotificationSchemes.getNotificationScheme(client, parameters, options),
     },
     password: {
-      getPasswordPolicy: (parameters?: GetPasswordPolicy, options?: RequestOptions): Promise<string[]> =>
+      getPasswordPolicy: (parameters?: GetPasswordPolicy, options?: RequestOptions): PageRequest<string[]> =>
         password.getPasswordPolicy(client, parameters, options),
       policyCheckCreateUser: (parameters: PolicyCheckCreateUser, options?: RequestOptions): Promise<string[]> =>
         password.policyCheckCreateUser(client, parameters, options),
@@ -1271,7 +1369,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         password.policyCheckUpdateUser(client, parameters, options),
     },
     permissionSchemes: {
-      getPermissionSchemes: (parameters?: GetPermissionSchemes, options?: RequestOptions): Promise<PermissionSchemes> =>
+      getPermissionSchemes: (
+        parameters?: GetPermissionSchemes,
+        options?: RequestOptions,
+      ): PageRequest<PermissionSchemes, 'permissionSchemes'> =>
         permissionSchemes.getPermissionSchemes(client, parameters, options),
       createPermissionScheme: (
         parameters: CreatePermissionScheme,
@@ -1296,7 +1397,8 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getPermissionSchemeGrants: (
         parameters: GetPermissionSchemeGrants,
         options?: RequestOptions,
-      ): Promise<PermissionGrants> => permissionSchemes.getPermissionSchemeGrants(client, parameters, options),
+      ): PageRequest<PermissionGrants, 'permissions'> =>
+        permissionSchemes.getPermissionSchemeGrants(client, parameters, options),
       createPermissionGrant: (parameters: CreatePermissionGrant, options?: RequestOptions): Promise<PermissionGrant> =>
         permissionSchemes.createPermissionGrant(client, parameters, options),
       getPermissionSchemeGrant: (
@@ -1309,19 +1411,22 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<void> => permissionSchemes.deletePermissionSchemeEntity(client, parameters, options),
     },
     issuePriorities: {
-      getPriorities: (options?: RequestOptions): Promise<PriorityJson[]> =>
+      getPriorities: (options?: RequestOptions): PageRequest<PriorityJson[]> =>
         issuePriorities.getPriorities(client, options),
       getPrioritiesPaginated: (
         parameters?: GetPrioritiesPaginated,
         options?: RequestOptions,
-      ): Promise<Page<PriorityJson>> => issuePriorities.getPrioritiesPaginated(client, parameters, options),
+      ): PageRequest<Page<PriorityJson>, 'values'> =>
+        issuePriorities.getPrioritiesPaginated(client, parameters, options),
       getPriority: (parameters: GetPriority, options?: RequestOptions): Promise<PriorityJson> =>
         issuePriorities.getPriority(client, parameters, options),
     },
     prioritySchemes: {
       /** @experimental */
-      getPrioritySchemes: (parameters?: GetPrioritySchemes, options?: RequestOptions): Promise<PrioritySchemeList> =>
-        prioritySchemes.getPrioritySchemes(client, parameters, options),
+      getPrioritySchemes: (
+        parameters?: GetPrioritySchemes,
+        options?: RequestOptions,
+      ): PageRequest<PrioritySchemeList, 'schemes'> => prioritySchemes.getPrioritySchemes(client, parameters, options),
       /** @experimental */
       createPriorityScheme: (parameters: CreatePriorityScheme, options?: RequestOptions): Promise<PriorityScheme> =>
         prioritySchemes.createPriorityScheme(client, parameters, options),
@@ -1336,11 +1441,11 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         prioritySchemes.deletePriorityScheme(client, parameters, options),
     },
     projects: {
-      getAllProjects: (parameters?: GetAllProjects, options?: RequestOptions): Promise<Project[]> =>
+      getAllProjects: (parameters?: GetAllProjects, options?: RequestOptions): PageRequest<Project[]> =>
         projects.getAllProjects(client, parameters, options),
       createProject: (parameters: CreateProject, options?: RequestOptions): Promise<ProjectIdentity> =>
         projects.createProject(client, parameters, options),
-      getAllProjectTypes: (options?: RequestOptions): Promise<ProjectType[]> =>
+      getAllProjectTypes: (options?: RequestOptions): PageRequest<ProjectType[]> =>
         projects.getAllProjectTypes(client, options),
       getProjectTypeByKey: (parameters: GetProjectTypeByKey, options?: RequestOptions): Promise<ProjectType> =>
         projects.getProjectTypeByKey(client, parameters, options),
@@ -1372,13 +1477,13 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         parameters: GetAllProjectAvatars,
         options?: RequestOptions,
       ): Promise<GetAllProjectAvatarsModel> => projects.getAllProjectAvatars(client, parameters, options),
-      getProjectComponents: (parameters: GetProjectComponents, options?: RequestOptions): Promise<Component[]> =>
+      getProjectComponents: (parameters: GetProjectComponents, options?: RequestOptions): PageRequest<Component[]> =>
         projects.getProjectComponents(client, parameters, options),
       /** @experimental */
       getProjectPropertyKeys: (
         parameters: GetProjectPropertyKeys,
         options?: RequestOptions,
-      ): Promise<EntityPropertiesKeys> => projects.getProjectPropertyKeys(client, parameters, options),
+      ): PageRequest<EntityPropertiesKeys, 'keys'> => projects.getProjectPropertyKeys(client, parameters, options),
       /** @experimental */
       getProjectProperty: (parameters: GetProjectProperty, options?: RequestOptions): Promise<EntityProperty> =>
         projects.getProjectProperty(client, parameters, options),
@@ -1400,15 +1505,15 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         projects.setActors(client, parameters, options),
       deleteActor: (parameters: DeleteActor, options?: RequestOptions): Promise<void> =>
         projects.deleteActor(client, parameters, options),
-      getAllStatuses: (parameters: GetAllStatuses, options?: RequestOptions): Promise<IssueTypeWithStatusJson[]> =>
+      getAllStatuses: (parameters: GetAllStatuses, options?: RequestOptions): PageRequest<IssueTypeWithStatusJson[]> =>
         projects.getAllStatuses(client, parameters, options),
       updateProjectType: (parameters: UpdateProjectType, options?: RequestOptions): Promise<Project> =>
         projects.updateProjectType(client, parameters, options),
       getProjectVersionsPaginated: (
         parameters: GetProjectVersionsPaginated,
         options?: RequestOptions,
-      ): Promise<PageOfVersions> => projects.getProjectVersionsPaginated(client, parameters, options),
-      getProjectVersions: (parameters: GetProjectVersions, options?: RequestOptions): Promise<Version[]> =>
+      ): PageRequest<PageOfVersions, 'values'> => projects.getProjectVersionsPaginated(client, parameters, options),
+      getProjectVersions: (parameters: GetProjectVersions, options?: RequestOptions): PageRequest<Version[]> =>
         projects.getProjectVersions(client, parameters, options),
       getProjectIssueSecurityScheme: (
         parameters: GetProjectIssueSecurityScheme,
@@ -1440,7 +1545,8 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getSecurityLevelsForProject: (
         parameters: GetSecurityLevelsForProject,
         options?: RequestOptions,
-      ): Promise<SecurityListLevelJson> => projects.getSecurityLevelsForProject(client, parameters, options),
+      ): PageRequest<SecurityListLevelJson, 'levels'> =>
+        projects.getSecurityLevelsForProject(client, parameters, options),
       getWorkflowSchemeForProject: (
         parameters: GetWorkflowSchemeForProject,
         options?: RequestOptions,
@@ -1448,10 +1554,10 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       searchForProjects: (
         parameters?: SearchForProjects,
         options?: RequestOptions,
-      ): Promise<ProjectPickerResultWrapper> => projects.searchForProjects(client, parameters, options),
+      ): PageRequest<ProjectPickerResultWrapper, 'projects'> => projects.searchForProjects(client, parameters, options),
     },
     projectCategories: {
-      getAllProjectCategories: (options?: RequestOptions): Promise<ProjectCategory[]> =>
+      getAllProjectCategories: (options?: RequestOptions): PageRequest<ProjectCategory[]> =>
         projectCategories.getAllProjectCategories(client, options),
       createProjectCategory: (parameters: CreateProjectCategory, options?: RequestOptions): Promise<ProjectCategory> =>
         projectCategories.createProjectCategory(client, parameters, options),
@@ -1475,18 +1581,19 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         readOnlyMode.updateReadOnlyMode(client, parameters, options),
     },
     issueResolutions: {
-      getResolutions: (options?: RequestOptions): Promise<ResolutionJson[]> =>
+      getResolutions: (options?: RequestOptions): PageRequest<ResolutionJson[]> =>
         issueResolutions.getResolutions(client, options),
       /** @experimental */
       getPaginatedResolutions: (
         parameters?: GetPaginatedResolutions,
         options?: RequestOptions,
-      ): Promise<Page<ResolutionJson>> => issueResolutions.getPaginatedResolutions(client, parameters, options),
+      ): PageRequest<Page<ResolutionJson>, 'values'> =>
+        issueResolutions.getPaginatedResolutions(client, parameters, options),
       getResolution: (parameters: GetResolution, options?: RequestOptions): Promise<ResolutionJson> =>
         issueResolutions.getResolution(client, parameters, options),
     },
     projectRoles: {
-      getAllProjectRoles: (options?: RequestOptions): Promise<ProjectRole[]> =>
+      getAllProjectRoles: (options?: RequestOptions): PageRequest<ProjectRole[]> =>
         projectRoles.getAllProjectRoles(client, options),
       createProjectRole: (parameters: CreateProjectRole, options?: RequestOptions): Promise<ProjectRole> =>
         projectRoles.createProjectRole(client, parameters, options),
@@ -1503,7 +1610,8 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getProjectRoleActorsForRole: (
         parameters: GetProjectRoleActorsForRole,
         options?: RequestOptions,
-      ): Promise<ProjectRoleActors> => projectRoles.getProjectRoleActorsForRole(client, parameters, options),
+      ): PageRequest<ProjectRoleActors, 'actors'> =>
+        projectRoles.getProjectRoleActorsForRole(client, parameters, options),
       addProjectRoleActorsToRole: (
         parameters: AddProjectRoleActorsToRole,
         options?: RequestOptions,
@@ -1514,13 +1622,13 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<ProjectRoleActors> => projectRoles.deleteProjectRoleActorsFromRole(client, parameters, options),
     },
     screens: {
-      getAllScreens: (parameters?: GetAllScreens, options?: RequestOptions): Promise<Screen[]> =>
+      getAllScreens: (parameters?: GetAllScreens, options?: RequestOptions): PageRequest<Screen[]> =>
         screens.getAllScreens(client, parameters, options),
       addFieldToDefaultScreen: (parameters: AddFieldToDefaultScreen, options?: RequestOptions): Promise<void> =>
         screens.addFieldToDefaultScreen(client, parameters, options),
-      getFieldsToAdd: (parameters: GetFieldsToAdd, options?: RequestOptions): Promise<ScreenableField[]> =>
+      getFieldsToAdd: (parameters: GetFieldsToAdd, options?: RequestOptions): PageRequest<ScreenableField[]> =>
         screens.getFieldsToAdd(client, parameters, options),
-      getAllTabs: (parameters: GetAllTabs, options?: RequestOptions): Promise<ScreenableTab[]> =>
+      getAllTabs: (parameters: GetAllTabs, options?: RequestOptions): PageRequest<ScreenableTab[]> =>
         screens.getAllTabs(client, parameters, options),
       addTab: (parameters: AddTab, options?: RequestOptions): Promise<ScreenableTab> =>
         screens.addTab(client, parameters, options),
@@ -1528,7 +1636,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         screens.renameTab(client, parameters, options),
       deleteTab: (parameters: DeleteTab, options?: RequestOptions): Promise<void> =>
         screens.deleteTab(client, parameters, options),
-      getAllFields: (parameters: GetAllFields, options?: RequestOptions): Promise<ScreenableField[]> =>
+      getAllFields: (parameters: GetAllFields, options?: RequestOptions): PageRequest<ScreenableField[]> =>
         screens.getAllFields(client, parameters, options),
       addField: (parameters: AddField, options?: RequestOptions): Promise<ScreenableField> =>
         screens.addField(client, parameters, options),
@@ -1544,12 +1652,16 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         screens.moveTab(client, parameters, options),
     },
     issueSearch: {
-      search: (parameters?: Search, options?: RequestOptions): Promise<SearchResults> =>
-        issueSearch.search(client, parameters, options),
-      searchUsingSearchRequest: (
+      search: ((parameters?: Search, options?: RequestOptions): PageRequest<SearchResults, 'issues'> =>
+        issueSearch.search(client, parameters, options)) as IssuePageMethod<Search, WithIssues<SearchResults, F>, true>,
+      searchUsingSearchRequest: ((
         parameters: SearchUsingSearchRequest,
         options?: RequestOptions,
-      ): Promise<SearchResults> => issueSearch.searchUsingSearchRequest(client, parameters, options),
+      ): PageRequest<SearchResults, 'issues'> =>
+        issueSearch.searchUsingSearchRequest(client, parameters, options)) as IssuePageMethod<
+        SearchUsingSearchRequest,
+        WithIssues<SearchResults, F>
+      >,
       getError: (options?: RequestOptions): Promise<ResponseValue | undefined> => issueSearch.getError(client, options),
     },
     searchLimits: {
@@ -1570,7 +1682,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
     jiraSettings: {
       setBaseURL: (parameters: SetBaseURL, options?: RequestOptions): Promise<void> =>
         jiraSettings.setBaseURL(client, parameters, options),
-      getIssueNavigatorDefaultColumns: (options?: RequestOptions): Promise<ColumnOptions[]> =>
+      getIssueNavigatorDefaultColumns: (options?: RequestOptions): PageRequest<ColumnOptions[]> =>
         jiraSettings.getIssueNavigatorDefaultColumns(client, options),
       setIssueNavigatorDefaultColumnsForm: (
         parameters: SetIssueNavigatorDefaultColumnsForm,
@@ -1578,10 +1690,13 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<void> => jiraSettings.setIssueNavigatorDefaultColumnsForm(client, parameters, options),
     },
     workflowStatuses: {
-      getStatuses: (options?: RequestOptions): Promise<StatusJson[]> => workflowStatuses.getStatuses(client, options),
+      getStatuses: (options?: RequestOptions): PageRequest<StatusJson[]> =>
+        workflowStatuses.getStatuses(client, options),
       /** @experimental */
-      getPaginatedStatuses: (parameters?: GetPaginatedStatuses, options?: RequestOptions): Promise<Page<StatusJson>> =>
-        workflowStatuses.getPaginatedStatuses(client, parameters, options),
+      getPaginatedStatuses: (
+        parameters?: GetPaginatedStatuses,
+        options?: RequestOptions,
+      ): PageRequest<Page<StatusJson>, 'values'> => workflowStatuses.getPaginatedStatuses(client, parameters, options),
       getStatus: (parameters: GetStatus, options?: RequestOptions): Promise<StatusJson> =>
         workflowStatuses.getStatus(client, parameters, options),
     },
@@ -1589,13 +1704,13 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getStatusCategories: (
         parameters?: GetStatusCategories,
         options?: RequestOptions,
-      ): Promise<StatusCategoryJson[]> => workflowStatusCategories.getStatusCategories(client, parameters, options),
+      ): PageRequest<StatusCategoryJson[]> => workflowStatusCategories.getStatusCategories(client, parameters, options),
       getStatusCategory: (parameters: GetStatusCategory, options?: RequestOptions): Promise<StatusCategoryJson> =>
         workflowStatusCategories.getStatusCategory(client, parameters, options),
     },
     terminology: {
       /** @experimental */
-      getAllTerminologyEntries: (options?: RequestOptions): Promise<TerminologyResponse[]> =>
+      getAllTerminologyEntries: (options?: RequestOptions): PageRequest<TerminologyResponse[]> =>
         terminology.getAllTerminologyEntries(client, options),
       /** @experimental */
       setTerminologyEntries: (parameters: SetTerminologyEntries, options?: RequestOptions): Promise<unknown> =>
@@ -1620,7 +1735,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       /** @experimental */
       removeUser: (parameters: RemoveUser, options?: RequestOptions): Promise<void> =>
         users.removeUser(client, parameters, options),
-      getA11yPersonalSettings: (options?: RequestOptions): Promise<A11yPersonalSetting[]> =>
+      getA11yPersonalSettings: (options?: RequestOptions): PageRequest<A11yPersonalSetting[]> =>
         users.getA11yPersonalSettings(client, options),
       validateUserAnonymization: (
         parameters?: ValidateUserAnonymization,
@@ -1647,9 +1762,9 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       /** @experimental */
       removeUserFromApplication: (parameters: RemoveUserFromApplication, options?: RequestOptions): Promise<void> =>
         users.removeUserFromApplication(client, parameters, options),
-      findBulkAssignableUsers: (parameters: FindBulkAssignableUsers, options?: RequestOptions): Promise<User[]> =>
+      findBulkAssignableUsers: (parameters: FindBulkAssignableUsers, options?: RequestOptions): PageRequest<User[]> =>
         users.findBulkAssignableUsers(client, parameters, options),
-      findAssignableUsers: (parameters?: FindAssignableUsers, options?: RequestOptions): Promise<User[]> =>
+      findAssignableUsers: (parameters?: FindAssignableUsers, options?: RequestOptions): PageRequest<User[]> =>
         users.findAssignableUsers(client, parameters, options),
       createUserAvatarFromTemporary: (
         parameters: CreateUserAvatarFromTemporary,
@@ -1665,7 +1780,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         users.deleteUserAvatar(client, parameters, options),
       getAllUserAvatars: (parameters?: GetAllUserAvatars, options?: RequestOptions): Promise<GetAllUserAvatarsModel> =>
         users.getAllUserAvatars(client, parameters, options),
-      defaultColumns: (parameters?: DefaultColumns, options?: RequestOptions): Promise<ColumnOptions[]> =>
+      defaultColumns: (parameters?: DefaultColumns, options?: RequestOptions): PageRequest<ColumnOptions[]> =>
         users.defaultColumns(client, parameters, options),
       setColumnsUrlEncoded: (parameters: SetColumnsUrlEncoded, options?: RequestOptions): Promise<void> =>
         users.setColumnsUrlEncoded(client, parameters, options),
@@ -1677,42 +1792,47 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       /** @experimental */
       getDuplicatedUsersMapping: (parameters?: GetDuplicatedUsersMapping, options?: RequestOptions): Promise<Avatar> =>
         users.getDuplicatedUsersMapping(client, parameters, options),
-      getUserList: (parameters?: GetUserList, options?: RequestOptions): Promise<StreamPage> =>
+      getUserList: (parameters?: GetUserList, options?: RequestOptions): PageRequest<StreamPage, 'values'> =>
         users.getUserList(client, parameters, options),
       /** @experimental */
       changeUserPassword: (parameters: ChangeUserPassword, options?: RequestOptions): Promise<void> =>
         users.changeUserPassword(client, parameters, options),
-      findUsersForPicker: (parameters: FindUsersForPicker, options?: RequestOptions): Promise<UserPickerResults> =>
-        users.findUsersForPicker(client, parameters, options),
+      findUsersForPicker: (
+        parameters: FindUsersForPicker,
+        options?: RequestOptions,
+      ): PageRequest<UserPickerResults, 'users'> => users.findUsersForPicker(client, parameters, options),
       getUserPropertyKeys: (
         parameters?: GetUserPropertyKeys,
         options?: RequestOptions,
-      ): Promise<EntityPropertiesKeys> => users.getUserPropertyKeys(client, parameters, options),
+      ): PageRequest<EntityPropertiesKeys, 'keys'> => users.getUserPropertyKeys(client, parameters, options),
       getUserProperty: (parameters: GetUserProperty, options?: RequestOptions): Promise<EntityProperty> =>
         users.getUserProperty(client, parameters, options),
       setUserProperty: (parameters: SetUserProperty, options?: RequestOptions): Promise<void> =>
         users.setUserProperty(client, parameters, options),
       deleteUserProperty: (parameters: DeleteUserProperty, options?: RequestOptions): Promise<void> =>
         users.deleteUserProperty(client, parameters, options),
-      findUsers: (parameters?: FindUsers, options?: RequestOptions): Promise<User[]> =>
+      findUsers: (parameters?: FindUsers, options?: RequestOptions): PageRequest<User[]> =>
         users.findUsers(client, parameters, options),
       deleteSession: (parameters: DeleteSession, options?: RequestOptions): Promise<void> =>
         users.deleteSession(client, parameters, options),
       findUsersWithBrowsePermission: (
         parameters?: FindUsersWithBrowsePermission,
         options?: RequestOptions,
-      ): Promise<User[]> => users.findUsersWithBrowsePermission(client, parameters, options),
+      ): PageRequest<User[]> => users.findUsersWithBrowsePermission(client, parameters, options),
     },
     projectVersions: {
       /** @experimental */
-      getPaginatedVersions: (parameters?: GetPaginatedVersions, options?: RequestOptions): Promise<Page<Version>> =>
-        projectVersions.getPaginatedVersions(client, parameters, options),
+      getPaginatedVersions: (
+        parameters?: GetPaginatedVersions,
+        options?: RequestOptions,
+      ): PageRequest<Page<Version>, 'values'> => projectVersions.getPaginatedVersions(client, parameters, options),
       createVersion: (parameters: CreateVersion, options?: RequestOptions): Promise<Version> =>
         projectVersions.createVersion(client, parameters, options),
       getRemoteVersionLinks: (
         parameters?: GetRemoteVersionLinks,
         options?: RequestOptions,
-      ): Promise<RemoteEntityLinksJson> => projectVersions.getRemoteVersionLinks(client, parameters, options),
+      ): PageRequest<RemoteEntityLinksJson, 'links'> =>
+        projectVersions.getRemoteVersionLinks(client, parameters, options),
       getVersion: (parameters: GetVersion, options?: RequestOptions): Promise<Version> =>
         projectVersions.getVersion(client, parameters, options),
       updateVersion: (parameters: UpdateVersion, options?: RequestOptions): Promise<void> =>
@@ -1735,7 +1855,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getRemoteVersionLinksByVersionId: (
         parameters: GetRemoteVersionLinksByVersionId,
         options?: RequestOptions,
-      ): Promise<RemoteEntityLinksJson> =>
+      ): PageRequest<RemoteEntityLinksJson, 'links'> =>
         projectVersions.getRemoteVersionLinksByVersionId(client, parameters, options),
       createOrUpdateRemoteVersionLink: (
         parameters: CreateOrUpdateRemoteVersionLink,
@@ -1757,7 +1877,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         projectVersions.deleteRemoteVersionLink(client, parameters, options),
     },
     workflows: {
-      getAllWorkflows: (parameters?: GetAllWorkflows, options?: RequestOptions): Promise<Workflow[]> =>
+      getAllWorkflows: (parameters?: GetAllWorkflows, options?: RequestOptions): PageRequest<Workflow[]> =>
         workflows.getAllWorkflows(client, parameters, options),
     },
     workflowSchemes: {
@@ -1826,13 +1946,15 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getIdsOfWorklogsDeletedSince: (
         parameters?: GetIdsOfWorklogsDeletedSince,
         options?: RequestOptions,
-      ): Promise<WorklogChangedSince> => issueWorklogs.getIdsOfWorklogsDeletedSince(client, parameters, options),
-      getWorklogsForIds: (parameters: GetWorklogsForIds, options?: RequestOptions): Promise<Worklog[]> =>
+      ): PageRequest<WorklogChangedSince, 'values'> =>
+        issueWorklogs.getIdsOfWorklogsDeletedSince(client, parameters, options),
+      getWorklogsForIds: (parameters: GetWorklogsForIds, options?: RequestOptions): PageRequest<Worklog[]> =>
         issueWorklogs.getWorklogsForIds(client, parameters, options),
       getIdsOfWorklogsModifiedSince: (
         parameters?: GetIdsOfWorklogsModifiedSince,
         options?: RequestOptions,
-      ): Promise<WorklogChangedSince> => issueWorklogs.getIdsOfWorklogsModifiedSince(client, parameters, options),
+      ): PageRequest<WorklogChangedSince, 'values'> =>
+        issueWorklogs.getIdsOfWorklogsModifiedSince(client, parameters, options),
     },
     session: {
       currentUser: (options?: RequestOptions): Promise<CurrentUser> => session.currentUser(client, options),
@@ -1845,7 +1967,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         websudo.release(client, parameters, options),
     },
     webhooks: {
-      getWebhooks: (parameters?: GetWebhooks, options?: RequestOptions): Promise<Webhook[]> =>
+      getWebhooks: (parameters?: GetWebhooks, options?: RequestOptions): PageRequest<Webhook[]> =>
         webhooks.getWebhooks(client, parameters, options),
       createWebhook: (parameters: CreateWebhook, options?: RequestOptions): Promise<Webhook> =>
         webhooks.createWebhook(client, parameters, options),
@@ -1864,7 +1986,7 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getWebhookTransitions: (
         parameters: GetWebhookTransitions,
         options?: RequestOptions,
-      ): Promise<WebhookTransition[]> => webhooks.getWebhookTransitions(client, parameters, options),
+      ): PageRequest<WebhookTransition[]> => webhooks.getWebhookTransitions(client, parameters, options),
       getLatestWebhookInvocation: (
         parameters: GetLatestWebhookInvocation,
         options?: RequestOptions,
@@ -1881,7 +2003,8 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       getIssueDevelopmentTargets: (
         parameters: GetIssueDevelopmentTargets,
         options?: RequestOptions,
-      ): Promise<DevelopmentStatusTargets> => developmentStatus.getIssueDevelopmentTargets(client, parameters, options),
+      ): PageRequest<DevelopmentStatusTargets, 'remoteApps'> =>
+        developmentStatus.getIssueDevelopmentTargets(client, parameters, options),
       /** @experimental */
       refreshIssueDevelopmentSummaries: (
         parameters: RefreshIssueDevelopmentSummaries,
@@ -1889,13 +2012,13 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<DevelopmentStatusBulkUpdate> =>
         developmentStatus.refreshIssueDevelopmentSummaries(client, parameters, options),
       /** @experimental */
-      getStaleIssueIds: (parameters: GetStaleIssueIds, options?: RequestOptions): Promise<number[]> =>
+      getStaleIssueIds: (parameters: GetStaleIssueIds, options?: RequestOptions): PageRequest<number[]> =>
         developmentStatus.getStaleIssueIds(client, parameters, options),
       /** @experimental */
       getBrokenProviders: (
         parameters: GetBrokenProviders,
         options?: RequestOptions,
-      ): Promise<DevelopmentStatusSource[]> => developmentStatus.getBrokenProviders(client, parameters, options),
+      ): PageRequest<DevelopmentStatusSource[]> => developmentStatus.getBrokenProviders(client, parameters, options),
       /** @experimental */
       getProviderAuthenticationStatus: (
         parameters: GetProviderAuthenticationStatus,
@@ -1903,28 +2026,38 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
       ): Promise<DevelopmentStatusAuthentication> =>
         developmentStatus.getProviderAuthenticationStatus(client, parameters, options),
       /** @experimental */
-      getBuildTriggerApps: (options?: RequestOptions): Promise<DevelopmentStatusBuildApp[]> =>
+      getBuildTriggerApps: (options?: RequestOptions): PageRequest<DevelopmentStatusBuildApp[]> =>
         developmentStatus.getBuildTriggerApps(client, options),
       /** @experimental */
       getBuildTriggerEnvironments: (
         parameters: GetBuildTriggerEnvironments,
         options?: RequestOptions,
-      ): Promise<DevelopmentStatusDeploymentProject[]> =>
+      ): PageRequest<DevelopmentStatusDeploymentProject[]> =>
         developmentStatus.getBuildTriggerEnvironments(client, parameters, options),
       /** @experimental */
-      getPullRequestTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+      getPullRequestTriggerDiagnostics: (
+        options?: RequestOptions,
+      ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> =>
         developmentStatus.getPullRequestTriggerDiagnostics(client, options),
       /** @experimental */
-      getPullRequestReopenedTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+      getPullRequestReopenedTriggerDiagnostics: (
+        options?: RequestOptions,
+      ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> =>
         developmentStatus.getPullRequestReopenedTriggerDiagnostics(client, options),
       /** @experimental */
-      getBranchCreatedTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+      getBranchCreatedTriggerDiagnostics: (
+        options?: RequestOptions,
+      ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> =>
         developmentStatus.getBranchCreatedTriggerDiagnostics(client, options),
       /** @experimental */
-      getCommitTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+      getCommitTriggerDiagnostics: (
+        options?: RequestOptions,
+      ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> =>
         developmentStatus.getCommitTriggerDiagnostics(client, options),
       /** @experimental */
-      getReviewTriggerDiagnostics: (options?: RequestOptions): Promise<DevelopmentStatusDiagnostics> =>
+      getReviewTriggerDiagnostics: (
+        options?: RequestOptions,
+      ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> =>
         developmentStatus.getReviewTriggerDiagnostics(client, options),
       /** @experimental */
       getLabsOptIn: (options?: RequestOptions): Promise<DevelopmentStatusLabs> =>
@@ -1951,6 +2084,473 @@ export function createServerClient(clientConfig: ServerClientConfig | Client) {
         developmentStatus.getIssueDevelopmentStatusDetail(client, parameters, options),
     },
   };
+
+  return { endpoints, client };
+}
+type Endpoints<F extends object> = ReturnType<typeof createEndpoints<F>>['endpoints'];
+type Input = NonNullable<EditIssue['fields']>;
+type Tools<F extends object> = ReturnType<
+  typeof issueTools<
+    WithFields<Issue, F>,
+    NonNullable<WriteFields<EditIssue, F>['fields']>,
+    Input['description'],
+    NonNullable<AddComment['body']>,
+    AttachmentJson[],
+    CommentJson,
+    WriteFields<CreateIssue, F>,
+    IssueCreateResponse
+  >
+>;
+function shortcuts<F extends object>(issue: Tools<F>['issue']) {
+  return {
+    assign: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['assign']>]
+        | [input: { issueIdOrKey: string; user: Parameters<ReturnType<Tools<F>['issue']>['assign']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['assign']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).assign(...(values as Parameters<ReturnType<Tools<F>['issue']>['assign']>));
+
+      return issue(input.issueIdOrKey).assign(input.user);
+    },
+    unassign: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['unassign']>]
+        | [input: { issueIdOrKey: string }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['unassign']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).unassign(...(values as Parameters<ReturnType<Tools<F>['issue']>['unassign']>));
+
+      return issue(input.issueIdOrKey).unassign();
+    },
+    assignToMe: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['assignToMe']>]
+        | [input: { issueIdOrKey: string }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['assignToMe']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).assignToMe(...(values as Parameters<ReturnType<Tools<F>['issue']>['assignToMe']>));
+
+      return issue(input.issueIdOrKey).assignToMe();
+    },
+    transition: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['transition']>]
+        | [input: { issueIdOrKey: string; id: Parameters<ReturnType<Tools<F>['issue']>['transition']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['transition']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).transition(...(values as Parameters<ReturnType<Tools<F>['issue']>['transition']>));
+
+      return issue(input.issueIdOrKey).transition(input.id);
+    },
+    setFields: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['setFields']>]
+        | [input: { issueIdOrKey: string; fields: Parameters<ReturnType<Tools<F>['issue']>['setFields']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['setFields']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).setFields(...(values as Parameters<ReturnType<Tools<F>['issue']>['setFields']>));
+
+      return issue(input.issueIdOrKey).setFields(input.fields);
+    },
+    setPriority: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['setPriority']>]
+        | [input: { issueIdOrKey: string; priority: Parameters<ReturnType<Tools<F>['issue']>['setPriority']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['setPriority']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).setPriority(...(values as Parameters<ReturnType<Tools<F>['issue']>['setPriority']>));
+
+      return issue(input.issueIdOrKey).setPriority(input.priority);
+    },
+    setSummary: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['setSummary']>]
+        | [input: { issueIdOrKey: string; summary: Parameters<ReturnType<Tools<F>['issue']>['setSummary']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['setSummary']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).setSummary(...(values as Parameters<ReturnType<Tools<F>['issue']>['setSummary']>));
+
+      return issue(input.issueIdOrKey).setSummary(input.summary);
+    },
+    setDescription: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['setDescription']>]
+        | [input: { issueIdOrKey: string; description: Parameters<ReturnType<Tools<F>['issue']>['setDescription']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['setDescription']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).setDescription(...(values as Parameters<ReturnType<Tools<F>['issue']>['setDescription']>));
+
+      return issue(input.issueIdOrKey).setDescription(input.description);
+    },
+    setDueDate: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['setDueDate']>]
+        | [input: { issueIdOrKey: string; dueDate: Parameters<ReturnType<Tools<F>['issue']>['setDueDate']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['setDueDate']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).setDueDate(...(values as Parameters<ReturnType<Tools<F>['issue']>['setDueDate']>));
+
+      return issue(input.issueIdOrKey).setDueDate(input.dueDate);
+    },
+    addLabels: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['addLabels']>]
+        | [input: { issueIdOrKey: string; labels: Parameters<ReturnType<Tools<F>['issue']>['addLabels']> }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['addLabels']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).addLabels(...(values as Parameters<ReturnType<Tools<F>['issue']>['addLabels']>));
+
+      return issue(input.issueIdOrKey).addLabels(...input.labels);
+    },
+    removeLabels: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['removeLabels']>]
+        | [input: { issueIdOrKey: string; labels: Parameters<ReturnType<Tools<F>['issue']>['removeLabels']> }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['removeLabels']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).removeLabels(...(values as Parameters<ReturnType<Tools<F>['issue']>['removeLabels']>));
+
+      return issue(input.issueIdOrKey).removeLabels(...input.labels);
+    },
+    setLabels: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['setLabels']>]
+        | [input: { issueIdOrKey: string; labels: Parameters<ReturnType<Tools<F>['issue']>['setLabels']> }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['setLabels']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).setLabels(...(values as Parameters<ReturnType<Tools<F>['issue']>['setLabels']>));
+
+      return issue(input.issueIdOrKey).setLabels(...input.labels);
+    },
+    addComponents: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['addComponents']>]
+        | [input: { issueIdOrKey: string; components: Parameters<ReturnType<Tools<F>['issue']>['addComponents']> }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['addComponents']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).addComponents(...(values as Parameters<ReturnType<Tools<F>['issue']>['addComponents']>));
+
+      return issue(input.issueIdOrKey).addComponents(...input.components);
+    },
+    removeComponents: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['removeComponents']>]
+        | [input: { issueIdOrKey: string; components: Parameters<ReturnType<Tools<F>['issue']>['removeComponents']> }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['removeComponents']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).removeComponents(
+          ...(values as Parameters<ReturnType<Tools<F>['issue']>['removeComponents']>),
+        );
+
+      return issue(input.issueIdOrKey).removeComponents(...input.components);
+    },
+    setComponents: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['setComponents']>]
+        | [input: { issueIdOrKey: string; components: Parameters<ReturnType<Tools<F>['issue']>['setComponents']> }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['setComponents']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).setComponents(...(values as Parameters<ReturnType<Tools<F>['issue']>['setComponents']>));
+
+      return issue(input.issueIdOrKey).setComponents(...input.components);
+    },
+    watch: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['watch']>]
+        | [input: { issueIdOrKey: string; user?: Parameters<ReturnType<Tools<F>['issue']>['watch']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['watch']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).watch(...(values as Parameters<ReturnType<Tools<F>['issue']>['watch']>));
+
+      return issue(input.issueIdOrKey).watch(input.user);
+    },
+    unwatch: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['unwatch']>]
+        | [input: { issueIdOrKey: string; user?: Parameters<ReturnType<Tools<F>['issue']>['unwatch']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['unwatch']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).unwatch(...(values as Parameters<ReturnType<Tools<F>['issue']>['unwatch']>));
+
+      return issue(input.issueIdOrKey).unwatch(input.user);
+    },
+    vote: (
+      ...args:
+        [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['vote']>] | [input: { issueIdOrKey: string }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['vote']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).vote(...(values as Parameters<ReturnType<Tools<F>['issue']>['vote']>));
+
+      return issue(input.issueIdOrKey).vote();
+    },
+    unvote: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['unvote']>]
+        | [input: { issueIdOrKey: string }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['unvote']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).unvote(...(values as Parameters<ReturnType<Tools<F>['issue']>['unvote']>));
+
+      return issue(input.issueIdOrKey).unvote();
+    },
+    addComment: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['addComment']>]
+        | [input: { issueIdOrKey: string; body: Parameters<ReturnType<Tools<F>['issue']>['addComment']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['addComment']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).addComment(...(values as Parameters<ReturnType<Tools<F>['issue']>['addComment']>));
+
+      return issue(input.issueIdOrKey).addComment(input.body);
+    },
+    addAttachment: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['addAttachment']>]
+        | [input: { issueIdOrKey: string; file: Parameters<ReturnType<Tools<F>['issue']>['addAttachment']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['addAttachment']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).addAttachment(...(values as Parameters<ReturnType<Tools<F>['issue']>['addAttachment']>));
+
+      return issue(input.issueIdOrKey).addAttachment(input.file);
+    },
+    link: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['link']>]
+        | [
+            input: {
+              issueIdOrKey: string;
+              other: Parameters<ReturnType<Tools<F>['issue']>['link']>[0];
+              name: Parameters<ReturnType<Tools<F>['issue']>['link']>[1];
+            },
+        ]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['link']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).link(...(values as Parameters<ReturnType<Tools<F>['issue']>['link']>));
+
+      return issue(input.issueIdOrKey).link(input.other, input.name);
+    },
+    unlink: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['unlink']>]
+        | [input: { issueIdOrKey: string; linkId: Parameters<ReturnType<Tools<F>['issue']>['unlink']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['unlink']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).unlink(...(values as Parameters<ReturnType<Tools<F>['issue']>['unlink']>));
+
+      return issue(input.issueIdOrKey).unlink(input.linkId);
+    },
+    moveToSprint: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['moveToSprint']>]
+        | [input: { issueIdOrKey: string; sprintId: Parameters<ReturnType<Tools<F>['issue']>['moveToSprint']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['moveToSprint']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).moveToSprint(...(values as Parameters<ReturnType<Tools<F>['issue']>['moveToSprint']>));
+
+      return issue(input.issueIdOrKey).moveToSprint(input.sprintId);
+    },
+    moveToBacklog: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['moveToBacklog']>]
+        | [input: { issueIdOrKey: string }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['moveToBacklog']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).moveToBacklog(...(values as Parameters<ReturnType<Tools<F>['issue']>['moveToBacklog']>));
+
+      return issue(input.issueIdOrKey).moveToBacklog();
+    },
+    moveToEpic: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['moveToEpic']>]
+        | [input: { issueIdOrKey: string; epic: Parameters<ReturnType<Tools<F>['issue']>['moveToEpic']>[0] }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['moveToEpic']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).moveToEpic(...(values as Parameters<ReturnType<Tools<F>['issue']>['moveToEpic']>));
+
+      return issue(input.issueIdOrKey).moveToEpic(input.epic);
+    },
+    removeFromEpic: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['removeFromEpic']>]
+        | [input: { issueIdOrKey: string }]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['removeFromEpic']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).removeFromEpic(...(values as Parameters<ReturnType<Tools<F>['issue']>['removeFromEpic']>));
+
+      return issue(input.issueIdOrKey).removeFromEpic();
+    },
+    setStoryPoints: (
+      ...args:
+        | [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['setStoryPoints']>]
+        | [
+            input: {
+              issueIdOrKey: string;
+              value: Parameters<ReturnType<Tools<F>['issue']>['setStoryPoints']>[0];
+              boardId: Parameters<ReturnType<Tools<F>['issue']>['setStoryPoints']>[1];
+            },
+        ]
+    ): ReturnType<ReturnType<Tools<F>['issue']>['setStoryPoints']> => {
+      const [input, ...values] = args;
+      if (typeof input === 'string')
+        return issue(input).setStoryPoints(...(values as Parameters<ReturnType<Tools<F>['issue']>['setStoryPoints']>));
+
+      return issue(input.issueIdOrKey).setStoryPoints(input.value, input.boardId);
+    },
+  };
+}
+function issueChildren(issueIdOrKey: string, client: Client) {
+  return {
+    comments: () => issues.getComments(client, { issueIdOrKey }),
+    comment: (id: string) => resource(o => issues.getComment(client, { issueIdOrKey, id }, o)),
+  };
 }
 
-export type ServerClient = ReturnType<typeof createServerClient>;
+function resourceBindings<F extends object>(endpoints: Endpoints<F>) {
+  return {
+    /** @experimental */
+    project: (projectIdOrKey: string) => ({
+      ...resource(o => endpoints.projects.getProject({ projectIdOrKey }, o)),
+      versions: () => endpoints.projects.getProjectVersionsPaginated({ projectIdOrKey }),
+      components: () => endpoints.projects.getProjectComponents({ projectIdOrKey }),
+    }),
+    /** @experimental */
+    version: (id: string) => resource(o => endpoints.projectVersions.getVersion({ id }, o)),
+    /** @experimental */
+    attachment: (id: string) => resource(o => endpoints.issueAttachments.getAttachment({ id }, o)),
+    /** @experimental */
+    user: (id: string) => resource(o => endpoints.users.getUser({ username: id }, o)),
+
+    board: Object.assign(
+      (boardId: number) => ({
+        ...resource(o => endpoints.board.getBoard({ boardId }, o)),
+        issues: () => endpoints.board.getIssuesForBoard({ boardId }),
+        sprints: () => endpoints.board.getAllSprints({ boardId }),
+      }),
+      endpoints.board,
+    ),
+    sprint: Object.assign(
+      (sprintId: number) => ({
+        ...resource(o => endpoints.sprint.getSprint({ sprintId }, o)),
+        issues: () => endpoints.sprint.getIssuesForSprint({ sprintId }),
+      }),
+      endpoints.sprint,
+    ),
+  };
+}
+type BoundIssue<F extends object> = (key: string) => ReturnType<Tools<F>['issue']> & ReturnType<typeof issueChildren>;
+type Resources<F extends object> = ReturnType<typeof resourceBindings<F>> & {
+  /** @experimental */
+  issue: BoundIssue<F> & ReturnType<typeof shortcuts<F>>;
+  issues: BoundIssue<F> & Pick<Tools<F>, 'create'>;
+};
+function bindResources<F extends object>(endpoints: Endpoints<F>, client: Client): Resources<F> {
+  const { customFields } = endpoints;
+  const tools = issueTools<
+    WithFields<Issue, F>,
+    NonNullable<WriteFields<EditIssue, F>['fields']>,
+    Input['description'],
+    NonNullable<AddComment['body']>,
+    AttachmentJson[],
+    CommentJson,
+    WriteFields<CreateIssue, F>,
+    IssueCreateResponse
+  >({
+    read: (issueIdOrKey, selection, options) =>
+      issues.getIssue(
+        client,
+        {
+          issueIdOrKey,
+          fields: selection.fields?.slice(),
+          expand: selection.expand?.slice(),
+        },
+        options,
+      ) as Promise<WithFields<Issue, F>>,
+    edit: (issueIdOrKey, payload, options) =>
+      issues.editIssue(client, { issueIdOrKey, ...payload } as EditIssue, options),
+    create: (payload, options) => endpoints.issues.createIssue(payload, options),
+    createdKey: result => {
+      const key = result.key ?? result.id;
+      if (!key) throw new Error('Jira did not return a created issue ID');
+
+      return key;
+    },
+    assign: (issueIdOrKey, user, options) => issues.assign(client, { issueIdOrKey, name: user } as Assign, options),
+    current: async options => {
+      const value = (await myself.getCurrentUser(client, options)).name;
+      if (!value) throw new Error('Jira did not identify the current user');
+
+      return value;
+    },
+    transition: (issueIdOrKey, id, options) =>
+      issues.doTransition(client, { issueIdOrKey, transition: { id } }, options),
+    vote: (issueIdOrKey, add, options) => issues[add ? 'addVote' : 'removeVote'](client, { issueIdOrKey }, options),
+    watch: (issueIdOrKey, user, add, options) =>
+      add
+        ? issues.addWatcher(client, { issueIdOrKey, body: user }, options)
+        : issues.removeWatcher(client, { issueIdOrKey, username: user }, options),
+    comment: (issueIdOrKey, body, options) => issues.addComment(client, { issueIdOrKey, body }, options),
+    attachment: (issueIdOrKey, attachments, options) =>
+      issues.addAttachment(client, { issueIdOrKey, attachments }, options),
+    link: (key, other, name, options) =>
+      issueLinks.linkIssues(client, { type: { name }, outwardIssue: { key }, inwardIssue: { key: other } }, options),
+    unlink: (linkId, options) => issueLinks.deleteIssueLink(client, { linkId }, options),
+    sprint: (key, sprintId, options) => sprint.moveIssuesToSprint(client, { sprintId, issues: [key] }, options),
+    backlog: (key, options) => backlog.moveIssuesToBacklog(client, { issues: [key] }, options),
+    epic: (key, parent, options) =>
+      parent
+        ? epic.moveIssuesToEpic(client, { epicIdOrKey: parent, issues: [key] }, options)
+        : epic.removeIssuesFromEpic(client, { issues: [key] }, options),
+    points: async (issueIdOrKey, boardId, value, options) => {
+      const field = await customFields.resolveStoryPoints(boardId);
+      options.signal?.throwIfAborted();
+      if (!field) throw new Error('The board does not estimate in Story Points');
+
+      return issues.estimateIssueForBoard(client, { issueIdOrKey, boardId, value: String(value) }, options);
+    },
+  });
+  const issue = (key: string) => ({ ...tools.issue(key), ...issueChildren(key, client) });
+  const resources = resourceBindings<F>(endpoints);
+
+  return {
+    ...resources,
+    issue: Object.assign((key: string) => issue(key), shortcuts<F>(tools.issue)),
+    issues: Object.assign(issue, { create: tools.create }),
+  };
+}
+export type ServerClient<F extends object = {}> = Endpoints<F> & Resources<F>;
+export function createServerClient<F extends object = {}>(
+  clientConfig: (ServerClientConfig | Client) & FieldConfig<F>,
+): ServerClient<NoInfer<F>> {
+  const { endpoints, client } = createEndpoints<F>(clientConfig);
+  const resources = bindResources<F>(endpoints, client);
+
+  return { ...endpoints, ...resources, issues: Object.assign(resources.issues, endpoints.issues) };
+}

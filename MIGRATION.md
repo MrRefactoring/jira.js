@@ -1,4 +1,12 @@
-# Migrating to jira.js 6.0
+# Migrating to jira.js 6.6
+
+Keep existing calls such as `await jira.issues.getIssue({ issueIdOrKey })`. Some groups, including `issues` on Cloud and Data Center, now have `typeof group === 'function'`. Check the method you need instead of checking that the group is an object. Preserve the callable group when you wrap a client.
+
+Replace `paginate` with direct iteration on supported endpoints. A plain Promise mock lacks the iterator and collection methods. Return `paginatedResponse(page)` from `jira.js/tests` instead. See [pagination](https://mrrefactoring.github.io/jira.js/guide/pagination).
+
+Literal field lists narrow issue results. Include each field you read. Use Data Center `IssueWriteFields` for changes and `IssueFields` for responses. Handle a nullable Data Center `maxResultWindow`. The experimental Cloud `getTabsForScreens` now returns a `ScreenTabPage`. Update mocks that returned `undefined`.
+
+## Migrating to jira.js 6.0
 
 6.0 replaces the transport, the client shape and the API surface. This is a rewrite, not a refresh, and there is no version of this page that makes the upgrade small. What follows is what changed, why, and what to do about it.
 

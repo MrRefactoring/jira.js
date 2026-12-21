@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageBulkContextualConfigurationSchema } from '../models/pageBulkContextualConfiguration';
 import type { Page } from '../models/page';
 import type { BulkContextualConfiguration } from '../models/bulkContextualConfiguration';
@@ -29,31 +30,40 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * @experimental
  */
-export async function getCustomFieldConfigurations(
+export function getCustomFieldConfigurations(
   client: Client,
   parameters: GetCustomFieldConfigurations,
   options?: RequestOptions,
-): Promise<Page<BulkContextualConfiguration>> {
-  const config: SendRequestOptions<Page<BulkContextualConfiguration>> = {
-    url: '/rest/api/3/app/field/context/configuration/list',
-    method: 'POST',
-    searchParams: {
-      id: parameters.id,
-      fieldContextId: parameters.fieldContextId,
-      issueId: parameters.issueId,
-      projectKeyOrId: parameters.projectKeyOrId,
-      issueTypeId: parameters.issueTypeId,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    body: {
-      fieldIdsOrKeys: parameters.fieldIdsOrKeys,
-    },
-    schema: PageBulkContextualConfigurationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<BulkContextualConfiguration>, 'values'> {
+  return requestPages(
+    'getCustomFieldConfigurations',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<BulkContextualConfiguration>> = {
+        url: '/rest/api/3/app/field/context/configuration/list',
+        method: 'POST',
+        searchParams: {
+          id: parameters.id,
+          fieldContextId: parameters.fieldContextId,
+          issueId: parameters.issueId,
+          projectKeyOrId: parameters.projectKeyOrId,
+          issueTypeId: parameters.issueTypeId,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        body: {
+          fieldIdsOrKeys: parameters.fieldIdsOrKeys,
+        },
+        schema: PageBulkContextualConfigurationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -75,28 +85,37 @@ export async function getCustomFieldConfigurations(
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg). Jira permissions are not required
  * for the Forge app that provided the custom field type.
  */
-export async function getCustomFieldConfiguration(
+export function getCustomFieldConfiguration(
   client: Client,
   parameters: GetCustomFieldConfiguration,
   options?: RequestOptions,
-): Promise<Page<ContextualConfiguration>> {
-  const config: SendRequestOptions<Page<ContextualConfiguration>> = {
-    url: `/rest/api/3/app/field/${parameters.fieldIdOrKey}/context/configuration`,
-    method: 'GET',
-    searchParams: {
-      id: parameters.id,
-      fieldContextId: parameters.fieldContextId,
-      issueId: parameters.issueId,
-      projectKeyOrId: parameters.projectKeyOrId,
-      issueTypeId: parameters.issueTypeId,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageContextualConfigurationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ContextualConfiguration>, 'values'> {
+  return requestPages(
+    'getCustomFieldConfiguration',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ContextualConfiguration>> = {
+        url: `/rest/api/3/app/field/${parameters.fieldIdOrKey}/context/configuration`,
+        method: 'GET',
+        searchParams: {
+          id: parameters.id,
+          fieldContextId: parameters.fieldContextId,
+          issueId: parameters.issueId,
+          projectKeyOrId: parameters.projectKeyOrId,
+          issueTypeId: parameters.issueTypeId,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageContextualConfigurationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

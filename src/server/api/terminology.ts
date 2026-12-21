@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { TerminologyResponseSchema, type TerminologyResponse } from '../models/terminologyResponse';
 import type { SetTerminologyEntries } from '../parameters/setTerminologyEntries';
 import type { GetTerminologyEntry } from '../parameters/getTerminologyEntry';
@@ -9,18 +10,24 @@ import { z } from 'zod';
  *
  * @experimental
  */
-export async function getAllTerminologyEntries(
-  client: Client,
-  options?: RequestOptions,
-): Promise<TerminologyResponse[]> {
-  const config: SendRequestOptions<TerminologyResponse[]> = {
-    url: '/rest/api/2/terminology/entries',
-    method: 'GET',
-    schema: z.array(TerminologyResponseSchema),
-    signal: options?.signal,
-  };
+export function getAllTerminologyEntries(client: Client, options?: RequestOptions): PageRequest<TerminologyResponse[]> {
+  return requestPages(
+    'getAllTerminologyEntries',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<TerminologyResponse[]> = {
+        url: '/rest/api/2/terminology/entries',
+        method: 'GET',
+        schema: z.array(TerminologyResponseSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

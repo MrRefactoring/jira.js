@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ProjectRoleSchema, type ProjectRole } from '../models/projectRole';
 import type { AddActorUsers } from '../parameters/addActorUsers';
 import type { SetActors } from '../parameters/setActors';
@@ -96,19 +97,28 @@ export async function deleteActor(client: Client, parameters: DeleteActor, optio
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getProjectRoleActorsForRole(
+export function getProjectRoleActorsForRole(
   client: Client,
   parameters: GetProjectRoleActorsForRole,
   options?: RequestOptions,
-): Promise<ProjectRole> {
-  const config: SendRequestOptions<ProjectRole> = {
-    url: `/rest/api/3/role/${parameters.id}/actors`,
-    method: 'GET',
-    schema: ProjectRoleSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ProjectRole, 'actors'> {
+  return requestPages(
+    'getProjectRoleActorsForRole',
+    parameters,
+    'actors',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ProjectRole> = {
+        url: `/rest/api/3/role/${parameters.id}/actors`,
+        method: 'GET',
+        schema: ProjectRoleSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

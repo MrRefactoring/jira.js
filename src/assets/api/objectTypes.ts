@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ObjectTypeSchema, type ObjectType } from '../models/objectType';
 import {
   ObjectTypeAttributeWithSiteInfoSchema,
@@ -69,28 +70,37 @@ export async function deleteObjectType(
 }
 
 /** Find all attributes for this object type */
-export async function findObjectTypeAttributes(
+export function findObjectTypeAttributes(
   client: Client,
   parameters: FindObjectTypeAttributes,
   options?: RequestOptions,
-): Promise<ObjectTypeAttributeWithSiteInfo[]> {
-  const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo[]> = {
-    url: `/objecttype/${parameters.id}/attributes`,
-    method: 'GET',
-    searchParams: {
-      onlyValueEditable: parameters.onlyValueEditable,
-      orderByName: parameters.orderByName,
-      query: parameters.query,
-      includeValuesExist: parameters.includeValuesExist,
-      excludeParentAttributes: parameters.excludeParentAttributes,
-      includeChildren: parameters.includeChildren,
-      orderByRequired: parameters.orderByRequired,
-    },
-    schema: z.array(ObjectTypeAttributeWithSiteInfoSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectTypeAttributeWithSiteInfo[]> {
+  return requestPages(
+    'findObjectTypeAttributes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo[]> = {
+        url: `/objecttype/${parameters.id}/attributes`,
+        method: 'GET',
+        searchParams: {
+          onlyValueEditable: parameters.onlyValueEditable,
+          orderByName: parameters.orderByName,
+          query: parameters.query,
+          includeValuesExist: parameters.includeValuesExist,
+          excludeParentAttributes: parameters.excludeParentAttributes,
+          includeChildren: parameters.includeChildren,
+          orderByRequired: parameters.orderByRequired,
+        },
+        schema: z.array(ObjectTypeAttributeWithSiteInfoSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Change position of this object type */

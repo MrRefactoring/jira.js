@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { SubmittedBulkOperationSchema, type SubmittedBulkOperation } from '../models/submittedBulkOperation';
 import { BulkEditGetFieldsSchema, type BulkEditGetFields } from '../models/bulkEditGetFields';
 import {
@@ -136,14 +137,14 @@ export async function submitBulkEdit(
  * - Moving multiple issues of type A in one or more projects to multiple issues of type B in one of the source projects
  *   or a different project: `SUPPORTED`
  * - Moving issues of multiple issue types in one or more projects to issues of a single issue type in one of the source
- *   project or a different project: **`SUPPORTED`** E.g. Moving issues of story and task issue types in project 1 and
- *   project 2 to issues of task issue type in project 3
+ *   project or a different project: **`SUPPORTED`**\
+ *   E.g. Moving issues of story and task issue types in project 1 and project 2 to issues of task issue type in project 3
  * - Moving a standard parent issue of type A with its multiple subtask issue types in one project to standard issue of
  *   type B and multiple subtask issue types in the same project or a different project: `SUPPORTED`
  * - Moving standard issues with their subtasks to a parent issue in the same project or a different project without
  *   losing their relation: `SUPPORTED`
- * - Moving an epic issue with its child issues to a different project without losing their relation: `SUPPORTED` This
- *   usecase is **supported using multiple requests**. Move the epic in one request and then move the children in a
+ * - Moving an epic issue with its child issues to a different project without losing their relation: `SUPPORTED`\
+ *   This usecase is **supported using multiple requests**. Move the epic in one request and then move the children in a
  *   separate request with target parent set to the epic issue id
  *
  *   (Alternatively, move them individually and stitch the relationship back with the Bulk Edit API)
@@ -211,24 +212,33 @@ export async function submitBulkMove(
  * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
  *   to view the issue.
  */
-export async function getAvailableTransitions(
+export function getAvailableTransitions(
   client: Client,
   parameters: GetAvailableTransitions,
   options?: RequestOptions,
-): Promise<BulkTransitionGetAvailableTransitions> {
-  const config: SendRequestOptions<BulkTransitionGetAvailableTransitions> = {
-    url: '/rest/api/3/bulk/issues/transition',
-    method: 'GET',
-    searchParams: {
-      issueIdsOrKeys: parameters.issueIdsOrKeys,
-      endingBefore: parameters.endingBefore,
-      startingAfter: parameters.startingAfter,
-    },
-    schema: BulkTransitionGetAvailableTransitionsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<BulkTransitionGetAvailableTransitions, 'availableTransitions'> {
+  return requestPages(
+    'getAvailableTransitions',
+    parameters,
+    'availableTransitions',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<BulkTransitionGetAvailableTransitions> = {
+        url: '/rest/api/3/bulk/issues/transition',
+        method: 'GET',
+        searchParams: {
+          issueIdsOrKeys: parameters.issueIdsOrKeys,
+          endingBefore: parameters.endingBefore,
+          startingAfter: parameters.startingAfter,
+        },
+        schema: BulkTransitionGetAvailableTransitionsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

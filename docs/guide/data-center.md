@@ -17,6 +17,22 @@ const issue = await jira.issues.getIssue({ issueIdOrKey: 'PROJ-1' });
 The Data Center client includes the platform API, the Agile API, and session endpoints.
 Atlassian supplies one specification for these endpoints. The Cloud Agile API uses a different factory.
 
+## Issue fields
+
+The response type `IssueFields` includes system and Agile fields. Jira can omit individual fields or return `fields: null` for an ID-only request.
+Create and edit requests use `IssueWriteFields`. Permissions and screen configuration also control which fields Jira accepts.
+To clear a description, send an empty string. Jira returns `null` for an empty description.
+
+```typescript
+const issueIdOrKey = 'PROJ-1';
+const task = await jira.issues.getIssue({ issueIdOrKey, fields: ['summary', 'status'] });
+console.log(task.fields?.status?.name);
+await jira.issues.editIssue({ issueIdOrKey, fields: { description: '' } });
+```
+
+Values of `customfield_*` default to `unknown`. Resolve field IDs for each instance.
+On search pages, `maxResultWindow` can be absent, numeric, or `null`.
+
 ## Supported versions
 
 The library uses the Jira Data Center 11.3 LTS OpenAPI specification (version 11.3.15). The client operates with **Jira Data Center version 10.0 or higher**.

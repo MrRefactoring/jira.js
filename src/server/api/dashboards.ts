@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { DashboardsSchema, type Dashboards } from '../models/dashboards';
 import { EntityPropertiesKeysSchema, type EntityPropertiesKeys } from '../models/entityPropertiesKeys';
 import { EntityPropertySchema, type EntityProperty } from '../models/entityProperty';
@@ -11,36 +12,58 @@ import type { GetDashboard } from '../parameters/getDashboard';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /** Returns a list of all dashboards, optionally filtering them. */
-export async function list(client: Client, parameters?: List, options?: RequestOptions): Promise<Dashboards> {
-  const config: SendRequestOptions<Dashboards> = {
-    url: '/rest/api/2/dashboard',
-    method: 'GET',
-    searchParams: {
-      filter: parameters?.filter,
-      maxResults: parameters?.maxResults,
-      startAt: parameters?.startAt,
-    },
-    schema: DashboardsSchema,
-    signal: options?.signal,
-  };
+export function list(
+  client: Client,
+  parameters?: List,
+  options?: RequestOptions,
+): PageRequest<Dashboards, 'dashboards'> {
+  return requestPages(
+    'list',
+    parameters,
+    'dashboards',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Dashboards> = {
+        url: '/rest/api/2/dashboard',
+        method: 'GET',
+        searchParams: {
+          filter: parameters?.filter,
+          maxResults: parameters?.maxResults,
+          startAt: parameters?.startAt,
+        },
+        schema: DashboardsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns the keys of all properties for the dashboard item identified by the id. */
-export async function getDashboardItemPropertyKeys(
+export function getDashboardItemPropertyKeys(
   client: Client,
   parameters: GetDashboardItemPropertyKeys,
   options?: RequestOptions,
-): Promise<EntityPropertiesKeys> {
-  const config: SendRequestOptions<EntityPropertiesKeys> = {
-    url: `/rest/api/2/dashboard/${encodeURIComponent(parameters.dashboardId)}/items/${encodeURIComponent(parameters.itemId)}/properties`,
-    method: 'GET',
-    schema: EntityPropertiesKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<EntityPropertiesKeys, 'keys'> {
+  return requestPages(
+    'getDashboardItemPropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<EntityPropertiesKeys> = {
+        url: `/rest/api/2/dashboard/${encodeURIComponent(parameters.dashboardId)}/items/${encodeURIComponent(parameters.itemId)}/properties`,
+        method: 'GET',
+        schema: EntityPropertiesKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns the value of the property with a given key from the dashboard item identified by the id. */

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { StatusDetailsSchema, type StatusDetails } from '../models/statusDetails';
 import type { GetStatus } from '../parameters/getStatus';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
@@ -13,15 +14,24 @@ import { z } from 'zod';
  * permission](https://support.atlassian.com/jira-cloud-administration/docs/manage-project-permissions/) for the
  * project.
  */
-export async function getStatuses(client: Client, options?: RequestOptions): Promise<StatusDetails[]> {
-  const config: SendRequestOptions<StatusDetails[]> = {
-    url: '/rest/api/3/status',
-    method: 'GET',
-    schema: z.array(StatusDetailsSchema),
-    signal: options?.signal,
-  };
+export function getStatuses(client: Client, options?: RequestOptions): PageRequest<StatusDetails[]> {
+  return requestPages(
+    'getStatuses',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<StatusDetails[]> = {
+        url: '/rest/api/3/status',
+        method: 'GET',
+        schema: z.array(StatusDetailsSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

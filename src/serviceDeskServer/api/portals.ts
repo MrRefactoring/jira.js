@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PortalSchema, type Portal } from '../models/portal';
 import { PagedPortalSchema } from '../models/pagedPortal';
 import type { Page } from '../models/page';
@@ -35,21 +36,30 @@ export async function getPortalByProjectKey(
 }
 
 /** Get all portals. Returns a maximum of 50 portals per page. */
-export async function getPortals(
+export function getPortals(
   client: Client,
   parameters?: GetPortals,
   options?: RequestOptions,
-): Promise<Page<Portal>> {
-  const config: SendRequestOptions<Page<Portal>> = {
-    url: '/rest/servicedeskapi/portals',
-    method: 'GET',
-    searchParams: {
-      start: parameters?.start,
-      limit: parameters?.limit,
-    },
-    schema: PagedPortalSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Portal>, 'values'> {
+  return requestPages(
+    'getPortals',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Portal>> = {
+        url: '/rest/servicedeskapi/portals',
+        method: 'GET',
+        searchParams: {
+          start: parameters?.start,
+          limit: parameters?.limit,
+        },
+        schema: PagedPortalSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

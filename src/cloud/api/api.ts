@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { BulkWorklogKeyResponseSchema, type BulkWorklogKeyResponse } from '../models/bulkWorklogKeyResponse';
 import type { GetWorklogsByIssueIdAndWorklogId } from '../parameters/getWorklogsByIssueIdAndWorklogId';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
@@ -14,20 +15,29 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * internal service-to-service API that requires ASAP authentication. No user permission checks are performed as this
  * bypasses normal user context.
  */
-export async function getWorklogsByIssueIdAndWorklogId(
+export function getWorklogsByIssueIdAndWorklogId(
   client: Client,
   parameters: GetWorklogsByIssueIdAndWorklogId,
   options?: RequestOptions,
-): Promise<BulkWorklogKeyResponse> {
-  const config: SendRequestOptions<BulkWorklogKeyResponse> = {
-    url: '/rest/internal/api/latest/worklog/bulk',
-    method: 'POST',
-    body: {
-      requests: parameters.requests,
-    },
-    schema: BulkWorklogKeyResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<BulkWorklogKeyResponse, 'worklogs'> {
+  return requestPages(
+    'getWorklogsByIssueIdAndWorklogId',
+    parameters,
+    'worklogs',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<BulkWorklogKeyResponse> = {
+        url: '/rest/internal/api/latest/worklog/bulk',
+        method: 'POST',
+        body: {
+          requests: parameters.requests,
+        },
+        schema: BulkWorklogKeyResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

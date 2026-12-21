@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { EventPageSchema, type EventPage } from '../models/eventPage';
 import { PollingEventPageSchema, type PollingEventPage } from '../models/pollingEventPage';
 import { EventSchema, type Event } from '../models/event';
@@ -27,27 +28,40 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:events:admin`
  */
-export async function getEvents(client: Client, parameters: GetEvents, options?: RequestOptions): Promise<EventPage> {
-  const config: SendRequestOptions<EventPage> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/events`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-      q: parameters.q,
-      from: parameters.from,
-      to: parameters.to,
-      action: parameters.action,
-      actor: Array.isArray(parameters.actor) ? parameters.actor.join(',') : parameters.actor,
-      ip: Array.isArray(parameters.ip) ? parameters.ip.join(',') : parameters.ip,
-      product: Array.isArray(parameters.product) ? parameters.product.join(',') : parameters.product,
-      location: parameters.location,
-      limit: parameters.limit,
-    },
-    schema: EventPageSchema,
-    signal: options?.signal,
-  };
+export function getEvents(
+  client: Client,
+  parameters: GetEvents,
+  options?: RequestOptions,
+): PageRequest<EventPage, 'data'> {
+  return requestPages(
+    'getEvents',
+    parameters,
+    'data',
+    'linkUrl',
+    async parameters => {
+      const config: SendRequestOptions<EventPage> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/events`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+          q: parameters.q,
+          from: parameters.from,
+          to: parameters.to,
+          action: parameters.action,
+          actor: Array.isArray(parameters.actor) ? parameters.actor.join(',') : parameters.actor,
+          ip: Array.isArray(parameters.ip) ? parameters.ip.join(',') : parameters.ip,
+          product: Array.isArray(parameters.product) ? parameters.product.join(',') : parameters.product,
+          location: parameters.location,
+          limit: parameters.limit,
+        },
+        schema: EventPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -62,26 +76,35 @@ export async function getEvents(client: Client, parameters: GetEvents, options?:
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:events:admin`
  */
-export async function pollEvents(
+export function pollEvents(
   client: Client,
   parameters: PollEvents,
   options?: RequestOptions,
-): Promise<PollingEventPage> {
-  const config: SendRequestOptions<PollingEventPage> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/events-stream`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-      from: parameters.from,
-      to: parameters.to,
-      limit: parameters.limit,
-      sortOrder: parameters.sortOrder,
-    },
-    schema: PollingEventPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PollingEventPage, 'data'> {
+  return requestPages(
+    'pollEvents',
+    parameters,
+    'data',
+    'poll',
+    async parameters => {
+      const config: SendRequestOptions<PollingEventPage> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/events-stream`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+          from: parameters.from,
+          to: parameters.to,
+          limit: parameters.limit,
+          sortOrder: parameters.sortOrder,
+        },
+        schema: PollingEventPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -118,17 +141,26 @@ export async function getEventById(client: Client, parameters: GetEventById, opt
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:events:admin`
  */
-export async function getEventActions(
+export function getEventActions(
   client: Client,
   parameters: GetEventActions,
   options?: RequestOptions,
-): Promise<EventActions> {
-  const config: SendRequestOptions<EventActions> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/event-actions`,
-    method: 'GET',
-    schema: EventActionsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<EventActions, 'data'> {
+  return requestPages(
+    'getEventActions',
+    parameters,
+    'data',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<EventActions> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/event-actions`,
+        method: 'GET',
+        schema: EventActionsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

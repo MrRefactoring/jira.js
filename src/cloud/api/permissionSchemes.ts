@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PermissionSchemesSchema, type PermissionSchemes } from '../models/permissionSchemes';
 import { PermissionSchemeSchema, type PermissionScheme } from '../models/permissionScheme';
 import { PermissionGrantsSchema, type PermissionGrants } from '../models/permissionGrants';
@@ -145,22 +146,31 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function getAllPermissionSchemes(
+export function getAllPermissionSchemes(
   client: Client,
   parameters?: GetAllPermissionSchemes,
   options?: RequestOptions,
-): Promise<PermissionSchemes> {
-  const config: SendRequestOptions<PermissionSchemes> = {
-    url: '/rest/api/3/permissionscheme',
-    method: 'GET',
-    searchParams: {
-      expand: parameters?.expand,
-    },
-    schema: PermissionSchemesSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PermissionSchemes, 'permissionSchemes'> {
+  return requestPages(
+    'getAllPermissionSchemes',
+    parameters,
+    'permissionSchemes',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PermissionSchemes> = {
+        url: '/rest/api/3/permissionscheme',
+        method: 'GET',
+        searchParams: {
+          expand: parameters?.expand,
+        },
+        schema: PermissionSchemesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -287,22 +297,31 @@ export async function deletePermissionScheme(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function getPermissionSchemeGrants(
+export function getPermissionSchemeGrants(
   client: Client,
   parameters: GetPermissionSchemeGrants,
   options?: RequestOptions,
-): Promise<PermissionGrants> {
-  const config: SendRequestOptions<PermissionGrants> = {
-    url: `/rest/api/3/permissionscheme/${parameters.schemeId}/permission`,
-    method: 'GET',
-    searchParams: {
-      expand: parameters.expand,
-    },
-    schema: PermissionGrantsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PermissionGrants, 'permissions'> {
+  return requestPages(
+    'getPermissionSchemeGrants',
+    parameters,
+    'permissions',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PermissionGrants> = {
+        url: `/rest/api/3/permissionscheme/${parameters.schemeId}/permission`,
+        method: 'GET',
+        searchParams: {
+          expand: parameters.expand,
+        },
+        schema: PermissionGrantsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

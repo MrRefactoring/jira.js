@@ -14,6 +14,26 @@ export * from './addNotificationsDetails';
 
 export * from './addSecuritySchemeLevelsRequest';
 
+export * from './agentSessionModelOption';
+
+export * from './agentSessionModelSelection';
+
+export * from './agentSessionPendingInteraction';
+
+export * from './agentSessionPendingQuestion';
+
+export * from './agentSessionQuestionOption';
+
+export * from './agentSessionRepositories';
+
+export * from './agentSessionRepositoriesAgent';
+
+export * from './agentSessionRepositoryChoice';
+
+export * from './agentSessionRepositorySearch';
+
+export * from './agentSessionRepositorySelection';
+
 export * from './agentSessionSearchRequest';
 
 export * from './agentSessionSearchResponse';
@@ -1597,6 +1617,10 @@ export * from './screenSchemeDetails';
 export * from './screenSchemeId';
 
 export * from './screenSchemePayload';
+
+export * from './screenTabPage';
+
+export * from './screenTabSummary';
 
 export * from './screenTypes';
 

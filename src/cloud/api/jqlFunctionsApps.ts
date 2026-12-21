@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageJqlFunctionPrecomputationSchema } from '../models/pageJqlFunctionPrecomputation';
 import type { Page } from '../models/page';
 import type { JqlFunctionPrecomputation } from '../models/jqlFunctionPrecomputation';
@@ -24,25 +25,34 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * The new `read:app-data:jira` OAuth scope is 100% optional now, and not using it won't break your app. However, we
  * recommend adding it to your app's scope list because we will eventually make it mandatory.
  */
-export async function getPrecomputations(
+export function getPrecomputations(
   client: Client,
   parameters?: GetPrecomputations,
   options?: RequestOptions,
-): Promise<Page<JqlFunctionPrecomputation>> {
-  const config: SendRequestOptions<Page<JqlFunctionPrecomputation>> = {
-    url: '/rest/api/3/jql/function/computation',
-    method: 'GET',
-    searchParams: {
-      functionKey: parameters?.functionKey,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      orderBy: parameters?.orderBy,
-    },
-    schema: PageJqlFunctionPrecomputationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<JqlFunctionPrecomputation>, 'values'> {
+  return requestPages(
+    'getPrecomputations',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<JqlFunctionPrecomputation>> = {
+        url: '/rest/api/3/jql/function/computation',
+        method: 'GET',
+        searchParams: {
+          functionKey: parameters?.functionKey,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          orderBy: parameters?.orderBy,
+        },
+        schema: PageJqlFunctionPrecomputationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

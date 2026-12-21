@@ -1,3 +1,4 @@
+import { requestPages } from '#/core/pageRequest';
 import { UsersAndGroupsSchema, type UsersAndGroups } from '../models/usersAndGroups';
 import type { FindUsersAndGroups } from '../parameters/findUsersAndGroups';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
@@ -24,4 +25,34 @@ export async function findUsersAndGroups(
   };
 
   return await client.sendRequest(config);
+}
+
+export function findPickerUsers(client: Client, parameters: FindUsersAndGroups, options?: RequestOptions) {
+  return requestPages(
+    'findPickerUsers',
+    parameters,
+    null,
+    'single',
+    async input => {
+      const result = await findUsersAndGroups(client, input, options);
+
+      return result.users?.users ?? [];
+    },
+    options?.signal,
+  );
+}
+
+export function findPickerGroups(client: Client, parameters: FindUsersAndGroups, options?: RequestOptions) {
+  return requestPages(
+    'findPickerGroups',
+    parameters,
+    null,
+    'single',
+    async input => {
+      const result = await findUsersAndGroups(client, input, options);
+
+      return result.groups?.groups ?? [];
+    },
+    options?.signal,
+  );
 }

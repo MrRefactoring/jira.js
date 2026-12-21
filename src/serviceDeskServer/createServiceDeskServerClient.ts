@@ -1,3 +1,5 @@
+import { resource } from '#/core/resource';
+import type { PageRequest } from '#/core/pageRequest';
 import { type ClientConfig, type Client, type RequestOptions, createClient } from '#/core';
 import type { AuthBasic, AuthBearer, AuthOAuth2Server } from '#/core';
 import * as approvals from './api/approvals';
@@ -118,7 +120,7 @@ export type ServiceDeskServerClientConfig = Omit<ClientConfig, 'auth' | 'host'> 
 export function createServiceDeskServerClient(clientConfig: ServiceDeskServerClientConfig | Client) {
   const client = createClient(clientConfig);
 
-  return {
+  const endpoints = {
     approvals: {
       getApprovalById: (parameters: GetApprovalById, options?: RequestOptions): Promise<Approval> =>
         approvals.getApprovalById(client, parameters, options),
@@ -128,7 +130,7 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
         parameters: GetApprovalCommentConfig,
         options?: RequestOptions,
       ): Promise<ApprovalCommentConfig> => approvals.getApprovalCommentConfig(client, parameters, options),
-      getApprovals: (parameters: GetApprovals, options?: RequestOptions): Promise<Page<Approval>> =>
+      getApprovals: (parameters: GetApprovals, options?: RequestOptions): PageRequest<Page<Approval>, 'values'> =>
         approvals.getApprovals(client, parameters, options),
     },
     requestAttachments: {
@@ -141,8 +143,10 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
         requestAttachments.attachTemporaryFile(client, parameters, options),
     },
     customerRequests: {
-      getRequestComments: (parameters: GetRequestComments, options?: RequestOptions): Promise<Page<Comment>> =>
-        customerRequests.getRequestComments(client, parameters, options),
+      getRequestComments: (
+        parameters: GetRequestComments,
+        options?: RequestOptions,
+      ): PageRequest<Page<Comment>, 'values'> => customerRequests.getRequestComments(client, parameters, options),
       createRequestComment: (parameters: CreateRequestComment, options?: RequestOptions): Promise<Comment> =>
         customerRequests.createRequestComment(client, parameters, options),
       getRequestCommentById: (parameters: GetRequestCommentById, options?: RequestOptions): Promise<Comment> =>
@@ -150,29 +154,35 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
       getMyCustomerRequests: (
         parameters?: GetMyCustomerRequests,
         options?: RequestOptions,
-      ): Promise<Page<CustomerRequest>> => customerRequests.getMyCustomerRequests(client, parameters, options),
+      ): PageRequest<Page<CustomerRequest>, 'values'> =>
+        customerRequests.getMyCustomerRequests(client, parameters, options),
       createCustomerRequest: (parameters: CreateCustomerRequest, options?: RequestOptions): Promise<CustomerRequest> =>
         customerRequests.createCustomerRequest(client, parameters, options),
       getCustomerRequestByIdOrKey: (
         parameters: GetCustomerRequestByIdOrKey,
         options?: RequestOptions,
       ): Promise<CustomerRequest> => customerRequests.getCustomerRequestByIdOrKey(client, parameters, options),
-      getRequestParticipants: (parameters: GetRequestParticipants, options?: RequestOptions): Promise<Page<User>> =>
-        customerRequests.getRequestParticipants(client, parameters, options),
+      getRequestParticipants: (
+        parameters: GetRequestParticipants,
+        options?: RequestOptions,
+      ): PageRequest<Page<User>, 'values'> => customerRequests.getRequestParticipants(client, parameters, options),
       addRequestParticipants: (parameters: AddRequestParticipants, options?: RequestOptions): Promise<Page<User>> =>
         customerRequests.addRequestParticipants(client, parameters, options),
       removeRequestParticipants: (
         parameters: RemoveRequestParticipants,
         options?: RequestOptions,
       ): Promise<Page<User>> => customerRequests.removeRequestParticipants(client, parameters, options),
-      getSlaInformation: (parameters: GetSlaInformation, options?: RequestOptions): Promise<Page<SlaInformation>> =>
-        customerRequests.getSlaInformation(client, parameters, options),
+      getSlaInformation: (
+        parameters: GetSlaInformation,
+        options?: RequestOptions,
+      ): PageRequest<Page<SlaInformation>, 'values'> => customerRequests.getSlaInformation(client, parameters, options),
       getSlaInformationById: (parameters: GetSlaInformationById, options?: RequestOptions): Promise<SlaInformation> =>
         customerRequests.getSlaInformationById(client, parameters, options),
       getCustomerRequestStatus: (
         parameters: GetCustomerRequestStatus,
         options?: RequestOptions,
-      ): Promise<Page<CustomerRequestStatus>> => customerRequests.getCustomerRequestStatus(client, parameters, options),
+      ): PageRequest<Page<CustomerRequestStatus>, 'values'> =>
+        customerRequests.getCustomerRequestStatus(client, parameters, options),
     },
     customers: {
       createCustomer: (parameters: CreateCustomer, options?: RequestOptions): Promise<User> =>
@@ -184,13 +194,16 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
       getCustomerTransitions: (
         parameters: GetCustomerTransitions,
         options?: RequestOptions,
-      ): Promise<Page<CustomerTransition>> => customerTransitions.getCustomerTransitions(client, parameters, options),
+      ): PageRequest<Page<CustomerTransition>, 'values'> =>
+        customerTransitions.getCustomerTransitions(client, parameters, options),
       performCustomerTransition: (parameters: PerformCustomerTransition, options?: RequestOptions): Promise<void> =>
         customerTransitions.performCustomerTransition(client, parameters, options),
     },
     organizations: {
-      getUsersInOrganization: (parameters: GetUsersInOrganization, options?: RequestOptions): Promise<Page<User>> =>
-        organizations.getUsersInOrganization(client, parameters, options),
+      getUsersInOrganization: (
+        parameters: GetUsersInOrganization,
+        options?: RequestOptions,
+      ): PageRequest<Page<User>, 'values'> => organizations.getUsersInOrganization(client, parameters, options),
       addUsersToOrganization: (parameters: AddUsersToOrganization, options?: RequestOptions): Promise<void> =>
         organizations.addUsersToOrganization(client, parameters, options),
       removeUsersFromOrganization: (parameters: RemoveUsersFromOrganization, options?: RequestOptions): Promise<void> =>
@@ -198,11 +211,13 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
       previewCleanUpOrganizations: (
         parameters?: PreviewCleanUpOrganizations,
         options?: RequestOptions,
-      ): Promise<CustomerOrganization[]> => organizations.previewCleanUpOrganizations(client, parameters, options),
+      ): PageRequest<CustomerOrganization[]> => organizations.previewCleanUpOrganizations(client, parameters, options),
       cleanUpOrganizations: (parameters: CleanUpOrganizations, options?: RequestOptions): Promise<number> =>
         organizations.cleanUpOrganizations(client, parameters, options),
-      getOrganizations: (parameters?: GetOrganizations, options?: RequestOptions): Promise<Page<Organization>> =>
-        organizations.getOrganizations(client, parameters, options),
+      getOrganizations: (
+        parameters?: GetOrganizations,
+        options?: RequestOptions,
+      ): PageRequest<Page<Organization>, 'values'> => organizations.getOrganizations(client, parameters, options),
       createOrganization: (parameters: CreateOrganization, options?: RequestOptions): Promise<Organization> =>
         organizations.createOrganization(client, parameters, options),
       getOrganization: (parameters: GetOrganization, options?: RequestOptions): Promise<Organization> =>
@@ -214,7 +229,7 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
       getServiceDeskOrganizations: (
         parameters: GetServiceDeskOrganizations,
         options?: RequestOptions,
-      ): Promise<Page<Organization>> =>
+      ): PageRequest<Page<Organization>, 'values'> =>
         serviceDeskOrganizations.getServiceDeskOrganizations(client, parameters, options),
       addOrganization: (parameters: AddOrganization, options?: RequestOptions): Promise<void> =>
         serviceDeskOrganizations.addOrganization(client, parameters, options),
@@ -226,11 +241,11 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
         portals.getPortal(client, parameters, options),
       getPortalByProjectKey: (parameters: GetPortalByProjectKey, options?: RequestOptions): Promise<Portal> =>
         portals.getPortalByProjectKey(client, parameters, options),
-      getPortals: (parameters?: GetPortals, options?: RequestOptions): Promise<Page<Portal>> =>
+      getPortals: (parameters?: GetPortals, options?: RequestOptions): PageRequest<Page<Portal>, 'values'> =>
         portals.getPortals(client, parameters, options),
     },
     queues: {
-      getQueues: (parameters: GetQueues, options?: RequestOptions): Promise<Page<Queue>> =>
+      getQueues: (parameters: GetQueues, options?: RequestOptions): PageRequest<Page<Queue>, 'values'> =>
         queues.getQueues(client, parameters, options),
       createQueue: (parameters: CreateQueue, options?: RequestOptions): Promise<Queue> =>
         queues.createQueue(client, parameters, options),
@@ -240,7 +255,7 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
         queues.updateQueue(client, parameters, options),
       deleteQueue: (parameters: DeleteQueue, options?: RequestOptions): Promise<void> =>
         queues.deleteQueue(client, parameters, options),
-      getIssuesInQueue: (parameters: GetIssuesInQueue, options?: RequestOptions): Promise<Page<Issue>> =>
+      getIssuesInQueue: (parameters: GetIssuesInQueue, options?: RequestOptions): PageRequest<Page<Issue>, 'values'> =>
         queues.getIssuesInQueue(client, parameters, options),
       reorderQueues: (parameters: ReorderQueues, options?: RequestOptions): Promise<Queue[]> =>
         queues.reorderQueues(client, parameters, options),
@@ -249,13 +264,17 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
       getRequestTypeFields: (
         parameters: GetRequestTypeFields,
         options?: RequestOptions,
-      ): Promise<CustomerRequestCreateMeta> => requestTypes.getRequestTypeFields(client, parameters, options),
+      ): PageRequest<CustomerRequestCreateMeta, 'requestTypeFields'> =>
+        requestTypes.getRequestTypeFields(client, parameters, options),
       getRequestTypeGroups: (
         parameters: GetRequestTypeGroups,
         options?: RequestOptions,
-      ): Promise<Page<RequestTypeGroup>> => requestTypes.getRequestTypeGroups(client, parameters, options),
-      getRequestTypes: (parameters: GetRequestTypes, options?: RequestOptions): Promise<Page<RequestType>> =>
-        requestTypes.getRequestTypes(client, parameters, options),
+      ): PageRequest<Page<RequestTypeGroup>, 'values'> =>
+        requestTypes.getRequestTypeGroups(client, parameters, options),
+      getRequestTypes: (
+        parameters: GetRequestTypes,
+        options?: RequestOptions,
+      ): PageRequest<Page<RequestType>, 'values'> => requestTypes.getRequestTypes(client, parameters, options),
       createRequestType: (parameters: CreateRequestType, options?: RequestOptions): Promise<RequestType> =>
         requestTypes.createRequestType(client, parameters, options),
       updateRequestType: (parameters: UpdateRequestType, options?: RequestOptions): Promise<RequestType> =>
@@ -269,7 +288,7 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
       getPermissionsByRequestTypeId: (
         parameters: GetPermissionsByRequestTypeId,
         options?: RequestOptions,
-      ): Promise<RequestTypePermission> =>
+      ): PageRequest<RequestTypePermission, 'permissions'> =>
         requestTypePermissions.getPermissionsByRequestTypeId(client, parameters, options),
       upsertRequestTypePermission: (
         parameters: UpsertRequestTypePermission,
@@ -280,8 +299,10 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
     serviceDesks: {
       getServiceDeskById: (parameters: GetServiceDeskById, options?: RequestOptions): Promise<ServiceDesk> =>
         serviceDesks.getServiceDeskById(client, parameters, options),
-      getServiceDesks: (parameters?: GetServiceDesks, options?: RequestOptions): Promise<Page<ServiceDesk>> =>
-        serviceDesks.getServiceDesks(client, parameters, options),
+      getServiceDesks: (
+        parameters?: GetServiceDesks,
+        options?: RequestOptions,
+      ): PageRequest<Page<ServiceDesk>, 'values'> => serviceDesks.getServiceDesks(client, parameters, options),
     },
     info: {
       getInfo: (options?: RequestOptions): Promise<SoftwareInfo> => info.getInfo(client, options),
@@ -308,6 +329,25 @@ export function createServiceDeskServerClient(clientConfig: ServiceDeskServerCli
         options?: RequestOptions,
       ): Promise<void> => queueSettings.setShouldQueuesUseCountCacheOnProject(client, parameters, options),
     },
+  };
+
+  return {
+    ...endpoints,
+    /** @experimental */
+    request: Object.assign(
+      (issueIdOrKey: string) => ({
+        ...resource(o => endpoints.customerRequests.getCustomerRequestByIdOrKey({ issueIdOrKey }, o)),
+        comments: () => endpoints.customerRequests.getRequestComments({ issueIdOrKey }),
+        comment: (commentId: string) =>
+          resource(o => endpoints.customerRequests.getRequestCommentById({ issueIdOrKey, commentId }, o)),
+      }),
+      endpoints.customerRequests,
+    ),
+    /** @experimental */
+    serviceDesk: (serviceDeskId: string) => ({
+      ...resource(o => endpoints.serviceDesks.getServiceDeskById({ serviceDeskId }, o)),
+      requestTypes: () => endpoints.requestTypes.getRequestTypes({ serviceDeskId }),
+    }),
   };
 }
 

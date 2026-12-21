@@ -1,3 +1,5 @@
+import { resource } from '#/core/resource';
+import type { PageRequest } from '#/core/pageRequest';
 import {
   type ClientConfig,
   type Client,
@@ -128,19 +130,21 @@ function createWorkspaceClient({ workspaceId, host, ...config }: AssetsClientCon
   );
   const prefix = `/jsm/assets/workspace/${workspaceId}/v1`;
 
-  return { sendRequest: options => client.sendRequest({ ...options, url: prefix + options.url }) };
+  return {
+    sendRequest: options => client.sendRequest({ ...options, url: prefix + options.url }),
+  };
 }
 
 export function createAssetsClient(config: AssetsClientConfig) {
   const client = createWorkspaceClient(config);
 
-  return {
+  const endpoints = {
     icons: {
       getIcon: (parameters: GetIcon, options?: RequestOptions): Promise<Icon> =>
         icons.getIcon(client, parameters, options),
       getIconImage: (parameters: GetIconImage, options?: RequestOptions): Promise<Buffer> =>
         icons.getIconImage(client, parameters, options),
-      findGlobalIcons: (options?: RequestOptions): Promise<Icon[]> => icons.findGlobalIcons(client, options),
+      findGlobalIcons: (options?: RequestOptions): PageRequest<Icon[]> => icons.findGlobalIcons(client, options),
     },
     imports: {
       startImport: (parameters: StartImport, options?: RequestOptions): Promise<Progress> =>
@@ -207,31 +211,34 @@ export function createAssetsClient(config: AssetsClientConfig) {
         objects.updateObject(client, parameters, options),
       deleteObject: (parameters: DeleteObject, options?: RequestOptions): Promise<AssetObject> =>
         objects.deleteObject(client, parameters, options),
-      findObjectAttributes: (parameters: FindObjectAttributes, options?: RequestOptions): Promise<ObjectAttribute[]> =>
-        objects.findObjectAttributes(client, parameters, options),
-      findObjectHistory: (parameters: FindObjectHistory, options?: RequestOptions): Promise<ObjectHistory[]> =>
+      findObjectAttributes: (
+        parameters: FindObjectAttributes,
+        options?: RequestOptions,
+      ): PageRequest<ObjectAttribute[]> => objects.findObjectAttributes(client, parameters, options),
+      findObjectHistory: (parameters: FindObjectHistory, options?: RequestOptions): PageRequest<ObjectHistory[]> =>
         objects.findObjectHistory(client, parameters, options),
       findObjectReferenceInfo: (
         parameters: FindObjectReferenceInfo,
         options?: RequestOptions,
-      ): Promise<ObjectReferenceTypeInfo[]> => objects.findObjectReferenceInfo(client, parameters, options),
+      ): PageRequest<ObjectReferenceTypeInfo[]> => objects.findObjectReferenceInfo(client, parameters, options),
       createObject: (parameters: CreateObject, options?: RequestOptions): Promise<AssetObject> =>
         objects.createObject(client, parameters, options),
       findObjectsByAql: (
         parameters: FindObjectsByAql,
         options?: RequestOptions,
-      ): Promise<ObjectListInclTypeAttributesEntryResult> => objects.findObjectsByAql(client, parameters, options),
+      ): PageRequest<ObjectListInclTypeAttributesEntryResult, 'values'> =>
+        objects.findObjectsByAql(client, parameters, options),
       countObjectsByAql: (
         parameters: CountObjectsByAql,
         options?: RequestOptions,
       ): Promise<ObjectAQLTotalCountResult> => objects.countObjectsByAql(client, parameters, options),
     },
     connectedTickets: {
-      findObjectTickets: (parameters: FindObjectTickets, options?: RequestOptions): Promise<Tickets> =>
+      findObjectTickets: (parameters: FindObjectTickets, options?: RequestOptions): PageRequest<Tickets, 'tickets'> =>
         connectedTickets.findObjectTickets(client, parameters, options),
     },
     objectSchemas: {
-      findSchemas: (parameters?: FindSchemas, options?: RequestOptions): Promise<ObjectSchemaList> =>
+      findSchemas: (parameters?: FindSchemas, options?: RequestOptions): PageRequest<ObjectSchemaList, 'values'> =>
         objectSchemas.findSchemas(client, parameters, options),
       createSchema: (parameters: CreateSchema, options?: RequestOptions): Promise<ObjectSchema> =>
         objectSchemas.createSchema(client, parameters, options),
@@ -244,13 +251,14 @@ export function createAssetsClient(config: AssetsClientConfig) {
       findSchemaAttributes: (
         parameters: FindSchemaAttributes,
         options?: RequestOptions,
-      ): Promise<ObjectTypeAttributeWithSiteInfo[]> => objectSchemas.findSchemaAttributes(client, parameters, options),
-      findSchemaObjectTypes: (parameters: FindSchemaObjectTypes, options?: RequestOptions): Promise<ObjectType[]> =>
+      ): PageRequest<ObjectTypeAttributeWithSiteInfo[]> =>
+        objectSchemas.findSchemaAttributes(client, parameters, options),
+      findSchemaObjectTypes: (parameters: FindSchemaObjectTypes, options?: RequestOptions): PageRequest<ObjectType[]> =>
         objectSchemas.findSchemaObjectTypes(client, parameters, options),
       findSchemaObjectTypesFlat: (
         parameters: FindSchemaObjectTypesFlat,
         options?: RequestOptions,
-      ): Promise<ObjectType[]> => objectSchemas.findSchemaObjectTypesFlat(client, parameters, options),
+      ): PageRequest<ObjectType[]> => objectSchemas.findSchemaObjectTypesFlat(client, parameters, options),
     },
     objectTypes: {
       loadObjectType: (parameters: LoadObjectType, options?: RequestOptions): Promise<ObjectType> =>
@@ -262,7 +270,7 @@ export function createAssetsClient(config: AssetsClientConfig) {
       findObjectTypeAttributes: (
         parameters: FindObjectTypeAttributes,
         options?: RequestOptions,
-      ): Promise<ObjectTypeAttributeWithSiteInfo[]> =>
+      ): PageRequest<ObjectTypeAttributeWithSiteInfo[]> =>
         objectTypes.findObjectTypeAttributes(client, parameters, options),
       changeObjectTypePosition: (parameters: ChangeObjectTypePosition, options?: RequestOptions): Promise<ObjectType> =>
         objectTypes.changeObjectTypePosition(client, parameters, options),
@@ -288,7 +296,7 @@ export function createAssetsClient(config: AssetsClientConfig) {
         progress.getImportProgress(client, parameters, options),
     },
     statusTypes: {
-      findStatusTypes: (parameters?: FindStatusTypes, options?: RequestOptions): Promise<Status[]> =>
+      findStatusTypes: (parameters?: FindStatusTypes, options?: RequestOptions): PageRequest<Status[]> =>
         statusTypes.findStatusTypes(client, parameters, options),
       createStatusType: (parameters: CreateStatusType, options?: RequestOptions): Promise<Status> =>
         statusTypes.createStatusType(client, parameters, options),
@@ -300,7 +308,7 @@ export function createAssetsClient(config: AssetsClientConfig) {
         statusTypes.deleteStatusType(client, parameters, options),
     },
     referenceTypes: {
-      findReferenceTypes: (parameters?: FindReferenceTypes, options?: RequestOptions): Promise<ReferenceType[]> =>
+      findReferenceTypes: (parameters?: FindReferenceTypes, options?: RequestOptions): PageRequest<ReferenceType[]> =>
         referenceTypes.findReferenceTypes(client, parameters, options),
       createReferenceType: (parameters: CreateReferenceType, options?: RequestOptions): Promise<ReferenceType> =>
         referenceTypes.createReferenceType(client, parameters, options),
@@ -310,9 +318,23 @@ export function createAssetsClient(config: AssetsClientConfig) {
         globalConfig.updateGlobalConfiguration(client, parameters, options),
     },
     usage: {
-      getTenantUsageInfo: (options?: RequestOptions): Promise<TenantUsageResponse> =>
+      getTenantUsageInfo: (options?: RequestOptions): PageRequest<TenantUsageResponse, 'perSchemaUsageInfo'> =>
         usage.getTenantUsageInfo(client, options),
     },
+  };
+
+  return {
+    ...endpoints,
+    /** @experimental */
+    object: (id: string) => ({
+      ...resource(o => endpoints.objects.loadObject({ id }, o)),
+      tickets: () => endpoints.connectedTickets.findObjectTickets({ objectId: id }),
+    }),
+    /** @experimental */
+    schema: (id: string) => ({
+      ...resource(o => endpoints.objectSchemas.loadSchema({ id }, o)),
+      types: () => endpoints.objectSchemas.findSchemaObjectTypes({ id }),
+    }),
   };
 }
 

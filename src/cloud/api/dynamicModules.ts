@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ConnectModulesSchema, type ConnectModules } from '../models/connectModules';
 import type { RegisterModules } from '../parameters/registerModules';
 import type { RemoveModules } from '../parameters/removeModules';
@@ -9,15 +10,24 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Only
  * Connect apps can make this request.
  */
-export async function getModules(client: Client, options?: RequestOptions): Promise<ConnectModules> {
-  const config: SendRequestOptions<ConnectModules> = {
-    url: '/rest/atlassian-connect/1/app/module/dynamic',
-    method: 'GET',
-    schema: ConnectModulesSchema,
-    signal: options?.signal,
-  };
+export function getModules(client: Client, options?: RequestOptions): PageRequest<ConnectModules, 'modules'> {
+  return requestPages(
+    'getModules',
+    undefined,
+    'modules',
+    'single',
+    async () => {
+      const config: SendRequestOptions<ConnectModules> = {
+        url: '/rest/atlassian-connect/1/app/module/dynamic',
+        method: 'GET',
+        schema: ConnectModulesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

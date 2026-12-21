@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageIssueSecurityLevelMemberSchema } from '../models/pageIssueSecurityLevelMember';
 import type { Page } from '../models/page';
 import type { IssueSecurityLevelMember } from '../models/issueSecurityLevelMember';
@@ -14,25 +15,34 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getIssueSecurityLevelMembers(
+export function getIssueSecurityLevelMembers(
   client: Client,
   parameters: GetIssueSecurityLevelMembers,
   options?: RequestOptions,
-): Promise<Page<IssueSecurityLevelMember>> {
-  const config: SendRequestOptions<Page<IssueSecurityLevelMember>> = {
-    url: `/rest/api/3/issuesecurityschemes/${parameters.issueSecuritySchemeId}/members`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      issueSecurityLevelId: parameters.issueSecurityLevelId,
-      expand: parameters.expand,
-    },
-    schema: PageIssueSecurityLevelMemberSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueSecurityLevelMember>, 'values'> {
+  return requestPages(
+    'getIssueSecurityLevelMembers',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueSecurityLevelMember>> = {
+        url: `/rest/api/3/issuesecurityschemes/${parameters.issueSecuritySchemeId}/members`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          issueSecurityLevelId: parameters.issueSecurityLevelId,
+          expand: parameters.expand,
+        },
+        schema: PageIssueSecurityLevelMemberSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

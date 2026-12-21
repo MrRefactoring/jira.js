@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { DashboardUserSchema, type DashboardUser } from '../models/dashboardUser';
 import { FoundUsersSchema, type FoundUsers } from '../models/foundUsers';
 import { PageUserSchema } from '../models/pageUser';
@@ -36,26 +37,35 @@ import { z } from 'zod';
  * Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for each project specified in
  * `projectKeys`.
  */
-export async function findBulkAssignableUsers(
+export function findBulkAssignableUsers(
   client: Client,
   parameters: FindBulkAssignableUsers,
   options?: RequestOptions,
-): Promise<DashboardUser[]> {
-  const config: SendRequestOptions<DashboardUser[]> = {
-    url: '/rest/api/3/user/assignable/multiProjectSearch',
-    method: 'GET',
-    searchParams: {
-      query: parameters.query,
-      accountId: parameters.accountId,
-      projectKeys: parameters.projectKeys,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: z.array(DashboardUserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DashboardUser[]> {
+  return requestPages(
+    'findBulkAssignableUsers',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<DashboardUser[]> = {
+        url: '/rest/api/3/user/assignable/multiProjectSearch',
+        method: 'GET',
+        searchParams: {
+          query: parameters.query,
+          accountId: parameters.accountId,
+          projectKeys: parameters.projectKeys,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: z.array(DashboardUserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -86,33 +96,42 @@ export async function findBulkAssignableUsers(
  * users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg) or _Assign issues_ [project
  * permission](https://confluence.atlassian.com/x/yodKLg)
  */
-export async function findAssignableUsers(
+export function findAssignableUsers(
   client: Client,
   parameters?: FindAssignableUsers,
   options?: RequestOptions,
-): Promise<DashboardUser[]> {
-  const config: SendRequestOptions<DashboardUser[]> = {
-    url: '/rest/api/3/user/assignable/search',
-    method: 'GET',
-    searchParams: {
-      query: parameters?.query,
-      sessionId: parameters?.sessionId,
-      accountId: parameters?.accountId,
-      project: parameters?.project,
-      issueKey: parameters?.issueKey,
-      issueId: parameters?.issueId,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      actionDescriptorId: parameters?.actionDescriptorId,
-      recommend: parameters?.recommend,
-      accountType: parameters?.accountType,
-      appType: parameters?.appType,
-    },
-    schema: z.array(DashboardUserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DashboardUser[]> {
+  return requestPages(
+    'findAssignableUsers',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<DashboardUser[]> = {
+        url: '/rest/api/3/user/assignable/search',
+        method: 'GET',
+        searchParams: {
+          query: parameters?.query,
+          sessionId: parameters?.sessionId,
+          accountId: parameters?.accountId,
+          project: parameters?.project,
+          issueKey: parameters?.issueKey,
+          issueId: parameters?.issueId,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          actionDescriptorId: parameters?.actionDescriptorId,
+          recommend: parameters?.recommend,
+          accountType: parameters?.accountType,
+          appType: parameters?.appType,
+        },
+        schema: z.array(DashboardUserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -142,28 +161,39 @@ export async function findAssignableUsers(
  * - _Administer Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for a project, to get users for
  *   that project.
  */
-export async function findUsersWithAllPermissions(
+export function findUsersWithAllPermissions(
   client: Client,
   parameters: FindUsersWithAllPermissions,
   options?: RequestOptions,
-): Promise<DashboardUser[]> {
-  const config: SendRequestOptions<DashboardUser[]> = {
-    url: '/rest/api/3/user/permission/search',
-    method: 'GET',
-    searchParams: {
-      query: parameters.query,
-      accountId: parameters.accountId,
-      permissions: Array.isArray(parameters.permissions) ? parameters.permissions.join(',') : parameters.permissions,
-      issueKey: parameters.issueKey,
-      projectKey: parameters.projectKey,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: z.array(DashboardUserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DashboardUser[]> {
+  return requestPages(
+    'findUsersWithAllPermissions',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<DashboardUser[]> = {
+        url: '/rest/api/3/user/permission/search',
+        method: 'GET',
+        searchParams: {
+          query: parameters.query,
+          accountId: parameters.accountId,
+          permissions: Array.isArray(parameters.permissions)
+            ? parameters.permissions.join(',')
+            : parameters.permissions,
+          issueKey: parameters.issueKey,
+          projectKey: parameters.projectKey,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: z.array(DashboardUserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -187,27 +217,36 @@ export async function findUsersWithAllPermissions(
  * users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg). Anonymous calls and calls by users
  * without the required permission return search results for an exact name match only.
  */
-export async function findUsersForPicker(
+export function findUsersForPicker(
   client: Client,
   parameters: FindUsersForPicker,
   options?: RequestOptions,
-): Promise<FoundUsers> {
-  const config: SendRequestOptions<FoundUsers> = {
-    url: '/rest/api/3/user/picker',
-    method: 'GET',
-    searchParams: {
-      query: parameters.query,
-      maxResults: parameters.maxResults,
-      showAvatar: parameters.showAvatar,
-      excludeAccountIds: parameters.excludeAccountIds,
-      avatarSize: parameters.avatarSize,
-      excludeConnectUsers: parameters.excludeConnectUsers,
-    },
-    schema: FoundUsersSchema,
-    signal: options?.signal,
-  };
+): PageRequest<FoundUsers, 'users'> {
+  return requestPages(
+    'findUsersForPicker',
+    parameters,
+    'users',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<FoundUsers> = {
+        url: '/rest/api/3/user/picker',
+        method: 'GET',
+        searchParams: {
+          query: parameters.query,
+          maxResults: parameters.maxResults,
+          showAvatar: parameters.showAvatar,
+          excludeAccountIds: parameters.excludeAccountIds,
+          avatarSize: parameters.avatarSize,
+          excludeConnectUsers: parameters.excludeConnectUsers,
+        },
+        schema: FoundUsersSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -229,27 +268,36 @@ export async function findUsersForPicker(
  * users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg). Anonymous calls or calls by users
  * without the required permission return empty search results.
  */
-export async function findUsers(
+export function findUsers(
   client: Client,
   parameters?: FindUsers,
   options?: RequestOptions,
-): Promise<DashboardUser[]> {
-  const config: SendRequestOptions<DashboardUser[]> = {
-    url: '/rest/api/3/user/search',
-    method: 'GET',
-    searchParams: {
-      query: parameters?.query,
-      username: parameters?.username,
-      accountId: parameters?.accountId,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      property: parameters?.property,
-    },
-    schema: z.array(DashboardUserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DashboardUser[]> {
+  return requestPages(
+    'findUsers',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<DashboardUser[]> = {
+        url: '/rest/api/3/user/search',
+        method: 'GET',
+        searchParams: {
+          query: parameters?.query,
+          username: parameters?.username,
+          accountId: parameters?.accountId,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          property: parameters?.property,
+        },
+        schema: z.array(DashboardUserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -283,24 +331,33 @@ export async function findUsers(
  *
  * `is assignee of PROJ AND [propertyKey].entity.property.path is "property value"`
  */
-export async function findUsersByQuery(
+export function findUsersByQuery(
   client: Client,
   parameters: FindUsersByQuery,
   options?: RequestOptions,
-): Promise<Page<DashboardUser>> {
-  const config: SendRequestOptions<Page<DashboardUser>> = {
-    url: '/rest/api/3/user/search/query',
-    method: 'GET',
-    searchParams: {
-      query: parameters.query,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageUserSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<DashboardUser>, 'values'> {
+  return requestPages(
+    'findUsersByQuery',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<DashboardUser>> = {
+        url: '/rest/api/3/user/search/query',
+        method: 'GET',
+        searchParams: {
+          query: parameters.query,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageUserSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -334,24 +391,33 @@ export async function findUsersByQuery(
  *
  * `is assignee of PROJ AND [propertyKey].entity.property.path is "property value"`
  */
-export async function findUserKeysByQuery(
+export function findUserKeysByQuery(
   client: Client,
   parameters: FindUserKeysByQuery,
   options?: RequestOptions,
-): Promise<Page<UserKey>> {
-  const config: SendRequestOptions<Page<UserKey>> = {
-    url: '/rest/api/3/user/search/query/key',
-    method: 'GET',
-    searchParams: {
-      query: parameters.query,
-      startAt: parameters.startAt,
-      maxResult: parameters.maxResult,
-    },
-    schema: PageUserKeySchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<UserKey>, 'values'> {
+  return requestPages(
+    'findUserKeysByQuery',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<UserKey>> = {
+        url: '/rest/api/3/user/search/query/key',
+        method: 'GET',
+        searchParams: {
+          query: parameters.query,
+          startAt: parameters.startAt,
+          maxResult: parameters.maxResult,
+        },
+        schema: PageUserKeySchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -382,25 +448,34 @@ export async function findUserKeysByQuery(
  * users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg). Anonymous calls and calls by users
  * without the required permission return empty search results.
  */
-export async function findUsersWithBrowsePermission(
+export function findUsersWithBrowsePermission(
   client: Client,
   parameters?: FindUsersWithBrowsePermission,
   options?: RequestOptions,
-): Promise<DashboardUser[]> {
-  const config: SendRequestOptions<DashboardUser[]> = {
-    url: '/rest/api/3/user/viewissue/search',
-    method: 'GET',
-    searchParams: {
-      query: parameters?.query,
-      accountId: parameters?.accountId,
-      issueKey: parameters?.issueKey,
-      projectKey: parameters?.projectKey,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-    },
-    schema: z.array(DashboardUserSchema),
-    signal: options?.signal,
-  };
+): PageRequest<DashboardUser[]> {
+  return requestPages(
+    'findUsersWithBrowsePermission',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<DashboardUser[]> = {
+        url: '/rest/api/3/user/viewissue/search',
+        method: 'GET',
+        searchParams: {
+          query: parameters?.query,
+          accountId: parameters?.accountId,
+          issueKey: parameters?.issueKey,
+          projectKey: parameters?.projectKey,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+        },
+        schema: z.array(DashboardUserSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

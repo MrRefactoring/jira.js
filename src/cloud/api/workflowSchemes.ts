@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageWorkflowSchemeSchema } from '../models/pageWorkflowScheme';
 import type { Page } from '../models/page';
 import { WorkflowSchemeSchema, type WorkflowScheme } from '../models/workflowScheme';
@@ -46,23 +47,32 @@ import { z } from 'zod';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getAllWorkflowSchemes(
+export function getAllWorkflowSchemes(
   client: Client,
   parameters?: GetAllWorkflowSchemes,
   options?: RequestOptions,
-): Promise<Page<WorkflowScheme>> {
-  const config: SendRequestOptions<Page<WorkflowScheme>> = {
-    url: '/rest/api/3/workflowscheme',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-    },
-    schema: PageWorkflowSchemeSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<WorkflowScheme>, 'values'> {
+  return requestPages(
+    'getAllWorkflowSchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<WorkflowScheme>> = {
+        url: '/rest/api/3/workflowscheme',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+        },
+        schema: PageWorkflowSchemeSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -550,21 +560,30 @@ export async function deleteWorkflowMapping(
 }
 
 /** Returns a page of projects using a given workflow scheme. */
-export async function getProjectUsagesForWorkflowScheme(
+export function getProjectUsagesForWorkflowScheme(
   client: Client,
   parameters: GetProjectUsagesForWorkflowScheme,
   options?: RequestOptions,
-): Promise<WorkflowSchemeProjectUsageDTO> {
-  const config: SendRequestOptions<WorkflowSchemeProjectUsageDTO> = {
-    url: `/rest/api/3/workflowscheme/${parameters.workflowSchemeId}/projectUsages`,
-    method: 'GET',
-    searchParams: {
-      nextPageToken: parameters.nextPageToken,
-      maxResults: parameters.maxResults,
-    },
-    schema: WorkflowSchemeProjectUsageDTOSchema,
-    signal: options?.signal,
-  };
+): PageRequest<WorkflowSchemeProjectUsageDTO, 'projects.values'> {
+  return requestPages(
+    'getProjectUsagesForWorkflowScheme',
+    parameters,
+    'projects.values',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<WorkflowSchemeProjectUsageDTO> = {
+        url: `/rest/api/3/workflowscheme/${parameters.workflowSchemeId}/projectUsages`,
+        method: 'GET',
+        searchParams: {
+          nextPageToken: parameters.nextPageToken,
+          maxResults: parameters.maxResults,
+        },
+        schema: WorkflowSchemeProjectUsageDTOSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

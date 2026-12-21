@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ProjectCategorySchema, type ProjectCategory } from '../models/projectCategory';
 import { UpdatedProjectCategorySchema, type UpdatedProjectCategory } from '../models/updatedProjectCategory';
 import type { CreateProjectCategory } from '../parameters/createProjectCategory';
@@ -13,15 +14,24 @@ import { z } from 'zod';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function getAllProjectCategories(client: Client, options?: RequestOptions): Promise<ProjectCategory[]> {
-  const config: SendRequestOptions<ProjectCategory[]> = {
-    url: '/rest/api/3/projectCategory',
-    method: 'GET',
-    schema: z.array(ProjectCategorySchema),
-    signal: options?.signal,
-  };
+export function getAllProjectCategories(client: Client, options?: RequestOptions): PageRequest<ProjectCategory[]> {
+  return requestPages(
+    'getAllProjectCategories',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ProjectCategory[]> = {
+        url: '/rest/api/3/projectCategory',
+        method: 'GET',
+        schema: z.array(ProjectCategorySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
