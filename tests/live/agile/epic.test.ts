@@ -85,7 +85,8 @@ describe('Jira Software — epic (live)', () => {
 
     await agile.epic.moveIssuesToEpic({ epicIdOrKey: epic.key, issues: [child.key] });
 
-    const withChild = await agile.epic.getIssuesForEpic({ epicIdOrKey: epic.key, maxResults: 10 });
+    const membership = { epicIdOrKey: epic.key, maxResults: 10, reconcileIssues: [Number(child.id)] };
+    const withChild = await agile.epic.getIssuesForEpic(membership);
 
     expect(withChild.issues?.map(issue => issue.key)).toContain(child.key);
 
@@ -98,7 +99,7 @@ describe('Jira Software — epic (live)', () => {
 
     await agile.epic.removeIssuesFromEpic({ issues: [child.key] });
 
-    const removed = await agile.epic.getIssuesForEpic({ epicIdOrKey: epic.key, maxResults: 10 });
+    const removed = await agile.epic.getIssuesForEpic(membership);
 
     expect(removed.issues?.map(issue => issue.key)).not.toContain(child.key);
   });
