@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import {
   ForgePanelProjectPinAsyncResponseSchema,
   type ForgePanelProjectPinAsyncResponse,
@@ -49,21 +50,30 @@ export async function bulkPinUnpinProjectsAsync(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getBulkPinStatus(
+export function getBulkPinStatus(
   client: Client,
   parameters: GetBulkPinStatus,
   options?: RequestOptions,
-): Promise<ForgePanelProjectPinStatusResponse> {
-  const config: SendRequestOptions<ForgePanelProjectPinStatusResponse> = {
-    url: '/rest/api/3/forge/panel/action/bulk/status',
-    method: 'POST',
-    body: {
-      moduleId: parameters.moduleId,
-      projectList: parameters.projectList,
-    },
-    schema: ForgePanelProjectPinStatusResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ForgePanelProjectPinStatusResponse, 'statuses'> {
+  return requestPages(
+    'getBulkPinStatus',
+    parameters,
+    'statuses',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ForgePanelProjectPinStatusResponse> = {
+        url: '/rest/api/3/forge/panel/action/bulk/status',
+        method: 'POST',
+        body: {
+          moduleId: parameters.moduleId,
+          projectList: parameters.projectList,
+        },
+        schema: ForgePanelProjectPinStatusResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

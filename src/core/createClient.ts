@@ -1,3 +1,5 @@
+import { retryDelay } from './retryDelay.js';
+import { parseRetryAfter } from './errors/fromResponse.js';
 import { PRODUCT } from './productInfo.js';
 import type { core as zodCore } from 'zod';
 import { bodyToFetchBody, requiresDuplex, shouldSetJsonContentType } from './bodyToFetchBody.js';
@@ -24,8 +26,8 @@ import { createServerOAuth2Manager } from './oauthServer/index.js';
 /**
  * Whether a response body is JSON, by its media type.
  *
- * `application/json` is the common case, but not the only one: SCIM answers `application/scim+json`, and any
- * `+json` suffix means the same thing.
+ * `application/json` is the common case, but not the only one: SCIM answers `application/scim+json`, and any `+json`
+ * suffix means the same thing.
  */
 function isJsonMediaType(contentType: string): boolean {
   return /^[^;]*[/+]json\b/i.test(contentType);
@@ -61,8 +63,8 @@ function describeValue(value: unknown): string {
  * The value the API sent where the schema listed a set, as text for the report.
  *
  * Audit-only, like everything else on this path, and the value is the whole finding: an enum that grew is repaired by
- * adding the value it grew by, which a type name does not carry. Anything that is not a string is described rather
- * than quoted — a set of numbers or booleans is rare enough that naming its shape is answer enough.
+ * adding the value it grew by, which a type name does not carry. Anything that is not a string is described rather than
+ * quoted — a set of numbers or booleans is rare enough that naming its shape is answer enough.
  */
 function describeValueAtPath(body: unknown, path: readonly PropertyKey[]): string {
   let target = body;
@@ -86,7 +88,11 @@ function describeValueAtPath(body: unknown, path: readonly PropertyKey[]): strin
  * `path` is a zod issue path, so every segment is an object key or an array index, and anything no longer there is
  * simply skipped — the walk describes a body that was just parsed, not an arbitrary structure.
  */
-function takeKeyTypes(body: unknown, path: readonly PropertyKey[], keys: readonly PropertyKey[]): Record<string, string> {
+function takeKeyTypes(
+  body: unknown,
+  path: readonly PropertyKey[],
+  keys: readonly PropertyKey[],
+): Record<string, string> {
   let target = body;
 
   for (const segment of path) {
@@ -108,8 +114,8 @@ function takeKeyTypes(body: unknown, path: readonly PropertyKey[], keys: readonl
 }
 
 type DriftFinding =
-  | { kind: 'keys', path: PropertyKey[], keys: PropertyKey[] }
-  | { kind: 'value', path: PropertyKey[], documented: string[] };
+  | { kind: 'keys'; path: PropertyKey[]; keys: PropertyKey[] }
+  | { kind: 'value'; path: PropertyKey[]; documented: string[] };
 
 /**
  * Reads a validation failure as pure schema drift, or decides it is not.
@@ -119,8 +125,8 @@ type DriftFinding =
  *
  * Two kinds count. An undocumented key is a field the specification never described. A value outside a documented set
  * is the same gap one level down: the field is described, its list of values is not complete. Both are the vendor's
- * documentation falling behind the vendor's API, and reporting either as breakage sends the reader after a fault in
- * the wrong codebase.
+ * documentation falling behind the vendor's API, and reporting either as breakage sends the reader after a fault in the
+ * wrong codebase.
  *
  * Unions need the recursion. Zod reports each branch it tried, and branches that failed for their own reasons are
  * simply the wrong branch; what identifies the right one is a branch whose only complaint is undocumented keys. Without
@@ -185,8 +191,8 @@ const SERAPH_LOGIN_FAILURES = new Set(['AUTHENTICATED_FAILED', 'AUTHENTICATION_D
 /**
  * Whether the credentials were refused, whatever status the response carries.
  *
- * An endpoint that permits anonymous access answers `200` with an anonymous-scope body when the API token is expired
- * or wrong — an empty list where the caller expected their own data — and says so nowhere but this header. Measured
+ * An endpoint that permits anonymous access answers `200` with an anonymous-scope body when the API token is expired or
+ * wrong — an empty list where the caller expected their own data — and says so nowhere but this header. Measured
  * against a live Cloud site, the header rides on `200`, `400` and `401` alike; measured against Data Center, on `403`
  * as well. A genuine permission denial is outside the set either way: Cloud sends no header at all, Data Center sends
  * `OK`.
@@ -199,8 +205,8 @@ function credentialsRejected(response: Response, hasAuth: boolean): boolean {
  * The headers that were actually given.
  *
  * An optional header parameter the caller left out reaches here as `undefined`. Dropping it before the merge does two
- * things: it keeps the literal text `undefined` off the wire, and it stops an omitted parameter from shadowing a
- * header the client itself was configured with.
+ * things: it keeps the literal text `undefined` off the wire, and it stops an omitted parameter from shadowing a header
+ * the client itself was configured with.
  */
 function definedHeaders(headers: Record<string, string | undefined> | undefined): Record<string, string> {
   const defined: Record<string, string> = {};
@@ -240,7 +246,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /** The response body as text and, where it parses, as JSON — the pair every error built here carries. */
-async function readBody(response: Response): Promise<{ text: string, detail: unknown }> {
+async function readBody(response: Response): Promise<{ text: string; detail: unknown }> {
   const text = await response.text();
 
   try {
@@ -299,9 +305,10 @@ async function getAuthHeaders(auth: Auth): Promise<Record<string, string>> {
   }
 
   if (auth.type === 'basic') {
-    const encoded = 'email' in auth
-      ? base64Encode(`${auth.email}:${auth.apiToken}`)
-      : base64Encode(`${auth.username}:${auth.password}`);
+    const encoded =
+      'email' in auth
+        ? base64Encode(`${auth.email}:${auth.apiToken}`)
+        : base64Encode(`${auth.username}:${auth.password}`);
 
     return { Authorization: `Basic ${encoded}` };
   }
@@ -446,14 +453,14 @@ export function createClient(config: ClientConfig | Client): Client {
         const challenge = response.headers.get('x-authentication-denied-reason');
         const { text, detail } = await readBody(response);
         const advice = challenge
-          ? 'The credentials may well be correct: Jira is refusing the sign-in until a challenge is answered '
-            + `(${challenge}).`
+          ? 'The credentials may well be correct: Jira is refusing the sign-in until a challenge is answered ' +
+            `(${challenge}).`
           : 'The API token or password may be expired, revoked or mistyped.';
         const anonymously = response.ok ? ' and answered as an anonymous user' : '';
 
         throw new AuthError(
-          `Request failed: Jira rejected the credentials (x-seraph-loginreason: ${reason})${anonymously}. `
-          + `${advice}${text ? ` - ${text}` : ''}`,
+          `Request failed: Jira rejected the credentials (x-seraph-loginreason: ${reason})${anonymously}. ` +
+            `${advice}${text ? ` - ${text}` : ''}`,
           response.statusText,
           detail,
           { status: response.status },
@@ -523,6 +530,13 @@ export function createClient(config: ClientConfig | Client): Client {
         data = text || undefined;
       }
 
+      if (requestConfig.useLinkHeader && data && typeof data === 'object') {
+        const next = response.headers.get('link')?.match(/<([^>]+)>\s*;\s*rel="?next"?(?:[,;\s]|$)/i)?.[1];
+        const page = data as { _links?: { next?: string } };
+
+        if (next && !page._links?.next) page._links = { ...page._links, next };
+      }
+
       if (requestConfig.schema && data !== undefined) {
         const parsed = requestConfig.schema.safeParse(data);
 
@@ -569,6 +583,11 @@ export function createClient(config: ClientConfig | Client): Client {
           }
 
           return data as T;
+        }
+
+        if (parsed.data && typeof parsed.data === 'object' && response.headers.has('retry-after')) {
+          const delay = parseRetryAfter(response.headers.get('retry-after'));
+          if (delay !== undefined) retryDelay.set(parsed.data, delay);
         }
 
         return parsed.data as T;

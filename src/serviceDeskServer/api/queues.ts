@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedQueueSchema } from '../models/pagedQueue';
 import type { Page } from '../models/page';
 import { QueueSchema, type Queue } from '../models/queue';
@@ -22,20 +23,33 @@ import { z } from 'zod';
  *
  * The calling user must be an agent of the given service project.
  */
-export async function getQueues(client: Client, parameters: GetQueues, options?: RequestOptions): Promise<Page<Queue>> {
-  const config: SendRequestOptions<Page<Queue>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue`,
-    method: 'GET',
-    searchParams: {
-      includeCount: parameters.includeCount,
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedQueueSchema,
-    signal: options?.signal,
-  };
+export function getQueues(
+  client: Client,
+  parameters: GetQueues,
+  options?: RequestOptions,
+): PageRequest<Page<Queue>, 'values'> {
+  return requestPages(
+    'getQueues',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Queue>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue`,
+        method: 'GET',
+        searchParams: {
+          includeCount: parameters.includeCount,
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedQueueSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -135,23 +149,32 @@ export async function deleteQueue(client: Client, parameters: DeleteQueue, optio
  * defined by the underlying search engine. The current value is returned in the `maxResultWindow` property of the
  * response. If not set, it means there is no limit.
  */
-export async function getIssuesInQueue(
+export function getIssuesInQueue(
   client: Client,
   parameters: GetIssuesInQueue,
   options?: RequestOptions,
-): Promise<Page<Issue>> {
-  const config: SendRequestOptions<Page<Issue>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue/${parameters.queueId}/issue`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedIssueSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Issue>, 'values'> {
+  return requestPages(
+    'getIssuesInQueue',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Issue>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue/${parameters.queueId}/issue`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedIssueSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageScreenSchemeSchema } from '../models/pageScreenScheme';
 import type { Page } from '../models/page';
 import type { ScreenScheme } from '../models/screenScheme';
@@ -17,27 +18,36 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getScreenSchemes(
+export function getScreenSchemes(
   client: Client,
   parameters?: GetScreenSchemes,
   options?: RequestOptions,
-): Promise<Page<ScreenScheme>> {
-  const config: SendRequestOptions<Page<ScreenScheme>> = {
-    url: '/rest/api/3/screenscheme',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      expand: parameters?.expand,
-      queryString: parameters?.queryString,
-      orderBy: parameters?.orderBy,
-    },
-    schema: PageScreenSchemeSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ScreenScheme>, 'values'> {
+  return requestPages(
+    'getScreenSchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ScreenScheme>> = {
+        url: '/rest/api/3/screenscheme',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          expand: parameters?.expand,
+          queryString: parameters?.queryString,
+          orderBy: parameters?.orderBy,
+        },
+        schema: PageScreenSchemeSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

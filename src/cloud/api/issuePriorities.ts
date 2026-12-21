@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PriorityIdSchema, type PriorityId } from '../models/priorityId';
 import { PagePrioritySchema } from '../models/pagePriority';
 import type { Page } from '../models/page';
@@ -110,28 +111,37 @@ export async function movePriorities(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function searchPriorities(
+export function searchPriorities(
   client: Client,
   parameters?: SearchPriorities,
   options?: RequestOptions,
-): Promise<Page<Priority>> {
-  const config: SendRequestOptions<Page<Priority>> = {
-    url: '/rest/api/3/priority/search',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      projectId: parameters?.projectId,
-      priorityName: parameters?.priorityName,
-      onlyDefault: parameters?.onlyDefault,
-      expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
-    },
-    schema: PagePrioritySchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Priority>, 'values'> {
+  return requestPages(
+    'searchPriorities',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Priority>> = {
+        url: '/rest/api/3/priority/search',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          projectId: parameters?.projectId,
+          priorityName: parameters?.priorityName,
+          onlyDefault: parameters?.onlyDefault,
+          expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
+        },
+        schema: PagePrioritySchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

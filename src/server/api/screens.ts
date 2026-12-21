@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ScreenSchema, type Screen } from '../models/screen';
 import { ScreenableFieldSchema, type ScreenableField } from '../models/screenableField';
 import { ScreenableTabSchema, type ScreenableTab } from '../models/screenableTab';
@@ -18,25 +19,34 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Adds field or custom field to the default tab. */
-export async function getAllScreens(
+export function getAllScreens(
   client: Client,
   parameters?: GetAllScreens,
   options?: RequestOptions,
-): Promise<Screen[]> {
-  const config: SendRequestOptions<Screen[]> = {
-    url: '/rest/api/2/screens',
-    method: 'GET',
-    searchParams: {
-      search: parameters?.search,
-      expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
-      maxResults: parameters?.maxResults,
-      startAt: parameters?.startAt,
-    },
-    schema: z.array(ScreenSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Screen[]> {
+  return requestPages(
+    'getAllScreens',
+    parameters,
+    null,
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Screen[]> = {
+        url: '/rest/api/2/screens',
+        method: 'GET',
+        searchParams: {
+          search: parameters?.search,
+          expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
+          maxResults: parameters?.maxResults,
+          startAt: parameters?.startAt,
+        },
+        schema: z.array(ScreenSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Moves field on the given tab. */
@@ -55,38 +65,56 @@ export async function addFieldToDefaultScreen(
 }
 
 /** Gets available fields for screen. i.e ones that haven't already been added. */
-export async function getFieldsToAdd(
+export function getFieldsToAdd(
   client: Client,
   parameters: GetFieldsToAdd,
   options?: RequestOptions,
-): Promise<ScreenableField[]> {
-  const config: SendRequestOptions<ScreenableField[]> = {
-    url: `/rest/api/2/screens/${encodeURIComponent(parameters.screenId)}/availableFields`,
-    method: 'GET',
-    schema: z.array(ScreenableFieldSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ScreenableField[]> {
+  return requestPages(
+    'getFieldsToAdd',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ScreenableField[]> = {
+        url: `/rest/api/2/screens/${encodeURIComponent(parameters.screenId)}/availableFields`,
+        method: 'GET',
+        schema: z.array(ScreenableFieldSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a list of all tabs for the given screen. */
-export async function getAllTabs(
+export function getAllTabs(
   client: Client,
   parameters: GetAllTabs,
   options?: RequestOptions,
-): Promise<ScreenableTab[]> {
-  const config: SendRequestOptions<ScreenableTab[]> = {
-    url: `/rest/api/2/screens/${encodeURIComponent(parameters.screenId)}/tabs`,
-    method: 'GET',
-    searchParams: {
-      projectKey: parameters.projectKey,
-    },
-    schema: z.array(ScreenableTabSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ScreenableTab[]> {
+  return requestPages(
+    'getAllTabs',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ScreenableTab[]> = {
+        url: `/rest/api/2/screens/${encodeURIComponent(parameters.screenId)}/tabs`,
+        method: 'GET',
+        searchParams: {
+          projectKey: parameters.projectKey,
+        },
+        schema: z.array(ScreenableTabSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Creates tab for given screen. */
@@ -137,22 +165,31 @@ export async function deleteTab(client: Client, parameters: DeleteTab, options?:
 }
 
 /** Gets all fields for a given tab. */
-export async function getAllFields(
+export function getAllFields(
   client: Client,
   parameters: GetAllFields,
   options?: RequestOptions,
-): Promise<ScreenableField[]> {
-  const config: SendRequestOptions<ScreenableField[]> = {
-    url: `/rest/api/2/screens/${encodeURIComponent(parameters.screenId)}/tabs/${encodeURIComponent(parameters.tabId)}/fields`,
-    method: 'GET',
-    searchParams: {
-      projectKey: parameters.projectKey,
-    },
-    schema: z.array(ScreenableFieldSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ScreenableField[]> {
+  return requestPages(
+    'getAllFields',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ScreenableField[]> = {
+        url: `/rest/api/2/screens/${encodeURIComponent(parameters.screenId)}/tabs/${encodeURIComponent(parameters.tabId)}/fields`,
+        method: 'GET',
+        searchParams: {
+          projectKey: parameters.projectKey,
+        },
+        schema: z.array(ScreenableFieldSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Adds field to the given tab. */

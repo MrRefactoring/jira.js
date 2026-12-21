@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ColumnOptionsSchema, type ColumnOptions } from '../models/columnOptions';
 import type { SetBaseURL } from '../parameters/setBaseURL';
 import type { SetIssueNavigatorDefaultColumnsForm } from '../parameters/setIssueNavigatorDefaultColumnsForm';
@@ -17,18 +18,27 @@ export async function setBaseURL(client: Client, parameters: SetBaseURL, options
 }
 
 /** Returns the default system columns for issue navigator. Admin permission will be required. */
-export async function getIssueNavigatorDefaultColumns(
+export function getIssueNavigatorDefaultColumns(
   client: Client,
   options?: RequestOptions,
-): Promise<ColumnOptions[]> {
-  const config: SendRequestOptions<ColumnOptions[]> = {
-    url: '/rest/api/2/settings/columns',
-    method: 'GET',
-    schema: z.array(ColumnOptionsSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ColumnOptions[]> {
+  return requestPages(
+    'getIssueNavigatorDefaultColumns',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ColumnOptions[]> = {
+        url: '/rest/api/2/settings/columns',
+        method: 'GET',
+        schema: z.array(ColumnOptionsSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Sets the default system columns for issue navigator. Admin permission will be required. */

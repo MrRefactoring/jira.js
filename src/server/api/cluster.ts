@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { NodeSchema, type Node } from '../models/node';
 import { ClusterStateSchema, type ClusterState } from '../models/clusterState';
 import type { RequestCurrentIndexFromNode } from '../parameters/requestCurrentIndexFromNode';
@@ -52,15 +53,24 @@ export async function changeNodeStateToOffline(
 }
 
 /** Returns all nodes in cluster. */
-export async function getAllNodes(client: Client, options?: RequestOptions): Promise<Node[]> {
-  const config: SendRequestOptions<Node[]> = {
-    url: '/rest/api/2/cluster/nodes',
-    method: 'GET',
-    schema: z.array(NodeSchema),
-    signal: options?.signal,
-  };
+export function getAllNodes(client: Client, options?: RequestOptions): PageRequest<Node[]> {
+  return requestPages(
+    'getAllNodes',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<Node[]> = {
+        url: '/rest/api/2/cluster/nodes',
+        method: 'GET',
+        schema: z.array(NodeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Approves the cluster upgrade. */

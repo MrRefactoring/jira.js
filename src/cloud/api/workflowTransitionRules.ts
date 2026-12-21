@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageWorkflowTransitionRulesSchema } from '../models/pageWorkflowTransitionRules';
 import type { Page } from '../models/page';
 import type { WorkflowTransitionRules } from '../models/workflowTransitionRules';
@@ -29,28 +30,37 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * [Connect](https://developer.atlassian.com/cloud/jira/platform/index/#connect-apps) or
  * [Forge](https://developer.atlassian.com/cloud/jira/platform/index/#forge-apps) apps can use this operation.
  */
-export async function getWorkflowTransitionRuleConfigurations(
+export function getWorkflowTransitionRuleConfigurations(
   client: Client,
   parameters: GetWorkflowTransitionRuleConfigurations,
   options?: RequestOptions,
-): Promise<Page<WorkflowTransitionRules>> {
-  const config: SendRequestOptions<Page<WorkflowTransitionRules>> = {
-    url: '/rest/api/3/workflow/rule/config',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      types: parameters.types,
-      keys: parameters.keys,
-      workflowNames: parameters.workflowNames,
-      withTags: parameters.withTags,
-      expand: parameters.expand,
-    },
-    schema: PageWorkflowTransitionRulesSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<WorkflowTransitionRules>, 'values'> {
+  return requestPages(
+    'getWorkflowTransitionRuleConfigurations',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<WorkflowTransitionRules>> = {
+        url: '/rest/api/3/workflow/rule/config',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          types: parameters.types,
+          keys: parameters.keys,
+          workflowNames: parameters.workflowNames,
+          withTags: parameters.withTags,
+          expand: parameters.expand,
+        },
+        schema: PageWorkflowTransitionRulesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

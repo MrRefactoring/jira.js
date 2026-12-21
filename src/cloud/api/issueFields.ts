@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { FieldDetailsSchema, type FieldDetails } from '../models/fieldDetails';
 import { PageFieldSchema } from '../models/pageField';
 import type { Page } from '../models/page';
@@ -35,15 +36,24 @@ import { z } from 'zod';
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
-export async function getFields(client: Client, options?: RequestOptions): Promise<FieldDetails[]> {
-  const config: SendRequestOptions<FieldDetails[]> = {
-    url: '/rest/api/3/field',
-    method: 'GET',
-    schema: z.array(FieldDetailsSchema),
-    signal: options?.signal,
-  };
+export function getFields(client: Client, options?: RequestOptions): PageRequest<FieldDetails[]> {
+  return requestPages(
+    'getFields',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<FieldDetails[]> = {
+        url: '/rest/api/3/field',
+        method: 'GET',
+        schema: z.array(FieldDetailsSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -87,29 +97,38 @@ export async function createCustomField(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function getFieldsPaginated(
+export function getFieldsPaginated(
   client: Client,
   parameters?: GetFieldsPaginated,
   options?: RequestOptions,
-): Promise<Page<Field>> {
-  const config: SendRequestOptions<Page<Field>> = {
-    url: '/rest/api/3/field/search',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      type: parameters?.type,
-      id: parameters?.id,
-      query: parameters?.query,
-      orderBy: parameters?.orderBy,
-      expand: parameters?.expand,
-      projectIds: parameters?.projectIds,
-    },
-    schema: PageFieldSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Field>, 'values'> {
+  return requestPages(
+    'getFieldsPaginated',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Field>> = {
+        url: '/rest/api/3/field/search',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          type: parameters?.type,
+          id: parameters?.id,
+          query: parameters?.query,
+          orderBy: parameters?.orderBy,
+          expand: parameters?.expand,
+          projectIds: parameters?.projectIds,
+        },
+        schema: PageFieldSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -121,27 +140,36 @@ export async function getFieldsPaginated(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getTrashedFieldsPaginated(
+export function getTrashedFieldsPaginated(
   client: Client,
   parameters?: GetTrashedFieldsPaginated,
   options?: RequestOptions,
-): Promise<Page<Field>> {
-  const config: SendRequestOptions<Page<Field>> = {
-    url: '/rest/api/3/field/search/trashed',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      query: parameters?.query,
-      expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
-      orderBy: parameters?.orderBy,
-    },
-    schema: PageFieldSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Field>, 'values'> {
+  return requestPages(
+    'getTrashedFieldsPaginated',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Field>> = {
+        url: '/rest/api/3/field/search/trashed',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          query: parameters?.query,
+          expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
+          orderBy: parameters?.orderBy,
+        },
+        schema: PageFieldSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -178,23 +206,32 @@ export async function updateCustomField(
  *
  * @experimental
  */
-export async function getFieldProjectAssociations(
+export function getFieldProjectAssociations(
   client: Client,
   parameters: GetFieldProjectAssociations,
   options?: RequestOptions,
-): Promise<Page<FieldProjectAssociation>> {
-  const config: SendRequestOptions<Page<FieldProjectAssociation>> = {
-    url: `/rest/api/3/field/${parameters.fieldId}/association/project`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageFieldProjectAssociationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<FieldProjectAssociation>, 'values'> {
+  return requestPages(
+    'getFieldProjectAssociations',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<FieldProjectAssociation>> = {
+        url: `/rest/api/3/field/${parameters.fieldId}/association/project`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageFieldProjectAssociationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -278,24 +315,33 @@ export async function trashCustomField(
  *
  * @experimental
  */
-export async function getProjectFields(
+export function getProjectFields(
   client: Client,
   parameters: GetProjectFields,
   options?: RequestOptions,
-): Promise<Page<ProjectField>> {
-  const config: SendRequestOptions<Page<ProjectField>> = {
-    url: '/rest/api/3/projects/fields',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      projectId: parameters.projectId,
-      workTypeId: parameters.workTypeId,
-      fieldId: parameters.fieldId,
-    },
-    schema: PageProjectFieldSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ProjectField>, 'values'> {
+  return requestPages(
+    'getProjectFields',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ProjectField>> = {
+        url: '/rest/api/3/projects/fields',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          projectId: parameters.projectId,
+          workTypeId: parameters.workTypeId,
+          fieldId: parameters.fieldId,
+        },
+        schema: PageProjectFieldSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

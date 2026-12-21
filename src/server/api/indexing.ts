@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { IndexSnapshotSchema, type IndexSnapshot } from '../models/indexSnapshot';
 import { IndexSnapshotPromiseSchema, type IndexSnapshotPromise } from '../models/indexSnapshotPromise';
 import { IndexSnapshotStatusSchema, type IndexSnapshotStatus } from '../models/indexSnapshotStatus';
@@ -14,15 +15,24 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Lists available index snapshots absolute paths with timestamps */
-export async function listIndexSnapshot(client: Client, options?: RequestOptions): Promise<IndexSnapshot[]> {
-  const config: SendRequestOptions<IndexSnapshot[]> = {
-    url: '/rest/api/2/index-snapshot',
-    method: 'GET',
-    schema: z.array(IndexSnapshotSchema),
-    signal: options?.signal,
-  };
+export function listIndexSnapshot(client: Client, options?: RequestOptions): PageRequest<IndexSnapshot[]> {
+  return requestPages(
+    'listIndexSnapshot',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<IndexSnapshot[]> = {
+        url: '/rest/api/2/index-snapshot',
+        method: 'GET',
+        schema: z.array(IndexSnapshotSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Starts taking an index snapshot if no other snapshot creation process is in progress */

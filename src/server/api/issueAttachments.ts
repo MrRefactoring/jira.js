@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { AttachmentMetaSchema, type AttachmentMeta } from '../models/attachmentMeta';
 import { AttachmentSchema, type Attachment } from '../models/attachment';
 import { HumanReadableArchiveSchema, type HumanReadableArchive } from '../models/humanReadableArchive';
@@ -79,17 +80,26 @@ export async function expandForHumans(
  *
  * @experimental
  */
-export async function expandForMachines(
+export function expandForMachines(
   client: Client,
   parameters: ExpandForMachines,
   options?: RequestOptions,
-): Promise<AttachmentArchiveImpl> {
-  const config: SendRequestOptions<AttachmentArchiveImpl> = {
-    url: `/rest/api/2/attachment/${encodeURIComponent(parameters.id)}/expand/raw`,
-    method: 'GET',
-    schema: AttachmentArchiveImplSchema,
-    signal: options?.signal,
-  };
+): PageRequest<AttachmentArchiveImpl, 'entries'> {
+  return requestPages(
+    'expandForMachines',
+    parameters,
+    'entries',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<AttachmentArchiveImpl> = {
+        url: `/rest/api/2/attachment/${encodeURIComponent(parameters.id)}/expand/raw`,
+        method: 'GET',
+        schema: AttachmentArchiveImplSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

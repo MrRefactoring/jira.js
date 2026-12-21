@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PermissionSchemesSchema, type PermissionSchemes } from '../models/permissionSchemes';
 import { PermissionSchemeSchema, type PermissionScheme } from '../models/permissionScheme';
 import { PermissionSchemeAttributeSchema, type PermissionSchemeAttribute } from '../models/permissionSchemeAttribute';
@@ -21,22 +22,31 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * permissions of all the schemes, then specify the permissions expand parameter. Permissions will be included also if
  * you specify any other expand parameter.
  */
-export async function getPermissionSchemes(
+export function getPermissionSchemes(
   client: Client,
   parameters?: GetPermissionSchemes,
   options?: RequestOptions,
-): Promise<PermissionSchemes> {
-  const config: SendRequestOptions<PermissionSchemes> = {
-    url: '/rest/api/2/permissionscheme',
-    method: 'GET',
-    searchParams: {
-      expand: parameters?.expand,
-    },
-    schema: PermissionSchemesSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PermissionSchemes, 'permissionSchemes'> {
+  return requestPages(
+    'getPermissionSchemes',
+    parameters,
+    'permissionSchemes',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PermissionSchemes> = {
+        url: '/rest/api/2/permissionscheme',
+        method: 'GET',
+        searchParams: {
+          expand: parameters?.expand,
+        },
+        schema: PermissionSchemesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Create a new permission scheme. This method can create schemes with a defined permission set, or without. */
@@ -162,22 +172,31 @@ export async function deletePermissionScheme(
 }
 
 /** Returns all permission grants of the given permission scheme. */
-export async function getPermissionSchemeGrants(
+export function getPermissionSchemeGrants(
   client: Client,
   parameters: GetPermissionSchemeGrants,
   options?: RequestOptions,
-): Promise<PermissionGrants> {
-  const config: SendRequestOptions<PermissionGrants> = {
-    url: `/rest/api/2/permissionscheme/${encodeURIComponent(parameters.schemeId)}/permission`,
-    method: 'GET',
-    searchParams: {
-      expand: parameters.expand,
-    },
-    schema: PermissionGrantsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PermissionGrants, 'permissions'> {
+  return requestPages(
+    'getPermissionSchemeGrants',
+    parameters,
+    'permissions',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PermissionGrants> = {
+        url: `/rest/api/2/permissionscheme/${encodeURIComponent(parameters.schemeId)}/permission`,
+        method: 'GET',
+        searchParams: {
+          expand: parameters.expand,
+        },
+        schema: PermissionGrantsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Creates a permission grant in a permission scheme. */

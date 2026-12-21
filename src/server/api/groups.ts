@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { GroupSchema, type Group } from '../models/group';
 import { GetUsersFromGroupSchema, type GetUsersFromGroup } from '../models/getUsersFromGroup';
 import { GroupSuggestionsSchema, type GroupSuggestions } from '../models/groupSuggestions';
@@ -40,25 +41,34 @@ export async function removeGroup(client: Client, parameters: RemoveGroup, optio
 }
 
 /** Returns a paginated list of users who are members of the specified group and its subgroups */
-export async function getUsersFromGroup(
+export function getUsersFromGroup(
   client: Client,
   parameters: GetUsersFromGroupParameters,
   options?: RequestOptions,
-): Promise<GetUsersFromGroup> {
-  const config: SendRequestOptions<GetUsersFromGroup> = {
-    url: '/rest/api/2/group/member',
-    method: 'GET',
-    searchParams: {
-      includeInactiveUsers: parameters.includeInactiveUsers,
-      maxResults: parameters.maxResults,
-      groupname: parameters.groupname,
-      startAt: parameters.startAt,
-    },
-    schema: GetUsersFromGroupSchema,
-    signal: options?.signal,
-  };
+): PageRequest<GetUsersFromGroup, 'values'> {
+  return requestPages(
+    'getUsersFromGroup',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<GetUsersFromGroup> = {
+        url: '/rest/api/2/group/member',
+        method: 'GET',
+        searchParams: {
+          includeInactiveUsers: parameters.includeInactiveUsers,
+          maxResults: parameters.maxResults,
+          groupname: parameters.groupname,
+          startAt: parameters.startAt,
+        },
+        schema: GetUsersFromGroupSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Adds given user to a group */
@@ -103,23 +113,32 @@ export async function removeUserFromGroup(
 }
 
 /** Returns groups with substrings matching a given query */
-export async function findGroups(
+export function findGroups(
   client: Client,
   parameters?: FindGroups,
   options?: RequestOptions,
-): Promise<GroupSuggestions> {
-  const config: SendRequestOptions<GroupSuggestions> = {
-    url: '/rest/api/2/groups/picker',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      query: parameters?.query,
-      exclude: parameters?.exclude,
-      userName: parameters?.userName,
-    },
-    schema: GroupSuggestionsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<GroupSuggestions, 'groups'> {
+  return requestPages(
+    'findGroups',
+    parameters,
+    'groups',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<GroupSuggestions> = {
+        url: '/rest/api/2/groups/picker',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          query: parameters?.query,
+          exclude: parameters?.exclude,
+          userName: parameters?.userName,
+        },
+        schema: GroupSuggestionsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

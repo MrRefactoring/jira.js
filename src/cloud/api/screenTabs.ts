@@ -1,3 +1,5 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
+import { ScreenTabPageSchema, type ScreenTabPage } from '../models/screenTabPage';
 import { ScreenableTabSchema, type ScreenableTab } from '../models/screenableTab';
 import type { GetTabsForScreens } from '../parameters/getTabsForScreens';
 import type { GetAllScreenTabs } from '../parameters/getAllScreenTabs';
@@ -17,24 +19,34 @@ import { z } from 'zod';
  *
  * @experimental
  */
-export async function getTabsForScreens(
+export function getTabsForScreens(
   client: Client,
   parameters?: GetTabsForScreens,
   options?: RequestOptions,
-): Promise<void> {
-  const config: SendRequestOptions<void> = {
-    url: '/rest/api/3/screens/tabs',
-    method: 'GET',
-    searchParams: {
-      screenId: parameters?.screenId,
-      tabId: parameters?.tabId,
-      startAt: parameters?.startAt,
-      maxResult: parameters?.maxResult,
-    },
-    signal: options?.signal,
-  };
+): PageRequest<ScreenTabPage, 'values'> {
+  return requestPages(
+    'getTabsForScreens',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<ScreenTabPage> = {
+        url: '/rest/api/3/screens/tabs',
+        method: 'GET',
+        searchParams: {
+          screenId: parameters?.screenId,
+          tabId: parameters?.tabId,
+          startAt: parameters?.startAt,
+          maxResult: parameters?.maxResult,
+        },
+        schema: ScreenTabPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -47,22 +59,31 @@ export async function getTabsForScreens(
  *   specified, providing that the screen is associated with the project through a Screen Scheme and Issue Type Screen
  *   Scheme.
  */
-export async function getAllScreenTabs(
+export function getAllScreenTabs(
   client: Client,
   parameters: GetAllScreenTabs,
   options?: RequestOptions,
-): Promise<ScreenableTab[]> {
-  const config: SendRequestOptions<ScreenableTab[]> = {
-    url: `/rest/api/3/screens/${parameters.screenId}/tabs`,
-    method: 'GET',
-    searchParams: {
-      projectKey: parameters.projectKey,
-    },
-    schema: z.array(ScreenableTabSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ScreenableTab[]> {
+  return requestPages(
+    'getAllScreenTabs',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ScreenableTab[]> = {
+        url: `/rest/api/3/screens/${parameters.screenId}/tabs`,
+        method: 'GET',
+        searchParams: {
+          projectKey: parameters.projectKey,
+        },
+        schema: z.array(ScreenableTabSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

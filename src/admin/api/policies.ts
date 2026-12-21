@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PolicyPageSchema, type PolicyPage } from '../models/policyPage';
 import { PolicySchema, type Policy } from '../models/policy';
 import type { GetPolicies } from '../parameters/getPolicies';
@@ -12,23 +13,32 @@ import type { ValidatePolicy } from '../parameters/validatePolicy';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /** Returns information about org policies */
-export async function getPolicies(
+export function getPolicies(
   client: Client,
   parameters: GetPolicies,
   options?: RequestOptions,
-): Promise<PolicyPage> {
-  const config: SendRequestOptions<PolicyPage> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/policies`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-      type: parameters.type,
-    },
-    schema: PolicyPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PolicyPage, 'data'> {
+  return requestPages(
+    'getPolicies',
+    parameters,
+    'data',
+    'linkUrl',
+    async parameters => {
+      const config: SendRequestOptions<PolicyPage> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/policies`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+          type: parameters.type,
+        },
+        schema: PolicyPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Create a policy for an org */

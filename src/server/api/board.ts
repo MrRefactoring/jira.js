@@ -1,3 +1,6 @@
+import { resolveJql } from '#/core/customFields';
+import type { IssueSelection, SelectParameters, SelectedPage } from '#/core/issueSelection';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageBoardSchema } from '../models/pageBoard';
 import type { Page } from '../models/page';
 import { BoardSchema, type Board } from '../models/board';
@@ -34,29 +37,38 @@ import type { SetRefinedVelocity } from '../parameters/setRefinedVelocity';
 import type { GetAllSprints } from '../parameters/getAllSprints';
 import type { GetIssuesForBoardSprint } from '../parameters/getIssuesForBoardSprint';
 import type { GetAllVersions } from '../parameters/getAllVersions';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 
 /** Returns all boards. This only includes boards that the user has permission to view. */
-export async function getAllBoards(
+export function getAllBoards(
   client: Client,
   parameters?: GetAllBoards,
   options?: RequestOptions,
-): Promise<Page<Board>> {
-  const config: SendRequestOptions<Page<Board>> = {
-    url: '/rest/agile/1.0/board',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      name: parameters?.name,
-      projectKeyOrId: parameters?.projectKeyOrId,
-      type: parameters?.type,
-      startAt: parameters?.startAt,
-    },
-    schema: PageBoardSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Board>, 'values'> {
+  return requestPages(
+    'getAllBoards',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Board>> = {
+        url: '/rest/agile/1.0/board',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          name: parameters?.name,
+          projectKeyOrId: parameters?.projectKeyOrId,
+          type: parameters?.type,
+          startAt: parameters?.startAt,
+        },
+        schema: PageBoardSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -114,27 +126,49 @@ export async function deleteBoard(client: Client, parameters: DeleteBoard, optio
 }
 
 /** Returns all issues from a board's backlog, for a given board Id. */
-export async function getIssuesForBacklog(
+export function getIssuesForBacklog<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesForBacklog, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchResults, F, E>, 'issues'>;
+export function getIssuesForBacklog(
   client: Client,
   parameters: GetIssuesForBacklog,
   options?: RequestOptions,
-): Promise<SearchResults> {
-  const config: SendRequestOptions<SearchResults> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/backlog`,
-    method: 'GET',
-    searchParams: {
-      expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
-      jql: jql.stringify(parameters.jql),
-      maxResults: parameters.maxResults,
-      validateQuery: parameters.validateQuery,
-      fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-      startAt: parameters.startAt,
-    },
-    schema: SearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchResults, 'issues'>;
+export function getIssuesForBacklog(
+  client: Client,
+  parameters: GetIssuesForBacklog,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'> {
+  return requestPages(
+    'getIssuesForBacklog',
+    parameters,
+    'issues',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<SearchResults> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/backlog`,
+        method: 'GET',
+        searchParams: {
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
+          jql: await resolveJql(client, parameters.jql),
+          maxResults: parameters.maxResults,
+          validateQuery: parameters.validateQuery,
+          fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
+          startAt: parameters.startAt,
+        },
+        schema: SearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -174,68 +208,125 @@ export async function getBoardConfiguration(
  * Returns all epics from the board, for the given board Id. This only includes epics that the user has permission to
  * view. Note, if the user does not have permission to view the board, no epics will be returned at all.
  */
-export async function getEpics(client: Client, parameters: GetEpics, options?: RequestOptions): Promise<Page<Epic>> {
-  const config: SendRequestOptions<Page<Epic>> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/epic`,
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters.maxResults,
-      done: parameters.done,
-      startAt: parameters.startAt,
-    },
-    schema: PageEpicSchema,
-    signal: options?.signal,
-  };
+export function getEpics(
+  client: Client,
+  parameters: GetEpics,
+  options?: RequestOptions,
+): PageRequest<Page<Epic>, 'values'> {
+  return requestPages(
+    'getEpics',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Epic>> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/epic`,
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters.maxResults,
+          done: parameters.done,
+          startAt: parameters.startAt,
+        },
+        schema: PageEpicSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns all issues that do not belong to any epic on a board, for a given board Id. */
-export async function getIssuesWithoutEpicForBoard(
+export function getIssuesWithoutEpicForBoard<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesWithoutEpicForBoard, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchResults, F, E>, 'issues'>;
+export function getIssuesWithoutEpicForBoard(
   client: Client,
   parameters: GetIssuesWithoutEpicForBoard,
   options?: RequestOptions,
-): Promise<SearchResults> {
-  const config: SendRequestOptions<SearchResults> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/epic/none/issue`,
-    method: 'GET',
-    searchParams: {
-      expand: parameters.expand,
-      jql: jql.stringify(parameters.jql),
-      maxResults: parameters.maxResults,
-      validateQuery: parameters.validateQuery,
-      fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-      startAt: parameters.startAt,
-    },
-    schema: SearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchResults, 'issues'>;
+export function getIssuesWithoutEpicForBoard(
+  client: Client,
+  parameters: GetIssuesWithoutEpicForBoard,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'> {
+  return requestPages(
+    'getIssuesWithoutEpicForBoard',
+    parameters,
+    'issues',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<SearchResults> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/epic/none/issue`,
+        method: 'GET',
+        searchParams: {
+          expand: parameters.expand,
+          jql: await resolveJql(client, parameters.jql),
+          maxResults: parameters.maxResults,
+          validateQuery: parameters.validateQuery,
+          fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
+          startAt: parameters.startAt,
+        },
+        schema: SearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns all issues that belong to an epic on the board, for the given epic Id and the board Id. */
-export async function getIssuesForBoardEpic(
+export function getIssuesForBoardEpic<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesForBoardEpic, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchResults, F, E>, 'issues'>;
+export function getIssuesForBoardEpic(
   client: Client,
   parameters: GetIssuesForBoardEpic,
   options?: RequestOptions,
-): Promise<SearchResults> {
-  const config: SendRequestOptions<SearchResults> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/epic/${encodeURIComponent(parameters.epicId)}/issue`,
-    method: 'GET',
-    searchParams: {
-      expand: parameters.expand,
-      jql: jql.stringify(parameters.jql),
-      maxResults: parameters.maxResults,
-      validateQuery: parameters.validateQuery,
-      fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-      startAt: parameters.startAt,
-    },
-    schema: SearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchResults, 'issues'>;
+export function getIssuesForBoardEpic(
+  client: Client,
+  parameters: GetIssuesForBoardEpic,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'> {
+  return requestPages(
+    'getIssuesForBoardEpic',
+    parameters,
+    'issues',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<SearchResults> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/epic/${encodeURIComponent(parameters.epicId)}/issue`,
+        method: 'GET',
+        searchParams: {
+          expand: parameters.expand,
+          jql: await resolveJql(client, parameters.jql),
+          maxResults: parameters.maxResults,
+          validateQuery: parameters.validateQuery,
+          fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
+          startAt: parameters.startAt,
+        },
+        schema: SearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -244,27 +335,49 @@ export async function getIssuesForBoardEpic(
  * returned from this resource include Agile fields, like sprint, closedSprints, flagged, and epic. By default, the
  * returned issues are ordered by rank.
  */
-export async function getIssuesForBoard(
+export function getIssuesForBoard<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesForBoard, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchResults, F, E>, 'issues'>;
+export function getIssuesForBoard(
   client: Client,
   parameters: GetIssuesForBoard,
   options?: RequestOptions,
-): Promise<SearchResults> {
-  const config: SendRequestOptions<SearchResults> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/issue`,
-    method: 'GET',
-    searchParams: {
-      expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
-      jql: jql.stringify(parameters.jql),
-      maxResults: parameters.maxResults,
-      validateQuery: parameters.validateQuery,
-      fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-      startAt: parameters.startAt,
-    },
-    schema: SearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchResults, 'issues'>;
+export function getIssuesForBoard(
+  client: Client,
+  parameters: GetIssuesForBoard,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'> {
+  return requestPages(
+    'getIssuesForBoard',
+    parameters,
+    'issues',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<SearchResults> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/issue`,
+        method: 'GET',
+        searchParams: {
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
+          jql: await resolveJql(client, parameters.jql),
+          maxResults: parameters.maxResults,
+          validateQuery: parameters.validateQuery,
+          fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
+          startAt: parameters.startAt,
+        },
+        schema: SearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -274,42 +387,60 @@ export async function getIssuesForBoard(
  * if user can browse all projects that are associated with the board. Note, if the user does not have permission to
  * view the board, no projects will be returned at all. Returned projects are ordered by the name.
  */
-export async function getProjects(
+export function getProjects(
   client: Client,
   parameters: GetProjects,
   options?: RequestOptions,
-): Promise<Page<ProjectJson>> {
-  const config: SendRequestOptions<Page<ProjectJson>> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/project`,
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters.maxResults,
-      startAt: parameters.startAt,
-    },
-    schema: PageProjectJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ProjectJson>, 'values'> {
+  return requestPages(
+    'getProjects',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ProjectJson>> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/project`,
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters.maxResults,
+          startAt: parameters.startAt,
+        },
+        schema: PageProjectJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
  * Returns the keys of all properties for the board identified by the id. The user who retrieves the property keys is
  * required to have permissions to view the board.
  */
-export async function getBoardPropertyKeys(
+export function getBoardPropertyKeys(
   client: Client,
   parameters: GetBoardPropertyKeys,
   options?: RequestOptions,
-): Promise<EntityPropertiesKeys> {
-  const config: SendRequestOptions<EntityPropertiesKeys> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/properties`,
-    method: 'GET',
-    schema: EntityPropertiesKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<EntityPropertiesKeys, 'keys'> {
+  return requestPages(
+    'getBoardPropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<EntityPropertiesKeys> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/properties`,
+        method: 'GET',
+        schema: EntityPropertiesKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -407,24 +538,33 @@ export async function setRefinedVelocity(
  * Returns all sprints from a board, for a given board Id. This only includes sprints that the user has permission to
  * view.
  */
-export async function getAllSprints(
+export function getAllSprints(
   client: Client,
   parameters: GetAllSprints,
   options?: RequestOptions,
-): Promise<Page<Sprint>> {
-  const config: SendRequestOptions<Page<Sprint>> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/sprint`,
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters.maxResults,
-      state: Array.isArray(parameters.state) ? parameters.state.join(',') : parameters.state,
-      startAt: parameters.startAt,
-    },
-    schema: PageSprintSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Sprint>, 'values'> {
+  return requestPages(
+    'getAllSprints',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Sprint>> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/sprint`,
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters.maxResults,
+          state: Array.isArray(parameters.state) ? parameters.state.join(',') : parameters.state,
+          startAt: parameters.startAt,
+        },
+        schema: PageSprintSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -432,27 +572,49 @@ export async function getAllSprints(
  * contains additional fields like: sprint, closedSprints, flagged and epic. Issues are returned ordered by rank. JQL
  * order has higher priority than default rank.
  */
-export async function getIssuesForBoardSprint(
+export function getIssuesForBoardSprint<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesForBoardSprint, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchResults, F, E>, 'issues'>;
+export function getIssuesForBoardSprint(
   client: Client,
   parameters: GetIssuesForBoardSprint,
   options?: RequestOptions,
-): Promise<SearchResults> {
-  const config: SendRequestOptions<SearchResults> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/sprint/${encodeURIComponent(parameters.sprintId)}/issue`,
-    method: 'GET',
-    searchParams: {
-      expand: parameters.expand,
-      jql: jql.stringify(parameters.jql),
-      maxResults: parameters.maxResults,
-      validateQuery: parameters.validateQuery,
-      fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-      startAt: parameters.startAt,
-    },
-    schema: SearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchResults, 'issues'>;
+export function getIssuesForBoardSprint(
+  client: Client,
+  parameters: GetIssuesForBoardSprint,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'> {
+  return requestPages(
+    'getIssuesForBoardSprint',
+    parameters,
+    'issues',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<SearchResults> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/sprint/${encodeURIComponent(parameters.sprintId)}/issue`,
+        method: 'GET',
+        searchParams: {
+          expand: parameters.expand,
+          jql: await resolveJql(client, parameters.jql),
+          maxResults: parameters.maxResults,
+          validateQuery: parameters.validateQuery,
+          fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
+          startAt: parameters.startAt,
+        },
+        schema: SearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -460,22 +622,31 @@ export async function getIssuesForBoardSprint(
  * view. Note, if the user does not have permission to view the board, no versions will be returned at all. Returned
  * versions are ordered by the name of the project from which they belong and then by sequence defined by user.
  */
-export async function getAllVersions(
+export function getAllVersions(
   client: Client,
   parameters: GetAllVersions,
   options?: RequestOptions,
-): Promise<Page<AgileVersion>> {
-  const config: SendRequestOptions<Page<AgileVersion>> = {
-    url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/version`,
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters.maxResults,
-      released: parameters.released,
-      startAt: parameters.startAt,
-    },
-    schema: PageAgileVersionSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<AgileVersion>, 'values'> {
+  return requestPages(
+    'getAllVersions',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<AgileVersion>> = {
+        url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/version`,
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters.maxResults,
+          released: parameters.released,
+          startAt: parameters.startAt,
+        },
+        schema: PageAgileVersionSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

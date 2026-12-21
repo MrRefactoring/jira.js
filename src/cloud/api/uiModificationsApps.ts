@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageUiModificationDetailsSchema } from '../models/pageUiModificationDetails';
 import type { Page } from '../models/page';
 import type { UiModificationDetails } from '../models/uiModificationDetails';
@@ -16,24 +17,33 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * The new `read:app-data:jira` OAuth scope is 100% optional now, and not using it won't break your app. However, we
  * recommend adding it to your app's scope list because we will eventually make it mandatory.
  */
-export async function getUiModifications(
+export function getUiModifications(
   client: Client,
   parameters?: GetUiModifications,
   options?: RequestOptions,
-): Promise<Page<UiModificationDetails>> {
-  const config: SendRequestOptions<Page<UiModificationDetails>> = {
-    url: '/rest/api/3/uiModifications',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      expand: parameters?.expand,
-    },
-    schema: PageUiModificationDetailsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<UiModificationDetails>, 'values'> {
+  return requestPages(
+    'getUiModifications',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<UiModificationDetails>> = {
+        url: '/rest/api/3/uiModifications',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          expand: parameters?.expand,
+        },
+        schema: PageUiModificationDetailsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

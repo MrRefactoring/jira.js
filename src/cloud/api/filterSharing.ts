@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { DefaultShareScopeSchema, type DefaultShareScope } from '../models/defaultShareScope';
 import { SharePermissionSchema, type SharePermission } from '../models/sharePermission';
 import type { SetDefaultShareScope } from '../parameters/setDefaultShareScope';
@@ -65,19 +66,28 @@ export async function setDefaultShareScope(
  * - Filters shared with a public project.
  * - Filters shared with the public.
  */
-export async function getSharePermissions(
+export function getSharePermissions(
   client: Client,
   parameters: GetSharePermissions,
   options?: RequestOptions,
-): Promise<SharePermission[]> {
-  const config: SendRequestOptions<SharePermission[]> = {
-    url: `/rest/api/3/filter/${parameters.id}/permission`,
-    method: 'GET',
-    schema: z.array(SharePermissionSchema),
-    signal: options?.signal,
-  };
+): PageRequest<SharePermission[]> {
+  return requestPages(
+    'getSharePermissions',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<SharePermission[]> = {
+        url: `/rest/api/3/filter/${parameters.id}/permission`,
+        method: 'GET',
+        schema: z.array(SharePermissionSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

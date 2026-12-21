@@ -344,6 +344,16 @@ export * from './tooManyRowsProblem';
 
 export * from './ubpBatchRowProblem';
 
+export * from './ubpDeleteLimitResult';
+
+export * from './ubpDeleteLimitsRequest';
+
+export * from './ubpDeleteLimitsResponse';
+
+export * from './ubpDeleteLimitsRow';
+
+export * from './ubpDeleteLimitsRowProblem';
+
 export * from './ubpLimitPage';
 
 export * from './ubpLimitResponse';

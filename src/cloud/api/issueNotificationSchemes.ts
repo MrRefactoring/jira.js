@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageNotificationSchemeSchema } from '../models/pageNotificationScheme';
 import type { Page } from '../models/page';
 import { NotificationSchemeSchema, type NotificationScheme } from '../models/notificationScheme';
@@ -24,27 +25,36 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * to access Jira, however, the user must have permission to administer at least one project associated with a
  * notification scheme for it to be returned.
  */
-export async function getNotificationSchemes(
+export function getNotificationSchemes(
   client: Client,
   parameters?: GetNotificationSchemes,
   options?: RequestOptions,
-): Promise<Page<NotificationScheme>> {
-  const config: SendRequestOptions<Page<NotificationScheme>> = {
-    url: '/rest/api/3/notificationscheme',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      projectId: parameters?.projectId,
-      onlyDefault: parameters?.onlyDefault,
-      expand: parameters?.expand,
-    },
-    schema: PageNotificationSchemeSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<NotificationScheme>, 'values'> {
+  return requestPages(
+    'getNotificationSchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<NotificationScheme>> = {
+        url: '/rest/api/3/notificationscheme',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          projectId: parameters?.projectId,
+          onlyDefault: parameters?.onlyDefault,
+          expand: parameters?.expand,
+        },
+        schema: PageNotificationSchemeSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -85,25 +95,34 @@ export async function createNotificationScheme(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function getNotificationSchemeToProjectMappings(
+export function getNotificationSchemeToProjectMappings(
   client: Client,
   parameters?: GetNotificationSchemeToProjectMappings,
   options?: RequestOptions,
-): Promise<Page<NotificationSchemeAndProjectMapping>> {
-  const config: SendRequestOptions<Page<NotificationSchemeAndProjectMapping>> = {
-    url: '/rest/api/3/notificationscheme/project',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      notificationSchemeId: parameters?.notificationSchemeId,
-      projectId: parameters?.projectId,
-    },
-    schema: NotificationSchemeAndProjectMappingPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<NotificationSchemeAndProjectMapping>, 'values'> {
+  return requestPages(
+    'getNotificationSchemeToProjectMappings',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<NotificationSchemeAndProjectMapping>> = {
+        url: '/rest/api/3/notificationscheme/project',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          notificationSchemeId: parameters?.notificationSchemeId,
+          projectId: parameters?.projectId,
+        },
+        schema: NotificationSchemeAndProjectMappingPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

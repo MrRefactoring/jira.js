@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { CommentSchema, type Comment } from '../models/comment';
 import type { CreateComment } from '../parameters/createComment';
 import type { GetComments } from '../parameters/getComments';
@@ -33,20 +34,25 @@ export async function createComment(
 }
 
 /** Get the comments for an object by object ID. */
-export async function getComments(
-  client: Client,
-  parameters: GetComments,
-  options?: RequestOptions,
-): Promise<Comment[]> {
-  const config: SendRequestOptions<Comment[]> = {
-    url: `/rest/assets/1.0/comment/object/${parameters.objectId}`,
-    method: 'GET',
-    searchParams: {
-      asc: parameters.asc,
-    },
-    schema: z.array(CommentSchema),
-    signal: options?.signal,
-  };
+export function getComments(client: Client, parameters: GetComments, options?: RequestOptions): PageRequest<Comment[]> {
+  return requestPages(
+    'getComments',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Comment[]> = {
+        url: `/rest/assets/1.0/comment/object/${parameters.objectId}`,
+        method: 'GET',
+        searchParams: {
+          asc: parameters.asc,
+        },
+        schema: z.array(CommentSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

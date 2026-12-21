@@ -1,3 +1,5 @@
+import { resolveJql } from '#/core/customFields';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { FilterSchema, type Filter } from '../models/filter';
 import { DefaultShareScopeSchema, type DefaultShareScope } from '../models/defaultShareScope';
 import { ColumnLayoutSchema, type ColumnLayout } from '../models/columnLayout';
@@ -15,7 +17,7 @@ import type { GetSharePermissions } from '../parameters/getSharePermissions';
 import type { AddSharePermission } from '../parameters/addSharePermission';
 import type { GetSharePermission } from '../parameters/getSharePermission';
 import type { DeleteSharePermission } from '../parameters/deleteSharePermission';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /**
@@ -38,7 +40,7 @@ export async function createFilter(
       editable: parameters.editable,
       favourite: parameters.favourite,
       id: parameters.id,
-      jql: jql.stringify(parameters.jql),
+      jql: await resolveJql(client, parameters.jql),
       name: parameters.name,
       owner: parameters.owner,
       searchUrl: parameters.searchUrl,
@@ -89,22 +91,31 @@ export async function setDefaultShareScope(
 }
 
 /** Returns the favourite filters of the logged-in user */
-export async function getFavouriteFilters(
+export function getFavouriteFilters(
   client: Client,
   parameters?: GetFavouriteFilters,
   options?: RequestOptions,
-): Promise<Filter[]> {
-  const config: SendRequestOptions<Filter[]> = {
-    url: '/rest/api/2/filter/favourite',
-    method: 'GET',
-    searchParams: {
-      expand: parameters?.expand,
-    },
-    schema: z.array(FilterSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Filter[]> {
+  return requestPages(
+    'getFavouriteFilters',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Filter[]> = {
+        url: '/rest/api/2/filter/favourite',
+        method: 'GET',
+        searchParams: {
+          expand: parameters?.expand,
+        },
+        schema: z.array(FilterSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a filter given an id */
@@ -134,7 +145,10 @@ export async function editFilter(client: Client, parameters: EditFilter, options
     searchParams: {
       expand: parameters.expand,
     },
-    body: parameters.body && typeof parameters.body.jql === 'object' ? { ...parameters.body, jql: jql.stringify(parameters.body.jql) } : parameters.body,
+    body:
+      parameters.body && typeof parameters.body.jql === 'object'
+        ? { ...parameters.body, jql: await resolveJql(client, parameters.body.jql) }
+        : parameters.body,
     schema: FilterSchema,
     signal: options?.signal,
   };
@@ -157,19 +171,28 @@ export async function deleteFilter(client: Client, parameters: DeleteFilter, opt
  * Returns the default columns for the given filter. Currently logged in user will be used as the user making such
  * request.
  */
-export async function getFilterColumns(
+export function getFilterColumns(
   client: Client,
   parameters: GetFilterColumns,
   options?: RequestOptions,
-): Promise<ColumnLayout[]> {
-  const config: SendRequestOptions<ColumnLayout[]> = {
-    url: `/rest/api/2/filter/${encodeURIComponent(parameters.id)}/columns`,
-    method: 'GET',
-    schema: z.array(ColumnLayoutSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ColumnLayout[]> {
+  return requestPages(
+    'getFilterColumns',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ColumnLayout[]> = {
+        url: `/rest/api/2/filter/${encodeURIComponent(parameters.id)}/columns`,
+        method: 'GET',
+        schema: z.array(ColumnLayoutSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Sets the default columns for the given filter */
@@ -198,19 +221,28 @@ export async function resetColumns(client: Client, parameters: ResetColumns, opt
 }
 
 /** Returns all share permissions of the given filter */
-export async function getSharePermissions(
+export function getSharePermissions(
   client: Client,
   parameters: GetSharePermissions,
   options?: RequestOptions,
-): Promise<FilterPermission[]> {
-  const config: SendRequestOptions<FilterPermission[]> = {
-    url: `/rest/api/2/filter/${encodeURIComponent(parameters.id)}/permission`,
-    method: 'GET',
-    schema: z.array(FilterPermissionSchema),
-    signal: options?.signal,
-  };
+): PageRequest<FilterPermission[]> {
+  return requestPages(
+    'getSharePermissions',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<FilterPermission[]> = {
+        url: `/rest/api/2/filter/${encodeURIComponent(parameters.id)}/permission`,
+        method: 'GET',
+        schema: z.array(FilterPermissionSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { StatusCategorySchema, type StatusCategory } from '../models/statusCategory';
 import type { GetStatusCategory } from '../parameters/getStatusCategory';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
@@ -9,15 +10,24 @@ import { z } from 'zod';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function getStatusCategories(client: Client, options?: RequestOptions): Promise<StatusCategory[]> {
-  const config: SendRequestOptions<StatusCategory[]> = {
-    url: '/rest/api/3/statuscategory',
-    method: 'GET',
-    schema: z.array(StatusCategorySchema),
-    signal: options?.signal,
-  };
+export function getStatusCategories(client: Client, options?: RequestOptions): PageRequest<StatusCategory[]> {
+  return requestPages(
+    'getStatusCategories',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<StatusCategory[]> = {
+        url: '/rest/api/3/statuscategory',
+        method: 'GET',
+        schema: z.array(StatusCategorySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

@@ -147,6 +147,30 @@ const text = query.toString();
 
 [JQL guide](https://mrrefactoring.github.io/jira.js/guide/jql)
 
+### Iterate over issues
+
+```typescript
+const request = jira.issueSearch.searchIssues({ jql: { project: 'PROJ' }, fields: ['summary'] });
+const firstPage = await request;
+
+for await (const issue of request) {
+  console.log(issue.key, issue.fields?.summary);
+}
+```
+
+The loop reuses the first page. Stop early with `break`. See [pagination](https://mrrefactoring.github.io/jira.js/guide/pagination) for collection methods and mocks.
+
+The experimental helpers let you compose a search and combine compatible edits into one write.
+
+```typescript
+const search = jira.search.where({ project: 'PROJ' }).and({ status: 'Open' }).orderBy('created', 'desc');
+const recent = await search.select('summary').limit(10);
+const edit = jira.issue('PROJ-1').setSummary('Review estimates').addLabels('triage');
+const payload = edit.build();
+```
+
+Use `await edit` to apply the change and read the updated issue. See [issue operations](https://mrrefactoring.github.io/jira.js/guide/issue-operations) for custom fields, sequences and Cloud bulk operations.
+
 ## Documentation
 
 📚 **Full API reference, guides, and examples** available at:
@@ -187,7 +211,7 @@ Reads always come back as a document, never as a string. None of that applies to
 
 ### API stability
 
-Methods, parameters and models marked `@experimental` follow Atlassian's experimental APIs. They can change or disappear in a minor release without a deprecation period. Use `~6.5.0` to accept only patch updates within 6.5.
+Methods, parameters and models marked `@experimental` include SDK previews and Atlassian's experimental APIs. They can change or disappear in a minor release without a deprecation period. Use `~6.6.0` to accept only patch updates within 6.6.
 
 A minor release can reflect a change that Atlassian has already made to a stable endpoint. It can also correct a response type when a real Jira response confirms that the previous type was wrong. These corrections can require changes to TypeScript code. Other incompatible SDK changes require a major release. Check the [changelog](./CHANGELOG.md) for affected calls and migration steps. See [API stability](https://mrrefactoring.github.io/jira.js/guide/installation#api-stability) for examples.
 

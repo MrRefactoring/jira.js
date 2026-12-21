@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PropertyKeysSchema, type PropertyKeys } from '../models/propertyKeys';
 import { EntityPropertySchema, type EntityProperty } from '../models/entityProperty';
 import type { GetIssueTypePropertyKeys } from '../parameters/getIssueTypePropertyKeys';
@@ -20,19 +21,28 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * - _Browse projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) to get the property keys of any
  *   issue types associated with the projects the user has permission to browse.
  */
-export async function getIssueTypePropertyKeys(
+export function getIssueTypePropertyKeys(
   client: Client,
   parameters: GetIssueTypePropertyKeys,
   options?: RequestOptions,
-): Promise<PropertyKeys> {
-  const config: SendRequestOptions<PropertyKeys> = {
-    url: `/rest/api/3/issuetype/${parameters.issueTypeId}/properties`,
-    method: 'GET',
-    schema: PropertyKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PropertyKeys, 'keys'> {
+  return requestPages(
+    'getIssueTypePropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PropertyKeys> = {
+        url: `/rest/api/3/issuetype/${parameters.issueTypeId}/properties`,
+        method: 'GET',
+        schema: PropertyKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

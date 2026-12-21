@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageCustomFieldSchema } from '../models/pageCustomField';
 import type { Page } from '../models/page';
 import type { CustomField } from '../models/customField';
@@ -12,30 +13,39 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Returns a list of Custom Fields in the given range. */
-export async function getCustomFields(
+export function getCustomFields(
   client: Client,
   parameters?: GetCustomFields,
   options?: RequestOptions,
-): Promise<Page<CustomField>> {
-  const config: SendRequestOptions<Page<CustomField>> = {
-    url: '/rest/api/2/customFields',
-    method: 'GET',
-    searchParams: {
-      sortColumn: parameters?.sortColumn,
-      types: parameters?.types,
-      search: parameters?.search,
-      maxResults: parameters?.maxResults,
-      sortOrder: parameters?.sortOrder,
-      screenIds: parameters?.screenIds,
-      lastValueUpdate: parameters?.lastValueUpdate,
-      projectIds: parameters?.projectIds,
-      startAt: parameters?.startAt,
-    },
-    schema: PageCustomFieldSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomField>, 'values'> {
+  return requestPages(
+    'getCustomFields',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomField>> = {
+        url: '/rest/api/2/customFields',
+        method: 'GET',
+        searchParams: {
+          sortColumn: parameters?.sortColumn,
+          types: parameters?.types,
+          search: parameters?.search,
+          maxResults: parameters?.maxResults,
+          sortOrder: parameters?.sortOrder,
+          screenIds: parameters?.screenIds,
+          lastValueUpdate: parameters?.lastValueUpdate,
+          projectIds: parameters?.projectIds,
+          startAt: parameters?.startAt,
+        },
+        schema: PageCustomFieldSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Deletes custom fields in bulk. */
@@ -62,40 +72,58 @@ export async function bulkDeleteCustomFields(
  *
  * @experimental
  */
-export async function getCustomFieldOptions(
+export function getCustomFieldOptions(
   client: Client,
   parameters: GetCustomFieldOptions,
   options?: RequestOptions,
-): Promise<CustomFieldOptions> {
-  const config: SendRequestOptions<CustomFieldOptions> = {
-    url: `/rest/api/2/customFields/${encodeURIComponent(parameters.customFieldId)}/options`,
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters.maxResults,
-      issueTypeIds: parameters.issueTypeIds,
-      query: parameters.query,
-      sortByOptionName: parameters.sortByOptionName,
-      useAllContexts: parameters.useAllContexts,
-      page: parameters.page,
-      projectIds: parameters.projectIds,
-    },
-    schema: CustomFieldOptionsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<CustomFieldOptions, 'options'> {
+  return requestPages(
+    'getCustomFieldOptions',
+    parameters,
+    'options',
+    'page',
+    async parameters => {
+      const config: SendRequestOptions<CustomFieldOptions> = {
+        url: `/rest/api/2/customFields/${encodeURIComponent(parameters.customFieldId)}/options`,
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters.maxResults,
+          issueTypeIds: parameters.issueTypeIds,
+          query: parameters.query,
+          sortByOptionName: parameters.sortByOptionName,
+          useAllContexts: parameters.useAllContexts,
+          page: parameters.page,
+          projectIds: parameters.projectIds,
+        },
+        schema: CustomFieldOptionsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a list of all fields, both System and Custom */
-export async function getFields(client: Client, options?: RequestOptions): Promise<Field[]> {
-  const config: SendRequestOptions<Field[]> = {
-    url: '/rest/api/2/field',
-    method: 'GET',
-    schema: z.array(FieldSchema),
-    signal: options?.signal,
-  };
+export function getFields(client: Client, options?: RequestOptions): PageRequest<Field[]> {
+  return requestPages(
+    'getFields',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<Field[]> = {
+        url: '/rest/api/2/field',
+        method: 'GET',
+        schema: z.array(FieldSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Creates a custom field using a definition */

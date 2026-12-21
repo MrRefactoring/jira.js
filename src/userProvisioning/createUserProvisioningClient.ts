@@ -1,3 +1,4 @@
+import type { PageRequest } from '#/core/pageRequest';
 import { type ClientConfig, type RequestOptions, ATLASSIAN_GATEWAY, createClient } from '#/core';
 import type { AuthBearer } from '#/core';
 import * as groups from './api/groups';
@@ -60,7 +61,10 @@ export type UserProvisioningClientConfig = Omit<ClientConfig, 'auth' | 'host'> &
 };
 
 export function createUserProvisioningClient(config: UserProvisioningClientConfig) {
-  const client = createClient({ ...config, host: config.host ?? ATLASSIAN_GATEWAY });
+  const client = createClient({
+    ...config,
+    host: config.host ?? ATLASSIAN_GATEWAY,
+  });
 
   return {
     groups: {
@@ -72,7 +76,7 @@ export function createUserProvisioningClient(config: UserProvisioningClientConfi
         groups.deleteGroup(client, parameters, options),
       patchGroup: (parameters: PatchGroup, options?: RequestOptions): Promise<ScimGroup> =>
         groups.patchGroup(client, parameters, options),
-      getGroups: (parameters: GetGroups, options?: RequestOptions): Promise<ScimGroupListResponse> =>
+      getGroups: (parameters: GetGroups, options?: RequestOptions): PageRequest<ScimGroupListResponse, 'Resources'> =>
         groups.getGroups(client, parameters, options),
       createGroup: (parameters: CreateGroup, options?: RequestOptions): Promise<ScimGroup> =>
         groups.createGroup(client, parameters, options),
@@ -117,18 +121,22 @@ export function createUserProvisioningClient(config: UserProvisioningClientConfi
         users.deleteUser(client, parameters, options),
       patchUser: (parameters: PatchUser, options?: RequestOptions): Promise<ScimUser> =>
         users.patchUser(client, parameters, options),
-      getUsers: (parameters: GetUsers, options?: RequestOptions): Promise<ScimUserListResponse> =>
+      getUsers: (parameters: GetUsers, options?: RequestOptions): PageRequest<ScimUserListResponse, 'Resources'> =>
         users.getUsers(client, parameters, options),
       createUser: (parameters: CreateUser, options?: RequestOptions): Promise<ScimUser> =>
         users.createUser(client, parameters, options),
     },
     scimLinks: {
-      getScimLinks: (parameters: GetScimLinks, options?: RequestOptions): Promise<GetScimLinksForAaIdInAnOrgResponse> =>
+      getScimLinks: (
+        parameters: GetScimLinks,
+        options?: RequestOptions,
+      ): PageRequest<GetScimLinksForAaIdInAnOrgResponse, 'scimLinks'> =>
         scimLinks.getScimLinks(client, parameters, options),
       getScimLinksByEmail: (
         parameters: GetScimLinksByEmail,
         options?: RequestOptions,
-      ): Promise<GetScimLinksForEmailResponse> => scimLinks.getScimLinksByEmail(client, parameters, options),
+      ): PageRequest<GetScimLinksForEmailResponse, 'scimLinks'> =>
+        scimLinks.getScimLinksByEmail(client, parameters, options),
       unlinkScimUser: (parameters: UnlinkScimUser, options?: RequestOptions): Promise<void> =>
         scimLinks.unlinkScimUser(client, parameters, options),
       deleteProvisioningRecord: (parameters: DeleteProvisioningRecord, options?: RequestOptions): Promise<void> =>

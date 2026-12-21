@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { EmailTemplateTypesSchema, type EmailTemplateTypes } from '../models/emailTemplateTypes';
 import type { UploadEmailTemplates } from '../parameters/uploadEmailTemplates';
 import { type Client, type RequestOptions, type SendRequestOptions, BufferSchema, type Buffer } from '#/core';
@@ -57,13 +58,22 @@ export async function revertEmailTemplatesToDefault(client: Client, options?: Re
 }
 
 /** Returns a list of root templates mapped with Event Types. The list can be used to decide which test emails to send. */
-export async function getEmailTypes(client: Client, options?: RequestOptions): Promise<EmailTemplateTypes> {
-  const config: SendRequestOptions<EmailTemplateTypes> = {
-    url: '/rest/api/2/email-templates/types',
-    method: 'GET',
-    schema: EmailTemplateTypesSchema,
-    signal: options?.signal,
-  };
+export function getEmailTypes(client: Client, options?: RequestOptions): PageRequest<EmailTemplateTypes, 'emailTypes'> {
+  return requestPages(
+    'getEmailTypes',
+    undefined,
+    'emailTypes',
+    'single',
+    async () => {
+      const config: SendRequestOptions<EmailTemplateTypes> = {
+        url: '/rest/api/2/email-templates/types',
+        method: 'GET',
+        schema: EmailTemplateTypesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

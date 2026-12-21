@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageVersionSchema } from '../models/pageVersion';
 import type { Page } from '../models/page';
 import { VersionSchema, type Version } from '../models/version';
@@ -31,25 +32,34 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * @experimental
  */
-export async function getPaginatedVersions(
+export function getPaginatedVersions(
   client: Client,
   parameters?: GetPaginatedVersions,
   options?: RequestOptions,
-): Promise<Page<Version>> {
-  const config: SendRequestOptions<Page<Version>> = {
-    url: '/rest/api/2/version',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      query: parameters?.query,
-      projectIds: parameters?.projectIds,
-      startAt: parameters?.startAt,
-    },
-    schema: PageVersionSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Version>, 'values'> {
+  return requestPages(
+    'getPaginatedVersions',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Version>> = {
+        url: '/rest/api/2/version',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          query: parameters?.query,
+          projectIds: parameters?.projectIds,
+          startAt: parameters?.startAt,
+        },
+        schema: PageVersionSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Creates a version. */
@@ -88,22 +98,31 @@ export async function createVersion(
 }
 
 /** Returns the remote version links for a given global ID. */
-export async function getRemoteVersionLinks(
+export function getRemoteVersionLinks(
   client: Client,
   parameters?: GetRemoteVersionLinks,
   options?: RequestOptions,
-): Promise<RemoteEntityLinksJson> {
-  const config: SendRequestOptions<RemoteEntityLinksJson> = {
-    url: '/rest/api/2/version/remotelink',
-    method: 'GET',
-    searchParams: {
-      globalId: parameters?.globalId,
-    },
-    schema: RemoteEntityLinksJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<RemoteEntityLinksJson, 'links'> {
+  return requestPages(
+    'getRemoteVersionLinks',
+    parameters,
+    'links',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<RemoteEntityLinksJson> = {
+        url: '/rest/api/2/version/remotelink',
+        method: 'GET',
+        searchParams: {
+          globalId: parameters?.globalId,
+        },
+        schema: RemoteEntityLinksJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a version. */
@@ -222,19 +241,28 @@ export async function getVersionUnresolvedIssues(
 }
 
 /** Returns the remote version links associated with the given version ID. */
-export async function getRemoteVersionLinksByVersionId(
+export function getRemoteVersionLinksByVersionId(
   client: Client,
   parameters: GetRemoteVersionLinksByVersionId,
   options?: RequestOptions,
-): Promise<RemoteEntityLinksJson> {
-  const config: SendRequestOptions<RemoteEntityLinksJson> = {
-    url: `/rest/api/2/version/${encodeURIComponent(parameters.versionId)}/remotelink`,
-    method: 'GET',
-    schema: RemoteEntityLinksJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<RemoteEntityLinksJson, 'links'> {
+  return requestPages(
+    'getRemoteVersionLinksByVersionId',
+    parameters,
+    'links',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<RemoteEntityLinksJson> = {
+        url: `/rest/api/2/version/${encodeURIComponent(parameters.versionId)}/remotelink`,
+        method: 'GET',
+        schema: RemoteEntityLinksJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

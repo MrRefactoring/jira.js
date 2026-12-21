@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageScreenWithTabSchema } from '../models/pageScreenWithTab';
 import type { Page } from '../models/page';
 import type { ScreenWithTab } from '../models/screenWithTab';
@@ -21,24 +22,33 @@ import { z } from 'zod';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getScreensForField(
+export function getScreensForField(
   client: Client,
   parameters: GetScreensForField,
   options?: RequestOptions,
-): Promise<Page<ScreenWithTab>> {
-  const config: SendRequestOptions<Page<ScreenWithTab>> = {
-    url: `/rest/api/3/field/${parameters.fieldId}/screens`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      expand: parameters.expand,
-    },
-    schema: PageScreenWithTabSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ScreenWithTab>, 'values'> {
+  return requestPages(
+    'getScreensForField',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ScreenWithTab>> = {
+        url: `/rest/api/3/field/${parameters.fieldId}/screens`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          expand: parameters.expand,
+        },
+        schema: PageScreenWithTabSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -48,27 +58,36 @@ export async function getScreensForField(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getScreens(
+export function getScreens(
   client: Client,
   parameters?: GetScreens,
   options?: RequestOptions,
-): Promise<Page<Screen>> {
-  const config: SendRequestOptions<Page<Screen>> = {
-    url: '/rest/api/3/screens',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      queryString: parameters?.queryString,
-      scope: parameters?.scope,
-      orderBy: parameters?.orderBy,
-    },
-    schema: PageScreenSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Screen>, 'values'> {
+  return requestPages(
+    'getScreens',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Screen>> = {
+        url: '/rest/api/3/screens',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          queryString: parameters?.queryString,
+          scope: parameters?.scope,
+          orderBy: parameters?.orderBy,
+        },
+        schema: PageScreenSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -168,17 +187,26 @@ export async function deleteScreen(client: Client, parameters: DeleteScreen, opt
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getAvailableScreenFields(
+export function getAvailableScreenFields(
   client: Client,
   parameters: GetAvailableScreenFields,
   options?: RequestOptions,
-): Promise<ScreenableField[]> {
-  const config: SendRequestOptions<ScreenableField[]> = {
-    url: `/rest/api/3/screens/${parameters.screenId}/availableFields`,
-    method: 'GET',
-    schema: z.array(ScreenableFieldSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ScreenableField[]> {
+  return requestPages(
+    'getAvailableScreenFields',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ScreenableField[]> = {
+        url: `/rest/api/3/screens/${parameters.screenId}/availableFields`,
+        method: 'GET',
+        schema: z.array(ScreenableFieldSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

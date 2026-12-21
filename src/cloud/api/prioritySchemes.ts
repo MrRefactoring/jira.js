@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagePrioritySchemeWithPaginatedPrioritiesAndProjectsSchema } from '../models/pagePrioritySchemeWithPaginatedPrioritiesAndProjects';
 import type { Page } from '../models/page';
 import type { PrioritySchemeWithPaginatedPrioritiesAndProjects } from '../models/prioritySchemeWithPaginatedPrioritiesAndProjects';
@@ -27,29 +28,38 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getPrioritySchemes(
+export function getPrioritySchemes(
   client: Client,
   parameters?: GetPrioritySchemes,
   options?: RequestOptions,
-): Promise<Page<PrioritySchemeWithPaginatedPrioritiesAndProjects>> {
-  const config: SendRequestOptions<Page<PrioritySchemeWithPaginatedPrioritiesAndProjects>> = {
-    url: '/rest/api/3/priorityscheme',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      priorityId: parameters?.priorityId,
-      schemeId: parameters?.schemeId,
-      schemeName: parameters?.schemeName,
-      onlyDefault: parameters?.onlyDefault,
-      orderBy: parameters?.orderBy,
-      expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
-    },
-    schema: PagePrioritySchemeWithPaginatedPrioritiesAndProjectsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<PrioritySchemeWithPaginatedPrioritiesAndProjects>, 'values'> {
+  return requestPages(
+    'getPrioritySchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<PrioritySchemeWithPaginatedPrioritiesAndProjects>> = {
+        url: '/rest/api/3/priorityscheme',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          priorityId: parameters?.priorityId,
+          schemeId: parameters?.schemeId,
+          schemeName: parameters?.schemeName,
+          onlyDefault: parameters?.onlyDefault,
+          orderBy: parameters?.orderBy,
+          expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
+        },
+        schema: PagePrioritySchemeWithPaginatedPrioritiesAndProjectsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -88,26 +98,35 @@ export async function createPriorityScheme(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getSuggestedPrioritiesForMappings(
+export function getSuggestedPrioritiesForMappings(
   client: Client,
   parameters: GetSuggestedPrioritiesForMappings,
   options?: RequestOptions,
-): Promise<Page<PriorityWithSequence>> {
-  const config: SendRequestOptions<Page<PriorityWithSequence>> = {
-    url: '/rest/api/3/priorityscheme/mappings',
-    method: 'POST',
-    body: {
-      maxResults: parameters.maxResults,
-      priorities: parameters.priorities,
-      projects: parameters.projects,
-      schemeId: parameters.schemeId,
-      startAt: parameters.startAt,
-    },
-    schema: PagePriorityWithSequenceSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<PriorityWithSequence>, 'values'> {
+  return requestPages(
+    'getSuggestedPrioritiesForMappings',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<PriorityWithSequence>> = {
+        url: '/rest/api/3/priorityscheme/mappings',
+        method: 'POST',
+        body: {
+          maxResults: parameters.maxResults,
+          priorities: parameters.priorities,
+          projects: parameters.projects,
+          schemeId: parameters.schemeId,
+          startAt: parameters.startAt,
+        },
+        schema: PagePriorityWithSequenceSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -117,26 +136,35 @@ export async function getSuggestedPrioritiesForMappings(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getAvailablePrioritiesByPriorityScheme(
+export function getAvailablePrioritiesByPriorityScheme(
   client: Client,
   parameters: GetAvailablePrioritiesByPriorityScheme,
   options?: RequestOptions,
-): Promise<Page<PriorityWithSequence>> {
-  const config: SendRequestOptions<Page<PriorityWithSequence>> = {
-    url: '/rest/api/3/priorityscheme/priorities/available',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      query: parameters.query,
-      schemeId: parameters.schemeId,
-      exclude: parameters.exclude,
-    },
-    schema: PagePriorityWithSequenceSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<PriorityWithSequence>, 'values'> {
+  return requestPages(
+    'getAvailablePrioritiesByPriorityScheme',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<PriorityWithSequence>> = {
+        url: '/rest/api/3/priorityscheme/priorities/available',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          query: parameters.query,
+          schemeId: parameters.schemeId,
+          exclude: parameters.exclude,
+        },
+        schema: PagePriorityWithSequenceSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -198,23 +226,32 @@ export async function deletePriorityScheme(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getPrioritiesByPriorityScheme(
+export function getPrioritiesByPriorityScheme(
   client: Client,
   parameters: GetPrioritiesByPriorityScheme,
   options?: RequestOptions,
-): Promise<Page<PriorityWithSequence>> {
-  const config: SendRequestOptions<Page<PriorityWithSequence>> = {
-    url: `/rest/api/3/priorityscheme/${parameters.schemeId}/priorities`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PagePriorityWithSequenceSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<PriorityWithSequence>, 'values'> {
+  return requestPages(
+    'getPrioritiesByPriorityScheme',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<PriorityWithSequence>> = {
+        url: `/rest/api/3/priorityscheme/${parameters.schemeId}/priorities`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PagePriorityWithSequenceSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -224,23 +261,32 @@ export async function getPrioritiesByPriorityScheme(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getProjectsByPriorityScheme(
+export function getProjectsByPriorityScheme(
   client: Client,
   parameters: GetProjectsByPriorityScheme,
   options?: RequestOptions,
-): Promise<Page<Project>> {
-  const config: SendRequestOptions<Page<Project>> = {
-    url: `/rest/api/3/priorityscheme/${parameters.schemeId}/projects`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      projectId: parameters.projectId,
-      query: parameters.query,
-    },
-    schema: PageProjectSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Project>, 'values'> {
+  return requestPages(
+    'getProjectsByPriorityScheme',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Project>> = {
+        url: `/rest/api/3/priorityscheme/${parameters.schemeId}/projects`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          projectId: parameters.projectId,
+          query: parameters.query,
+        },
+        schema: PageProjectSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

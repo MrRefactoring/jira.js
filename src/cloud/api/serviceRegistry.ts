@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ServiceRegistrySchema, type ServiceRegistry } from '../models/serviceRegistry';
 import type { GetServices } from '../parameters/getServices';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
@@ -11,20 +12,29 @@ import { z } from 'zod';
  *
  * @experimental
  */
-export async function getServices(
+export function getServices(
   client: Client,
   parameters: GetServices,
   options?: RequestOptions,
-): Promise<ServiceRegistry[]> {
-  const config: SendRequestOptions<ServiceRegistry[]> = {
-    url: '/rest/atlassian-connect/1/service-registry',
-    method: 'GET',
-    searchParams: {
-      serviceIds: parameters.serviceIds,
-    },
-    schema: z.array(ServiceRegistrySchema),
-    signal: options?.signal,
-  };
+): PageRequest<ServiceRegistry[]> {
+  return requestPages(
+    'getServices',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ServiceRegistry[]> = {
+        url: '/rest/atlassian-connect/1/service-registry',
+        method: 'GET',
+        searchParams: {
+          serviceIds: parameters.serviceIds,
+        },
+        schema: z.array(ServiceRegistrySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

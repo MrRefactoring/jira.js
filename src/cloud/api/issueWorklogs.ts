@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageOfWorklogsSchema, type PageOfWorklogs } from '../models/pageOfWorklogs';
 import { WorklogSchema, type Worklog } from '../models/worklog';
 import { ChangedWorklogsSchema, type ChangedWorklogs } from '../models/changedWorklogs';
@@ -32,26 +33,35 @@ import { z } from 'zod';
  *   to view the issue.
  * - If the worklog has visibility restrictions, belongs to the group or has the role visibility is restricted to.
  */
-export async function getIssueWorklog(
+export function getIssueWorklog(
   client: Client,
   parameters: GetIssueWorklog,
   options?: RequestOptions,
-): Promise<PageOfWorklogs> {
-  const config: SendRequestOptions<PageOfWorklogs> = {
-    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/worklog`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      startedAfter: parameters.startedAfter,
-      startedBefore: parameters.startedBefore,
-      expand: parameters.expand,
-    },
-    schema: PageOfWorklogsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageOfWorklogs, 'worklogs'> {
+  return requestPages(
+    'getIssueWorklog',
+    parameters,
+    'worklogs',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<PageOfWorklogs> = {
+        url: `/rest/api/3/issue/${parameters.issueIdOrKey}/worklog`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          startedAfter: parameters.startedAfter,
+          startedBefore: parameters.startedBefore,
+          expand: parameters.expand,
+        },
+        schema: PageOfWorklogsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -94,7 +104,6 @@ export async function addWorklog(client: Client, parameters: AddWorklog, options
       options,
     );
   }
-
   const config: SendRequestOptions<Worklog> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/worklog`,
     method: 'POST',
@@ -292,7 +301,6 @@ export async function updateWorklog(
       options,
     );
   }
-
   const config: SendRequestOptions<Worklog> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/worklog/${parameters.id}`,
     method: 'PUT',
@@ -363,22 +371,31 @@ export async function deleteWorklog(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function getIdsOfWorklogsDeletedSince(
+export function getIdsOfWorklogsDeletedSince(
   client: Client,
   parameters?: GetIdsOfWorklogsDeletedSince,
   options?: RequestOptions,
-): Promise<ChangedWorklogs> {
-  const config: SendRequestOptions<ChangedWorklogs> = {
-    url: '/rest/api/3/worklog/deleted',
-    method: 'GET',
-    searchParams: {
-      since: parameters?.since,
-    },
-    schema: ChangedWorklogsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ChangedWorklogs, 'values'> {
+  return requestPages(
+    'getIdsOfWorklogsDeletedSince',
+    parameters,
+    'values',
+    'since',
+    async parameters => {
+      const config: SendRequestOptions<ChangedWorklogs> = {
+        url: '/rest/api/3/worklog/deleted',
+        method: 'GET',
+        searchParams: {
+          since: parameters?.since,
+        },
+        schema: ChangedWorklogsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -392,25 +409,34 @@ export async function getIdsOfWorklogsDeletedSince(
  * - The worklog is set as _Viewable by All Users_.
  * - The user is a member of a project role or group with permission to view the worklog.
  */
-export async function getWorklogsForIds(
+export function getWorklogsForIds(
   client: Client,
   parameters: GetWorklogsForIds,
   options?: RequestOptions,
-): Promise<Worklog[]> {
-  const config: SendRequestOptions<Worklog[]> = {
-    url: '/rest/api/3/worklog/list',
-    method: 'POST',
-    searchParams: {
-      expand: parameters.expand,
-    },
-    body: {
-      ids: parameters.ids,
-    },
-    schema: z.array(WorklogSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Worklog[]> {
+  return requestPages(
+    'getWorklogsForIds',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Worklog[]> = {
+        url: '/rest/api/3/worklog/list',
+        method: 'POST',
+        searchParams: {
+          expand: parameters.expand,
+        },
+        body: {
+          ids: parameters.ids,
+        },
+        schema: z.array(WorklogSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -429,21 +455,30 @@ export async function getWorklogsForIds(
  * - The worklog is set as _Viewable by All Users_.
  * - The user is a member of a project role or group with permission to view the worklog.
  */
-export async function getIdsOfWorklogsModifiedSince(
+export function getIdsOfWorklogsModifiedSince(
   client: Client,
   parameters?: GetIdsOfWorklogsModifiedSince,
   options?: RequestOptions,
-): Promise<ChangedWorklogs> {
-  const config: SendRequestOptions<ChangedWorklogs> = {
-    url: '/rest/api/3/worklog/updated',
-    method: 'GET',
-    searchParams: {
-      since: parameters?.since,
-      expand: parameters?.expand,
-    },
-    schema: ChangedWorklogsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ChangedWorklogs, 'values'> {
+  return requestPages(
+    'getIdsOfWorklogsModifiedSince',
+    parameters,
+    'values',
+    'since',
+    async parameters => {
+      const config: SendRequestOptions<ChangedWorklogs> = {
+        url: '/rest/api/3/worklog/updated',
+        method: 'GET',
+        searchParams: {
+          since: parameters?.since,
+          expand: parameters?.expand,
+        },
+        schema: ChangedWorklogsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

@@ -19,6 +19,22 @@ const issue = await jira.issues.getIssue({ issueIdOrKey: 'PROJ-1' });
 Поверхность включает платформенный API, Agile API и эндпоинты сессии одним клиентом: Data Center публикует их
 единым документом, поэтому отдельной фабрики для Agile здесь, в отличие от облака, нет.
 
+## Поля задач
+
+В ответах `IssueFields` описывает системные поля и поля Agile. Jira может пропустить поле или вернуть `fields: null`, например при запросе только ID.
+В запросах на создание и редактирование `IssueWriteFields` описывает доступные для записи значения. Jira проверяет также права и настройки экрана.
+Для очистки описания передайте пустую строку. В ответе пустое описание имеет значение `null`.
+
+```typescript
+const issueIdOrKey = 'PROJ-1';
+const task = await jira.issues.getIssue({ issueIdOrKey, fields: ['summary', 'status'] });
+console.log(task.fields?.status?.name);
+await jira.issues.editIssue({ issueIdOrKey, fields: { description: '' } });
+```
+
+Тип значения `customfield_*` по умолчанию — `unknown`. Определяйте ID поля для конкретного инстанса.
+В ответах поиска `maxResultWindow` может отсутствовать, содержать число или быть равным `null`.
+
 ## Поддерживаемые версии
 
 Сгенерировано из спецификации Jira Data Center 11.3 LTS и работает начиная с **Jira Data Center 10.0**. Между

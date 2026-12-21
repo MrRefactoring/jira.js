@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { TimeTrackingProviderSchema, type TimeTrackingProvider } from '../models/timeTrackingProvider';
 import { TimeTrackingConfigurationSchema, type TimeTrackingConfiguration } from '../models/timeTrackingConfiguration';
 import type { SelectTimeTrackingImplementation } from '../parameters/selectTimeTrackingImplementation';
@@ -57,18 +58,27 @@ export async function selectTimeTrackingImplementation(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getAvailableTimeTrackingImplementations(
+export function getAvailableTimeTrackingImplementations(
   client: Client,
   options?: RequestOptions,
-): Promise<TimeTrackingProvider[]> {
-  const config: SendRequestOptions<TimeTrackingProvider[]> = {
-    url: '/rest/api/3/configuration/timetracking/list',
-    method: 'GET',
-    schema: z.array(TimeTrackingProviderSchema),
-    signal: options?.signal,
-  };
+): PageRequest<TimeTrackingProvider[]> {
+  return requestPages(
+    'getAvailableTimeTrackingImplementations',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<TimeTrackingProvider[]> = {
+        url: '/rest/api/3/configuration/timetracking/list',
+        method: 'GET',
+        schema: z.array(TimeTrackingProviderSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

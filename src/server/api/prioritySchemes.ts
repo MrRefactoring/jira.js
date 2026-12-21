@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PrioritySchemeListSchema, type PrioritySchemeList } from '../models/prioritySchemeList';
 import { PrioritySchemeSchema, type PriorityScheme } from '../models/priorityScheme';
 import type { GetPrioritySchemes } from '../parameters/getPrioritySchemes';
@@ -13,23 +14,32 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * @experimental
  */
-export async function getPrioritySchemes(
+export function getPrioritySchemes(
   client: Client,
   parameters?: GetPrioritySchemes,
   options?: RequestOptions,
-): Promise<PrioritySchemeList> {
-  const config: SendRequestOptions<PrioritySchemeList> = {
-    url: '/rest/api/2/priorityschemes',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      startAt: parameters?.startAt,
-    },
-    schema: PrioritySchemeListSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PrioritySchemeList, 'schemes'> {
+  return requestPages(
+    'getPrioritySchemes',
+    parameters,
+    'schemes',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<PrioritySchemeList> = {
+        url: '/rest/api/2/priorityschemes',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          startAt: parameters?.startAt,
+        },
+        schema: PrioritySchemeListSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

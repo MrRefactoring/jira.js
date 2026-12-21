@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { SecuritySchemesSchema, type SecuritySchemes } from '../models/securitySchemes';
 import { SecuritySchemeIdSchema, type SecuritySchemeId } from '../models/securitySchemeId';
 import { PageSecurityLevelSchema } from '../models/pageSecurityLevel';
@@ -34,15 +35,27 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getIssueSecuritySchemes(client: Client, options?: RequestOptions): Promise<SecuritySchemes> {
-  const config: SendRequestOptions<SecuritySchemes> = {
-    url: '/rest/api/3/issuesecurityschemes',
-    method: 'GET',
-    schema: SecuritySchemesSchema,
-    signal: options?.signal,
-  };
+export function getIssueSecuritySchemes(
+  client: Client,
+  options?: RequestOptions,
+): PageRequest<SecuritySchemes, 'issueSecuritySchemes'> {
+  return requestPages(
+    'getIssueSecuritySchemes',
+    undefined,
+    'issueSecuritySchemes',
+    'single',
+    async () => {
+      const config: SendRequestOptions<SecuritySchemes> = {
+        url: '/rest/api/3/issuesecurityschemes',
+        method: 'GET',
+        schema: SecuritySchemesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -93,26 +106,35 @@ export async function createIssueSecurityScheme(
  *
  * @experimental
  */
-export async function getSecurityLevels(
+export function getSecurityLevels(
   client: Client,
   parameters?: GetSecurityLevels,
   options?: RequestOptions,
-): Promise<Page<SecurityLevel>> {
-  const config: SendRequestOptions<Page<SecurityLevel>> = {
-    url: '/rest/api/3/issuesecurityschemes/level',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      schemeId: parameters?.schemeId,
-      onlyDefault: parameters?.onlyDefault,
-    },
-    schema: PageSecurityLevelSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<SecurityLevel>, 'values'> {
+  return requestPages(
+    'getSecurityLevels',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<SecurityLevel>> = {
+        url: '/rest/api/3/issuesecurityschemes/level',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          schemeId: parameters?.schemeId,
+          onlyDefault: parameters?.onlyDefault,
+        },
+        schema: PageSecurityLevelSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -154,27 +176,36 @@ export async function setDefaultSecurityLevels(
  *
  * @experimental
  */
-export async function getSecurityLevelMembers(
+export function getSecurityLevelMembers(
   client: Client,
   parameters?: GetSecurityLevelMembers,
   options?: RequestOptions,
-): Promise<Page<SecurityLevelMember>> {
-  const config: SendRequestOptions<Page<SecurityLevelMember>> = {
-    url: '/rest/api/3/issuesecurityschemes/level/member',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      schemeId: parameters?.schemeId,
-      levelId: parameters?.levelId,
-      expand: parameters?.expand,
-    },
-    schema: PageSecurityLevelMemberSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<SecurityLevelMember>, 'values'> {
+  return requestPages(
+    'getSecurityLevelMembers',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<SecurityLevelMember>> = {
+        url: '/rest/api/3/issuesecurityschemes/level/member',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          schemeId: parameters?.schemeId,
+          levelId: parameters?.levelId,
+          expand: parameters?.expand,
+        },
+        schema: PageSecurityLevelMemberSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -187,25 +218,34 @@ export async function getSecurityLevelMembers(
  *
  * @experimental
  */
-export async function searchProjectsUsingSecuritySchemes(
+export function searchProjectsUsingSecuritySchemes(
   client: Client,
   parameters?: SearchProjectsUsingSecuritySchemes,
   options?: RequestOptions,
-): Promise<Page<IssueSecuritySchemeToProjectMapping>> {
-  const config: SendRequestOptions<Page<IssueSecuritySchemeToProjectMapping>> = {
-    url: '/rest/api/3/issuesecurityschemes/project',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      issueSecuritySchemeId: parameters?.issueSecuritySchemeId,
-      projectId: parameters?.projectId,
-    },
-    schema: PageIssueSecuritySchemeToProjectMappingSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueSecuritySchemeToProjectMapping>, 'values'> {
+  return requestPages(
+    'searchProjectsUsingSecuritySchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueSecuritySchemeToProjectMapping>> = {
+        url: '/rest/api/3/issuesecurityschemes/project',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          issueSecuritySchemeId: parameters?.issueSecuritySchemeId,
+          projectId: parameters?.projectId,
+        },
+        schema: PageIssueSecuritySchemeToProjectMappingSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -244,8 +284,9 @@ export async function assignSecuritySchemeToProject(
 
 /**
  * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of issue
- * security schemes. If you specify the project ID parameter, the result will contain issue security schemes and related
- * project IDs you filter by. Use [Get projects using issue security
+ * security schemes.\
+ * If you specify the project ID parameter, the result will contain issue security schemes and related project IDs you
+ * filter by. Use [Get projects using issue security
  * schemes](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-security-schemes/#api-rest-api-3-issuesecurityschemes-project-get)
  * to obtain all projects related to scheme.
  *
@@ -256,25 +297,34 @@ export async function assignSecuritySchemeToProject(
  *
  * @experimental
  */
-export async function searchSecuritySchemes(
+export function searchSecuritySchemes(
   client: Client,
   parameters?: SearchSecuritySchemes,
   options?: RequestOptions,
-): Promise<Page<SecuritySchemeWithProjects>> {
-  const config: SendRequestOptions<Page<SecuritySchemeWithProjects>> = {
-    url: '/rest/api/3/issuesecurityschemes/search',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      projectId: parameters?.projectId,
-    },
-    schema: PageSecuritySchemeWithProjectsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<SecuritySchemeWithProjects>, 'values'> {
+  return requestPages(
+    'searchSecuritySchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<SecuritySchemeWithProjects>> = {
+        url: '/rest/api/3/issuesecurityschemes/search',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          projectId: parameters?.projectId,
+        },
+        schema: PageSecuritySchemeWithProjectsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

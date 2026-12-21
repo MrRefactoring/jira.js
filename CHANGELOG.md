@@ -1,6 +1,19 @@
 # Jira.js changelog
 
-## Unreleased
+## 6.6.0
+
+- Cloud adds `agents.getRepositories`. Admin adds `meters.deleteAccountMeterLimits`. The deprecated `getAuditRecords` remains available.
+- Experimental [issue operations](https://mrrefactoring.github.io/jira.js/guide/issue-operations) support field aliases, JQL resolution, nested resources, combined edits and sequential changes. Cloud adds ordered bulk reads and task polling.
+- Some API groups are now callable. Existing methods remain available. See [migration notes](./MIGRATION.md) for runtime checks and typed mocks.
+
+- Literal `fields` selections narrow TypeScript results on issue reads and searches in Cloud, Agile, and Data Center. A dynamic list keeps the original response type. Include each field you read in the selection.
+
+- Use the experimental `jira.search(jql)` on Cloud or Data Center to set `pageSize` and `limit` before reading issues. Cloud also supports `estimatedCount()`.
+- Data Center issue responses use `IssueFields`. Create and edit requests use `IssueWriteFields`. Custom fields remain open under `customfield_`. Use an empty string to clear a description. A Data Center search page can return `null` for `maxResultWindow` when no limit applies.
+
+- Use `await` to read the first page or `for await` to iterate over items. Existing `paginate` calls still work. Use `paginatedResponse` from `jira.js/tests` for typed mocks.
+- The experimental Cloud method `screenTabs.getTabsForScreens` now returns a typed `ScreenTabPage` instead of `void`. Iteration yields `ScreenTabSummary` items.
+- Use `groupAndUserPicker.findUsers` and `groupAndUserPicker.findGroups` to iterate over one picker result set on Cloud and Data Center. The original `findUsersAndGroups` still returns both sets.
 
 ## 6.5.0
 

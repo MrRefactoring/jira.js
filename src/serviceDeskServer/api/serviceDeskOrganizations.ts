@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedOrganizationSchema } from '../models/pagedOrganization';
 import type { Page } from '../models/page';
 import type { Organization } from '../models/organization';
@@ -7,23 +8,32 @@ import type { RemoveOrganization } from '../parameters/removeOrganization';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /** Returns all organizations within a service project for a given service project id. */
-export async function getServiceDeskOrganizations(
+export function getServiceDeskOrganizations(
   client: Client,
   parameters: GetServiceDeskOrganizations,
   options?: RequestOptions,
-): Promise<Page<Organization>> {
-  const config: SendRequestOptions<Page<Organization>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/organization`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedOrganizationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Organization>, 'values'> {
+  return requestPages(
+    'getServiceDeskOrganizations',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Organization>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/organization`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedOrganizationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Adds an organization to a service project for a given service project id and organization id. */

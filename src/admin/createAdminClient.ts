@@ -1,3 +1,4 @@
+import type { PageRequest } from '#/core/pageRequest';
 import { type ClientConfig, type RequestOptions, ATLASSIAN_GATEWAY, createClient } from '#/core';
 import type { AuthBearer } from '#/core';
 import * as orgs from './api/orgs';
@@ -71,6 +72,7 @@ import type {
   SearchAccountMeterLimits,
   ListAccountMeterLimits,
   SetAccountMeterLimits,
+  DeleteAccountMeterLimits,
   GetAccountMeterLimit,
   SetAccountMeterLimit,
   DeleteAccountMeterLimit,
@@ -116,6 +118,7 @@ import type {
   AccountMeterLimitSearchResults,
   UbpLimitPage,
   UbpSetLimitsResponse,
+  UbpDeleteLimitsResponse,
   UbpLimitResponse,
   UbpUsagePage,
   UbpUsageResponse,
@@ -139,17 +142,20 @@ export type AdminClientConfig = Omit<ClientConfig, 'auth' | 'host'> & {
 };
 
 export function createAdminClient(config: AdminClientConfig) {
-  const client = createClient({ ...config, host: config.host ?? ATLASSIAN_GATEWAY });
+  const client = createClient({
+    ...config,
+    host: config.host ?? ATLASSIAN_GATEWAY,
+  });
 
   return {
     orgs: {
-      getOrgs: (parameters?: GetOrgs, options?: RequestOptions): Promise<OrgPage> =>
+      getOrgs: (parameters?: GetOrgs, options?: RequestOptions): PageRequest<OrgPage, 'data'> =>
         orgs.getOrgs(client, parameters, options),
       getOrgById: (parameters: GetOrgById, options?: RequestOptions): Promise<Org> =>
         orgs.getOrgById(client, parameters, options),
     },
     units: {
-      getUnits: (parameters: GetUnits, options?: RequestOptions): Promise<UnitPage> =>
+      getUnits: (parameters: GetUnits, options?: RequestOptions): PageRequest<UnitPage, 'data.units'> =>
         units.getUnits(client, parameters, options),
       createUnit: (parameters: CreateUnit, options?: RequestOptions): Promise<CreateUnitResponse> =>
         units.createUnit(client, parameters, options),
@@ -164,15 +170,16 @@ export function createAdminClient(config: AdminClientConfig) {
       searchDirectoryUsers: (
         parameters: SearchDirectoryUsers,
         options?: RequestOptions,
-      ): Promise<MultiDirectoryUserSearchPage> => users.searchDirectoryUsers(client, parameters, options),
-      getUsers: (parameters: GetUsers, options?: RequestOptions): Promise<UserPage> =>
+      ): PageRequest<MultiDirectoryUserSearchPage, 'data'> => users.searchDirectoryUsers(client, parameters, options),
+      getUsers: (parameters: GetUsers, options?: RequestOptions): PageRequest<UserPage, 'data'> =>
         users.getUsers(client, parameters, options),
       inviteUsers: (parameters: InviteUsers, options?: RequestOptions): Promise<MultidirectoryInviteSuccessResponse> =>
         users.inviteUsers(client, parameters, options),
       getUserRoleAssignments: (
         parameters: GetUserRoleAssignments,
         options?: RequestOptions,
-      ): Promise<MultiDirectoryUserRoleAssignmentPage> => users.getUserRoleAssignments(client, parameters, options),
+      ): PageRequest<MultiDirectoryUserRoleAssignmentPage, 'data'> =>
+        users.getUserRoleAssignments(client, parameters, options),
       grantUserAccess: (parameters: GrantUserAccess, options?: RequestOptions): Promise<void> =>
         users.grantUserAccess(client, parameters, options),
       revokeUserAccess: (parameters: RevokeUserAccess, options?: RequestOptions): Promise<void> =>
@@ -200,25 +207,30 @@ export function createAdminClient(config: AdminClientConfig) {
       getUserLastActiveDates: (
         parameters: GetUserLastActiveDates,
         options?: RequestOptions,
-      ): Promise<UserProductAccessActivityPage> => users.getUserLastActiveDates(client, parameters, options),
+      ): PageRequest<UserProductAccessActivityPage, 'data.product_access'> =>
+        users.getUserLastActiveDates(client, parameters, options),
       /**
        * @deprecated **This API is deprecated and will no longer work after June 30, 2027.** Use the [Search for users
        *   in an organization
        *   endpoint](https://developer.atlassian.com/cloud/admin/organization/rest/api-group-users/#api-v2-orgs-orgid-directories-directoryid-users-search-post)
        *   instead.
        */
-      getDirectoryUsers: (parameters: GetDirectoryUsers, options?: RequestOptions): Promise<MultiDirectoryUserPage> =>
-        users.getDirectoryUsers(client, parameters, options),
+      getDirectoryUsers: (
+        parameters: GetDirectoryUsers,
+        options?: RequestOptions,
+      ): PageRequest<MultiDirectoryUserPage, 'data'> => users.getDirectoryUsers(client, parameters, options),
     },
     groups: {
       searchDirectoryGroups: (
         parameters: SearchDirectoryGroups,
         options?: RequestOptions,
-      ): Promise<MultiDirectoryGroupSearchPage> => groups.searchDirectoryGroups(client, parameters, options),
+      ): PageRequest<MultiDirectoryGroupSearchPage, 'data'> =>
+        groups.searchDirectoryGroups(client, parameters, options),
       getGroupRoleAssignments: (
         parameters: GetGroupRoleAssignments,
         options?: RequestOptions,
-      ): Promise<MultiDirectoryGroupRoleAssignmentPage> => groups.getGroupRoleAssignments(client, parameters, options),
+      ): PageRequest<MultiDirectoryGroupRoleAssignmentPage, 'data'> =>
+        groups.getGroupRoleAssignments(client, parameters, options),
       grantGroupAccess: (parameters: GrantGroupAccess, options?: RequestOptions): Promise<void> =>
         groups.grantGroupAccess(client, parameters, options),
       revokeGroupAccess: (parameters: RevokeGroupAccess, options?: RequestOptions): Promise<void> =>
@@ -235,15 +247,17 @@ export function createAdminClient(config: AdminClientConfig) {
         groups.deleteGroup(client, parameters, options),
       getGroupsCount: (parameters: GetGroupsCount, options?: RequestOptions): Promise<GetGroupsCountModel> =>
         groups.getGroupsCount(client, parameters, options),
-      getGroupsStats: (parameters: GetGroupsStats, options?: RequestOptions): Promise<MultiDirectoryGroupStats> =>
-        groups.getGroupsStats(client, parameters, options),
+      getGroupsStats: (
+        parameters: GetGroupsStats,
+        options?: RequestOptions,
+      ): PageRequest<MultiDirectoryGroupStats, 'types'> => groups.getGroupsStats(client, parameters, options),
       /**
        * @deprecated **This API is deprecated and will no longer work after June 30, 2027.** Use the [Search for groups
        *   in an organization
        *   endpoint](https://developer.atlassian.com/cloud/admin/organization/rest/api-group-groups/#api-v2-orgs-orgid-directories-directoryid-groups-search-post)
        *   instead.
        */
-      getGroups: (parameters: GetGroups, options?: RequestOptions): Promise<MultiDirectoryGroupPage> =>
+      getGroups: (parameters: GetGroups, options?: RequestOptions): PageRequest<MultiDirectoryGroupPage, 'data'> =>
         groups.getGroups(client, parameters, options),
       createGroup: (parameters: CreateGroup, options?: RequestOptions): Promise<void> =>
         groups.createGroup(client, parameters, options),
@@ -252,27 +266,28 @@ export function createAdminClient(config: AdminClientConfig) {
       getDirectoriesForOrg: (
         parameters: GetDirectoriesForOrg,
         options?: RequestOptions,
-      ): Promise<MultiDirectoryUserDirectoryPage> => directory.getDirectoriesForOrg(client, parameters, options),
+      ): PageRequest<MultiDirectoryUserDirectoryPage, 'data'> =>
+        directory.getDirectoriesForOrg(client, parameters, options),
     },
     domains: {
-      getDomains: (parameters: GetDomains, options?: RequestOptions): Promise<DomainPage> =>
+      getDomains: (parameters: GetDomains, options?: RequestOptions): PageRequest<DomainPage, 'data'> =>
         domains.getDomains(client, parameters, options),
       getDomainById: (parameters: GetDomainById, options?: RequestOptions): Promise<Domain> =>
         domains.getDomainById(client, parameters, options),
     },
     events: {
-      getEvents: (parameters: GetEvents, options?: RequestOptions): Promise<EventPage> =>
+      getEvents: (parameters: GetEvents, options?: RequestOptions): PageRequest<EventPage, 'data'> =>
         events.getEvents(client, parameters, options),
-      pollEvents: (parameters: PollEvents, options?: RequestOptions): Promise<PollingEventPage> =>
+      pollEvents: (parameters: PollEvents, options?: RequestOptions): PageRequest<PollingEventPage, 'data'> =>
         events.pollEvents(client, parameters, options),
       /** @deprecated Requests start failing on December 21, 2026. Use `getEvents` or `pollEvents`. */
       getEventById: (parameters: GetEventById, options?: RequestOptions): Promise<Event> =>
         events.getEventById(client, parameters, options),
-      getEventActions: (parameters: GetEventActions, options?: RequestOptions): Promise<EventActions> =>
+      getEventActions: (parameters: GetEventActions, options?: RequestOptions): PageRequest<EventActions, 'data'> =>
         events.getEventActions(client, parameters, options),
     },
     policies: {
-      getPolicies: (parameters: GetPolicies, options?: RequestOptions): Promise<PolicyPage> =>
+      getPolicies: (parameters: GetPolicies, options?: RequestOptions): PageRequest<PolicyPage, 'data'> =>
         policies.getPolicies(client, parameters, options),
       createPolicy: (parameters: CreatePolicy, options?: RequestOptions): Promise<Policy> =>
         policies.createPolicy(client, parameters, options),
@@ -292,11 +307,13 @@ export function createAdminClient(config: AdminClientConfig) {
         policies.validatePolicy(client, parameters, options),
     },
     workspaces: {
-      queryWorkspaces: (parameters: QueryWorkspaces, options?: RequestOptions): Promise<PageDataResponseV2> =>
-        workspaces.queryWorkspaces(client, parameters, options),
+      queryWorkspaces: (
+        parameters: QueryWorkspaces,
+        options?: RequestOptions,
+      ): PageRequest<PageDataResponseV2, 'data'> => workspaces.queryWorkspaces(client, parameters, options),
     },
     meters: {
-      listMeters: (parameters: ListMeters, options?: RequestOptions): Promise<MeterListResponse> =>
+      listMeters: (parameters: ListMeters, options?: RequestOptions): PageRequest<MeterListResponse, 'data'> =>
         meters.listMeters(client, parameters, options),
       getMeter: (parameters: GetMeter, options?: RequestOptions): Promise<UbpMeterResponse> =>
         meters.getMeter(client, parameters, options),
@@ -305,25 +322,35 @@ export function createAdminClient(config: AdminClientConfig) {
       searchAccountMeterUsage: (
         parameters: SearchAccountMeterUsage,
         options?: RequestOptions,
-      ): Promise<AccountMeterUsageSearchResults> => meters.searchAccountMeterUsage(client, parameters, options),
+      ): PageRequest<AccountMeterUsageSearchResults, 'data'> =>
+        meters.searchAccountMeterUsage(client, parameters, options),
       searchAccountMeterLimits: (
         parameters: SearchAccountMeterLimits,
         options?: RequestOptions,
-      ): Promise<AccountMeterLimitSearchResults> => meters.searchAccountMeterLimits(client, parameters, options),
-      listAccountMeterLimits: (parameters: ListAccountMeterLimits, options?: RequestOptions): Promise<UbpLimitPage> =>
-        meters.listAccountMeterLimits(client, parameters, options),
+      ): PageRequest<AccountMeterLimitSearchResults, 'data'> =>
+        meters.searchAccountMeterLimits(client, parameters, options),
+      listAccountMeterLimits: (
+        parameters: ListAccountMeterLimits,
+        options?: RequestOptions,
+      ): PageRequest<UbpLimitPage, 'data'> => meters.listAccountMeterLimits(client, parameters, options),
       setAccountMeterLimits: (
         parameters: SetAccountMeterLimits,
         options?: RequestOptions,
       ): Promise<UbpSetLimitsResponse> => meters.setAccountMeterLimits(client, parameters, options),
+      deleteAccountMeterLimits: (
+        parameters: DeleteAccountMeterLimits,
+        options?: RequestOptions,
+      ): Promise<UbpDeleteLimitsResponse> => meters.deleteAccountMeterLimits(client, parameters, options),
       getAccountMeterLimit: (parameters: GetAccountMeterLimit, options?: RequestOptions): Promise<UbpLimitResponse> =>
         meters.getAccountMeterLimit(client, parameters, options),
       setAccountMeterLimit: (parameters: SetAccountMeterLimit, options?: RequestOptions): Promise<UbpLimitResponse> =>
         meters.setAccountMeterLimit(client, parameters, options),
       deleteAccountMeterLimit: (parameters: DeleteAccountMeterLimit, options?: RequestOptions): Promise<void> =>
         meters.deleteAccountMeterLimit(client, parameters, options),
-      listAccountMeterUsage: (parameters: ListAccountMeterUsage, options?: RequestOptions): Promise<UbpUsagePage> =>
-        meters.listAccountMeterUsage(client, parameters, options),
+      listAccountMeterUsage: (
+        parameters: ListAccountMeterUsage,
+        options?: RequestOptions,
+      ): PageRequest<UbpUsagePage, 'data'> => meters.listAccountMeterUsage(client, parameters, options),
       getAccountMeterUsage: (parameters: GetAccountMeterUsage, options?: RequestOptions): Promise<UbpUsageResponse> =>
         meters.getAccountMeterUsage(client, parameters, options),
     },

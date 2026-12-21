@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageOfDashboardsSchema, type PageOfDashboards } from '../models/pageOfDashboards';
 import { DashboardSchema, type Dashboard } from '../models/dashboard';
 import {
@@ -40,24 +41,33 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
-export async function getAllDashboards(
+export function getAllDashboards(
   client: Client,
   parameters?: GetAllDashboards,
   options?: RequestOptions,
-): Promise<PageOfDashboards> {
-  const config: SendRequestOptions<PageOfDashboards> = {
-    url: '/rest/api/3/dashboard',
-    method: 'GET',
-    searchParams: {
-      filter: parameters?.filter,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-    },
-    schema: PageOfDashboardsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageOfDashboards, 'dashboards'> {
+  return requestPages(
+    'getAllDashboards',
+    parameters,
+    'dashboards',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<PageOfDashboards> = {
+        url: '/rest/api/3/dashboard',
+        method: 'GET',
+        searchParams: {
+          filter: parameters?.filter,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+        },
+        schema: PageOfDashboardsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -129,18 +139,27 @@ export async function bulkEditDashboards(
  *
  * @experimental
  */
-export async function getAvailableDashboardGadgets(
+export function getAvailableDashboardGadgets(
   client: Client,
   options?: RequestOptions,
-): Promise<AvailableDashboardGadgetsResponse> {
-  const config: SendRequestOptions<AvailableDashboardGadgetsResponse> = {
-    url: '/rest/api/3/dashboard/gadgets',
-    method: 'GET',
-    schema: AvailableDashboardGadgetsResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<AvailableDashboardGadgetsResponse, 'gadgets'> {
+  return requestPages(
+    'getAvailableDashboardGadgets',
+    undefined,
+    'gadgets',
+    'single',
+    async () => {
+      const config: SendRequestOptions<AvailableDashboardGadgetsResponse> = {
+        url: '/rest/api/3/dashboard/gadgets',
+        method: 'GET',
+        schema: AvailableDashboardGadgetsResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -161,31 +180,40 @@ export async function getAvailableDashboardGadgets(
  * - Dashboards shared with a public project.
  * - Dashboards shared with the public.
  */
-export async function getDashboardsPaginated(
+export function getDashboardsPaginated(
   client: Client,
   parameters?: GetDashboardsPaginated,
   options?: RequestOptions,
-): Promise<Page<Dashboard>> {
-  const config: SendRequestOptions<Page<Dashboard>> = {
-    url: '/rest/api/3/dashboard/search',
-    method: 'GET',
-    searchParams: {
-      dashboardName: parameters?.dashboardName,
-      accountId: parameters?.accountId,
-      groupname: parameters?.groupname,
-      groupId: parameters?.groupId,
-      projectId: parameters?.projectId,
-      orderBy: parameters?.orderBy,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      status: parameters?.status,
-      expand: parameters?.expand,
-    },
-    schema: PageDashboardSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Dashboard>, 'values'> {
+  return requestPages(
+    'getDashboardsPaginated',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Dashboard>> = {
+        url: '/rest/api/3/dashboard/search',
+        method: 'GET',
+        searchParams: {
+          dashboardName: parameters?.dashboardName,
+          accountId: parameters?.accountId,
+          groupname: parameters?.groupname,
+          groupId: parameters?.groupId,
+          projectId: parameters?.projectId,
+          orderBy: parameters?.orderBy,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          status: parameters?.status,
+          expand: parameters?.expand,
+        },
+        schema: PageDashboardSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -204,24 +232,33 @@ export async function getDashboardsPaginated(
  *
  * @experimental
  */
-export async function getDashboardGadgets(
+export function getDashboardGadgets(
   client: Client,
   parameters: GetDashboardGadgets,
   options?: RequestOptions,
-): Promise<DashboardGadgetResponse> {
-  const config: SendRequestOptions<DashboardGadgetResponse> = {
-    url: `/rest/api/3/dashboard/${parameters.dashboardId}/gadget`,
-    method: 'GET',
-    searchParams: {
-      moduleKey: parameters.moduleKey,
-      uri: parameters.uri,
-      gadgetId: parameters.gadgetId,
-    },
-    schema: DashboardGadgetResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<DashboardGadgetResponse, 'gadgets'> {
+  return requestPages(
+    'getDashboardGadgets',
+    parameters,
+    'gadgets',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<DashboardGadgetResponse> = {
+        url: `/rest/api/3/dashboard/${parameters.dashboardId}/gadget`,
+        method: 'GET',
+        searchParams: {
+          moduleKey: parameters.moduleKey,
+          uri: parameters.uri,
+          gadgetId: parameters.gadgetId,
+        },
+        schema: DashboardGadgetResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -304,19 +341,28 @@ export async function removeGadget(client: Client, parameters: RemoveGadget, opt
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** The user
  * must have read permission of the dashboard or have the dashboard shared with them.
  */
-export async function getDashboardItemPropertyKeys(
+export function getDashboardItemPropertyKeys(
   client: Client,
   parameters: GetDashboardItemPropertyKeys,
   options?: RequestOptions,
-): Promise<PropertyKeys> {
-  const config: SendRequestOptions<PropertyKeys> = {
-    url: `/rest/api/3/dashboard/${parameters.dashboardId}/items/${parameters.itemId}/properties`,
-    method: 'GET',
-    schema: PropertyKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PropertyKeys, 'keys'> {
+  return requestPages(
+    'getDashboardItemPropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PropertyKeys> = {
+        url: `/rest/api/3/dashboard/${parameters.dashboardId}/items/${parameters.itemId}/properties`,
+        method: 'GET',
+        schema: PropertyKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

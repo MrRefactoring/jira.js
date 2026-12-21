@@ -1,3 +1,5 @@
+import { resource } from '#/core/resource';
+import type { PageRequest } from '#/core/pageRequest';
 import { type ClientConfig, type Client, type RequestOptions, createClient, type Buffer } from '#/core';
 import type { AuthBasic, AuthBearer, AuthOAuth2Server } from '#/core';
 import * as analytics from './api/analytics';
@@ -109,18 +111,22 @@ export type AssetsServerClientConfig = Omit<ClientConfig, 'auth' | 'host'> & {
 export function createAssetsServerClient(clientConfig: AssetsServerClientConfig | Client) {
   const client = createClient(clientConfig);
 
-  return {
+  const endpoints = {
     analytics: {
-      getSchemaAnalytics: (options?: RequestOptions): Promise<SchemaStats[]> =>
+      getSchemaAnalytics: (options?: RequestOptions): PageRequest<SchemaStats[]> =>
         analytics.getSchemaAnalytics(client, options),
     },
     aql: {
-      findObjects: (parameters?: FindObjects, options?: RequestOptions): Promise<ObjectListResult> =>
-        aql.findObjects(client, parameters, options),
+      findObjects: (
+        parameters?: FindObjects,
+        options?: RequestOptions,
+      ): PageRequest<ObjectListResult, 'objectEntries'> => aql.findObjects(client, parameters, options),
     },
     objects: {
-      getArchivedObjects: (parameters?: GetArchivedObjects, options?: RequestOptions): Promise<ArchivedObjectsPage> =>
-        objects.getArchivedObjects(client, parameters, options),
+      getArchivedObjects: (
+        parameters?: GetArchivedObjects,
+        options?: RequestOptions,
+      ): PageRequest<ArchivedObjectsPage, 'results'> => objects.getArchivedObjects(client, parameters, options),
       archiveObject: (parameters: ArchiveObject, options?: RequestOptions): Promise<AssetObject> =>
         objects.archiveObject(client, parameters, options),
       archiveObjectsByFilter: (parameters: ArchiveObjectsByFilter, options?: RequestOptions): Promise<ProgressOut> =>
@@ -149,19 +155,21 @@ export function createAssetsServerClient(clientConfig: AssetsServerClientConfig 
         objects.updateObject(client, parameters, options),
       deleteObject: (parameters: DeleteObject, options?: RequestOptions): Promise<AssetObject> =>
         objects.deleteObject(client, parameters, options),
-      findObject: (parameters: FindObject, options?: RequestOptions): Promise<ObjectListResult> =>
+      findObject: (parameters: FindObject, options?: RequestOptions): PageRequest<ObjectListResult, 'objectEntries'> =>
         objects.findObject(client, parameters, options),
-      findObjectAttributes: (parameters: FindObjectAttributes, options?: RequestOptions): Promise<ObjectAttribute[]> =>
-        objects.findObjectAttributes(client, parameters, options),
-      findObjectHistory: (parameters: FindObjectHistory, options?: RequestOptions): Promise<ObjectHistory[]> =>
+      findObjectAttributes: (
+        parameters: FindObjectAttributes,
+        options?: RequestOptions,
+      ): PageRequest<ObjectAttribute[]> => objects.findObjectAttributes(client, parameters, options),
+      findObjectHistory: (parameters: FindObjectHistory, options?: RequestOptions): PageRequest<ObjectHistory[]> =>
         objects.findObjectHistory(client, parameters, options),
       findObjectReferenceInfo: (
         parameters: FindObjectReferenceInfo,
         options?: RequestOptions,
-      ): Promise<ReferenceTypeObjectInfo[]> => objects.findObjectReferenceInfo(client, parameters, options),
+      ): PageRequest<ReferenceTypeObjectInfo[]> => objects.findObjectReferenceInfo(client, parameters, options),
     },
     attachments: {
-      getAttachments: (parameters: GetAttachments, options?: RequestOptions): Promise<Attachment[]> =>
+      getAttachments: (parameters: GetAttachments, options?: RequestOptions): PageRequest<Attachment[]> =>
         attachments.getAttachments(client, parameters, options),
       addAttachments: (parameters: AddAttachments, options?: RequestOptions): Promise<UploadedAttachment[]> =>
         attachments.addAttachments(client, parameters, options),
@@ -171,12 +179,12 @@ export function createAssetsServerClient(clientConfig: AssetsServerClientConfig 
     comments: {
       createComment: (parameters: CreateComment, options?: RequestOptions): Promise<Comment> =>
         comments.createComment(client, parameters, options),
-      getComments: (parameters: GetComments, options?: RequestOptions): Promise<Comment[]> =>
+      getComments: (parameters: GetComments, options?: RequestOptions): PageRequest<Comment[]> =>
         comments.getComments(client, parameters, options),
     },
     icons: {
-      findGlobalIcons: (options?: RequestOptions): Promise<Icon[]> => icons.findGlobalIcons(client, options),
-      findIcons: (parameters: FindIcons, options?: RequestOptions): Promise<Icon[]> =>
+      findGlobalIcons: (options?: RequestOptions): PageRequest<Icon[]> => icons.findGlobalIcons(client, options),
+      findIcons: (parameters: FindIcons, options?: RequestOptions): PageRequest<Icon[]> =>
         icons.findIcons(client, parameters, options),
       getIcon: (parameters: GetIcon, options?: RequestOptions): Promise<Icon> =>
         icons.getIcon(client, parameters, options),
@@ -205,13 +213,17 @@ export function createAssetsServerClient(clientConfig: AssetsServerClientConfig 
         objectSchemas.updateSchema(client, parameters, options),
       deleteSchema: (parameters: DeleteSchema, options?: RequestOptions): Promise<ObjectSchema> =>
         objectSchemas.deleteSchema(client, parameters, options),
-      findSchemas: (parameters?: FindSchemas, options?: RequestOptions): Promise<ObjectSchemaList> =>
-        objectSchemas.findSchemas(client, parameters, options),
-      findObjectTypeFlatList: (parameters: FindObjectTypeFlatList, options?: RequestOptions): Promise<ObjectType[]> =>
-        objectSchemas.findObjectTypeFlatList(client, parameters, options),
+      findSchemas: (
+        parameters?: FindSchemas,
+        options?: RequestOptions,
+      ): PageRequest<ObjectSchemaList, 'objectschemas'> => objectSchemas.findSchemas(client, parameters, options),
+      findObjectTypeFlatList: (
+        parameters: FindObjectTypeFlatList,
+        options?: RequestOptions,
+      ): PageRequest<ObjectType[]> => objectSchemas.findObjectTypeFlatList(client, parameters, options),
     },
     connectedTickets: {
-      findObjectTickets: (parameters: FindObjectTickets, options?: RequestOptions): Promise<Tickets> =>
+      findObjectTickets: (parameters: FindObjectTickets, options?: RequestOptions): PageRequest<Tickets, 'tickets'> =>
         connectedTickets.findObjectTickets(client, parameters, options),
     },
     objectTypes: {
@@ -228,7 +240,7 @@ export function createAssetsServerClient(clientConfig: AssetsServerClientConfig 
       findObjectTypeAttributes: (
         parameters: FindObjectTypeAttributes,
         options?: RequestOptions,
-      ): Promise<ObjectTypeAttribute[]> => objectTypes.findObjectTypeAttributes(client, parameters, options),
+      ): PageRequest<ObjectTypeAttribute[]> => objectTypes.findObjectTypeAttributes(client, parameters, options),
     },
     objectTypeAttributes: {
       deleteObjectTypeAttribute: (parameters: DeleteObjectTypeAttribute, options?: RequestOptions): Promise<void> =>
@@ -259,11 +271,25 @@ export function createAssetsServerClient(clientConfig: AssetsServerClientConfig 
         statusTypes.updateStatusType(client, parameters, options),
       deleteStatusType: (parameters: DeleteStatusType, options?: RequestOptions): Promise<void> =>
         statusTypes.deleteStatusType(client, parameters, options),
-      findStatusTypes: (parameters?: FindStatusTypes, options?: RequestOptions): Promise<StatusType[]> =>
+      findStatusTypes: (parameters?: FindStatusTypes, options?: RequestOptions): PageRequest<StatusType[]> =>
         statusTypes.findStatusTypes(client, parameters, options),
       storeStatusType: (parameters: StoreStatusType, options?: RequestOptions): Promise<StatusType> =>
         statusTypes.storeStatusType(client, parameters, options),
     },
+  };
+
+  return {
+    ...endpoints,
+    /** @experimental */
+    object: (id: string) => ({
+      ...resource(o => endpoints.objects.loadObject({ id }, o)),
+      tickets: () => endpoints.connectedTickets.findObjectTickets({ id }),
+    }),
+    /** @experimental */
+    schema: (id: string) => ({
+      ...resource(o => endpoints.objectSchemas.loadSchema({ id }, o)),
+      types: () => endpoints.objectSchemas.findObjectTypeFlatList({ id }),
+    }),
   };
 }
 

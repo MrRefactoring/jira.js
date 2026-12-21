@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { IssueLinkTypesSchema, type IssueLinkTypes } from '../models/issueLinkTypes';
 import { IssueLinkTypeSchema, type IssueLinkType } from '../models/issueLinkType';
 import type { CreateIssueLinkType } from '../parameters/createIssueLinkType';
@@ -16,15 +17,27 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for a project in the site.
  */
-export async function getIssueLinkTypes(client: Client, options?: RequestOptions): Promise<IssueLinkTypes> {
-  const config: SendRequestOptions<IssueLinkTypes> = {
-    url: '/rest/api/3/issueLinkType',
-    method: 'GET',
-    schema: IssueLinkTypesSchema,
-    signal: options?.signal,
-  };
+export function getIssueLinkTypes(
+  client: Client,
+  options?: RequestOptions,
+): PageRequest<IssueLinkTypes, 'issueLinkTypes'> {
+  return requestPages(
+    'getIssueLinkTypes',
+    undefined,
+    'issueLinkTypes',
+    'single',
+    async () => {
+      const config: SendRequestOptions<IssueLinkTypes> = {
+        url: '/rest/api/3/issueLinkType',
+        method: 'GET',
+        schema: IssueLinkTypesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

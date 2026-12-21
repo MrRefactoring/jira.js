@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { StatusTypeSchema, type StatusType } from '../models/statusType';
 import type { GetStatusType } from '../parameters/getStatusType';
 import type { UpdateStatusType } from '../parameters/updateStatusType';
@@ -56,22 +57,31 @@ export async function deleteStatusType(
 }
 
 /** Find status types for a given object schema ID. */
-export async function findStatusTypes(
+export function findStatusTypes(
   client: Client,
   parameters?: FindStatusTypes,
   options?: RequestOptions,
-): Promise<StatusType[]> {
-  const config: SendRequestOptions<StatusType[]> = {
-    url: '/rest/assets/1.0/config/statustype',
-    method: 'GET',
-    searchParams: {
-      objectSchemaId: parameters?.objectSchemaId,
-    },
-    schema: z.array(StatusTypeSchema),
-    signal: options?.signal,
-  };
+): PageRequest<StatusType[]> {
+  return requestPages(
+    'findStatusTypes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<StatusType[]> = {
+        url: '/rest/assets/1.0/config/statustype',
+        method: 'GET',
+        searchParams: {
+          objectSchemaId: parameters?.objectSchemaId,
+        },
+        schema: z.array(StatusTypeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Store a new status type. */

@@ -1,3 +1,6 @@
+import { resolveJql } from '#/core/customFields';
+import type { IssueSelection, SelectParameters, SelectedPage } from '#/core/issueSelection';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { IssuePickerSuggestionsSchema, type IssuePickerSuggestions } from '../models/issuePickerSuggestions';
 import { IssueMatchesSchema, type IssueMatches } from '../models/issueMatches';
 import { JQLCountResultsSchema, type JQLCountResults } from '../models/jqlCountResults';
@@ -7,7 +10,7 @@ import type { MatchIssues } from '../parameters/matchIssues';
 import type { CountIssues } from '../parameters/countIssues';
 import type { SearchIssues } from '../parameters/searchIssues';
 import type { SearchIssuesPost } from '../parameters/searchIssuesPost';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 
 /**
  * Returns lists of issues matching a query string. Use this resource to provide auto-completion suggestions when the
@@ -24,27 +27,36 @@ import { type Client, type RequestOptions, type SendRequestOptions, jql } from '
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
-export async function getIssuePickerResource(
+export function getIssuePickerResource(
   client: Client,
   parameters?: GetIssuePickerResource,
   options?: RequestOptions,
-): Promise<IssuePickerSuggestions> {
-  const config: SendRequestOptions<IssuePickerSuggestions> = {
-    url: '/rest/api/3/issue/picker',
-    method: 'GET',
-    searchParams: {
-      query: parameters?.query,
-      currentJQL: jql.stringify(parameters?.currentJQL),
-      currentIssueKey: parameters?.currentIssueKey,
-      currentProjectId: parameters?.currentProjectId,
-      showSubTasks: parameters?.showSubTasks,
-      showSubTaskParent: parameters?.showSubTaskParent,
-    },
-    schema: IssuePickerSuggestionsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<IssuePickerSuggestions, 'sections'> {
+  return requestPages(
+    'getIssuePickerResource',
+    parameters,
+    'sections',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<IssuePickerSuggestions> = {
+        url: '/rest/api/3/issue/picker',
+        method: 'GET',
+        searchParams: {
+          query: parameters?.query,
+          currentJQL: await resolveJql(client, parameters?.currentJQL),
+          currentIssueKey: parameters?.currentIssueKey,
+          currentProjectId: parameters?.currentProjectId,
+          showSubTasks: parameters?.showSubTasks,
+          showSubTaskParent: parameters?.showSubTaskParent,
+        },
+        schema: IssuePickerSuggestionsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -69,7 +81,7 @@ export async function matchIssues(
     method: 'POST',
     body: {
       issueIds: parameters.issueIds,
-      jqls: parameters.jqls.map(query => jql.stringify(query)),
+      jqls: await Promise.all(parameters.jqls.map(query => resolveJql(client, query))),
     },
     schema: IssueMatchesSchema,
     signal: options?.signal,
@@ -101,7 +113,7 @@ export async function countIssues(
     url: '/rest/api/3/search/approximate-count',
     method: 'POST',
     body: {
-      jql: jql.stringify(parameters.jql),
+      jql: await resolveJql(client, parameters.jql),
     },
     schema: JQLCountResultsSchema,
     signal: options?.signal,
@@ -129,31 +141,50 @@ export async function countIssues(
  * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
  *   to view the issue.
  */
-export async function searchIssues(
+export function searchIssues<const F extends IssueSelection = undefined, const E extends IssueSelection = undefined>(
+  client: Client,
+  parameters: SelectParameters<SearchIssues, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchAndReconcileResults, F, E>, 'issues'>;
+export function searchIssues(
   client: Client,
   parameters?: SearchIssues,
   options?: RequestOptions,
-): Promise<SearchAndReconcileResults> {
-  const config: SendRequestOptions<SearchAndReconcileResults> = {
-    url: '/rest/api/3/search/jql',
-    method: 'GET',
-    searchParams: {
-      jql: jql.stringify(parameters?.jql),
-      nextPageToken: parameters?.nextPageToken,
-      maxResults: parameters?.maxResults,
-      fields: parameters?.fields,
-      expand: parameters?.expand,
-      properties: parameters?.properties,
-      fieldsByKeys: parameters?.fieldsByKeys,
-      failFast: parameters?.failFast,
-      reconcileIssues: parameters?.reconcileIssues,
-      includeArchivedProjects: parameters?.includeArchivedProjects,
-    },
-    schema: SearchAndReconcileResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchAndReconcileResults, 'issues'>;
+export function searchIssues(
+  client: Client,
+  parameters?: SearchIssues,
+  options?: RequestOptions,
+): PageRequest<SearchAndReconcileResults, 'issues'> {
+  return requestPages(
+    'searchIssues',
+    parameters,
+    'issues',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<SearchAndReconcileResults> = {
+        url: '/rest/api/3/search/jql',
+        method: 'GET',
+        searchParams: {
+          jql: await resolveJql(client, parameters?.jql),
+          nextPageToken: parameters?.nextPageToken,
+          maxResults: parameters?.maxResults,
+          fields: parameters?.fields,
+          expand: parameters?.expand,
+          properties: parameters?.properties,
+          fieldsByKeys: parameters?.fieldsByKeys,
+          failFast: parameters?.failFast,
+          reconcileIssues: parameters?.reconcileIssues,
+          includeArchivedProjects: parameters?.includeArchivedProjects,
+        },
+        schema: SearchAndReconcileResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -171,30 +202,52 @@ export async function searchIssues(
  * - If [issue-level security](https://confluence.atlassian.com/x/J4lKLg) is configured, issue-level security permission
  *   to view the issue.
  */
-export async function searchIssuesPost(
+export function searchIssuesPost<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<SearchIssuesPost, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchAndReconcileResults, F, E>, 'issues'>;
+export function searchIssuesPost(
   client: Client,
   parameters: SearchIssuesPost,
   options?: RequestOptions,
-): Promise<SearchAndReconcileResults> {
-  const config: SendRequestOptions<SearchAndReconcileResults> = {
-    url: '/rest/api/3/search/jql',
-    method: 'POST',
-    body: {
-      expand: parameters.expand,
-      fields: parameters.fields,
-      fieldsByKeys: parameters.fieldsByKeys,
-      includeArchivedProjects: parameters.includeArchivedProjects,
-      jql: jql.stringify(parameters.jql),
-      maxResults: parameters.maxResults,
-      nextPageToken: parameters.nextPageToken,
-      properties: parameters.properties,
-      reconcileIssues: parameters.reconcileIssues,
-    },
-    schema: SearchAndReconcileResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchAndReconcileResults, 'issues'>;
+export function searchIssuesPost(
+  client: Client,
+  parameters: SearchIssuesPost,
+  options?: RequestOptions,
+): PageRequest<SearchAndReconcileResults, 'issues'> {
+  return requestPages(
+    'searchIssuesPost',
+    parameters,
+    'issues',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<SearchAndReconcileResults> = {
+        url: '/rest/api/3/search/jql',
+        method: 'POST',
+        body: {
+          expand: parameters.expand,
+          fields: parameters.fields,
+          fieldsByKeys: parameters.fieldsByKeys,
+          includeArchivedProjects: parameters.includeArchivedProjects,
+          jql: await resolveJql(client, parameters.jql),
+          maxResults: parameters.maxResults,
+          nextPageToken: parameters.nextPageToken,
+          properties: parameters.properties,
+          reconcileIssues: parameters.reconcileIssues,
+        },
+        schema: SearchAndReconcileResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

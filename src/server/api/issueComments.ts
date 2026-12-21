@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { EntityPropertiesKeysSchema, type EntityPropertiesKeys } from '../models/entityPropertiesKeys';
 import { EntityPropertySchema, type EntityProperty } from '../models/entityProperty';
 import type { GetCommentPropertyKeys } from '../parameters/getCommentPropertyKeys';
@@ -11,19 +12,28 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * @experimental
  */
-export async function getCommentPropertyKeys(
+export function getCommentPropertyKeys(
   client: Client,
   parameters: GetCommentPropertyKeys,
   options?: RequestOptions,
-): Promise<EntityPropertiesKeys> {
-  const config: SendRequestOptions<EntityPropertiesKeys> = {
-    url: `/rest/api/2/comment/${encodeURIComponent(parameters.commentId)}/properties`,
-    method: 'GET',
-    schema: EntityPropertiesKeysSchema,
-    signal: options?.signal,
-  };
+): PageRequest<EntityPropertiesKeys, 'keys'> {
+  return requestPages(
+    'getCommentPropertyKeys',
+    parameters,
+    'keys',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<EntityPropertiesKeys> = {
+        url: `/rest/api/2/comment/${encodeURIComponent(parameters.commentId)}/properties`,
+        method: 'GET',
+        schema: EntityPropertiesKeysSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

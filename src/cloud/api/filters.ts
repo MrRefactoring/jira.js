@@ -1,3 +1,5 @@
+import { resolveJql } from '#/core/customFields';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { FilterSchema, type Filter } from '../models/filter';
 import { PageFilterDetailsSchema } from '../models/pageFilterDetails';
 import type { Page } from '../models/page';
@@ -16,7 +18,7 @@ import type { ResetColumns } from '../parameters/resetColumns';
 import type { SetFavouriteForFilter } from '../parameters/setFavouriteForFilter';
 import type { DeleteFavouriteForFilter } from '../parameters/deleteFavouriteForFilter';
 import type { ChangeFilterOwner } from '../parameters/changeFilterOwner';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /**
@@ -46,7 +48,7 @@ export async function createFilter(
       favourite: parameters.favourite,
       favouritedCount: parameters.favouritedCount,
       id: parameters.id,
-      jql: jql.stringify(parameters.jql),
+      jql: await resolveJql(client, parameters.jql),
       name: parameters.name,
       owner: parameters.owner,
       searchUrl: parameters.searchUrl,
@@ -82,22 +84,31 @@ export async function createFilter(
  * For example, if the user favorites a public filter that is subsequently made private that filter is not returned by
  * this operation.
  */
-export async function getFavouriteFilters(
+export function getFavouriteFilters(
   client: Client,
   parameters?: GetFavouriteFilters,
   options?: RequestOptions,
-): Promise<Filter[]> {
-  const config: SendRequestOptions<Filter[]> = {
-    url: '/rest/api/3/filter/favourite',
-    method: 'GET',
-    searchParams: {
-      expand: parameters?.expand,
-    },
-    schema: z.array(FilterSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Filter[]> {
+  return requestPages(
+    'getFavouriteFilters',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Filter[]> = {
+        url: '/rest/api/3/filter/favourite',
+        method: 'GET',
+        searchParams: {
+          expand: parameters?.expand,
+        },
+        schema: z.array(FilterSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -117,23 +128,32 @@ export async function getFavouriteFilters(
  * For example, if the user favorites a public filter that is subsequently made private that filter is not returned by
  * this operation.
  */
-export async function getMyFilters(
+export function getMyFilters(
   client: Client,
   parameters?: GetMyFilters,
   options?: RequestOptions,
-): Promise<Filter[]> {
-  const config: SendRequestOptions<Filter[]> = {
-    url: '/rest/api/3/filter/my',
-    method: 'GET',
-    searchParams: {
-      expand: parameters?.expand,
-      includeFavourites: parameters?.includeFavourites,
-    },
-    schema: z.array(FilterSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Filter[]> {
+  return requestPages(
+    'getMyFilters',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Filter[]> = {
+        url: '/rest/api/3/filter/my',
+        method: 'GET',
+        searchParams: {
+          expand: parameters?.expand,
+          includeFavourites: parameters?.includeFavourites,
+        },
+        schema: z.array(FilterSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -156,33 +176,42 @@ export async function getMyFilters(
  * - Filters shared with a public project.
  * - Filters shared with the public.
  */
-export async function getFiltersPaginated(
+export function getFiltersPaginated(
   client: Client,
   parameters?: GetFiltersPaginated,
   options?: RequestOptions,
-): Promise<Page<FilterDetails>> {
-  const config: SendRequestOptions<Page<FilterDetails>> = {
-    url: '/rest/api/3/filter/search',
-    method: 'GET',
-    searchParams: {
-      filterName: parameters?.filterName,
-      accountId: parameters?.accountId,
-      groupname: parameters?.groupname,
-      groupId: parameters?.groupId,
-      projectId: parameters?.projectId,
-      id: parameters?.id,
-      orderBy: parameters?.orderBy,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      expand: parameters?.expand,
-      overrideSharePermissions: parameters?.overrideSharePermissions,
-      isSubstringMatch: parameters?.isSubstringMatch,
-    },
-    schema: PageFilterDetailsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<FilterDetails>, 'values'> {
+  return requestPages(
+    'getFiltersPaginated',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<FilterDetails>> = {
+        url: '/rest/api/3/filter/search',
+        method: 'GET',
+        searchParams: {
+          filterName: parameters?.filterName,
+          accountId: parameters?.accountId,
+          groupname: parameters?.groupname,
+          groupId: parameters?.groupId,
+          projectId: parameters?.projectId,
+          id: parameters?.id,
+          orderBy: parameters?.orderBy,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          expand: parameters?.expand,
+          overrideSharePermissions: parameters?.overrideSharePermissions,
+          isSubstringMatch: parameters?.isSubstringMatch,
+        },
+        schema: PageFilterDetailsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -233,7 +262,10 @@ export async function updateFilter(
       expand: parameters.expand,
       overrideSharePermissions: parameters.overrideSharePermissions,
     },
-    body: typeof parameters.body.jql === 'object' ? { ...parameters.body, jql: jql.stringify(parameters.body.jql) } : parameters.body,
+    body:
+      typeof parameters.body.jql === 'object'
+        ? { ...parameters.body, jql: await resolveJql(client, parameters.body.jql) }
+        : parameters.body,
     schema: FilterSchema,
     signal: options?.signal,
   };
@@ -274,19 +306,28 @@ export async function deleteFilter(client: Client, parameters: DeleteFilter, opt
  * - Filters shared with a public project.
  * - Filters shared with the public.
  */
-export async function getColumns(
+export function getColumns(
   client: Client,
   parameters: GetColumns,
   options?: RequestOptions,
-): Promise<ColumnItem[]> {
-  const config: SendRequestOptions<ColumnItem[]> = {
-    url: `/rest/api/3/filter/${parameters.id}/columns`,
-    method: 'GET',
-    schema: z.array(ColumnItemSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ColumnItem[]> {
+  return requestPages(
+    'getColumns',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ColumnItem[]> = {
+        url: `/rest/api/3/filter/${parameters.id}/columns`,
+        method: 'GET',
+        schema: z.array(ColumnItemSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

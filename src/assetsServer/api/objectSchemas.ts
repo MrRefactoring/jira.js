@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ObjectSchemaSchema, type ObjectSchema } from '../models/objectSchema';
 import { ObjectSchemaListSchema, type ObjectSchemaList } from '../models/objectSchemaList';
 import { ObjectTypeSchema, type ObjectType } from '../models/objectType';
@@ -81,42 +82,60 @@ export async function deleteSchema(
 }
 
 /** Searches for an object schema by name. */
-export async function findSchemas(
+export function findSchemas(
   client: Client,
   parameters?: FindSchemas,
   options?: RequestOptions,
-): Promise<ObjectSchemaList> {
-  const config: SendRequestOptions<ObjectSchemaList> = {
-    url: '/rest/assets/1.0/objectschema/list',
-    method: 'GET',
-    searchParams: {
-      xoauth_requestor_id: parameters?.xoauth_requestor_id,
-      query: parameters?.query,
-    },
-    schema: ObjectSchemaListSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ObjectSchemaList, 'objectschemas'> {
+  return requestPages(
+    'findSchemas',
+    parameters,
+    'objectschemas',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectSchemaList> = {
+        url: '/rest/assets/1.0/objectschema/list',
+        method: 'GET',
+        searchParams: {
+          xoauth_requestor_id: parameters?.xoauth_requestor_id,
+          query: parameters?.query,
+        },
+        schema: ObjectSchemaListSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Get a flat list of all object types belonging to a certain object schema. */
-export async function findObjectTypeFlatList(
+export function findObjectTypeFlatList(
   client: Client,
   parameters: FindObjectTypeFlatList,
   options?: RequestOptions,
-): Promise<ObjectType[]> {
-  const config: SendRequestOptions<ObjectType[]> = {
-    url: `/rest/assets/1.0/objectschema/${parameters.id}/objecttypes/flat`,
-    method: 'GET',
-    searchParams: {
-      role: parameters.role,
-      query: parameters.query,
-      exclude: parameters.exclude,
-    },
-    schema: z.array(ObjectTypeSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectType[]> {
+  return requestPages(
+    'findObjectTypeFlatList',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectType[]> = {
+        url: `/rest/assets/1.0/objectschema/${parameters.id}/objecttypes/flat`,
+        method: 'GET',
+        searchParams: {
+          role: parameters.role,
+          query: parameters.query,
+          exclude: parameters.exclude,
+        },
+        schema: z.array(ObjectTypeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

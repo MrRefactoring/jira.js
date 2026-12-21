@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ResolutionJsonSchema, type ResolutionJson } from '../models/resolutionJson';
 import { PageResolutionJsonSchema } from '../models/pageResolutionJson';
 import type { Page } from '../models/page';
@@ -7,15 +8,24 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Returns a list of all resolutions. */
-export async function getResolutions(client: Client, options?: RequestOptions): Promise<ResolutionJson[]> {
-  const config: SendRequestOptions<ResolutionJson[]> = {
-    url: '/rest/api/2/resolution',
-    method: 'GET',
-    schema: z.array(ResolutionJsonSchema),
-    signal: options?.signal,
-  };
+export function getResolutions(client: Client, options?: RequestOptions): PageRequest<ResolutionJson[]> {
+  return requestPages(
+    'getResolutions',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ResolutionJson[]> = {
+        url: '/rest/api/2/resolution',
+        method: 'GET',
+        schema: z.array(ResolutionJsonSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -23,24 +33,33 @@ export async function getResolutions(client: Client, options?: RequestOptions): 
  *
  * @experimental
  */
-export async function getPaginatedResolutions(
+export function getPaginatedResolutions(
   client: Client,
   parameters?: GetPaginatedResolutions,
   options?: RequestOptions,
-): Promise<Page<ResolutionJson>> {
-  const config: SendRequestOptions<Page<ResolutionJson>> = {
-    url: '/rest/api/2/resolution/page',
-    method: 'GET',
-    searchParams: {
-      maxResults: parameters?.maxResults,
-      query: parameters?.query,
-      startAt: parameters?.startAt,
-    },
-    schema: PageResolutionJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ResolutionJson>, 'values'> {
+  return requestPages(
+    'getPaginatedResolutions',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ResolutionJson>> = {
+        url: '/rest/api/2/resolution/page',
+        method: 'GET',
+        searchParams: {
+          maxResults: parameters?.maxResults,
+          query: parameters?.query,
+          startAt: parameters?.startAt,
+        },
+        schema: PageResolutionJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a resolution. */

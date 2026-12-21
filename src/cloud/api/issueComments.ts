@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageCommentSchema } from '../models/pageComment';
 import type { Page } from '../models/page';
 import { CommentSchema, type Comment } from '../models/comment';
@@ -25,25 +26,34 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *   to view the issue.
  * - If the comment has visibility restrictions, belongs to the group or has the role visibility is restricted to.
  */
-export async function getCommentsByIds(
+export function getCommentsByIds(
   client: Client,
   parameters: GetCommentsByIds,
   options?: RequestOptions,
-): Promise<Page<Comment>> {
-  const config: SendRequestOptions<Page<Comment>> = {
-    url: '/rest/api/3/comment/list',
-    method: 'POST',
-    searchParams: {
-      expand: parameters.expand,
-    },
-    body: {
-      ids: parameters.ids,
-    },
-    schema: PageCommentSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Comment>, 'values'> {
+  return requestPages(
+    'getCommentsByIds',
+    parameters,
+    'values',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Page<Comment>> = {
+        url: '/rest/api/3/comment/list',
+        method: 'POST',
+        searchParams: {
+          expand: parameters.expand,
+        },
+        body: {
+          ids: parameters.ids,
+        },
+        schema: PageCommentSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -61,25 +71,34 @@ export async function getCommentsByIds(
  * - If the comment has visibility restrictions, belongs to the group or has the role visibility is role visibility is
  *   restricted to.
  */
-export async function getComments(
+export function getComments(
   client: Client,
   parameters: GetComments,
   options?: RequestOptions,
-): Promise<PageOfComments> {
-  const config: SendRequestOptions<PageOfComments> = {
-    url: `/rest/api/3/issue/${parameters.issueIdOrKey}/comment`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      orderBy: parameters.orderBy,
-      expand: parameters.expand,
-    },
-    schema: PageOfCommentsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageOfComments, 'comments'> {
+  return requestPages(
+    'getComments',
+    parameters,
+    'comments',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<PageOfComments> = {
+        url: `/rest/api/3/issue/${parameters.issueIdOrKey}/comment`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          orderBy: parameters.orderBy,
+          expand: parameters.expand,
+        },
+        schema: PageOfCommentsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -113,7 +132,6 @@ export async function addComment(client: Client, parameters: AddComment, options
       options,
     );
   }
-
   const config: SendRequestOptions<Comment> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/comment`,
     method: 'POST',
@@ -197,7 +215,10 @@ export async function updateComment(
     await client.sendRequest<unknown>({
       url: `/rest/api/2/issue/${parameters.issueIdOrKey}/comment/${parameters.id}`,
       method: 'PUT',
-      body: { body: parameters.body.body, visibility: parameters.body.visibility },
+      body: {
+        body: parameters.body.body,
+        visibility: parameters.body.visibility,
+      },
       signal: options?.signal,
     });
 
@@ -211,7 +232,6 @@ export async function updateComment(
       options,
     );
   }
-
   const config: SendRequestOptions<Comment> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/comment/${parameters.id}`,
     method: 'PUT',

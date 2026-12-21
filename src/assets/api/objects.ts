@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { AssetObjectSchema, type AssetObject } from '../models/assetObject';
 import { ObjectAttributeSchema, type ObjectAttribute } from '../models/objectAttribute';
 import { ObjectHistorySchema, type ObjectHistory } from '../models/objectHistory';
@@ -74,54 +75,81 @@ export async function deleteObject(
 }
 
 /** List all attributes for the given object */
-export async function findObjectAttributes(
+export function findObjectAttributes(
   client: Client,
   parameters: FindObjectAttributes,
   options?: RequestOptions,
-): Promise<ObjectAttribute[]> {
-  const config: SendRequestOptions<ObjectAttribute[]> = {
-    url: `/object/${parameters.id}/attributes`,
-    method: 'GET',
-    schema: z.array(ObjectAttributeSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectAttribute[]> {
+  return requestPages(
+    'findObjectAttributes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectAttribute[]> = {
+        url: `/object/${parameters.id}/attributes`,
+        method: 'GET',
+        schema: z.array(ObjectAttributeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Retrieve the history entries for this object */
-export async function findObjectHistory(
+export function findObjectHistory(
   client: Client,
   parameters: FindObjectHistory,
   options?: RequestOptions,
-): Promise<ObjectHistory[]> {
-  const config: SendRequestOptions<ObjectHistory[]> = {
-    url: `/object/${parameters.id}/history`,
-    method: 'GET',
-    searchParams: {
-      asc: parameters.asc,
-    },
-    schema: z.array(ObjectHistorySchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectHistory[]> {
+  return requestPages(
+    'findObjectHistory',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectHistory[]> = {
+        url: `/object/${parameters.id}/history`,
+        method: 'GET',
+        searchParams: {
+          asc: parameters.asc,
+        },
+        schema: z.array(ObjectHistorySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Find all references for an object */
-export async function findObjectReferenceInfo(
+export function findObjectReferenceInfo(
   client: Client,
   parameters: FindObjectReferenceInfo,
   options?: RequestOptions,
-): Promise<ObjectReferenceTypeInfo[]> {
-  const config: SendRequestOptions<ObjectReferenceTypeInfo[]> = {
-    url: `/object/${parameters.id}/referenceinfo`,
-    method: 'GET',
-    schema: z.array(ObjectReferenceTypeInfoSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectReferenceTypeInfo[]> {
+  return requestPages(
+    'findObjectReferenceInfo',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectReferenceTypeInfo[]> = {
+        url: `/object/${parameters.id}/referenceinfo`,
+        method: 'GET',
+        schema: z.array(ObjectReferenceTypeInfoSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Create a new object in Assets */
@@ -147,27 +175,36 @@ export async function createObject(
 }
 
 /** Fetch Objects by AQL */
-export async function findObjectsByAql(
+export function findObjectsByAql(
   client: Client,
   parameters: FindObjectsByAql,
   options?: RequestOptions,
-): Promise<ObjectListInclTypeAttributesEntryResult> {
-  const config: SendRequestOptions<ObjectListInclTypeAttributesEntryResult> = {
-    url: '/object/aql',
-    method: 'POST',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      includeAttributes: parameters.includeAttributes,
-    },
-    body: {
-      qlQuery: parameters.qlQuery,
-    },
-    schema: ObjectListInclTypeAttributesEntryResultSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ObjectListInclTypeAttributesEntryResult, 'values'> {
+  return requestPages(
+    'findObjectsByAql',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<ObjectListInclTypeAttributesEntryResult> = {
+        url: '/object/aql',
+        method: 'POST',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          includeAttributes: parameters.includeAttributes,
+        },
+        body: {
+          qlQuery: parameters.qlQuery,
+        },
+        schema: ObjectListInclTypeAttributesEntryResultSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

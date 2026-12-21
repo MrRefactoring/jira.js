@@ -1,3 +1,5 @@
+import { resolveJql } from '#/core/customFields';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageIssueFieldOptionSchema } from '../models/pageIssueFieldOption';
 import type { Page } from '../models/page';
 import { IssueFieldOptionSchema, type IssueFieldOption } from '../models/issueFieldOption';
@@ -13,7 +15,7 @@ import type { GetIssueFieldOption } from '../parameters/getIssueFieldOption';
 import type { UpdateIssueFieldOption } from '../parameters/updateIssueFieldOption';
 import type { DeleteIssueFieldOption } from '../parameters/deleteIssueFieldOption';
 import type { ReplaceIssueFieldOption } from '../parameters/replaceIssueFieldOption';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 
 /**
  * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of all the
@@ -30,23 +32,32 @@ import { type Client, type RequestOptions, type SendRequestOptions, jql } from '
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg). Jira permissions are not required
  * for the app providing the field.
  */
-export async function getAllIssueFieldOptions(
+export function getAllIssueFieldOptions(
   client: Client,
   parameters: GetAllIssueFieldOptions,
   options?: RequestOptions,
-): Promise<Page<IssueFieldOption>> {
-  const config: SendRequestOptions<Page<IssueFieldOption>> = {
-    url: `/rest/api/3/field/${parameters.fieldKey}/option`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageIssueFieldOptionSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueFieldOption>, 'values'> {
+  return requestPages(
+    'getAllIssueFieldOptions',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueFieldOption>> = {
+        url: `/rest/api/3/field/${parameters.fieldKey}/option`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageIssueFieldOptionSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -95,24 +106,33 @@ export async function createIssueFieldOption(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function getSelectableIssueFieldOptions(
+export function getSelectableIssueFieldOptions(
   client: Client,
   parameters: GetSelectableIssueFieldOptions,
   options?: RequestOptions,
-): Promise<Page<IssueFieldOption>> {
-  const config: SendRequestOptions<Page<IssueFieldOption>> = {
-    url: `/rest/api/3/field/${parameters.fieldKey}/option/suggestions/edit`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      projectId: parameters.projectId,
-    },
-    schema: PageIssueFieldOptionSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueFieldOption>, 'values'> {
+  return requestPages(
+    'getSelectableIssueFieldOptions',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueFieldOption>> = {
+        url: `/rest/api/3/field/${parameters.fieldKey}/option/suggestions/edit`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          projectId: parameters.projectId,
+        },
+        schema: PageIssueFieldOptionSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -127,24 +147,33 @@ export async function getSelectableIssueFieldOptions(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** Permission
  * to access Jira.
  */
-export async function getVisibleIssueFieldOptions(
+export function getVisibleIssueFieldOptions(
   client: Client,
   parameters: GetVisibleIssueFieldOptions,
   options?: RequestOptions,
-): Promise<Page<IssueFieldOption>> {
-  const config: SendRequestOptions<Page<IssueFieldOption>> = {
-    url: `/rest/api/3/field/${parameters.fieldKey}/option/suggestions/search`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      projectId: parameters.projectId,
-    },
-    schema: PageIssueFieldOptionSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueFieldOption>, 'values'> {
+  return requestPages(
+    'getVisibleIssueFieldOptions',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueFieldOption>> = {
+        url: `/rest/api/3/field/${parameters.fieldKey}/option/suggestions/search`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          projectId: parameters.projectId,
+        },
+        schema: PageIssueFieldOptionSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -264,7 +293,7 @@ export async function replaceIssueFieldOption(
     method: 'DELETE',
     searchParams: {
       replaceWith: parameters.replaceWith,
-      jql: jql.stringify(parameters.jql),
+      jql: await resolveJql(client, parameters.jql),
       overrideScreenSecurity: parameters.overrideScreenSecurity,
       overrideEditableFlag: parameters.overrideEditableFlag,
     },

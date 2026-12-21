@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PermissionsSchema, type Permissions } from '../models/permissions';
 import { BulkPermissionGrantsSchema, type BulkPermissionGrants } from '../models/bulkPermissionGrants';
 import { PermittedProjectsSchema, type PermittedProjects } from '../models/permittedProjects';
@@ -143,20 +144,29 @@ export async function getBulkPermissions(
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
-export async function getPermittedProjects(
+export function getPermittedProjects(
   client: Client,
   parameters: GetPermittedProjects,
   options?: RequestOptions,
-): Promise<PermittedProjects> {
-  const config: SendRequestOptions<PermittedProjects> = {
-    url: '/rest/api/3/permissions/project',
-    method: 'POST',
-    body: {
-      permissions: parameters.permissions,
-    },
-    schema: PermittedProjectsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PermittedProjects, 'projects'> {
+  return requestPages(
+    'getPermittedProjects',
+    parameters,
+    'projects',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<PermittedProjects> = {
+        url: '/rest/api/3/permissions/project',
+        method: 'POST',
+        body: {
+          permissions: parameters.permissions,
+        },
+        schema: PermittedProjectsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

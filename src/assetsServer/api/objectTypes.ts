@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ObjectTypeSchema, type ObjectType } from '../models/objectType';
 import { ObjectTypeAttributeSchema, type ObjectTypeAttribute } from '../models/objectTypeAttribute';
 import type { ChangeOrderObjectType } from '../parameters/changeOrderObjectType';
@@ -105,26 +106,35 @@ export async function deleteObjectType(
 }
 
 /** Find all object type attributes for this object type. */
-export async function findObjectTypeAttributes(
+export function findObjectTypeAttributes(
   client: Client,
   parameters: FindObjectTypeAttributes,
   options?: RequestOptions,
-): Promise<ObjectTypeAttribute[]> {
-  const config: SendRequestOptions<ObjectTypeAttribute[]> = {
-    url: `/rest/assets/1.0/objecttype/${parameters.id}/attributes`,
-    method: 'GET',
-    searchParams: {
-      orderByRequired: parameters.orderByRequired,
-      orderByName: parameters.orderByName,
-      includeChildren: parameters.includeChildren,
-      query: parameters.query,
-      excludeParentAttributes: parameters.excludeParentAttributes,
-      includeValueExist: parameters.includeValueExist,
-      onlyValueEditable: parameters.onlyValueEditable,
-    },
-    schema: z.array(ObjectTypeAttributeSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ObjectTypeAttribute[]> {
+  return requestPages(
+    'findObjectTypeAttributes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ObjectTypeAttribute[]> = {
+        url: `/rest/assets/1.0/objecttype/${parameters.id}/attributes`,
+        method: 'GET',
+        searchParams: {
+          orderByRequired: parameters.orderByRequired,
+          orderByName: parameters.orderByName,
+          includeChildren: parameters.includeChildren,
+          query: parameters.query,
+          excludeParentAttributes: parameters.excludeParentAttributes,
+          includeValueExist: parameters.includeValueExist,
+          onlyValueEditable: parameters.onlyValueEditable,
+        },
+        schema: z.array(ObjectTypeAttributeSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

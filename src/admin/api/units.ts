@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { UnitPageSchema, type UnitPage } from '../models/unitPage';
 import { CreateUnitResponseSchema, type CreateUnitResponse } from '../models/createUnitResponse';
 import { JobStatusSchema, type JobStatus } from '../models/jobStatus';
@@ -10,21 +11,34 @@ import type { UpdateUnit } from '../parameters/updateUnit';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /** Gets the details of units in your organization. */
-export async function getUnits(client: Client, parameters: GetUnits, options?: RequestOptions): Promise<UnitPage> {
-  const config: SendRequestOptions<UnitPage> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/units`,
-    method: 'GET',
-    searchParams: {
-      name: parameters.name,
-      cursor: parameters.cursor,
-      limit: parameters.limit,
-      sort: parameters.sort,
-    },
-    schema: UnitPageSchema,
-    signal: options?.signal,
-  };
+export function getUnits(
+  client: Client,
+  parameters: GetUnits,
+  options?: RequestOptions,
+): PageRequest<UnitPage, 'data.units'> {
+  return requestPages(
+    'getUnits',
+    parameters,
+    'data.units',
+    'linkUrl',
+    async parameters => {
+      const config: SendRequestOptions<UnitPage> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/units`,
+        method: 'GET',
+        searchParams: {
+          name: parameters.name,
+          cursor: parameters.cursor,
+          limit: parameters.limit,
+          sort: parameters.sort,
+        },
+        schema: UnitPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { WebhookSchema, type Webhook } from '../models/webhook';
 import { WebhookStatisticsSchema, type WebhookStatistics } from '../models/webhookStatistics';
 import {
@@ -19,25 +20,34 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Returns the webhooks registered in this instance. Requires administrator permission. */
-export async function getWebhooks(
+export function getWebhooks(
   client: Client,
   parameters?: GetWebhooks,
   options?: RequestOptions,
-): Promise<Webhook[]> {
-  const config: SendRequestOptions<Webhook[]> = {
-    url: '/rest/jira-webhook/1.0/webhooks',
-    method: 'GET',
-    searchParams: {
-      event: parameters?.event,
-      statistics: parameters?.statistics,
-      start: parameters?.start,
-      limit: parameters?.limit,
-    },
-    schema: z.array(WebhookSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Webhook[]> {
+  return requestPages(
+    'getWebhooks',
+    parameters,
+    null,
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Webhook[]> = {
+        url: '/rest/jira-webhook/1.0/webhooks',
+        method: 'GET',
+        searchParams: {
+          event: parameters?.event,
+          statistics: parameters?.statistics,
+          start: parameters?.start,
+          limit: parameters?.limit,
+        },
+        schema: z.array(WebhookSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Registers a webhook. Requires administrator permission. */
@@ -160,22 +170,31 @@ export async function getWebhookStatisticsSummary(
 }
 
 /** Returns the workflow transitions linked to this webhook. Requires administrator permission. */
-export async function getWebhookTransitions(
+export function getWebhookTransitions(
   client: Client,
   parameters: GetWebhookTransitions,
   options?: RequestOptions,
-): Promise<WebhookTransition[]> {
-  const config: SendRequestOptions<WebhookTransition[]> = {
-    url: `/rest/jira-webhook/1.0/webhooks/${encodeURIComponent(parameters.webhookId)}/transitions`,
-    method: 'GET',
-    searchParams: {
-      statistics: parameters.statistics,
-    },
-    schema: z.array(WebhookTransitionSchema),
-    signal: options?.signal,
-  };
+): PageRequest<WebhookTransition[]> {
+  return requestPages(
+    'getWebhookTransitions',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<WebhookTransition[]> = {
+        url: `/rest/jira-webhook/1.0/webhooks/${encodeURIComponent(parameters.webhookId)}/transitions`,
+        method: 'GET',
+        searchParams: {
+          statistics: parameters.statistics,
+        },
+        schema: z.array(WebhookTransitionSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns the most recent matching delivery, or undefined if none exists. Requires administrator permission. */

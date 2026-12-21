@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { IssueTypeDetailsSchema, type IssueTypeDetails } from '../models/issueTypeDetails';
 import { AvatarSchema, type Avatar } from '../models/avatar';
 import type { CreateIssueType } from '../parameters/createIssueType';
@@ -25,15 +26,24 @@ import { z } from 'zod';
  * - If the user is anonymous then they will be able to access projects with the _Browse projects_ for anonymous users
  * - If the user authentication is incorrect they will fall back to anonymous
  */
-export async function getIssueAllTypes(client: Client, options?: RequestOptions): Promise<IssueTypeDetails[]> {
-  const config: SendRequestOptions<IssueTypeDetails[]> = {
-    url: '/rest/api/3/issuetype',
-    method: 'GET',
-    schema: z.array(IssueTypeDetailsSchema),
-    signal: options?.signal,
-  };
+export function getIssueAllTypes(client: Client, options?: RequestOptions): PageRequest<IssueTypeDetails[]> {
+  return requestPages(
+    'getIssueAllTypes',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<IssueTypeDetails[]> = {
+        url: '/rest/api/3/issuetype',
+        method: 'GET',
+        schema: z.array(IssueTypeDetailsSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -71,23 +81,32 @@ export async function createIssueType(
  * projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) in the relevant project or _Administer
  * Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getIssueTypesForProject(
+export function getIssueTypesForProject(
   client: Client,
   parameters: GetIssueTypesForProject,
   options?: RequestOptions,
-): Promise<IssueTypeDetails[]> {
-  const config: SendRequestOptions<IssueTypeDetails[]> = {
-    url: '/rest/api/3/issuetype/project',
-    method: 'GET',
-    searchParams: {
-      projectId: parameters.projectId,
-      level: parameters.level,
-    },
-    schema: z.array(IssueTypeDetailsSchema),
-    signal: options?.signal,
-  };
+): PageRequest<IssueTypeDetails[]> {
+  return requestPages(
+    'getIssueTypesForProject',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<IssueTypeDetails[]> = {
+        url: '/rest/api/3/issuetype/project',
+        method: 'GET',
+        searchParams: {
+          projectId: parameters.projectId,
+          level: parameters.level,
+        },
+        schema: z.array(IssueTypeDetailsSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -174,19 +193,28 @@ export async function deleteIssueType(
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
-export async function getAlternativeIssueTypes(
+export function getAlternativeIssueTypes(
   client: Client,
   parameters: GetAlternativeIssueTypes,
   options?: RequestOptions,
-): Promise<IssueTypeDetails[]> {
-  const config: SendRequestOptions<IssueTypeDetails[]> = {
-    url: `/rest/api/3/issuetype/${parameters.id}/alternatives`,
-    method: 'GET',
-    schema: z.array(IssueTypeDetailsSchema),
-    signal: options?.signal,
-  };
+): PageRequest<IssueTypeDetails[]> {
+  return requestPages(
+    'getAlternativeIssueTypes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<IssueTypeDetails[]> = {
+        url: `/rest/api/3/issuetype/${parameters.id}/alternatives`,
+        method: 'GET',
+        schema: z.array(IssueTypeDetailsSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -198,8 +226,9 @@ export async function getAlternativeIssueTypes(
  *   Headers](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#special-request-headers).
  * - `Content-Type: image/image type` Valid image types are JPEG, GIF, or PNG.
  *
- * For example: `curl --request POST \ --user email@example.com:<api_token> \ --header 'X-Atlassian-Token: no-check'\
- * --header 'Content-Type: image/< image_type>' \ --data-binary "<@/path/to/file/with/your/avatar>" \ --url
+ * For example:\
+ * `curl --request POST \ --user email@example.com:<api_token> \ --header 'X-Atlassian-Token: no-check' \ --header
+ * 'Content-Type: image/< image_type>' \ --data-binary "<@/path/to/file/with/your/avatar>" \ --url
  * 'https://your-domain.atlassian.net/rest/api/3/issuetype/{issueTypeId}'This`
  *
  * The avatar is cropped to a square. If no crop parameters are specified, the square originates at the top left of the

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { IssueTypeSchemeListSchema, type IssueTypeSchemeList } from '../models/issueTypeSchemeList';
 import { IssueTypeSchemeSchema, type IssueTypeScheme } from '../models/issueTypeScheme';
 import { ProjectSchema, type Project } from '../models/project';
@@ -20,15 +21,27 @@ import { z } from 'zod';
  * expand=schemes.defaultIssueType. Note that both query parameters can be used together:
  * expand=schemes.issueTypes,schemes.defaultIssueType.
  */
-export async function getAllIssueTypeSchemes(client: Client, options?: RequestOptions): Promise<IssueTypeSchemeList> {
-  const config: SendRequestOptions<IssueTypeSchemeList> = {
-    url: '/rest/api/2/issuetypescheme',
-    method: 'GET',
-    schema: IssueTypeSchemeListSchema,
-    signal: options?.signal,
-  };
+export function getAllIssueTypeSchemes(
+  client: Client,
+  options?: RequestOptions,
+): PageRequest<IssueTypeSchemeList, 'schemes'> {
+  return requestPages(
+    'getAllIssueTypeSchemes',
+    undefined,
+    'schemes',
+    'single',
+    async () => {
+      const config: SendRequestOptions<IssueTypeSchemeList> = {
+        url: '/rest/api/2/issuetypescheme',
+        method: 'GET',
+        schema: IssueTypeSchemeListSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Creates an issue type scheme from a JSON representation */
@@ -112,22 +125,31 @@ export async function deleteIssueTypeScheme(
 }
 
 /** For the specified issue type scheme, returns all of the associated projects */
-export async function getAssociatedProjects(
+export function getAssociatedProjects(
   client: Client,
   parameters: GetAssociatedProjects,
   options?: RequestOptions,
-): Promise<Project[]> {
-  const config: SendRequestOptions<Project[]> = {
-    url: `/rest/api/2/issuetypescheme/${encodeURIComponent(parameters.schemeId)}/associations`,
-    method: 'GET',
-    searchParams: {
-      expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
-    },
-    schema: z.array(ProjectSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Project[]> {
+  return requestPages(
+    'getAssociatedProjects',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Project[]> = {
+        url: `/rest/api/2/issuetypescheme/${encodeURIComponent(parameters.schemeId)}/associations`,
+        method: 'GET',
+        searchParams: {
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
+        },
+        schema: z.array(ProjectSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Adds additional projects to those already associated with the specified issue type scheme */

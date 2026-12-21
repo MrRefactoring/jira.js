@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageDataResponseV2Schema, type PageDataResponseV2 } from '../models/pageDataResponseV2';
 import type { QueryWorkspaces } from '../parameters/queryWorkspaces';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
@@ -15,23 +16,32 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:workspaces:admin`
  */
-export async function queryWorkspaces(
+export function queryWorkspaces(
   client: Client,
   parameters: QueryWorkspaces,
   options?: RequestOptions,
-): Promise<PageDataResponseV2> {
-  const config: SendRequestOptions<PageDataResponseV2> = {
-    url: `/admin/v2/orgs/${parameters.orgId}/workspaces`,
-    method: 'POST',
-    body: {
-      query: parameters.query,
-      limit: parameters.limit,
-      sort: parameters.sort,
-      cursor: parameters.cursor,
-    },
-    schema: PageDataResponseV2Schema,
-    signal: options?.signal,
-  };
+): PageRequest<PageDataResponseV2, 'data'> {
+  return requestPages(
+    'queryWorkspaces',
+    parameters,
+    'data',
+    'linkUrl',
+    async parameters => {
+      const config: SendRequestOptions<PageDataResponseV2> = {
+        url: `/admin/v2/orgs/${parameters.orgId}/workspaces`,
+        method: 'POST',
+        body: {
+          query: parameters.query,
+          limit: parameters.limit,
+          sort: parameters.sort,
+          cursor: parameters.cursor,
+        },
+        schema: PageDataResponseV2Schema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

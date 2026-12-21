@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { TeamPaginationResultSchema, type TeamPaginationResult } from '../models/teamPaginationResult';
 import { TeamResponseWithMembersSchema, type TeamResponseWithMembers } from '../models/teamResponseWithMembers';
 import { BulkOperationResponseSchema, type BulkOperationResponse } from '../models/bulkOperationResponse';
@@ -17,24 +18,33 @@ import { type Client, type RequestOptions, type SendRequestOptions, toFormDataFi
  * This returns a list of all teams contained under an organization. This may be used as an option to export teams data
  * within your organization. Callers must continue querying with the returned cursor until the cursor is null.
  */
-export async function queryTeams(
+export function queryTeams(
   client: Client,
   parameters: QueryTeams,
   options?: RequestOptions,
-): Promise<TeamPaginationResult> {
-  const config: SendRequestOptions<TeamPaginationResult> = {
-    url: `/gateway/api/public/teams/v1/org/${parameters.orgId}/teams`,
-    method: 'GET',
-    searchParams: {
-      siteId: parameters.siteId,
-      size: parameters.size,
-      cursor: parameters.cursor,
-    },
-    schema: TeamPaginationResultSchema,
-    signal: options?.signal,
-  };
+): PageRequest<TeamPaginationResult, 'entities'> {
+  return requestPages(
+    'queryTeams',
+    parameters,
+    'entities',
+    'cursor',
+    async parameters => {
+      const config: SendRequestOptions<TeamPaginationResult> = {
+        url: `/gateway/api/public/teams/v1/org/${parameters.orgId}/teams`,
+        method: 'GET',
+        searchParams: {
+          siteId: parameters.siteId,
+          size: parameters.size,
+          cursor: parameters.cursor,
+        },
+        schema: TeamPaginationResultSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Creates a team, and adds the requesting user as the initial member. */

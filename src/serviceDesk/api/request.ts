@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedCustomerRequestSchema } from '../models/pagedCustomerRequest';
 import type { Page } from '../models/page';
 import { CustomerRequestSchema, type CustomerRequest } from '../models/customerRequest';
@@ -65,32 +66,41 @@ import { type Client, type RequestOptions, type SendRequestOptions, BufferSchema
  * **Response limitations**: For customers, the list returned will include request they created (or were created on
  * their behalf) or are participating in only.
  */
-export async function getCustomerRequests(
+export function getCustomerRequests(
   client: Client,
   parameters?: GetCustomerRequests,
   options?: RequestOptions,
-): Promise<Page<CustomerRequest>> {
-  const config: SendRequestOptions<Page<CustomerRequest>> = {
-    url: '/rest/servicedeskapi/request',
-    method: 'GET',
-    searchParams: {
-      searchTerm: parameters?.searchTerm,
-      requestOwnership: parameters?.requestOwnership,
-      requestStatus: parameters?.requestStatus,
-      approvalStatus: parameters?.approvalStatus,
-      organizationId: parameters?.organizationId,
-      serviceDeskId: parameters?.serviceDeskId,
-      serviceDeskIds: parameters?.serviceDeskIds,
-      requestTypeId: parameters?.requestTypeId,
-      expand: parameters?.expand,
-      start: parameters?.start,
-      limit: parameters?.limit,
-    },
-    schema: PagedCustomerRequestSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomerRequest>, 'values'> {
+  return requestPages(
+    'getCustomerRequests',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomerRequest>> = {
+        url: '/rest/servicedeskapi/request',
+        method: 'GET',
+        searchParams: {
+          searchTerm: parameters?.searchTerm,
+          requestOwnership: parameters?.requestOwnership,
+          requestStatus: parameters?.requestStatus,
+          approvalStatus: parameters?.approvalStatus,
+          organizationId: parameters?.organizationId,
+          serviceDeskId: parameters?.serviceDeskId,
+          serviceDeskIds: parameters?.serviceDeskIds,
+          requestTypeId: parameters?.requestTypeId,
+          expand: parameters?.expand,
+          start: parameters?.start,
+          limit: parameters?.limit,
+        },
+        schema: PagedCustomerRequestSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -216,23 +226,32 @@ export async function getCustomerRequestByIdOrKey(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
  * Permission to view the customer request.
  */
-export async function getApprovals(
+export function getApprovals(
   client: Client,
   parameters: GetApprovals,
   options?: RequestOptions,
-): Promise<Page<Approval>> {
-  const config: SendRequestOptions<Page<Approval>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/approval`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedApprovalSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Approval>, 'values'> {
+  return requestPages(
+    'getApprovals',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Approval>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/approval`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedApprovalSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -289,23 +308,32 @@ export async function answerApproval(
  *
  * **Response limitations**: Customers will only get a list of public attachments.
  */
-export async function getAttachmentsForRequest(
+export function getAttachmentsForRequest(
   client: Client,
   parameters: GetAttachmentsForRequest,
   options?: RequestOptions,
-): Promise<Page<Attachment>> {
-  const config: SendRequestOptions<Page<Attachment>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/attachment`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedAttachmentSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Attachment>, 'values'> {
+  return requestPages(
+    'getAttachmentsForRequest',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Attachment>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/attachment`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedAttachmentSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -410,26 +438,35 @@ export async function getAttachmentThumbnail(
  *
  * **Response limitations**: Customers are returned public comments only.
  */
-export async function getRequestComments(
+export function getRequestComments(
   client: Client,
   parameters: GetRequestComments,
   options?: RequestOptions,
-): Promise<Page<Comment>> {
-  const config: SendRequestOptions<Page<Comment>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment`,
-    method: 'GET',
-    searchParams: {
-      public: parameters.public,
-      internal: parameters.internal,
-      expand: parameters.expand,
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedCommentSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Comment>, 'values'> {
+  return requestPages(
+    'getRequestComments',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Comment>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment`,
+        method: 'GET',
+        searchParams: {
+          public: parameters.public,
+          internal: parameters.internal,
+          expand: parameters.expand,
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedCommentSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -498,26 +535,35 @@ export async function getRequestCommentById(
  *
  * @experimental
  */
-export async function getCommentAttachments(
+export function getCommentAttachments(
   client: Client,
   parameters: GetCommentAttachments,
   options?: RequestOptions,
-): Promise<Page<Attachment>> {
-  const config: SendRequestOptions<Page<Attachment>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment/${parameters.commentId}/attachment`,
-    method: 'GET',
-    headers: {
-      'X-ExperimentalApi': 'opt-in',
-    },
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedAttachmentSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Attachment>, 'values'> {
+  return requestPages(
+    'getCommentAttachments',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Attachment>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment/${parameters.commentId}/attachment`,
+        method: 'GET',
+        headers: {
+          'X-ExperimentalApi': 'opt-in',
+        },
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedAttachmentSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -580,23 +626,32 @@ export async function unsubscribe(client: Client, parameters: Unsubscribe, optio
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
  * Permission to view the customer request.
  */
-export async function getRequestParticipants(
+export function getRequestParticipants(
   client: Client,
   parameters: GetRequestParticipants,
   options?: RequestOptions,
-): Promise<Page<User>> {
-  const config: SendRequestOptions<Page<User>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/participant`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedUserSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<User>, 'values'> {
+  return requestPages(
+    'getRequestParticipants',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<User>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/participant`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedUserSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -664,23 +719,32 @@ export async function removeRequestParticipants(
  * - Browse Projects permission on the project containing the customer request, including any restrictions imposed by
  *   issue security schemes or custom permission schemes on the specific issue.
  */
-export async function getSlaInformation(
+export function getSlaInformation(
   client: Client,
   parameters: GetSlaInformation,
   options?: RequestOptions,
-): Promise<Page<SlaInformation>> {
-  const config: SendRequestOptions<Page<SlaInformation>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/sla`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedSlaInformationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<SlaInformation>, 'values'> {
+  return requestPages(
+    'getSlaInformation',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<SlaInformation>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/sla`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedSlaInformationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -715,23 +779,32 @@ export async function getSlaInformationById(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
  * Permission to view the customer request.
  */
-export async function getCustomerRequestStatus(
+export function getCustomerRequestStatus(
   client: Client,
   parameters: GetCustomerRequestStatus,
   options?: RequestOptions,
-): Promise<Page<CustomerRequestStatus>> {
-  const config: SendRequestOptions<Page<CustomerRequestStatus>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/status`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedCustomerRequestStatusSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomerRequestStatus>, 'values'> {
+  return requestPages(
+    'getCustomerRequestStatus',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomerRequestStatus>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/status`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedCustomerRequestStatusSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -742,23 +815,32 @@ export async function getCustomerRequestStatus(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**:
  * Permission to view the customer request.
  */
-export async function getCustomerTransitions(
+export function getCustomerTransitions(
   client: Client,
   parameters: GetCustomerTransitions,
   options?: RequestOptions,
-): Promise<Page<CustomerTransition>> {
-  const config: SendRequestOptions<Page<CustomerTransition>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/transition`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedCustomerTransitionSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomerTransition>, 'values'> {
+  return requestPages(
+    'getCustomerTransitions',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomerTransition>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/transition`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedCustomerTransitionSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

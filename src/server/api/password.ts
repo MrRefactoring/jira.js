@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import type { GetPasswordPolicy } from '../parameters/getPasswordPolicy';
 import type { PolicyCheckCreateUser } from '../parameters/policyCheckCreateUser';
 import type { PolicyCheckUpdateUser } from '../parameters/policyCheckUpdateUser';
@@ -8,22 +9,31 @@ import { z } from 'zod';
  * Returns the list of requirements for the current password policy. For example, "The password must have at least 10
  * characters.", "The password must not be similar to the user's name or email address.", etc.
  */
-export async function getPasswordPolicy(
+export function getPasswordPolicy(
   client: Client,
   parameters?: GetPasswordPolicy,
   options?: RequestOptions,
-): Promise<string[]> {
-  const config: SendRequestOptions<string[]> = {
-    url: '/rest/api/2/password/policy',
-    method: 'GET',
-    searchParams: {
-      hasOldPassword: parameters?.hasOldPassword,
-    },
-    schema: z.array(z.string()),
-    signal: options?.signal,
-  };
+): PageRequest<string[]> {
+  return requestPages(
+    'getPasswordPolicy',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<string[]> = {
+        url: '/rest/api/2/password/policy',
+        method: 'GET',
+        searchParams: {
+          hasOldPassword: parameters?.hasOldPassword,
+        },
+        schema: z.array(z.string()),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

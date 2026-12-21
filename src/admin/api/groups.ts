@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import {
   MultiDirectoryGroupSearchPageSchema,
   type MultiDirectoryGroupSearchPage,
@@ -35,33 +36,42 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * specific group identifiers using the corresponding request fields. Use the `expand` field to include additional
  * fields such as `counts.resources` and `counts.users` in the response.
  */
-export async function searchDirectoryGroups(
+export function searchDirectoryGroups(
   client: Client,
   parameters: SearchDirectoryGroups,
   options?: RequestOptions,
-): Promise<MultiDirectoryGroupSearchPage> {
-  const config: SendRequestOptions<MultiDirectoryGroupSearchPage> = {
-    url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/search`,
-    method: 'POST',
-    body: {
-      cursor: parameters.cursor,
-      limit: parameters.limit,
-      sortBy: parameters.sortBy,
-      accountIds: parameters.accountIds,
-      directoryIds: parameters.directoryIds,
-      roleIds: parameters.roleIds,
-      resourceOwners: parameters.resourceOwners,
-      resourceIds: parameters.resourceIds,
-      searchTerm: parameters.searchTerm,
-      groupIds: parameters.groupIds,
-      groupNames: parameters.groupNames,
-      expand: parameters.expand,
-    },
-    schema: MultiDirectoryGroupSearchPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<MultiDirectoryGroupSearchPage, 'data'> {
+  return requestPages(
+    'searchDirectoryGroups',
+    parameters,
+    'data',
+    'linkCursor',
+    async parameters => {
+      const config: SendRequestOptions<MultiDirectoryGroupSearchPage> = {
+        url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/search`,
+        method: 'POST',
+        body: {
+          cursor: parameters.cursor,
+          limit: parameters.limit,
+          sortBy: parameters.sortBy,
+          accountIds: parameters.accountIds,
+          directoryIds: parameters.directoryIds,
+          roleIds: parameters.roleIds,
+          resourceOwners: parameters.resourceOwners,
+          resourceIds: parameters.resourceIds,
+          searchTerm: parameters.searchTerm,
+          groupIds: parameters.groupIds,
+          groupNames: parameters.groupNames,
+          expand: parameters.expand,
+        },
+        schema: MultiDirectoryGroupSearchPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -71,27 +81,36 @@ export async function searchDirectoryGroups(
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:groups:admin`
  */
-export async function getGroupRoleAssignments(
+export function getGroupRoleAssignments(
   client: Client,
   parameters: GetGroupRoleAssignments,
   options?: RequestOptions,
-): Promise<MultiDirectoryGroupRoleAssignmentPage> {
-  const config: SendRequestOptions<MultiDirectoryGroupRoleAssignmentPage> = {
-    url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/${parameters.groupId}/role-assignments`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-      limit: parameters.limit,
-      directoryIds: parameters.directoryIds,
-      resourceOwners: parameters.resourceOwners,
-      resourceIds: parameters.resourceIds,
-      roleIds: parameters.roleIds,
-    },
-    schema: MultiDirectoryGroupRoleAssignmentPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<MultiDirectoryGroupRoleAssignmentPage, 'data'> {
+  return requestPages(
+    'getGroupRoleAssignments',
+    parameters,
+    'data',
+    'linkCursor',
+    async parameters => {
+      const config: SendRequestOptions<MultiDirectoryGroupRoleAssignmentPage> = {
+        url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/${parameters.groupId}/role-assignments`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+          limit: parameters.limit,
+          directoryIds: parameters.directoryIds,
+          resourceOwners: parameters.resourceOwners,
+          resourceIds: parameters.resourceIds,
+          roleIds: parameters.roleIds,
+        },
+        schema: MultiDirectoryGroupRoleAssignmentPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Assign a role to a group to assign all members the same role. */
@@ -278,19 +297,28 @@ export async function getGroupsCount(
 }
 
 /** Returns group stats for the organization. */
-export async function getGroupsStats(
+export function getGroupsStats(
   client: Client,
   parameters: GetGroupsStats,
   options?: RequestOptions,
-): Promise<MultiDirectoryGroupStats> {
-  const config: SendRequestOptions<MultiDirectoryGroupStats> = {
-    url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/stats`,
-    method: 'GET',
-    schema: MultiDirectoryGroupStatsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<MultiDirectoryGroupStats, 'types'> {
+  return requestPages(
+    'getGroupsStats',
+    parameters,
+    'types',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<MultiDirectoryGroupStats> = {
+        url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/stats`,
+        method: 'GET',
+        schema: MultiDirectoryGroupStatsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -309,33 +337,42 @@ export async function getGroupsStats(
  *   endpoint](https://developer.atlassian.com/cloud/admin/organization/rest/api-group-groups/#api-v2-orgs-orgid-directories-directoryid-groups-search-post)
  *   instead.
  */
-export async function getGroups(
+export function getGroups(
   client: Client,
   parameters: GetGroups,
   options?: RequestOptions,
-): Promise<MultiDirectoryGroupPage> {
-  const config: SendRequestOptions<MultiDirectoryGroupPage> = {
-    url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-      limit: parameters.limit,
-      directoryIds: parameters.directoryIds,
-      accountIds: parameters.accountIds,
-      groupIds: parameters.groupIds,
-      resourceOwners: parameters.resourceOwners,
-      resourceIds: parameters.resourceIds,
-      searchTerm: parameters.searchTerm,
-      includeResources: parameters.counts?.includeResources,
-      includeUsers: parameters.counts?.includeUsers,
-      sortBy: parameters.sortBy && JSON.stringify(parameters.sortBy),
-      roleIds: parameters.roleIds,
-    },
-    schema: MultiDirectoryGroupPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<MultiDirectoryGroupPage, 'data'> {
+  return requestPages(
+    'getGroups',
+    parameters,
+    'data',
+    'linkCursor',
+    async parameters => {
+      const config: SendRequestOptions<MultiDirectoryGroupPage> = {
+        url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+          limit: parameters.limit,
+          directoryIds: parameters.directoryIds,
+          accountIds: parameters.accountIds,
+          groupIds: parameters.groupIds,
+          resourceOwners: parameters.resourceOwners,
+          resourceIds: parameters.resourceIds,
+          searchTerm: parameters.searchTerm,
+          includeResources: parameters.counts?.includeResources,
+          includeUsers: parameters.counts?.includeUsers,
+          sortBy: parameters.sortBy && JSON.stringify(parameters.sortBy),
+          roleIds: parameters.roleIds,
+        },
+        schema: MultiDirectoryGroupPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Create a group in a directory to manage app access and permissions for multiple users together. */

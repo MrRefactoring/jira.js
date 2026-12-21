@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ApplicationPropertySchema, type ApplicationProperty } from '../models/applicationProperty';
 import { ConfigurationSchema, type Configuration } from '../models/configuration';
 import type { GetApplicationProperty } from '../parameters/getApplicationProperty';
@@ -16,24 +17,33 @@ import { z } from 'zod';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getApplicationProperty(
+export function getApplicationProperty(
   client: Client,
   parameters?: GetApplicationProperty,
   options?: RequestOptions,
-): Promise<ApplicationProperty[]> {
-  const config: SendRequestOptions<ApplicationProperty[]> = {
-    url: '/rest/api/3/application-properties',
-    method: 'GET',
-    searchParams: {
-      key: parameters?.key,
-      permissionLevel: parameters?.permissionLevel,
-      keyFilter: parameters?.keyFilter,
-    },
-    schema: z.array(ApplicationPropertySchema),
-    signal: options?.signal,
-  };
+): PageRequest<ApplicationProperty[]> {
+  return requestPages(
+    'getApplicationProperty',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ApplicationProperty[]> = {
+        url: '/rest/api/3/application-properties',
+        method: 'GET',
+        searchParams: {
+          key: parameters?.key,
+          permissionLevel: parameters?.permissionLevel,
+          keyFilter: parameters?.keyFilter,
+        },
+        schema: z.array(ApplicationPropertySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -44,15 +54,24 @@ export async function getApplicationProperty(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getAdvancedSettings(client: Client, options?: RequestOptions): Promise<ApplicationProperty[]> {
-  const config: SendRequestOptions<ApplicationProperty[]> = {
-    url: '/rest/api/3/application-properties/advanced-settings',
-    method: 'GET',
-    schema: z.array(ApplicationPropertySchema),
-    signal: options?.signal,
-  };
+export function getAdvancedSettings(client: Client, options?: RequestOptions): PageRequest<ApplicationProperty[]> {
+  return requestPages(
+    'getAdvancedSettings',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ApplicationProperty[]> = {
+        url: '/rest/api/3/application-properties/advanced-settings',
+        method: 'GET',
+        schema: z.array(ApplicationPropertySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

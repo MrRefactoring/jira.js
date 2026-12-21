@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageComponentSchema } from '../models/pageComponent';
 import type { Page } from '../models/page';
 import type { Component } from '../models/component';
@@ -25,26 +26,35 @@ import { z } from 'zod';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
  */
-export async function findComponentsForProjects(
+export function findComponentsForProjects(
   client: Client,
   parameters?: FindComponentsForProjects,
   options?: RequestOptions,
-): Promise<Page<Component>> {
-  const config: SendRequestOptions<Page<Component>> = {
-    url: '/rest/api/3/component',
-    method: 'GET',
-    searchParams: {
-      projectIdsOrKeys: parameters?.projectIdsOrKeys,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      orderBy: parameters?.orderBy,
-      query: parameters?.query,
-    },
-    schema: PageComponentSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Component>, 'values'> {
+  return requestPages(
+    'findComponentsForProjects',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<Component>> = {
+        url: '/rest/api/3/component',
+        method: 'GET',
+        searchParams: {
+          projectIdsOrKeys: parameters?.projectIdsOrKeys,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          orderBy: parameters?.orderBy,
+          query: parameters?.query,
+        },
+        schema: PageComponentSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -205,26 +215,35 @@ export async function getComponentRelatedIssues(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
  */
-export async function getProjectComponentsPaginated(
+export function getProjectComponentsPaginated(
   client: Client,
   parameters: GetProjectComponentsPaginated,
   options?: RequestOptions,
-): Promise<Page<ComponentWithIssueCount>> {
-  const config: SendRequestOptions<Page<ComponentWithIssueCount>> = {
-    url: `/rest/api/3/project/${parameters.projectIdOrKey}/component`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      orderBy: parameters.orderBy,
-      componentSource: parameters.componentSource,
-      query: parameters.query,
-    },
-    schema: PageComponentWithIssueCountSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ComponentWithIssueCount>, 'values'> {
+  return requestPages(
+    'getProjectComponentsPaginated',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ComponentWithIssueCount>> = {
+        url: `/rest/api/3/project/${parameters.projectIdOrKey}/component`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          orderBy: parameters.orderBy,
+          componentSource: parameters.componentSource,
+          query: parameters.query,
+        },
+        schema: PageComponentWithIssueCountSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -240,20 +259,29 @@ export async function getProjectComponentsPaginated(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** _Browse
  * Projects_ [project permission](https://confluence.atlassian.com/x/yodKLg) for the project.
  */
-export async function getProjectComponents(
+export function getProjectComponents(
   client: Client,
   parameters: GetProjectComponents,
   options?: RequestOptions,
-): Promise<ProjectComponent[]> {
-  const config: SendRequestOptions<ProjectComponent[]> = {
-    url: `/rest/api/3/project/${parameters.projectIdOrKey}/components`,
-    method: 'GET',
-    searchParams: {
-      componentSource: parameters.componentSource,
-    },
-    schema: z.array(ProjectComponentSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ProjectComponent[]> {
+  return requestPages(
+    'getProjectComponents',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ProjectComponent[]> = {
+        url: `/rest/api/3/project/${parameters.projectIdOrKey}/components`,
+        method: 'GET',
+        searchParams: {
+          componentSource: parameters.componentSource,
+        },
+        schema: z.array(ProjectComponentSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

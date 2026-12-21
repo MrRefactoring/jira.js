@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageIssueTypeScreenSchemeSchema } from '../models/pageIssueTypeScreenScheme';
 import type { Page } from '../models/page';
 import type { IssueTypeScreenScheme } from '../models/issueTypeScreenScheme';
@@ -30,27 +31,36 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getIssueTypeScreenSchemes(
+export function getIssueTypeScreenSchemes(
   client: Client,
   parameters?: GetIssueTypeScreenSchemes,
   options?: RequestOptions,
-): Promise<Page<IssueTypeScreenScheme>> {
-  const config: SendRequestOptions<Page<IssueTypeScreenScheme>> = {
-    url: '/rest/api/3/issuetypescreenscheme',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      queryString: parameters?.queryString,
-      orderBy: parameters?.orderBy,
-      expand: parameters?.expand,
-    },
-    schema: PageIssueTypeScreenSchemeSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueTypeScreenScheme>, 'values'> {
+  return requestPages(
+    'getIssueTypeScreenSchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueTypeScreenScheme>> = {
+        url: '/rest/api/3/issuetypescreenscheme',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          queryString: parameters?.queryString,
+          orderBy: parameters?.orderBy,
+          expand: parameters?.expand,
+        },
+        schema: PageIssueTypeScreenSchemeSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -88,24 +98,33 @@ export async function createIssueTypeScreenScheme(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getIssueTypeScreenSchemeMappings(
+export function getIssueTypeScreenSchemeMappings(
   client: Client,
   parameters?: GetIssueTypeScreenSchemeMappings,
   options?: RequestOptions,
-): Promise<Page<IssueTypeScreenSchemeItem>> {
-  const config: SendRequestOptions<Page<IssueTypeScreenSchemeItem>> = {
-    url: '/rest/api/3/issuetypescreenscheme/mapping',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      issueTypeScreenSchemeId: parameters?.issueTypeScreenSchemeId,
-    },
-    schema: PageIssueTypeScreenSchemeItemSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueTypeScreenSchemeItem>, 'values'> {
+  return requestPages(
+    'getIssueTypeScreenSchemeMappings',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueTypeScreenSchemeItem>> = {
+        url: '/rest/api/3/issuetypescreenscheme/mapping',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          issueTypeScreenSchemeId: parameters?.issueTypeScreenSchemeId,
+        },
+        schema: PageIssueTypeScreenSchemeItemSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -117,24 +136,33 @@ export async function getIssueTypeScreenSchemeMappings(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getIssueTypeScreenSchemeProjectAssociations(
+export function getIssueTypeScreenSchemeProjectAssociations(
   client: Client,
   parameters: GetIssueTypeScreenSchemeProjectAssociations,
   options?: RequestOptions,
-): Promise<Page<IssueTypeScreenSchemesProjects>> {
-  const config: SendRequestOptions<Page<IssueTypeScreenSchemesProjects>> = {
-    url: '/rest/api/3/issuetypescreenscheme/project',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      projectId: parameters.projectId,
-    },
-    schema: PageIssueTypeScreenSchemesProjectsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueTypeScreenSchemesProjects>, 'values'> {
+  return requestPages(
+    'getIssueTypeScreenSchemeProjectAssociations',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueTypeScreenSchemesProjects>> = {
+        url: '/rest/api/3/issuetypescreenscheme/project',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          projectId: parameters.projectId,
+        },
+        schema: PageIssueTypeScreenSchemesProjectsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -286,22 +314,31 @@ export async function removeMappingsFromIssueTypeScreenScheme(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getProjectsForIssueTypeScreenScheme(
+export function getProjectsForIssueTypeScreenScheme(
   client: Client,
   parameters: GetProjectsForIssueTypeScreenScheme,
   options?: RequestOptions,
-): Promise<Page<ProjectDetails>> {
-  const config: SendRequestOptions<Page<ProjectDetails>> = {
-    url: `/rest/api/3/issuetypescreenscheme/${parameters.issueTypeScreenSchemeId}/project`,
-    method: 'GET',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-      query: parameters.query,
-    },
-    schema: PageProjectDetailsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ProjectDetails>, 'values'> {
+  return requestPages(
+    'getProjectsForIssueTypeScreenScheme',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ProjectDetails>> = {
+        url: `/rest/api/3/issuetypescreenscheme/${parameters.issueTypeScreenSchemeId}/project`,
+        method: 'GET',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+          query: parameters.query,
+        },
+        schema: PageProjectDetailsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

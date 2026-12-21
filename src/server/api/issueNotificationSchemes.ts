@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageOfNotificationSchemesSchema, type PageOfNotificationSchemes } from '../models/pageOfNotificationSchemes';
 import { NotificationSchemeSchema, type NotificationScheme } from '../models/notificationScheme';
 import type { GetNotificationSchemes } from '../parameters/getNotificationSchemes';
@@ -11,24 +12,33 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * should allow events without recipients to appear in response. The list is ordered by the scheme's name. Follow the
  * documentation of /notificationscheme/{id} resource for all details about returned value.
  */
-export async function getNotificationSchemes(
+export function getNotificationSchemes(
   client: Client,
   parameters?: GetNotificationSchemes,
   options?: RequestOptions,
-): Promise<PageOfNotificationSchemes> {
-  const config: SendRequestOptions<PageOfNotificationSchemes> = {
-    url: '/rest/api/2/notificationscheme',
-    method: 'GET',
-    searchParams: {
-      expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
-      maxResults: parameters?.maxResults,
-      startAt: parameters?.startAt,
-    },
-    schema: PageOfNotificationSchemesSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageOfNotificationSchemes, 'values'> {
+  return requestPages(
+    'getNotificationSchemes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<PageOfNotificationSchemes> = {
+        url: '/rest/api/2/notificationscheme',
+        method: 'GET',
+        searchParams: {
+          expand: Array.isArray(parameters?.expand) ? parameters.expand.join(',') : parameters?.expand,
+          maxResults: parameters?.maxResults,
+          startAt: parameters?.startAt,
+        },
+        schema: PageOfNotificationSchemesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

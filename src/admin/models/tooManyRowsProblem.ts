@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
-/** `too-many-rows`: More than 50 rows (batch PUT) or more than 100 account IDs (batch reads), or an empty batch. */
+/** `too-many-rows`: The batch is empty or contains more than `maxRows` items. */
 export const TooManyRowsProblemSchema = apiObject({
   type: openEnum(['https://developer.atlassian.com/cloud/admin/organization/meters/problems/too-many-rows']),
   title: openEnum(['Too many rows']),
@@ -10,7 +10,7 @@ export const TooManyRowsProblemSchema = apiObject({
   detail: z.string(),
   /** Request path without the internal `/api` prefix. */
   instance: z.string(),
-  /** Maximum accepted row count: 50 for batch PUT, 100 for batch search. */
+  /** The maximum number of items the endpoint accepts in one request. */
   maxRows: z.number(),
 });
 

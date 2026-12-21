@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PageCustomFieldContextSchema } from '../models/pageCustomFieldContext';
 import type { Page } from '../models/page';
 import type { CustomFieldContext } from '../models/customFieldContext';
@@ -41,26 +42,35 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg). _Edit Workflow_ [edit workflow
  * permission](https://support.atlassian.com/jira-cloud-administration/docs/permissions-for-company-managed-projects/#Edit-Workflows)
  */
-export async function getContextsForField(
+export function getContextsForField(
   client: Client,
   parameters: GetContextsForField,
   options?: RequestOptions,
-): Promise<Page<CustomFieldContext>> {
-  const config: SendRequestOptions<Page<CustomFieldContext>> = {
-    url: `/rest/api/3/field/${parameters.fieldId}/context`,
-    method: 'GET',
-    searchParams: {
-      isAnyIssueType: parameters.isAnyIssueType,
-      isGlobalContext: parameters.isGlobalContext,
-      contextId: parameters.contextId,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageCustomFieldContextSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomFieldContext>, 'values'> {
+  return requestPages(
+    'getContextsForField',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomFieldContext>> = {
+        url: `/rest/api/3/field/${parameters.fieldId}/context`,
+        method: 'GET',
+        searchParams: {
+          isAnyIssueType: parameters.isAnyIssueType,
+          isGlobalContext: parameters.isGlobalContext,
+          contextId: parameters.contextId,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageCustomFieldContextSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -116,25 +126,34 @@ export async function createCustomFieldContext(
  *
  * @experimental
  */
-export async function getContextDefaultValues(
+export function getContextDefaultValues(
   client: Client,
   parameters: GetContextDefaultValues,
   options?: RequestOptions,
-): Promise<Page<ContextDefaultValues>> {
-  const config: SendRequestOptions<Page<ContextDefaultValues>> = {
-    url: `/rest/api/3/field/${parameters.fieldId}/context/defaultValues`,
-    method: 'GET',
-    searchParams: {
-      contextId: parameters.contextId,
-      issueTypeId: parameters.issueTypeId,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageContextDefaultValuesSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ContextDefaultValues>, 'values'> {
+  return requestPages(
+    'getContextDefaultValues',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ContextDefaultValues>> = {
+        url: `/rest/api/3/field/${parameters.fieldId}/context/defaultValues`,
+        method: 'GET',
+        searchParams: {
+          contextId: parameters.contextId,
+          issueTypeId: parameters.issueTypeId,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageContextDefaultValuesSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -183,24 +202,33 @@ export async function setContextDefaultValues(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getIssueTypeMappingsForContexts(
+export function getIssueTypeMappingsForContexts(
   client: Client,
   parameters: GetIssueTypeMappingsForContexts,
   options?: RequestOptions,
-): Promise<Page<IssueTypeToContextMapping>> {
-  const config: SendRequestOptions<Page<IssueTypeToContextMapping>> = {
-    url: `/rest/api/3/field/${parameters.fieldId}/context/issuetypemapping`,
-    method: 'GET',
-    searchParams: {
-      contextId: parameters.contextId,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageIssueTypeToContextMappingSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<IssueTypeToContextMapping>, 'values'> {
+  return requestPages(
+    'getIssueTypeMappingsForContexts',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<IssueTypeToContextMapping>> = {
+        url: `/rest/api/3/field/${parameters.fieldId}/context/issuetypemapping`,
+        method: 'GET',
+        searchParams: {
+          contextId: parameters.contextId,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageIssueTypeToContextMappingSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -219,26 +247,35 @@ export async function getIssueTypeMappingsForContexts(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getCustomFieldContextsForProjectsAndIssueTypes(
+export function getCustomFieldContextsForProjectsAndIssueTypes(
   client: Client,
   parameters: GetCustomFieldContextsForProjectsAndIssueTypes,
   options?: RequestOptions,
-): Promise<Page<ContextForProjectAndIssueType>> {
-  const config: SendRequestOptions<Page<ContextForProjectAndIssueType>> = {
-    url: `/rest/api/3/field/${parameters.fieldId}/context/mapping`,
-    method: 'POST',
-    searchParams: {
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    body: {
-      mappings: parameters.mappings,
-    },
-    schema: PageContextForProjectAndIssueTypeSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ContextForProjectAndIssueType>, 'values'> {
+  return requestPages(
+    'getCustomFieldContextsForProjectsAndIssueTypes',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ContextForProjectAndIssueType>> = {
+        url: `/rest/api/3/field/${parameters.fieldId}/context/mapping`,
+        method: 'POST',
+        searchParams: {
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        body: {
+          mappings: parameters.mappings,
+        },
+        schema: PageContextForProjectAndIssueTypeSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -255,24 +292,33 @@ export async function getCustomFieldContextsForProjectsAndIssueTypes(
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:**
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getProjectContextMapping(
+export function getProjectContextMapping(
   client: Client,
   parameters: GetProjectContextMapping,
   options?: RequestOptions,
-): Promise<Page<CustomFieldContextProjectMapping>> {
-  const config: SendRequestOptions<Page<CustomFieldContextProjectMapping>> = {
-    url: `/rest/api/3/field/${parameters.fieldId}/context/projectmapping`,
-    method: 'GET',
-    searchParams: {
-      contextId: parameters.contextId,
-      startAt: parameters.startAt,
-      maxResults: parameters.maxResults,
-    },
-    schema: PageCustomFieldContextProjectMappingSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomFieldContextProjectMapping>, 'values'> {
+  return requestPages(
+    'getProjectContextMapping',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomFieldContextProjectMapping>> = {
+        url: `/rest/api/3/field/${parameters.fieldId}/context/projectmapping`,
+        method: 'GET',
+        searchParams: {
+          contextId: parameters.contextId,
+          startAt: parameters.startAt,
+          maxResults: parameters.maxResults,
+        },
+        schema: PageCustomFieldContextProjectMappingSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

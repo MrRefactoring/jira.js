@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedRequestTypeSchema } from '../models/pagedRequestType';
 import type { Page } from '../models/page';
 import type { RequestType } from '../models/requestType';
@@ -25,29 +26,38 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * @experimental
  */
-export async function getAllRequestTypes(
+export function getAllRequestTypes(
   client: Client,
   parameters?: GetAllRequestTypes,
   options?: RequestOptions,
-): Promise<Page<RequestType>> {
-  const config: SendRequestOptions<Page<RequestType>> = {
-    url: '/rest/servicedeskapi/requesttype',
-    method: 'GET',
-    headers: {
-      'X-ExperimentalApi': 'opt-in',
-    },
-    searchParams: {
-      searchQuery: parameters?.searchQuery,
-      serviceDeskId: parameters?.serviceDeskId,
-      start: parameters?.start,
-      limit: parameters?.limit,
-      expand: parameters?.expand,
-      includeHiddenRequestTypesInSearch: parameters?.includeHiddenRequestTypesInSearch,
-      restrictionStatus: parameters?.restrictionStatus,
-    },
-    schema: PagedRequestTypeSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<RequestType>, 'values'> {
+  return requestPages(
+    'getAllRequestTypes',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<RequestType>> = {
+        url: '/rest/servicedeskapi/requesttype',
+        method: 'GET',
+        headers: {
+          'X-ExperimentalApi': 'opt-in',
+        },
+        searchParams: {
+          searchQuery: parameters?.searchQuery,
+          serviceDeskId: parameters?.serviceDeskId,
+          start: parameters?.start,
+          limit: parameters?.limit,
+          expand: parameters?.expand,
+          includeHiddenRequestTypesInSearch: parameters?.includeHiddenRequestTypesInSearch,
+          restrictionStatus: parameters?.restrictionStatus,
+        },
+        schema: PagedRequestTypeSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

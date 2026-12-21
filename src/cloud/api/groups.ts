@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { GroupSchema, type Group } from '../models/group';
 import { PageGroupDetailsSchema } from '../models/pageGroupDetails';
 import type { Page } from '../models/page';
@@ -64,27 +65,36 @@ export async function removeGroup(client: Client, parameters: RemoveGroup, optio
  *
  * @experimental
  */
-export async function bulkGetGroups(
+export function bulkGetGroups(
   client: Client,
   parameters?: BulkGetGroups,
   options?: RequestOptions,
-): Promise<Page<GroupDetails>> {
-  const config: SendRequestOptions<Page<GroupDetails>> = {
-    url: '/rest/api/3/group/bulk',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      groupId: parameters?.groupId,
-      groupName: parameters?.groupName,
-      accessType: parameters?.accessType,
-      applicationKey: parameters?.applicationKey,
-    },
-    schema: PageGroupDetailsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<GroupDetails>, 'values'> {
+  return requestPages(
+    'bulkGetGroups',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<GroupDetails>> = {
+        url: '/rest/api/3/group/bulk',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          groupId: parameters?.groupId,
+          groupName: parameters?.groupName,
+          accessType: parameters?.accessType,
+          applicationKey: parameters?.applicationKey,
+        },
+        schema: PageGroupDetailsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -98,26 +108,35 @@ export async function bulkGetGroups(
  * - _Browse users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  * - _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
-export async function getUsersFromGroup(
+export function getUsersFromGroup(
   client: Client,
   parameters?: GetUsersFromGroup,
   options?: RequestOptions,
-): Promise<Page<UserDetails>> {
-  const config: SendRequestOptions<Page<UserDetails>> = {
-    url: '/rest/api/3/group/member',
-    method: 'GET',
-    searchParams: {
-      groupname: parameters?.groupname,
-      groupId: parameters?.groupId,
-      includeInactiveUsers: parameters?.includeInactiveUsers,
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-    },
-    schema: PageUserDetailsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<UserDetails>, 'values'> {
+  return requestPages(
+    'getUsersFromGroup',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<UserDetails>> = {
+        url: '/rest/api/3/group/member',
+        method: 'GET',
+        searchParams: {
+          groupname: parameters?.groupname,
+          groupId: parameters?.groupId,
+          includeInactiveUsers: parameters?.includeInactiveUsers,
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+        },
+        schema: PageUserDetailsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -193,24 +212,33 @@ export async function removeUserFromGroup(
  * _Browse users and groups_ [global permission](https://confluence.atlassian.com/x/x4dKLg). Without this permission,
  * calls where query is not an exact match to an existing group will return an empty list.
  */
-export async function findGroups(
+export function findGroups(
   client: Client,
   parameters?: FindGroups,
   options?: RequestOptions,
-): Promise<FoundGroups> {
-  const config: SendRequestOptions<FoundGroups> = {
-    url: '/rest/api/3/groups/picker',
-    method: 'GET',
-    searchParams: {
-      query: parameters?.query,
-      exclude: parameters?.exclude,
-      excludeId: parameters?.excludeId,
-      maxResults: parameters?.maxResults,
-      caseInsensitive: parameters?.caseInsensitive,
-    },
-    schema: FoundGroupsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<FoundGroups, 'groups'> {
+  return requestPages(
+    'findGroups',
+    parameters,
+    'groups',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<FoundGroups> = {
+        url: '/rest/api/3/groups/picker',
+        method: 'GET',
+        searchParams: {
+          query: parameters?.query,
+          exclude: parameters?.exclude,
+          excludeId: parameters?.excludeId,
+          maxResults: parameters?.maxResults,
+          caseInsensitive: parameters?.caseInsensitive,
+        },
+        schema: FoundGroupsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

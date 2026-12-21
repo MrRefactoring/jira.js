@@ -1,3 +1,6 @@
+import { resolveJql } from '#/core/customFields';
+import type { IssueSelection, SelectParameters, SelectedPage } from '#/core/issueSelection';
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { SearchResultsSchema, type SearchResults } from '../models/searchResults';
 import { EpicSchema, type Epic } from '../models/epic';
 import type { GetIssuesWithoutEpic } from '../parameters/getIssuesWithoutEpic';
@@ -7,34 +10,56 @@ import type { PartiallyUpdateEpic } from '../parameters/partiallyUpdateEpic';
 import type { GetIssuesForEpic } from '../parameters/getIssuesForEpic';
 import type { MoveIssuesToEpic } from '../parameters/moveIssuesToEpic';
 import type { RankEpics } from '../parameters/rankEpics';
-import { type Client, type RequestOptions, type SendRequestOptions, jql } from '#/core';
+import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
 
 /**
  * Returns all issues that do not belong to any epic. This only includes issues that the user has permission to view.
  * Issues returned from this resource include Agile fields, like sprint, closedSprints, flagged, and epic. By default,
  * the returned issues are ordered by rank.
  */
-export async function getIssuesWithoutEpic(
+export function getIssuesWithoutEpic<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesWithoutEpic, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchResults, F, E>, 'issues'>;
+export function getIssuesWithoutEpic(
   client: Client,
   parameters?: GetIssuesWithoutEpic,
   options?: RequestOptions,
-): Promise<SearchResults> {
-  const config: SendRequestOptions<SearchResults> = {
-    url: '/rest/agile/1.0/epic/none/issue',
-    method: 'GET',
-    searchParams: {
-      expand: parameters?.expand,
-      jql: jql.stringify(parameters?.jql),
-      maxResults: parameters?.maxResults,
-      validateQuery: parameters?.validateQuery,
-      fields: Array.isArray(parameters?.fields) ? parameters.fields.join(',') : parameters?.fields,
-      startAt: parameters?.startAt,
-    },
-    schema: SearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchResults, 'issues'>;
+export function getIssuesWithoutEpic(
+  client: Client,
+  parameters?: GetIssuesWithoutEpic,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'> {
+  return requestPages(
+    'getIssuesWithoutEpic',
+    parameters,
+    'issues',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<SearchResults> = {
+        url: '/rest/agile/1.0/epic/none/issue',
+        method: 'GET',
+        searchParams: {
+          expand: parameters?.expand,
+          jql: await resolveJql(client, parameters?.jql),
+          maxResults: parameters?.maxResults,
+          validateQuery: parameters?.validateQuery,
+          fields: Array.isArray(parameters?.fields) ? parameters.fields.join(',') : parameters?.fields,
+          startAt: parameters?.startAt,
+        },
+        schema: SearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -100,27 +125,49 @@ export async function partiallyUpdateEpic(
  * permission to view. Issues returned from this resource include Agile fields, like sprint, closedSprints, flagged, and
  * epic. By default, the returned issues are ordered by rank.
  */
-export async function getIssuesForEpic(
+export function getIssuesForEpic<
+  const F extends IssueSelection = undefined,
+  const E extends IssueSelection = undefined,
+>(
+  client: Client,
+  parameters: SelectParameters<GetIssuesForEpic, F, E>,
+  options?: RequestOptions,
+): PageRequest<SelectedPage<SearchResults, F, E>, 'issues'>;
+export function getIssuesForEpic(
   client: Client,
   parameters: GetIssuesForEpic,
   options?: RequestOptions,
-): Promise<SearchResults> {
-  const config: SendRequestOptions<SearchResults> = {
-    url: `/rest/agile/1.0/epic/${encodeURIComponent(parameters.epicIdOrKey)}/issue`,
-    method: 'GET',
-    searchParams: {
-      expand: parameters.expand,
-      jql: jql.stringify(parameters.jql),
-      maxResults: parameters.maxResults,
-      validateQuery: parameters.validateQuery,
-      fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-      startAt: parameters.startAt,
-    },
-    schema: SearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<SearchResults, 'issues'>;
+export function getIssuesForEpic(
+  client: Client,
+  parameters: GetIssuesForEpic,
+  options?: RequestOptions,
+): PageRequest<SearchResults, 'issues'> {
+  return requestPages(
+    'getIssuesForEpic',
+    parameters,
+    'issues',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<SearchResults> = {
+        url: `/rest/agile/1.0/epic/${encodeURIComponent(parameters.epicIdOrKey)}/issue`,
+        method: 'GET',
+        searchParams: {
+          expand: parameters.expand,
+          jql: await resolveJql(client, parameters.jql),
+          maxResults: parameters.maxResults,
+          validateQuery: parameters.validateQuery,
+          fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
+          startAt: parameters.startAt,
+        },
+        schema: SearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

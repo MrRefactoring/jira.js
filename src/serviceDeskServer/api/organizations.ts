@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedUserSchema } from '../models/pagedUser';
 import type { Page } from '../models/page';
 import type { User } from '../models/user';
@@ -17,23 +18,32 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Returns all the users of a specified organization. */
-export async function getUsersInOrganization(
+export function getUsersInOrganization(
   client: Client,
   parameters: GetUsersInOrganization,
   options?: RequestOptions,
-): Promise<Page<User>> {
-  const config: SendRequestOptions<Page<User>> = {
-    url: `/rest/servicedeskapi/organization/${parameters.organizationId}/user`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedUserSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<User>, 'values'> {
+  return requestPages(
+    'getUsersInOrganization',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<User>> = {
+        url: `/rest/servicedeskapi/organization/${parameters.organizationId}/user`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedUserSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Adds users to an organization. */
@@ -73,23 +83,32 @@ export async function removeUsersFromOrganization(
 }
 
 /** Preview the cleanup of empty organizations, with the same support parameters. */
-export async function previewCleanUpOrganizations(
+export function previewCleanUpOrganizations(
   client: Client,
   parameters?: PreviewCleanUpOrganizations,
   options?: RequestOptions,
-): Promise<CustomerOrganization[]> {
-  const config: SendRequestOptions<CustomerOrganization[]> = {
-    url: '/rest/servicedeskapi/organization/cleanup',
-    method: 'GET',
-    searchParams: {
-      deleteDetachedOrganizations: parameters?.deleteDetachedOrganizations,
-      deleteOrganizationsWithInactiveUsers: parameters?.deleteOrganizationsWithInactiveUsers,
-    },
-    schema: z.array(CustomerOrganizationSchema),
-    signal: options?.signal,
-  };
+): PageRequest<CustomerOrganization[]> {
+  return requestPages(
+    'previewCleanUpOrganizations',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<CustomerOrganization[]> = {
+        url: '/rest/servicedeskapi/organization/cleanup',
+        method: 'GET',
+        searchParams: {
+          deleteDetachedOrganizations: parameters?.deleteDetachedOrganizations,
+          deleteOrganizationsWithInactiveUsers: parameters?.deleteOrganizationsWithInactiveUsers,
+        },
+        schema: z.array(CustomerOrganizationSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -119,23 +138,32 @@ export async function cleanUpOrganizations(
  * Returns a list of organizations in the Jira instance.If the user is not an agent, the resource returns a list of
  * organizations the user is a member of.
  */
-export async function getOrganizations(
+export function getOrganizations(
   client: Client,
   parameters?: GetOrganizations,
   options?: RequestOptions,
-): Promise<Page<Organization>> {
-  const config: SendRequestOptions<Page<Organization>> = {
-    url: '/rest/servicedeskapi/organization',
-    method: 'GET',
-    searchParams: {
-      start: parameters?.start,
-      limit: parameters?.limit,
-    },
-    schema: PagedOrganizationSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<Organization>, 'values'> {
+  return requestPages(
+    'getOrganizations',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<Organization>> = {
+        url: '/rest/servicedeskapi/organization',
+        method: 'GET',
+        searchParams: {
+          start: parameters?.start,
+          limit: parameters?.limit,
+        },
+        schema: PagedOrganizationSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

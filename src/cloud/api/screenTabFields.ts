@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ScreenableFieldSchema, type ScreenableField } from '../models/screenableField';
 import type { GetAllScreenTabFields } from '../parameters/getAllScreenTabFields';
 import type { AddScreenTabField } from '../parameters/addScreenTabField';
@@ -16,22 +17,31 @@ import { z } from 'zod';
  *   specified, providing that the screen is associated with the project through a Screen Scheme and Issue Type Screen
  *   Scheme.
  */
-export async function getAllScreenTabFields(
+export function getAllScreenTabFields(
   client: Client,
   parameters: GetAllScreenTabFields,
   options?: RequestOptions,
-): Promise<ScreenableField[]> {
-  const config: SendRequestOptions<ScreenableField[]> = {
-    url: `/rest/api/3/screens/${parameters.screenId}/tabs/${parameters.tabId}/fields`,
-    method: 'GET',
-    searchParams: {
-      projectKey: parameters.projectKey,
-    },
-    schema: z.array(ScreenableFieldSchema),
-    signal: options?.signal,
-  };
+): PageRequest<ScreenableField[]> {
+  return requestPages(
+    'getAllScreenTabFields',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ScreenableField[]> = {
+        url: `/rest/api/3/screens/${parameters.screenId}/tabs/${parameters.tabId}/fields`,
+        method: 'GET',
+        searchParams: {
+          projectKey: parameters.projectKey,
+        },
+        schema: z.array(ScreenableFieldSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

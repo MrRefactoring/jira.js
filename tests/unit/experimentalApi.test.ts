@@ -31,6 +31,24 @@ describe('Experimental API requests', () => {
     expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).has('X-ExperimentalApi')).toBe(false);
   });
 
+  it('passes the repository lookup and selection to the requested agent session', async () => {
+    const response = { issueKey: 'TEST-1', conversationId: 'session' };
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json(response));
+    const { agents } = createCloudClient({ host, fetch, onSchemaMismatch: 'throw' });
+    const result = await agents.getRepositories({
+      issueIdOrKey: 'TEST-1',
+      conversationId: 'session',
+      repositorySearch: 'org/repo',
+      selectedRepositoryId: '42',
+    });
+
+    expect(result).toEqual(response);
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      `${host}/rest/api/3/issue/TEST-1/agents/sessions/session/repositories?repositorySearch=org%2Frepo&selectedRepositoryId=42`,
+      expect.objectContaining({ method: 'GET' }),
+    );
+  });
+
   it('rejects legacy defaults before sending an incomplete update', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>();
     const { issueCustomFieldContexts } = createCloudClient({ host, fetch });

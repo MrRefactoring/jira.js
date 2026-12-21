@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ApplicationPropertySchema, type ApplicationProperty } from '../models/applicationProperty';
 import type { GetApplicationProperties } from '../parameters/getApplicationProperties';
 import type { SetPropertyViaRestfulTable } from '../parameters/setPropertyViaRestfulTable';
@@ -5,36 +6,54 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Returns an application property. */
-export async function getApplicationProperties(
+export function getApplicationProperties(
   client: Client,
   parameters?: GetApplicationProperties,
   options?: RequestOptions,
-): Promise<ApplicationProperty[]> {
-  const config: SendRequestOptions<ApplicationProperty[]> = {
-    url: '/rest/api/2/application-properties',
-    method: 'GET',
-    searchParams: {
-      permissionLevel: parameters?.permissionLevel,
-      keyFilter: parameters?.keyFilter,
-      key: parameters?.key,
-    },
-    schema: z.array(ApplicationPropertySchema),
-    signal: options?.signal,
-  };
+): PageRequest<ApplicationProperty[]> {
+  return requestPages(
+    'getApplicationProperties',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ApplicationProperty[]> = {
+        url: '/rest/api/2/application-properties',
+        method: 'GET',
+        searchParams: {
+          permissionLevel: parameters?.permissionLevel,
+          keyFilter: parameters?.keyFilter,
+          key: parameters?.key,
+        },
+        schema: z.array(ApplicationPropertySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns the properties that are displayed on the "General Configuration > Advanced Settings" page. */
-export async function getAdvancedSettings(client: Client, options?: RequestOptions): Promise<ApplicationProperty[]> {
-  const config: SendRequestOptions<ApplicationProperty[]> = {
-    url: '/rest/api/2/application-properties/advanced-settings',
-    method: 'GET',
-    schema: z.array(ApplicationPropertySchema),
-    signal: options?.signal,
-  };
+export function getAdvancedSettings(client: Client, options?: RequestOptions): PageRequest<ApplicationProperty[]> {
+  return requestPages(
+    'getAdvancedSettings',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ApplicationProperty[]> = {
+        url: '/rest/api/2/application-properties/advanced-settings',
+        method: 'GET',
+        schema: z.array(ApplicationPropertySchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Update an application property via PUT. The "value" field present in the PUT will override the existing value. */

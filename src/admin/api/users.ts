@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import {
   MultiDirectoryUserSearchPageSchema,
   type MultiDirectoryUserSearchPage,
@@ -45,38 +46,47 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * request returns `400 Bad Request`. Use the `expand` field to include additional fields such as `platformRoles`,
  * `counts.resources`, `productAccess`, and `groups` in the response.
  */
-export async function searchDirectoryUsers(
+export function searchDirectoryUsers(
   client: Client,
   parameters: SearchDirectoryUsers,
   options?: RequestOptions,
-): Promise<MultiDirectoryUserSearchPage> {
-  const config: SendRequestOptions<MultiDirectoryUserSearchPage> = {
-    url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/users/search`,
-    method: 'POST',
-    body: {
-      cursor: parameters.cursor,
-      limit: parameters.limit,
-      accountIds: parameters.accountIds,
-      directoryIds: parameters.directoryIds,
-      resourceIds: parameters.resourceIds,
-      groupIds: parameters.groupIds,
-      mfaEnabled: parameters.mfaEnabled,
-      claimStatus: parameters.claimStatus,
-      status: parameters.status,
-      accountStatus: parameters.accountStatus,
-      membershipStatus: parameters.membershipStatus,
-      roleIds: parameters.roleIds,
-      emailDomains: parameters.emailDomains,
-      searchTerm: parameters.searchTerm,
-      emails: parameters.emails,
-      expand: parameters.expand,
-      sortBy: parameters.sortBy,
-    },
-    schema: MultiDirectoryUserSearchPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<MultiDirectoryUserSearchPage, 'data'> {
+  return requestPages(
+    'searchDirectoryUsers',
+    parameters,
+    'data',
+    'linkCursor',
+    async parameters => {
+      const config: SendRequestOptions<MultiDirectoryUserSearchPage> = {
+        url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/users/search`,
+        method: 'POST',
+        body: {
+          cursor: parameters.cursor,
+          limit: parameters.limit,
+          accountIds: parameters.accountIds,
+          directoryIds: parameters.directoryIds,
+          resourceIds: parameters.resourceIds,
+          groupIds: parameters.groupIds,
+          mfaEnabled: parameters.mfaEnabled,
+          claimStatus: parameters.claimStatus,
+          status: parameters.status,
+          accountStatus: parameters.accountStatus,
+          membershipStatus: parameters.membershipStatus,
+          roleIds: parameters.roleIds,
+          emailDomains: parameters.emailDomains,
+          searchTerm: parameters.searchTerm,
+          emails: parameters.emails,
+          expand: parameters.expand,
+          sortBy: parameters.sortBy,
+        },
+        schema: MultiDirectoryUserSearchPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -86,18 +96,31 @@ export async function searchDirectoryUsers(
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:accounts:admin`
  */
-export async function getUsers(client: Client, parameters: GetUsers, options?: RequestOptions): Promise<UserPage> {
-  const config: SendRequestOptions<UserPage> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/users`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-    },
-    schema: UserPageSchema,
-    signal: options?.signal,
-  };
+export function getUsers(
+  client: Client,
+  parameters: GetUsers,
+  options?: RequestOptions,
+): PageRequest<UserPage, 'data'> {
+  return requestPages(
+    'getUsers',
+    parameters,
+    'data',
+    'linkUrl',
+    async parameters => {
+      const config: SendRequestOptions<UserPage> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/users`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+        },
+        schema: UserPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -140,27 +163,36 @@ export async function inviteUsers(
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:directories:admin`
  */
-export async function getUserRoleAssignments(
+export function getUserRoleAssignments(
   client: Client,
   parameters: GetUserRoleAssignments,
   options?: RequestOptions,
-): Promise<MultiDirectoryUserRoleAssignmentPage> {
-  const config: SendRequestOptions<MultiDirectoryUserRoleAssignmentPage> = {
-    url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/users/${parameters.accountId}/role-assignments`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-      limit: parameters.limit,
-      directoryIds: parameters.directoryIds,
-      resourceOwners: parameters.resourceOwners,
-      resourceIds: parameters.resourceIds,
-      roleIds: parameters.roleIds,
-    },
-    schema: MultiDirectoryUserRoleAssignmentPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<MultiDirectoryUserRoleAssignmentPage, 'data'> {
+  return requestPages(
+    'getUserRoleAssignments',
+    parameters,
+    'data',
+    'linkCursor',
+    async parameters => {
+      const config: SendRequestOptions<MultiDirectoryUserRoleAssignmentPage> = {
+        url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/users/${parameters.accountId}/role-assignments`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+          limit: parameters.limit,
+          directoryIds: parameters.directoryIds,
+          resourceOwners: parameters.resourceOwners,
+          resourceIds: parameters.resourceIds,
+          roleIds: parameters.roleIds,
+        },
+        schema: MultiDirectoryUserRoleAssignmentPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** This API can be used to grant Platform Roles to a user. */
@@ -393,22 +425,31 @@ export async function getUserStats(
  * Learn the fastest way to call the API with a detailed
  * [tutorial](https://developer.atlassian.com/cloud/admin/organization/user-last-active-dates/).
  */
-export async function getUserLastActiveDates(
+export function getUserLastActiveDates(
   client: Client,
   parameters: GetUserLastActiveDates,
   options?: RequestOptions,
-): Promise<UserProductAccessActivityPage> {
-  const config: SendRequestOptions<UserProductAccessActivityPage> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/directory/users/${parameters.accountId}/last-active-dates`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-    },
-    schema: UserProductAccessActivityPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<UserProductAccessActivityPage, 'data.product_access'> {
+  return requestPages(
+    'getUserLastActiveDates',
+    parameters,
+    'data.product_access',
+    'linkCursor',
+    async parameters => {
+      const config: SendRequestOptions<UserProductAccessActivityPage> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/directory/users/${parameters.accountId}/last-active-dates`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+        },
+        schema: UserProductAccessActivityPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -431,34 +472,43 @@ export async function getUserLastActiveDates(
  *   endpoint](https://developer.atlassian.com/cloud/admin/organization/rest/api-group-users/#api-v2-orgs-orgid-directories-directoryid-users-search-post)
  *   instead.
  */
-export async function getDirectoryUsers(
+export function getDirectoryUsers(
   client: Client,
   parameters: GetDirectoryUsers,
   options?: RequestOptions,
-): Promise<MultiDirectoryUserPage> {
-  const config: SendRequestOptions<MultiDirectoryUserPage> = {
-    url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/users`,
-    method: 'GET',
-    searchParams: {
-      cursor: parameters.cursor,
-      limit: parameters.limit,
-      accountIds: parameters.accountIds,
-      directoryIds: parameters.directoryIds,
-      resourceIds: parameters.resourceIds,
-      groupIds: parameters.groupIds,
-      mfaEnabled: parameters.mfaEnabled,
-      claimStatus: parameters.claimStatus,
-      status: parameters.status,
-      accountStatus: parameters.accountStatus,
-      membershipStatus: parameters.membershipStatus,
-      roleIds: parameters.roleIds,
-      emailDomains: parameters.emailDomains,
-      searchTerm: parameters.searchTerm,
-      sortBy: parameters.sortBy && JSON.stringify(parameters.sortBy),
-    },
-    schema: MultiDirectoryUserPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<MultiDirectoryUserPage, 'data'> {
+  return requestPages(
+    'getDirectoryUsers',
+    parameters,
+    'data',
+    'linkCursor',
+    async parameters => {
+      const config: SendRequestOptions<MultiDirectoryUserPage> = {
+        url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/users`,
+        method: 'GET',
+        searchParams: {
+          cursor: parameters.cursor,
+          limit: parameters.limit,
+          accountIds: parameters.accountIds,
+          directoryIds: parameters.directoryIds,
+          resourceIds: parameters.resourceIds,
+          groupIds: parameters.groupIds,
+          mfaEnabled: parameters.mfaEnabled,
+          claimStatus: parameters.claimStatus,
+          status: parameters.status,
+          accountStatus: parameters.accountStatus,
+          membershipStatus: parameters.membershipStatus,
+          roleIds: parameters.roleIds,
+          emailDomains: parameters.emailDomains,
+          searchTerm: parameters.searchTerm,
+          sortBy: parameters.sortBy && JSON.stringify(parameters.sortBy),
+        },
+        schema: MultiDirectoryUserPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }

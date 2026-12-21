@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { StatusSchema, type Status } from '../models/status';
 import type { FindStatusTypes } from '../parameters/findStatusTypes';
 import type { CreateStatusType } from '../parameters/createStatusType';
@@ -8,22 +9,31 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Find all status */
-export async function findStatusTypes(
+export function findStatusTypes(
   client: Client,
   parameters?: FindStatusTypes,
   options?: RequestOptions,
-): Promise<Status[]> {
-  const config: SendRequestOptions<Status[]> = {
-    url: '/config/statustype',
-    method: 'GET',
-    searchParams: {
-      objectSchemaId: parameters?.objectSchemaId,
-    },
-    schema: z.array(StatusSchema),
-    signal: options?.signal,
-  };
+): PageRequest<Status[]> {
+  return requestPages(
+    'findStatusTypes',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<Status[]> = {
+        url: '/config/statustype',
+        method: 'GET',
+        searchParams: {
+          objectSchemaId: parameters?.objectSchemaId,
+        },
+        schema: z.array(StatusSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Create a new status */

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ProjectRoleSchema, type ProjectRole } from '../models/projectRole';
 import { ProjectRoleActorsSchema, type ProjectRoleActors } from '../models/projectRoleActors';
 import type { CreateProjectRole } from '../parameters/createProjectRole';
@@ -12,15 +13,24 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /** Get all the ProjectRoles available in Jira. Currently this list is global. */
-export async function getAllProjectRoles(client: Client, options?: RequestOptions): Promise<ProjectRole[]> {
-  const config: SendRequestOptions<ProjectRole[]> = {
-    url: '/rest/api/2/role',
-    method: 'GET',
-    schema: z.array(ProjectRoleSchema),
-    signal: options?.signal,
-  };
+export function getAllProjectRoles(client: Client, options?: RequestOptions): PageRequest<ProjectRole[]> {
+  return requestPages(
+    'getAllProjectRoles',
+    undefined,
+    null,
+    'single',
+    async () => {
+      const config: SendRequestOptions<ProjectRole[]> = {
+        url: '/rest/api/2/role',
+        method: 'GET',
+        schema: z.array(ProjectRoleSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Creates a new ProjectRole to be available in Jira. The created role does not have any default actors assigned. */
@@ -118,19 +128,28 @@ export async function deleteProjectRole(
 }
 
 /** Gets default actors for the given role. */
-export async function getProjectRoleActorsForRole(
+export function getProjectRoleActorsForRole(
   client: Client,
   parameters: GetProjectRoleActorsForRole,
   options?: RequestOptions,
-): Promise<ProjectRoleActors> {
-  const config: SendRequestOptions<ProjectRoleActors> = {
-    url: `/rest/api/2/role/${encodeURIComponent(parameters.id)}/actors`,
-    method: 'GET',
-    schema: ProjectRoleActorsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<ProjectRoleActors, 'actors'> {
+  return requestPages(
+    'getProjectRoleActorsForRole',
+    parameters,
+    'actors',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<ProjectRoleActors> = {
+        url: `/rest/api/2/role/${encodeURIComponent(parameters.id)}/actors`,
+        method: 'GET',
+        schema: ProjectRoleActorsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { CustomerRequestCreateMetaSchema, type CustomerRequestCreateMeta } from '../models/customerRequestCreateMeta';
 import { PagedRequestTypeGroupSchema } from '../models/pagedRequestTypeGroup';
 import type { Page } from '../models/page';
@@ -23,64 +24,91 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *   Otherwise, returns false.
  * - `canAddRequestParticipants` field - Returns true, if the user can add request participants. Otherwise, returns false.
  */
-export async function getRequestTypeFields(
+export function getRequestTypeFields(
   client: Client,
   parameters: GetRequestTypeFields,
   options?: RequestOptions,
-): Promise<CustomerRequestCreateMeta> {
-  const config: SendRequestOptions<CustomerRequestCreateMeta> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/field`,
-    method: 'GET',
-    schema: CustomerRequestCreateMetaSchema,
-    signal: options?.signal,
-  };
+): PageRequest<CustomerRequestCreateMeta, 'requestTypeFields'> {
+  return requestPages(
+    'getRequestTypeFields',
+    parameters,
+    'requestTypeFields',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<CustomerRequestCreateMeta> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/field`,
+        method: 'GET',
+        schema: CustomerRequestCreateMetaSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
  * Returns all request type groups from a service project, for a given service project Id. The groups will be in the
  * same order as the order in which they appear on the customer portal
  */
-export async function getRequestTypeGroups(
+export function getRequestTypeGroups(
   client: Client,
   parameters: GetRequestTypeGroups,
   options?: RequestOptions,
-): Promise<Page<RequestTypeGroup>> {
-  const config: SendRequestOptions<Page<RequestTypeGroup>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttypegroup`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedRequestTypeGroupSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<RequestTypeGroup>, 'values'> {
+  return requestPages(
+    'getRequestTypeGroups',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<RequestTypeGroup>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttypegroup`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedRequestTypeGroupSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns all request types from a service project, for a given service project Id. */
-export async function getRequestTypes(
+export function getRequestTypes(
   client: Client,
   parameters: GetRequestTypes,
   options?: RequestOptions,
-): Promise<Page<RequestType>> {
-  const config: SendRequestOptions<Page<RequestType>> = {
-    url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype`,
-    method: 'GET',
-    searchParams: {
-      groupId: parameters.groupId,
-      restrictionStatus: parameters.restrictionStatus,
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedRequestTypeSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<RequestType>, 'values'> {
+  return requestPages(
+    'getRequestTypes',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<RequestType>> = {
+        url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype`,
+        method: 'GET',
+        searchParams: {
+          groupId: parameters.groupId,
+          restrictionStatus: parameters.restrictionStatus,
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedRequestTypeSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

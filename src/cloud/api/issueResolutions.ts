@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { ResolutionIdSchema, type ResolutionId } from '../models/resolutionId';
 import { PageResolutionJsonSchema } from '../models/pageResolutionJson';
 import type { Page } from '../models/page';
@@ -105,25 +106,34 @@ export async function moveResolutions(
  *
  * @experimental
  */
-export async function searchResolutions(
+export function searchResolutions(
   client: Client,
   parameters?: SearchResolutions,
   options?: RequestOptions,
-): Promise<Page<ResolutionJson>> {
-  const config: SendRequestOptions<Page<ResolutionJson>> = {
-    url: '/rest/api/3/resolution/search',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      id: parameters?.id,
-      onlyDefault: parameters?.onlyDefault,
-    },
-    schema: PageResolutionJsonSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<ResolutionJson>, 'values'> {
+  return requestPages(
+    'searchResolutions',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<Page<ResolutionJson>> = {
+        url: '/rest/api/3/resolution/search',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          id: parameters?.id,
+          onlyDefault: parameters?.onlyDefault,
+        },
+        schema: PageResolutionJsonSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

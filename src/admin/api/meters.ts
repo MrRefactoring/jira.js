@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { MeterListResponseSchema, type MeterListResponse } from '../models/meterListResponse';
 import { UbpMeterResponseSchema, type UbpMeterResponse } from '../models/ubpMeterResponse';
 import { UbpMeterSummaryResponseSchema, type UbpMeterSummaryResponse } from '../models/ubpMeterSummaryResponse';
@@ -11,6 +12,7 @@ import {
 } from '../models/accountMeterLimitSearchResults';
 import { UbpLimitPageSchema, type UbpLimitPage } from '../models/ubpLimitPage';
 import { UbpSetLimitsResponseSchema, type UbpSetLimitsResponse } from '../models/ubpSetLimitsResponse';
+import { UbpDeleteLimitsResponseSchema, type UbpDeleteLimitsResponse } from '../models/ubpDeleteLimitsResponse';
 import { UbpLimitResponseSchema, type UbpLimitResponse } from '../models/ubpLimitResponse';
 import { UbpUsagePageSchema, type UbpUsagePage } from '../models/ubpUsagePage';
 import { UbpUsageResponseSchema, type UbpUsageResponse } from '../models/ubpUsageResponse';
@@ -21,6 +23,7 @@ import type { SearchAccountMeterUsage } from '../parameters/searchAccountMeterUs
 import type { SearchAccountMeterLimits } from '../parameters/searchAccountMeterLimits';
 import type { ListAccountMeterLimits } from '../parameters/listAccountMeterLimits';
 import type { SetAccountMeterLimits } from '../parameters/setAccountMeterLimits';
+import type { DeleteAccountMeterLimits } from '../parameters/deleteAccountMeterLimits';
 import type { GetAccountMeterLimit } from '../parameters/getAccountMeterLimit';
 import type { SetAccountMeterLimit } from '../parameters/setAccountMeterLimit';
 import type { DeleteAccountMeterLimit } from '../parameters/deleteAccountMeterLimit';
@@ -43,22 +46,31 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:meters:admin`
  */
-export async function listMeters(
+export function listMeters(
   client: Client,
   parameters: ListMeters,
   options?: RequestOptions,
-): Promise<MeterListResponse> {
-  const config: SendRequestOptions<MeterListResponse> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/meters`,
-    method: 'GET',
-    searchParams: {
-      key: parameters.key,
-    },
-    schema: MeterListResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<MeterListResponse, 'data'> {
+  return requestPages(
+    'listMeters',
+    parameters,
+    'data',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<MeterListResponse> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/meters`,
+        method: 'GET',
+        searchParams: {
+          key: parameters.key,
+        },
+        schema: MeterListResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -124,22 +136,31 @@ export async function getMeterSummary(
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:meters:admin`
  */
-export async function searchAccountMeterUsage(
+export function searchAccountMeterUsage(
   client: Client,
   parameters: SearchAccountMeterUsage,
   options?: RequestOptions,
-): Promise<AccountMeterUsageSearchResults> {
-  const config: SendRequestOptions<AccountMeterUsageSearchResults> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/usage/search`,
-    method: 'POST',
-    body: {
-      filters: parameters.filters,
-    },
-    schema: AccountMeterUsageSearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<AccountMeterUsageSearchResults, 'data'> {
+  return requestPages(
+    'searchAccountMeterUsage',
+    parameters,
+    'data',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<AccountMeterUsageSearchResults> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/usage/search`,
+        method: 'POST',
+        body: {
+          filters: parameters.filters,
+        },
+        schema: AccountMeterUsageSearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -156,22 +177,31 @@ export async function searchAccountMeterUsage(
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:meters:admin`
  */
-export async function searchAccountMeterLimits(
+export function searchAccountMeterLimits(
   client: Client,
   parameters: SearchAccountMeterLimits,
   options?: RequestOptions,
-): Promise<AccountMeterLimitSearchResults> {
-  const config: SendRequestOptions<AccountMeterLimitSearchResults> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/limits/search`,
-    method: 'POST',
-    body: {
-      filters: parameters.filters,
-    },
-    schema: AccountMeterLimitSearchResultsSchema,
-    signal: options?.signal,
-  };
+): PageRequest<AccountMeterLimitSearchResults, 'data'> {
+  return requestPages(
+    'searchAccountMeterLimits',
+    parameters,
+    'data',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<AccountMeterLimitSearchResults> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/limits/search`,
+        method: 'POST',
+        body: {
+          filters: parameters.filters,
+        },
+        schema: AccountMeterLimitSearchResultsSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -181,23 +211,32 @@ export async function searchAccountMeterLimits(
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:meters:admin`
  */
-export async function listAccountMeterLimits(
+export function listAccountMeterLimits(
   client: Client,
   parameters: ListAccountMeterLimits,
   options?: RequestOptions,
-): Promise<UbpLimitPage> {
-  const config: SendRequestOptions<UbpLimitPage> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/limits`,
-    method: 'GET',
-    searchParams: {
-      limit: parameters.limit,
-      cursor: parameters.cursor,
-    },
-    schema: UbpLimitPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<UbpLimitPage, 'data'> {
+  return requestPages(
+    'listAccountMeterLimits',
+    parameters,
+    'data',
+    'linkUrl',
+    async parameters => {
+      const config: SendRequestOptions<UbpLimitPage> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/limits`,
+        method: 'GET',
+        searchParams: {
+          limit: parameters.limit,
+          cursor: parameters.cursor,
+        },
+        schema: UbpLimitPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -230,6 +269,45 @@ export async function setAccountMeterLimits(
       rows: parameters.rows,
     },
     schema: UbpSetLimitsResponseSchema,
+    signal: options?.signal,
+  };
+
+  return await client.sendRequest(config);
+}
+
+/**
+ * Removes limits for multiple accounts in a single batch (between 1 and 50 rows), without deleting usage.
+ *
+ * - Duplicate account IDs cause the entire request to be rejected before any limits are removed.
+ * - Rows apply independently, and processed batches always return `207`, even when all rows succeed.
+ * - Results preserve the request order. Each item returns a `status` of `SUCCESS` or `FAILURE` (with `error`). The
+ *   `status` field represents the row outcome. It isn’t an HTTP status code.
+ * - A row fails with `404` (`limit-not-found`) if the account has no configured limit or doesn’t exist. A malformed
+ *   account ID fails only its row with `400` (`invalid-account`).
+ * - If the whole request returns `503`, some limits may already have been removed. You can safely retry the batch. A row
+ *   whose limit was removed on the first attempt can return `FAILURE` with `404` (`limit-not-found`) on retry. Treat
+ *   that limit as already removed and omit the row from further retries.
+ * - Removing a usage limit does not bypass organization-level or system limits.
+ *
+ * Learn how to delete limits for multiple accounts in one request with a detailed
+ * [tutorial](https://developer.atlassian.com/cloud/admin/organization/rovo-credits/delete-limits-for-multiple-accounts/).
+ *
+ * #### Scopes
+ *
+ * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `delete:meters:admin`
+ */
+export async function deleteAccountMeterLimits(
+  client: Client,
+  parameters: DeleteAccountMeterLimits,
+  options?: RequestOptions,
+): Promise<UbpDeleteLimitsResponse> {
+  const config: SendRequestOptions<UbpDeleteLimitsResponse> = {
+    url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/limits/delete`,
+    method: 'POST',
+    body: {
+      rows: parameters.rows,
+    },
+    schema: UbpDeleteLimitsResponseSchema,
     signal: options?.signal,
   };
 
@@ -326,23 +404,32 @@ export async function deleteAccountMeterLimit(
  *
  * **[Authorization scopes](https://developer.atlassian.com/cloud/admin/scopes/) required:** `read:meters:admin`
  */
-export async function listAccountMeterUsage(
+export function listAccountMeterUsage(
   client: Client,
   parameters: ListAccountMeterUsage,
   options?: RequestOptions,
-): Promise<UbpUsagePage> {
-  const config: SendRequestOptions<UbpUsagePage> = {
-    url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/usage`,
-    method: 'GET',
-    searchParams: {
-      limit: parameters.limit,
-      cursor: parameters.cursor,
-    },
-    schema: UbpUsagePageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<UbpUsagePage, 'data'> {
+  return requestPages(
+    'listAccountMeterUsage',
+    parameters,
+    'data',
+    'linkUrl',
+    async parameters => {
+      const config: SendRequestOptions<UbpUsagePage> = {
+        url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/usage`,
+        method: 'GET',
+        searchParams: {
+          limit: parameters.limit,
+          cursor: parameters.cursor,
+        },
+        schema: UbpUsagePageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

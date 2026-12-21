@@ -2,9 +2,9 @@
  * Jira REST API client for Node.js and browsers.
  *
  * Eight surfaces, one client: on Cloud, the Jira platform API, the Agile (software) API, Jira Service Management,
- * Assets and Teams; self-hosted, the Data Center counterparts of the platform — Agile included — Service Management
- * and Assets. Each has its own factory, and every one but Assets takes the same bare site URL — the API path belongs
- * to the request, not to `host`:
+ * Assets and Teams; self-hosted, the Data Center counterparts of the platform — Agile included — Service Management and
+ * Assets. Each has its own factory, and every one but Assets takes the same bare site URL — the API path belongs to the
+ * request, not to `host`:
  *
  * ```ts
  * import { createCloudClient } from 'jira.js';
@@ -81,23 +81,11 @@ export {
   type AssetsServerClientConfig,
 } from './assetsServer/createAssetsServerClient.js';
 
-export {
-  createAssetsClient,
-  type AssetsClient,
-  type AssetsClientConfig,
-} from './assets/createAssetsClient.js';
+export { createAssetsClient, type AssetsClient, type AssetsClientConfig } from './assets/createAssetsClient.js';
 
-export {
-  createTeamsClient,
-  type TeamsClient,
-  type TeamsClientConfig,
-} from './teams/createTeamsClient.js';
+export { createTeamsClient, type TeamsClient, type TeamsClientConfig } from './teams/createTeamsClient.js';
 
-export {
-  createAdminClient,
-  type AdminClient,
-  type AdminClientConfig,
-} from './admin/createAdminClient.js';
+export { createAdminClient, type AdminClient, type AdminClientConfig } from './admin/createAdminClient.js';
 
 export {
   createUserManagementClient,
@@ -168,5 +156,9 @@ export { createMultipartRequestBody, toFormDataFile } from './core/index.js';
 
 export type { AttachmentContent, AttachmentInput, MultipartRequestBody } from './core/index.js';
 
-export { paginate, type PaginationOptions } from './core/index.js';
+export { paginate, PaginationError, type PaginatedResponse, type PaginationOptions } from './core/index.js';
 export { jql, type JqlQuery } from './core/index.js';
+
+export { CustomFieldResolutionError, type CustomField } from './core/customFields.js';
+export { IssueRefreshError, SequenceError } from './core/issueOperations.js';
+export { BulkOperationError } from './core/bulk.js';

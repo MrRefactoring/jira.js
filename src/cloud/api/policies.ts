@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PolicySummaryResponseSchema, type PolicySummaryResponse } from '../models/policySummaryResponse';
 import { StatePolicyDocumentSchema, type StatePolicyDocument } from '../models/statePolicyDocument';
 import { StatePolicyRuleSchema, type StatePolicyRule } from '../models/statePolicyRule';
@@ -24,24 +25,33 @@ import { z } from 'zod';
  *
  * @experimental
  */
-export async function listPolicies(
+export function listPolicies(
   client: Client,
   parameters?: ListPolicies,
   options?: RequestOptions,
-): Promise<PolicySummaryResponse> {
-  const config: SendRequestOptions<PolicySummaryResponse> = {
-    url: '/rest/api/3/policies',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      cursor: parameters?.cursor,
-    },
-    schema: PolicySummaryResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PolicySummaryResponse, 'values'> {
+  return requestPages(
+    'listPolicies',
+    parameters,
+    'values',
+    'cursor',
+    async parameters => {
+      const config: SendRequestOptions<PolicySummaryResponse> = {
+        url: '/rest/api/3/policies',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          cursor: parameters?.cursor,
+        },
+        schema: PolicySummaryResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -49,19 +59,28 @@ export async function listPolicies(
  *
  * @experimental
  */
-export async function getPolicyState(
+export function getPolicyState(
   client: Client,
   parameters: GetPolicyState,
   options?: RequestOptions,
-): Promise<StatePolicyDocument[]> {
-  const config: SendRequestOptions<StatePolicyDocument[]> = {
-    url: `/rest/api/3/policies/project/${parameters.projectIdOrKey}`,
-    method: 'GET',
-    schema: z.array(StatePolicyDocumentSchema),
-    signal: options?.signal,
-  };
+): PageRequest<StatePolicyDocument[]> {
+  return requestPages(
+    'getPolicyState',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<StatePolicyDocument[]> = {
+        url: `/rest/api/3/policies/project/${parameters.projectIdOrKey}`,
+        method: 'GET',
+        schema: z.array(StatePolicyDocumentSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -98,22 +117,31 @@ export async function setProjectPolicies(
  *
  * @experimental
  */
-export async function getProjectRules(
+export function getProjectRules(
   client: Client,
   parameters: GetProjectRules,
   options?: RequestOptions,
-): Promise<StatePolicyRule[]> {
-  const config: SendRequestOptions<StatePolicyRule[]> = {
-    url: `/rest/api/3/policies/project/${parameters.projectIdOrKey}/rules`,
-    method: 'GET',
-    searchParams: {
-      ruleTypeIds: parameters.ruleTypeIds,
-    },
-    schema: z.array(StatePolicyRuleSchema),
-    signal: options?.signal,
-  };
+): PageRequest<StatePolicyRule[]> {
+  return requestPages(
+    'getProjectRules',
+    parameters,
+    null,
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<StatePolicyRule[]> = {
+        url: `/rest/api/3/policies/project/${parameters.projectIdOrKey}/rules`,
+        method: 'GET',
+        searchParams: {
+          ruleTypeIds: parameters.ruleTypeIds,
+        },
+        schema: z.array(StatePolicyRuleSchema),
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

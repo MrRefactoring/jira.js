@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { apiObject, openEnum } from '#/core';
 
-/** `duplicate-account`: The same `accountId` is in more than one batch PUT row. Nothing is written. */
+/** `duplicate-account`: The API rejects the entire request because it contains the same `accountId` more than once. */
 export const DuplicateAccountProblemSchema = apiObject({
   type: openEnum(['https://developer.atlassian.com/cloud/admin/organization/meters/problems/duplicate-account']),
   title: openEnum(['Duplicate account']),

@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import { PagedCustomerTransitionSchema } from '../models/pagedCustomerTransition';
 import type { Page } from '../models/page';
 import type { CustomerTransition } from '../models/customerTransition';
@@ -12,23 +13,32 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  *
  * The calling user must be able to view the request.
  */
-export async function getCustomerTransitions(
+export function getCustomerTransitions(
   client: Client,
   parameters: GetCustomerTransitions,
   options?: RequestOptions,
-): Promise<Page<CustomerTransition>> {
-  const config: SendRequestOptions<Page<CustomerTransition>> = {
-    url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/transition`,
-    method: 'GET',
-    searchParams: {
-      start: parameters.start,
-      limit: parameters.limit,
-    },
-    schema: PagedCustomerTransitionSchema,
-    signal: options?.signal,
-  };
+): PageRequest<Page<CustomerTransition>, 'values'> {
+  return requestPages(
+    'getCustomerTransitions',
+    parameters,
+    'values',
+    'start',
+    async parameters => {
+      const config: SendRequestOptions<Page<CustomerTransition>> = {
+        url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/transition`,
+        method: 'GET',
+        searchParams: {
+          start: parameters.start,
+          limit: parameters.limit,
+        },
+        schema: PagedCustomerTransitionSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

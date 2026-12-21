@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import {
   WorkflowHistoryReadResponseDTOSchema,
   type WorkflowHistoryReadResponseDTO,
@@ -84,25 +85,34 @@ export async function readWorkflowFromHistory(
  * - At least one of the _Administer projects_ and _View (read-only) workflow_ project permissions to access
  *   project-scoped workflows
  */
-export async function listWorkflowHistory(
+export function listWorkflowHistory(
   client: Client,
   parameters: ListWorkflowHistory,
   options?: RequestOptions,
-): Promise<WorkflowHistoryListResponseDTO> {
-  const config: SendRequestOptions<WorkflowHistoryListResponseDTO> = {
-    url: '/rest/api/3/workflow/history/list',
-    method: 'POST',
-    searchParams: {
-      expand: parameters.expand,
-    },
-    body: {
-      workflowId: parameters.workflowId,
-    },
-    schema: WorkflowHistoryListResponseDTOSchema,
-    signal: options?.signal,
-  };
+): PageRequest<WorkflowHistoryListResponseDTO, 'entries'> {
+  return requestPages(
+    'listWorkflowHistory',
+    parameters,
+    'entries',
+    'single',
+    async parameters => {
+      const config: SendRequestOptions<WorkflowHistoryListResponseDTO> = {
+        url: '/rest/api/3/workflow/history/list',
+        method: 'POST',
+        searchParams: {
+          expand: parameters.expand,
+        },
+        body: {
+          workflowId: parameters.workflowId,
+        },
+        schema: WorkflowHistoryListResponseDTOSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -133,63 +143,90 @@ export async function deleteInactiveWorkflow(
 }
 
 /** Returns a page of issue types using a given workflow within a project. */
-export async function getWorkflowProjectIssueTypeUsages(
+export function getWorkflowProjectIssueTypeUsages(
   client: Client,
   parameters: GetWorkflowProjectIssueTypeUsages,
   options?: RequestOptions,
-): Promise<WorkflowProjectIssueTypeUsageDTO> {
-  const config: SendRequestOptions<WorkflowProjectIssueTypeUsageDTO> = {
-    url: `/rest/api/3/workflow/${parameters.workflowId}/project/${parameters.projectId}/issueTypeUsages`,
-    method: 'GET',
-    searchParams: {
-      nextPageToken: parameters.nextPageToken,
-      maxResults: parameters.maxResults,
-    },
-    schema: WorkflowProjectIssueTypeUsageDTOSchema,
-    signal: options?.signal,
-  };
+): PageRequest<WorkflowProjectIssueTypeUsageDTO, 'issueTypes.values'> {
+  return requestPages(
+    'getWorkflowProjectIssueTypeUsages',
+    parameters,
+    'issueTypes.values',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<WorkflowProjectIssueTypeUsageDTO> = {
+        url: `/rest/api/3/workflow/${parameters.workflowId}/project/${parameters.projectId}/issueTypeUsages`,
+        method: 'GET',
+        searchParams: {
+          nextPageToken: parameters.nextPageToken,
+          maxResults: parameters.maxResults,
+        },
+        schema: WorkflowProjectIssueTypeUsageDTOSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a page of projects using a given workflow. */
-export async function getProjectUsagesForWorkflow(
+export function getProjectUsagesForWorkflow(
   client: Client,
   parameters: GetProjectUsagesForWorkflow,
   options?: RequestOptions,
-): Promise<WorkflowProjectUsageDTO> {
-  const config: SendRequestOptions<WorkflowProjectUsageDTO> = {
-    url: `/rest/api/3/workflow/${parameters.workflowId}/projectUsages`,
-    method: 'GET',
-    searchParams: {
-      nextPageToken: parameters.nextPageToken,
-      maxResults: parameters.maxResults,
-    },
-    schema: WorkflowProjectUsageDTOSchema,
-    signal: options?.signal,
-  };
+): PageRequest<WorkflowProjectUsageDTO, 'projects.values'> {
+  return requestPages(
+    'getProjectUsagesForWorkflow',
+    parameters,
+    'projects.values',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<WorkflowProjectUsageDTO> = {
+        url: `/rest/api/3/workflow/${parameters.workflowId}/projectUsages`,
+        method: 'GET',
+        searchParams: {
+          nextPageToken: parameters.nextPageToken,
+          maxResults: parameters.maxResults,
+        },
+        schema: WorkflowProjectUsageDTOSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /** Returns a page of workflow schemes using a given workflow. */
-export async function getWorkflowSchemeUsagesForWorkflow(
+export function getWorkflowSchemeUsagesForWorkflow(
   client: Client,
   parameters: GetWorkflowSchemeUsagesForWorkflow,
   options?: RequestOptions,
-): Promise<WorkflowSchemeUsageDTO> {
-  const config: SendRequestOptions<WorkflowSchemeUsageDTO> = {
-    url: `/rest/api/3/workflow/${parameters.workflowId}/workflowSchemes`,
-    method: 'GET',
-    searchParams: {
-      nextPageToken: parameters.nextPageToken,
-      maxResults: parameters.maxResults,
-    },
-    schema: WorkflowSchemeUsageDTOSchema,
-    signal: options?.signal,
-  };
+): PageRequest<WorkflowSchemeUsageDTO, 'workflowSchemes.values'> {
+  return requestPages(
+    'getWorkflowSchemeUsagesForWorkflow',
+    parameters,
+    'workflowSchemes.values',
+    'nextPageToken',
+    async parameters => {
+      const config: SendRequestOptions<WorkflowSchemeUsageDTO> = {
+        url: `/rest/api/3/workflow/${parameters.workflowId}/workflowSchemes`,
+        method: 'GET',
+        searchParams: {
+          nextPageToken: parameters.nextPageToken,
+          maxResults: parameters.maxResults,
+        },
+        schema: WorkflowSchemeUsageDTOSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
@@ -983,29 +1020,38 @@ export async function readWorkflowPreviews(
  * - At least one of the _Administer projects_ and _View (read-only) workflow_ project permissions to access
  *   project-scoped workflows
  */
-export async function searchWorkflows(
+export function searchWorkflows(
   client: Client,
   parameters?: SearchWorkflows,
   options?: RequestOptions,
-): Promise<WorkflowSearchResponse> {
-  const config: SendRequestOptions<WorkflowSearchResponse> = {
-    url: '/rest/api/3/workflows/search',
-    method: 'GET',
-    searchParams: {
-      startAt: parameters?.startAt,
-      maxResults: parameters?.maxResults,
-      expand: parameters?.expand,
-      queryString: parameters?.queryString,
-      orderBy: parameters?.orderBy,
-      scope: parameters?.scope,
-      isActive: parameters?.isActive,
-      projectId: parameters?.projectId,
-    },
-    schema: WorkflowSearchResponseSchema,
-    signal: options?.signal,
-  };
+): PageRequest<WorkflowSearchResponse, 'values'> {
+  return requestPages(
+    'searchWorkflows',
+    parameters,
+    'values',
+    'startAt',
+    async parameters => {
+      const config: SendRequestOptions<WorkflowSearchResponse> = {
+        url: '/rest/api/3/workflows/search',
+        method: 'GET',
+        searchParams: {
+          startAt: parameters?.startAt,
+          maxResults: parameters?.maxResults,
+          expand: parameters?.expand,
+          queryString: parameters?.queryString,
+          orderBy: parameters?.orderBy,
+          scope: parameters?.scope,
+          isActive: parameters?.isActive,
+          projectId: parameters?.projectId,
+        },
+        schema: WorkflowSearchResponseSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**

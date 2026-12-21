@@ -1,3 +1,4 @@
+import { type PageRequest, requestPages } from '#/core/pageRequest';
 import {
   PageWithCursorGetPlanResponseForPageSchema,
   type PageWithCursorGetPlanResponseForPage,
@@ -21,25 +22,34 @@ import { z } from 'zod';
  *
  * @experimental
  */
-export async function getPlans(
+export function getPlans(
   client: Client,
   parameters?: GetPlans,
   options?: RequestOptions,
-): Promise<PageWithCursorGetPlanResponseForPage> {
-  const config: SendRequestOptions<PageWithCursorGetPlanResponseForPage> = {
-    url: '/rest/api/3/plans/plan',
-    method: 'GET',
-    searchParams: {
-      includeTrashed: parameters?.includeTrashed,
-      includeArchived: parameters?.includeArchived,
-      cursor: parameters?.cursor,
-      maxResults: parameters?.maxResults,
-    },
-    schema: PageWithCursorGetPlanResponseForPageSchema,
-    signal: options?.signal,
-  };
+): PageRequest<PageWithCursorGetPlanResponseForPage, 'values'> {
+  return requestPages(
+    'getPlans',
+    parameters,
+    'values',
+    'cursor',
+    async parameters => {
+      const config: SendRequestOptions<PageWithCursorGetPlanResponseForPage> = {
+        url: '/rest/api/3/plans/plan',
+        method: 'GET',
+        searchParams: {
+          includeTrashed: parameters?.includeTrashed,
+          includeArchived: parameters?.includeArchived,
+          cursor: parameters?.cursor,
+          maxResults: parameters?.maxResults,
+        },
+        schema: PageWithCursorGetPlanResponseForPageSchema,
+        signal: options?.signal,
+      };
 
-  return await client.sendRequest(config);
+      return await client.sendRequest(config);
+    },
+    options?.signal,
+  );
 }
 
 /**
