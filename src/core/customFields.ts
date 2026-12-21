@@ -62,7 +62,7 @@ type TypedField<T> = Pick<ReturnType<typeof jql.field>, 'isEmpty' | 'isNotEmpty'
 } & (T extends number
   ? Record<'gt' | 'gte' | 'lt' | 'lte', Comparison<T>>
   : Record<'contains' | 'notContains', Comparison<T>>);
-type ClientField<F, K> = K extends keyof F
+export type ClientField<F, K> = K extends keyof F
   ? NonNullable<Value<F[K], 'read'>> extends JqlValue
     ? TypedField<NonNullable<Value<F[K], 'read'>>>
     : ReturnType<typeof jql.field>
