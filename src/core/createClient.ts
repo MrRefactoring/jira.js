@@ -352,133 +352,245 @@ export function createClient(config: ClientConfig | Client): Client {
 
   const oauth2Manager = createManagerFor(auth, host, customFetch);
 
-  return {
-    host,
+  async function prepare<T>(requestConfig: SendRequestOptions<T>) {
+    const path = requestConfig.url.startsWith('/') ? requestConfig.url : `/${requestConfig.url}`;
+    const effectiveHost = oauth2Manager ? await oauth2Manager.getBaseUrl() : host;
+    const normalizedHost = effectiveHost && (effectiveHost.endsWith('/') ? effectiveHost.slice(0, -1) : effectiveHost);
+    const url = normalizedHost ? normalizedHost + path : requestConfig.url;
+    const fullUrl = buildUrlWithSearchParams(url, requestConfig.searchParams);
 
-    async sendRequest<T>(requestConfig: SendRequestOptions<T>): Promise<T> {
-      const path = requestConfig.url.startsWith('/') ? requestConfig.url : `/${requestConfig.url}`;
-      const effectiveHost = oauth2Manager ? await oauth2Manager.getBaseUrl() : host;
-      const normalizedHost =
-        effectiveHost && (effectiveHost.endsWith('/') ? effectiveHost.slice(0, -1) : effectiveHost);
-      const url = normalizedHost ? normalizedHost + path : requestConfig.url;
-      const fullUrl = buildUrlWithSearchParams(url, requestConfig.searchParams);
+    const rawBody = requestConfig.body;
+    const requestContentType = requestConfig.contentType;
+    const body = rawBody === undefined || rawBody === null ? undefined : bodyToFetchBody(rawBody, requestContentType);
 
-      const rawBody = requestConfig.body;
-      const requestContentType = requestConfig.contentType;
-      const body = rawBody === undefined || rawBody === null ? undefined : bodyToFetchBody(rawBody, requestContentType);
-
-      const doRequest = async (authHeaders: Record<string, string>): Promise<Response> => {
-        const headers: Record<string, string> = {
-          Accept: 'application/json',
-          ...contentTypeHeader(requestContentType, body, rawBody, requestConfig.method),
-          ...authHeaders,
-          ...configHeaders,
-          ...definedHeaders(requestConfig.headers),
-        };
-
-        const init: RequestInit & { duplex?: 'half' } = {
-          method: requestConfig.method,
-          headers: Object.keys(headers).length > 0 ? headers : undefined,
-          body: body as BodyInit,
-          signal: requestConfig.signal,
-        };
-
-        if (requiresDuplex(rawBody)) {
-          init.duplex = 'half';
-        }
-
-        return customFetch ? customFetch(fullUrl, init) : fetch(fullUrl, init);
+    const doRequest = async (authHeaders: Record<string, string>): Promise<Response> => {
+      const headers: Record<string, string> = {
+        Accept: 'application/json',
+        ...contentTypeHeader(requestContentType, body, rawBody, requestConfig.method),
+        ...authHeaders,
+        ...configHeaders,
+        ...definedHeaders(requestConfig.headers),
       };
 
-      const currentAuthHeaders = async (): Promise<Record<string, string>> => {
-        if (oauth2Manager) return { Authorization: await oauth2Manager.getAuthorizationHeader() };
-
-        return auth ? getAuthHeaders(auth) : {};
+      const init: RequestInit & { duplex?: 'half' } = {
+        method: requestConfig.method,
+        headers: Object.keys(headers).length > 0 ? headers : undefined,
+        body: body as BodyInit,
+        signal: requestConfig.signal,
       };
 
-      let derivedAuthHeaders = await currentAuthHeaders();
-      let response: Response;
-      let delayMs = retryInitialDelayMs;
-      let networkAttempt = 0;
-      let reauthenticated = false;
+      if (requiresDuplex(rawBody)) {
+        init.duplex = 'half';
+      }
 
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- intentional retry loop
-      while (true) {
-        try {
-          response = await doRequest(derivedAuthHeaders);
-        } catch (err) {
-          if (requestConfig.signal?.aborted) throw err;
+      return customFetch ? customFetch(fullUrl, init) : fetch(fullUrl, init);
+    };
 
-          const networkError = isNetworkError(err) ? err : toNetworkError(err, fullUrl);
+    const currentAuthHeaders = async (): Promise<Record<string, string>> => {
+      if (oauth2Manager) return { Authorization: await oauth2Manager.getAuthorizationHeader() };
 
-          if (networkAttempt + 1 < retryMaxAttempts && networkError.transient) {
-            networkAttempt += 1;
-            await sleep(delayMs, requestConfig.signal);
-            delayMs = Math.round(delayMs * retryBackoffFactor);
-            continue;
-          }
+      return auth ? getAuthHeaders(auth) : {};
+    };
 
-          throw networkError;
-        }
+    return { fullUrl, doRequest, currentAuthHeaders };
+  }
 
-        const unauthenticated = response.status === 401 || credentialsRejected(response, auth !== undefined);
+  async function execute<T>(requestConfig: SendRequestOptions<T>) {
+    const { fullUrl, doRequest, currentAuthHeaders } = await prepare(requestConfig);
+    let derivedAuthHeaders = await currentAuthHeaders();
+    let response: Response;
+    let delayMs = retryInitialDelayMs;
+    let networkAttempt = 0;
+    let reauthenticated = false;
 
-        if (unauthenticated && !reauthenticated && !(await isScopeMismatchResponse(response))) {
-          if (oauth2Manager?.canRefresh()) {
-            reauthenticated = true;
-            await oauth2Manager.forceRefresh();
-            derivedAuthHeaders = await currentAuthHeaders();
-            continue;
-          }
+    async function refreshCredentials(response: Response) {
+      const unauthenticated = response.status === 401 || credentialsRejected(response, auth !== undefined);
+      if (!unauthenticated || (await isScopeMismatchResponse(response))) return;
+      if (oauth2Manager?.canRefresh()) {
+        await oauth2Manager.forceRefresh();
 
-          if (getAuthOn401) {
-            reauthenticated = true;
-            derivedAuthHeaders = await getAuthHeaders(await getAuthOn401());
-            continue;
-          }
-        }
+        return currentAuthHeaders();
+      }
+      if (getAuthOn401) return getAuthHeaders(await getAuthOn401());
+    }
 
-        if (TRANSIENT_HTTP_STATUSES.has(response.status) && networkAttempt + 1 < retryMaxAttempts) {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- intentional retry loop
+    while (true) {
+      try {
+        response = await doRequest(derivedAuthHeaders);
+      } catch (err) {
+        if (requestConfig.signal?.aborted) throw err;
+
+        const networkError = isNetworkError(err) ? err : toNetworkError(err, fullUrl);
+
+        if (networkAttempt + 1 < retryMaxAttempts && networkError.transient) {
           networkAttempt += 1;
           await sleep(delayMs, requestConfig.signal);
           delayMs = Math.round(delayMs * retryBackoffFactor);
           continue;
         }
 
-        break;
+        throw networkError;
       }
 
-      if (credentialsRejected(response, auth !== undefined)) {
-        const reason = response.headers.get('x-seraph-loginreason');
-        const challenge = response.headers.get('x-authentication-denied-reason');
-        const { text, detail } = await readBody(response);
-        const advice = challenge
-          ? 'The credentials may well be correct: Jira is refusing the sign-in until a challenge is answered ' +
-            `(${challenge}).`
-          : 'The API token or password may be expired, revoked or mistyped.';
-        const anonymously = response.ok ? ' and answered as an anonymous user' : '';
-
-        throw new AuthError(
-          `Request failed: Jira rejected the credentials (x-seraph-loginreason: ${reason})${anonymously}. ` +
-            `${advice}${text ? ` - ${text}` : ''}`,
-          response.statusText,
-          detail,
-          { status: response.status },
-        );
+      if (!reauthenticated) {
+        const fresh = await refreshCredentials(response);
+        if (fresh) {
+          reauthenticated = true;
+          derivedAuthHeaders = fresh;
+          continue;
+        }
+      }
+      if (TRANSIENT_HTTP_STATUSES.has(response.status) && networkAttempt + 1 < retryMaxAttempts) {
+        networkAttempt += 1;
+        await sleep(delayMs, requestConfig.signal);
+        delayMs = Math.round(delayMs * retryBackoffFactor);
+        continue;
       }
 
-      if (!response.ok) {
-        const { text, detail } = await readBody(response);
+      break;
+    }
 
-        throw createApiError(
-          `Request failed: ${response.status} ${response.statusText}${text ? ` - ${text}` : ''}`,
-          response.status,
-          response.statusText,
-          detail,
-          response.headers,
-        );
+    return response;
+  }
+  async function checkResponse(response: Response) {
+    if (credentialsRejected(response, auth !== undefined)) {
+      const reason = response.headers.get('x-seraph-loginreason');
+      const challenge = response.headers.get('x-authentication-denied-reason');
+      const { text, detail } = await readBody(response);
+      const advice = challenge
+        ? 'The credentials may well be correct: Jira is refusing the sign-in until a challenge is answered ' +
+          `(${challenge}).`
+        : 'The API token or password may be expired, revoked or mistyped.';
+      const anonymously = response.ok ? ' and answered as an anonymous user' : '';
+
+      throw new AuthError(
+        `Request failed: Jira rejected the credentials (x-seraph-loginreason: ${reason})${anonymously}. ` +
+          `${advice}${text ? ` - ${text}` : ''}`,
+        response.statusText,
+        detail,
+        { status: response.status },
+      );
+    }
+
+    if (!response.ok) {
+      const { text, detail } = await readBody(response);
+
+      throw createApiError(
+        `Request failed: ${response.status} ${response.statusText}${text ? ` - ${text}` : ''}`,
+        response.status,
+        response.statusText,
+        detail,
+        response.headers,
+      );
+    }
+  }
+
+  async function parseBody<T>(requestConfig: SendRequestOptions<T>, response: Response, isJson: boolean) {
+    let data: unknown;
+
+    if (requestConfig.responseParser) {
+      data = await requestConfig.responseParser(response);
+    } else if (isJson) {
+      const text = await response.text();
+
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        if (e instanceof SyntaxError) {
+          data = text || undefined;
+        } else {
+          throw e;
+        }
+      }
+    } else {
+      const text = await response.text();
+
+      data = text || undefined;
+    }
+
+    if (requestConfig.useLinkHeader) applyLink(response, data);
+
+    return data;
+  }
+
+  function applyLink(response: Response, data: unknown) {
+    if (data && typeof data === 'object') {
+      const next = response.headers.get('link')?.match(/<([^>]+)>\s*;\s*rel="?next"?(?:[,;\s]|$)/i)?.[1];
+      const page = data as { _links?: { next?: string } };
+
+      if (next && !page._links?.next) page._links = { ...page._links, next };
+    }
+  }
+
+  function validate<T>(requestConfig: SendRequestOptions<T>, data: unknown): T {
+    if (requestConfig.schema && data !== undefined) {
+      const parsed = requestConfig.schema.safeParse(data);
+
+      if (!parsed.success) {
+        const endpoint = `${requestConfig.method ?? 'GET'} ${requestConfig.url}`;
+
+        const drift = isSchemaAuditEnabled() ? readDrift(parsed.error.issues) : undefined;
+
+        if (drift) {
+          for (const finding of drift) {
+            if (finding.kind === 'keys') {
+              recordSchemaDrift({
+                kind: 'keys',
+                endpoint,
+                path: finding.path.join('.'),
+                keys: finding.keys.map(key => String(key)),
+                types: takeKeyTypes(data, finding.path, finding.keys),
+              });
+              continue;
+            }
+
+            recordSchemaDrift({
+              kind: 'value',
+              endpoint,
+              path: finding.path.join('.'),
+              value: describeValueAtPath(data, finding.path),
+              documented: finding.documented,
+            });
+          }
+
+          const cleaned = requestConfig.schema.safeParse(data);
+
+          return cleaned.success ? (cleaned.data as T) : (data as T);
+        }
+
+        const report: SchemaMismatchReport = { endpoint, issues: describeIssues(parsed.error.issues, data) };
+        const behavior = isSchemaAuditEnabled() ? 'throw' : onSchemaMismatch;
+
+        if (reportSchemaMismatch(behavior, report)) {
+          throw new SchemaMismatchError(`Response did not match the schema for ${endpoint}`, report, {
+            cause: parsed.error,
+            body: PRODUCT.preserveSchemaMismatchBody ? JSON.stringify(data) : undefined,
+          });
+        }
+
+        return data as T;
       }
 
+      return parsed.data as T;
+    }
+
+    return data as T;
+  }
+
+  function rememberDelay(data: unknown, response: Response) {
+    if (data && typeof data === 'object' && response.headers.has('retry-after')) {
+      const delay = parseRetryAfter(response.headers.get('retry-after'));
+      if (delay !== undefined) retryDelay.set(data, delay);
+    }
+  }
+
+  return {
+    host,
+
+    async sendRequest<T>(requestConfig: SendRequestOptions<T>): Promise<T> {
+      const response = await execute(requestConfig);
+      await checkResponse(response);
       const contentType = response.headers.get('content-type');
 
       if (response.status === 204) return undefined as T;
@@ -508,92 +620,10 @@ export function createClient(config: ClientConfig | Client): Client {
         return undefined as T;
       }
 
-      let data: unknown;
+      const result = validate(requestConfig, await parseBody(requestConfig, response, isJson));
+      rememberDelay(result, response);
 
-      if (requestConfig.responseParser) {
-        data = await requestConfig.responseParser(response);
-      } else if (isJson) {
-        const text = await response.text();
-
-        try {
-          data = JSON.parse(text);
-        } catch (e) {
-          if (e instanceof SyntaxError) {
-            data = text || undefined;
-          } else {
-            throw e;
-          }
-        }
-      } else {
-        const text = await response.text();
-
-        data = text || undefined;
-      }
-
-      if (requestConfig.useLinkHeader && data && typeof data === 'object') {
-        const next = response.headers.get('link')?.match(/<([^>]+)>\s*;\s*rel="?next"?(?:[,;\s]|$)/i)?.[1];
-        const page = data as { _links?: { next?: string } };
-
-        if (next && !page._links?.next) page._links = { ...page._links, next };
-      }
-
-      if (requestConfig.schema && data !== undefined) {
-        const parsed = requestConfig.schema.safeParse(data);
-
-        if (!parsed.success) {
-          const endpoint = `${requestConfig.method ?? 'GET'} ${requestConfig.url}`;
-
-          const drift = isSchemaAuditEnabled() ? readDrift(parsed.error.issues) : undefined;
-
-          if (drift) {
-            for (const finding of drift) {
-              if (finding.kind === 'keys') {
-                recordSchemaDrift({
-                  kind: 'keys',
-                  endpoint,
-                  path: finding.path.join('.'),
-                  keys: finding.keys.map(key => String(key)),
-                  types: takeKeyTypes(data, finding.path, finding.keys),
-                });
-                continue;
-              }
-
-              recordSchemaDrift({
-                kind: 'value',
-                endpoint,
-                path: finding.path.join('.'),
-                value: describeValueAtPath(data, finding.path),
-                documented: finding.documented,
-              });
-            }
-
-            const cleaned = requestConfig.schema.safeParse(data);
-
-            return cleaned.success ? (cleaned.data as T) : (data as T);
-          }
-
-          const report: SchemaMismatchReport = { endpoint, issues: describeIssues(parsed.error.issues, data) };
-          const behavior = isSchemaAuditEnabled() ? 'throw' : onSchemaMismatch;
-
-          if (reportSchemaMismatch(behavior, report)) {
-            throw new SchemaMismatchError(`Response did not match the schema for ${endpoint}`, report, {
-              cause: parsed.error,
-              body: PRODUCT.preserveSchemaMismatchBody ? JSON.stringify(data) : undefined,
-            });
-          }
-
-          return data as T;
-        }
-
-        if (parsed.data && typeof parsed.data === 'object' && response.headers.has('retry-after')) {
-          const delay = parseRetryAfter(response.headers.get('retry-after'));
-          if (delay !== undefined) retryDelay.set(parsed.data, delay);
-        }
-
-        return parsed.data as T;
-      }
-
-      return data as T;
+      return result;
     },
   };
 }

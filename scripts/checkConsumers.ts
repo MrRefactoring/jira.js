@@ -188,7 +188,7 @@ try {
     "export const orderedKeys: Promise<(string | undefined)[]> = jira.search({ project: 'TEST' }).pageSize(5).limit(2).map(issue => issue.key).all();",
     "export const serverDescriptions: Promise<(string | null | undefined)[]> = createServerClient(client).search('project = TEST').map(issue => issue.fields?.description).all();",
     "export const selection = jira.issueSearch.searchIssuesPost({ jql: 'project = TEST', fields: ['summary'] as const });",
-    "export const selectedSummary: Promise<(string | undefined)[]> = selection.map(item => item.fields?.summary).all();",
+    'export const selectedSummary: Promise<(string | undefined)[]> = selection.map(item => item.fields?.summary).all();',
     "export const selectionKeys: keyof NonNullable<NonNullable<Awaited<ReturnType<typeof selection.first>>>['fields']> extends 'summary' ? true : false = true;",
     "export const dynamicSearch = (method: 'searchIssues' | 'searchIssuesPost') => jira.issueSearch[method]({ jql: 'project = TEST' });",
     'export const oldLabelsCall: () => Promise<PageString> = jira.labels.getAllLabels;',

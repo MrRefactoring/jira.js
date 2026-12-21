@@ -154,6 +154,17 @@ export async function resolveJql(client: Client, value: string | JqlQuery | unde
   return jql.stringify((await mappedQuery(value, resolve)) as JqlQuery);
 }
 
+function omitAlias(selected: unknown, alias: string, spec: Definition) {
+  return (
+    Array.isArray(selected) &&
+    selected.some(k => !k.startsWith('-') && !k.startsWith('*')) &&
+    !selected.includes(alias) &&
+    !selected.includes('*all') &&
+    !selected.includes('*navigable') &&
+    !(typeof spec === 'string' && idPattern.test(spec)) &&
+    !(typeof spec !== 'string' && 'id' in spec)
+  );
+}
 export function fieldClient<F extends object>(base: Client, config: FieldConfig<F>, server: boolean) {
   const definitions = new Map<string, Definition>(Object.entries(config.customFields ?? {}));
   const ttl = config.customFieldCache === false ? 0 : (config.customFieldCache?.ttl ?? 3600000);
@@ -190,14 +201,25 @@ export function fieldClient<F extends object>(base: Client, config: FieldConfig<
     let name: string | undefined;
     if (typeof spec === 'string') name = spec;
     else if ('name' in spec) name = spec.name;
+    const boardField = await boardEstimate(alias, spec);
+    if (alias === 'boardEstimate' && boardField) return boardField;
+
+    return matchField(alias, name, boardField);
+  }
+
+  async function boardEstimate(alias: string, spec: Definition) {
     let boardField: string | undefined;
     if (typeof spec !== 'string' && 'autoDiscover' in spec && spec.boardId !== undefined) {
       const board = spec.boardId;
       if (!Number.isSafeInteger(board) || board < 1) throw new CustomFieldResolutionError(alias, 'invalid');
       const { estimation } = await getBoard(board);
       if (estimation?.type === 'field') boardField = estimation.field?.fieldId;
-      if (alias === 'boardEstimate' && boardField) return boardField;
     }
+
+    return boardField;
+  }
+
+  async function matchField(alias: string, name?: string, boardField?: string) {
     if (!name && alias === 'boardEstimate') throw new CustomFieldResolutionError(alias, 'missing');
     const candidates = (await fields()).filter(field => {
       if (!idPattern.test(field.id)) return false;
@@ -282,6 +304,26 @@ export function fieldClient<F extends object>(base: Client, config: FieldConfig<
     );
   }
 
+  async function applyAliases<T>(response: T, options: SendRequestOptions<T>) {
+    const issues = isRecord(response) && Array.isArray(response.issues) ? response.issues : [response];
+    const selection = options.searchParams?.fields ?? (isRecord(options.body) ? options.body.fields : undefined);
+    const selected = typeof selection === 'string' ? selection.split(',').map(x => x.trim()) : selection;
+    const aliases = new Map<string, Promise<string | undefined>>();
+    if (
+      issues.some(
+        item => isRecord(item) && isRecord(item.fields) && Object.keys(item.fields).some(key => idPattern.test(key)),
+      )
+    ) {
+      for (const [alias, spec] of definitions) {
+        if (omitAlias(selected, alias, spec)) continue;
+        aliases.set(
+          alias,
+          resolve(alias).catch(() => undefined),
+        );
+      }
+      await Promise.all(issues.map(issue => decorate(issue, aliases)));
+    }
+  }
   const client: Client = !definitions.size
     ? base
     : {
@@ -299,34 +341,7 @@ export function fieldClient<F extends object>(base: Client, config: FieldConfig<
           request.body = await mapParams(options.body);
         options.signal?.throwIfAborted();
         const response = await base.sendRequest<T>(request);
-        const issues = isRecord(response) && Array.isArray(response.issues) ? response.issues : [response];
-        const selection = options.searchParams?.fields ?? (isRecord(options.body) ? options.body.fields : undefined);
-        const selected = typeof selection === 'string' ? selection.split(',').map(x => x.trim()) : selection;
-        const aliases = new Map<string, Promise<string | undefined>>();
-        if (
-          issues.some(
-            item =>
-              isRecord(item) && isRecord(item.fields) && Object.keys(item.fields).some(key => idPattern.test(key)),
-          )
-        ) {
-          for (const [alias, spec] of definitions) {
-            if (
-              Array.isArray(selected) &&
-                selected.some(k => !k.startsWith('-') && !k.startsWith('*')) &&
-                !selected.includes(alias) &&
-                !selected.includes('*all') &&
-                !selected.includes('*navigable') &&
-                !(typeof spec === 'string' && idPattern.test(spec)) &&
-                !(typeof spec !== 'string' && 'id' in spec)
-            )
-              continue;
-            aliases.set(
-              alias,
-              resolve(alias).catch(() => undefined),
-            );
-          }
-          await Promise.all(issues.map(issue => decorate(issue, aliases)));
-        }
+        await applyAliases(response, options);
 
         return response;
       },
