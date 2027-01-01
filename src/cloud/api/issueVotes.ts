@@ -25,12 +25,12 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * permissions are not returned details in the `voters` field.
  */
 export function getVotes(client: Client, parameters: GetVotes, options?: RequestOptions): PageRequest<Votes, 'voters'> {
-  return requestPages(
-    'getVotes',
-    parameters,
-    'voters',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getVotes',
+    initial: parameters,
+    key: 'voters',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Votes> = {
         url: `/rest/api/3/issue/${parameters.issueIdOrKey}/votes`,
         method: 'GET',
@@ -40,8 +40,8 @@ export function getVotes(client: Client, parameters: GetVotes, options?: Request
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -52,12 +52,12 @@ export function getAllWorkflowSchemes(
   parameters?: GetAllWorkflowSchemes,
   options?: RequestOptions,
 ): PageRequest<Page<WorkflowScheme>, 'values'> {
-  return requestPages(
-    'getAllWorkflowSchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllWorkflowSchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<WorkflowScheme>> = {
         url: '/rest/api/3/workflowscheme',
         method: 'GET',
@@ -71,8 +71,8 @@ export function getAllWorkflowSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -565,12 +565,12 @@ export function getProjectUsagesForWorkflowScheme(
   parameters: GetProjectUsagesForWorkflowScheme,
   options?: RequestOptions,
 ): PageRequest<WorkflowSchemeProjectUsageDTO, 'projects.values'> {
-  return requestPages(
-    'getProjectUsagesForWorkflowScheme',
-    parameters,
-    'projects.values',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectUsagesForWorkflowScheme',
+    initial: parameters,
+    key: 'projects.values',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<WorkflowSchemeProjectUsageDTO> = {
         url: `/rest/api/3/workflowscheme/${parameters.workflowSchemeId}/projectUsages`,
         method: 'GET',
@@ -584,6 +584,6 @@ export function getProjectUsagesForWorkflowScheme(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

@@ -40,12 +40,12 @@ export function getAuditRecords(
   parameters?: GetAuditRecords,
   options?: RequestOptions,
 ): PageRequest<AuditRecords, 'records'> {
-  return requestPages(
-    'getAuditRecords',
-    parameters,
-    'records',
-    'offset',
-    async parameters => {
+  return requestPages({
+    method: 'getAuditRecords',
+    initial: parameters,
+    key: 'records',
+    strategy: 'offset',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AuditRecords> = {
         url: '/rest/api/3/auditing/record',
         method: 'GET',
@@ -62,6 +62,6 @@ export function getAuditRecords(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

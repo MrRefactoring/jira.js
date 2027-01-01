@@ -217,12 +217,12 @@ export function getAvailableTransitions(
   parameters: GetAvailableTransitions,
   options?: RequestOptions,
 ): PageRequest<BulkTransitionGetAvailableTransitions, 'availableTransitions'> {
-  return requestPages(
-    'getAvailableTransitions',
-    parameters,
-    'availableTransitions',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAvailableTransitions',
+    initial: parameters,
+    key: 'availableTransitions',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<BulkTransitionGetAvailableTransitions> = {
         url: '/rest/api/3/bulk/issues/transition',
         method: 'GET',
@@ -237,8 +237,8 @@ export function getAvailableTransitions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

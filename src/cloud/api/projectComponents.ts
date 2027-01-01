@@ -31,12 +31,12 @@ export function findComponentsForProjects(
   parameters?: FindComponentsForProjects,
   options?: RequestOptions,
 ): PageRequest<Page<Component>, 'values'> {
-  return requestPages(
-    'findComponentsForProjects',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findComponentsForProjects',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Component>> = {
         url: '/rest/api/3/component',
         method: 'GET',
@@ -53,8 +53,8 @@ export function findComponentsForProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -220,12 +220,12 @@ export function getProjectComponentsPaginated(
   parameters: GetProjectComponentsPaginated,
   options?: RequestOptions,
 ): PageRequest<Page<ComponentWithIssueCount>, 'values'> {
-  return requestPages(
-    'getProjectComponentsPaginated',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectComponentsPaginated',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ComponentWithIssueCount>> = {
         url: `/rest/api/3/project/${parameters.projectIdOrKey}/component`,
         method: 'GET',
@@ -242,8 +242,8 @@ export function getProjectComponentsPaginated(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -264,12 +264,12 @@ export function getProjectComponents(
   parameters: GetProjectComponents,
   options?: RequestOptions,
 ): PageRequest<ProjectComponent[]> {
-  return requestPages(
-    'getProjectComponents',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectComponents',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ProjectComponent[]> = {
         url: `/rest/api/3/project/${parameters.projectIdOrKey}/components`,
         method: 'GET',
@@ -282,6 +282,6 @@ export function getProjectComponents(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

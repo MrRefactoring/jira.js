@@ -9,12 +9,12 @@ export function findObjectTickets(
   parameters: FindObjectTickets,
   options?: RequestOptions,
 ): PageRequest<Tickets, 'tickets'> {
-  return requestPages(
-    'findObjectTickets',
-    parameters,
-    'tickets',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectTickets',
+    initial: parameters,
+    key: 'tickets',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Tickets> = {
         url: `/rest/assets/1.0/objectconnectedtickets/${parameters.id}/tickets`,
         method: 'GET',
@@ -29,6 +29,6 @@ export function findObjectTickets(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

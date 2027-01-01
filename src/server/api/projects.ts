@@ -78,12 +78,12 @@ export function getAllProjects(
   parameters?: GetAllProjects,
   options?: RequestOptions,
 ): PageRequest<Project[]> {
-  return requestPages(
-    'getAllProjects',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllProjects',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Project[]> = {
         url: '/rest/api/2/project',
         method: 'GET',
@@ -99,8 +99,8 @@ export function getAllProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Creates a new project */
@@ -140,12 +140,12 @@ export async function createProject(
  * project types is valid or not. In case of anonymous checks if they can access at least one project.
  */
 export function getAllProjectTypes(client: Client, options?: RequestOptions): PageRequest<ProjectType[]> {
-  return requestPages(
-    'getAllProjectTypes',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllProjectTypes',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ProjectType[]> = {
         url: '/rest/api/2/project/type',
         method: 'GET',
@@ -155,8 +155,8 @@ export function getAllProjectTypes(client: Client, options?: RequestOptions): Pa
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the project type with the given key. In case of anonymous checks if they can access at least one project. */
@@ -405,12 +405,12 @@ export function getProjectComponents(
   parameters: GetProjectComponents,
   options?: RequestOptions,
 ): PageRequest<Component[]> {
-  return requestPages(
-    'getProjectComponents',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectComponents',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Component[]> = {
         url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/components`,
         method: 'GET',
@@ -420,8 +420,8 @@ export function getProjectComponents(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -434,12 +434,12 @@ export function getProjectPropertyKeys(
   parameters: GetProjectPropertyKeys,
   options?: RequestOptions,
 ): PageRequest<EntityPropertiesKeys, 'keys'> {
-  return requestPages(
-    'getProjectPropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectPropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<EntityPropertiesKeys> = {
         url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/properties`,
         method: 'GET',
@@ -449,8 +449,8 @@ export function getProjectPropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -618,12 +618,12 @@ export function getAllStatuses(
   parameters: GetAllStatuses,
   options?: RequestOptions,
 ): PageRequest<IssueTypeWithStatusJson[]> {
-  return requestPages(
-    'getAllStatuses',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllStatuses',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<IssueTypeWithStatusJson[]> = {
         url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/statuses`,
         method: 'GET',
@@ -633,8 +633,8 @@ export function getAllStatuses(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Updates the type of a project */
@@ -662,12 +662,12 @@ export function getProjectVersionsPaginated(
   parameters: GetProjectVersionsPaginated,
   options?: RequestOptions,
 ): PageRequest<PageOfVersions, 'values'> {
-  return requestPages(
-    'getProjectVersionsPaginated',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectVersionsPaginated',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageOfVersions> = {
         url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/version`,
         method: 'GET',
@@ -683,8 +683,8 @@ export function getProjectVersionsPaginated(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Contains a full representation of a the specified project's versions. */
@@ -693,12 +693,12 @@ export function getProjectVersions(
   parameters: GetProjectVersions,
   options?: RequestOptions,
 ): PageRequest<Version[]> {
-  return requestPages(
-    'getProjectVersions',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectVersions',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Version[]> = {
         url: `/rest/api/2/project/${encodeURIComponent(parameters.projectIdOrKey)}/versions`,
         method: 'GET',
@@ -711,8 +711,8 @@ export function getProjectVersions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the issue security scheme for project. */
@@ -873,12 +873,12 @@ export function getSecurityLevelsForProject(
   parameters: GetSecurityLevelsForProject,
   options?: RequestOptions,
 ): PageRequest<SecurityListLevelJson, 'levels'> {
-  return requestPages(
-    'getSecurityLevelsForProject',
-    parameters,
-    'levels',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getSecurityLevelsForProject',
+    initial: parameters,
+    key: 'levels',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SecurityListLevelJson> = {
         url: `/rest/api/2/project/${encodeURIComponent(parameters.projectKeyOrId)}/securitylevel`,
         method: 'GET',
@@ -888,8 +888,8 @@ export function getSecurityLevelsForProject(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the workflow scheme that is associated with requested project. */
@@ -921,12 +921,12 @@ export function searchForProjects(
   parameters?: SearchForProjects,
   options?: RequestOptions,
 ): PageRequest<ProjectPickerResultWrapper, 'projects'> {
-  return requestPages(
-    'searchForProjects',
-    parameters,
-    'projects',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'searchForProjects',
+    initial: parameters,
+    key: 'projects',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ProjectPickerResultWrapper> = {
         url: '/rest/api/2/projects/picker',
         method: 'GET',
@@ -941,6 +941,6 @@ export function searchForProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

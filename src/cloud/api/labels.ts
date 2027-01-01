@@ -9,12 +9,12 @@ export function getAllLabels(
   parameters?: GetAllLabels,
   options?: RequestOptions,
 ): PageRequest<PageString, 'values'> {
-  return requestPages(
-    'getAllLabels',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllLabels',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageString> = {
         url: '/rest/api/3/label',
         method: 'GET',
@@ -30,6 +30,6 @@ export function getAllLabels(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

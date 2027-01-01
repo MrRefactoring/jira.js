@@ -37,12 +37,12 @@ import { z } from 'zod';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
 export function getFields(client: Client, options?: RequestOptions): PageRequest<FieldDetails[]> {
-  return requestPages(
-    'getFields',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getFields',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<FieldDetails[]> = {
         url: '/rest/api/3/field',
         method: 'GET',
@@ -52,8 +52,8 @@ export function getFields(client: Client, options?: RequestOptions): PageRequest
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -102,12 +102,12 @@ export function getFieldsPaginated(
   parameters?: GetFieldsPaginated,
   options?: RequestOptions,
 ): PageRequest<Page<Field>, 'values'> {
-  return requestPages(
-    'getFieldsPaginated',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getFieldsPaginated',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Field>> = {
         url: '/rest/api/3/field/search',
         method: 'GET',
@@ -127,8 +127,8 @@ export function getFieldsPaginated(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -145,12 +145,12 @@ export function getTrashedFieldsPaginated(
   parameters?: GetTrashedFieldsPaginated,
   options?: RequestOptions,
 ): PageRequest<Page<Field>, 'values'> {
-  return requestPages(
-    'getTrashedFieldsPaginated',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getTrashedFieldsPaginated',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Field>> = {
         url: '/rest/api/3/field/search/trashed',
         method: 'GET',
@@ -168,8 +168,8 @@ export function getTrashedFieldsPaginated(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -211,12 +211,12 @@ export function getFieldProjectAssociations(
   parameters: GetFieldProjectAssociations,
   options?: RequestOptions,
 ): PageRequest<Page<FieldProjectAssociation>, 'values'> {
-  return requestPages(
-    'getFieldProjectAssociations',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getFieldProjectAssociations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<FieldProjectAssociation>> = {
         url: `/rest/api/3/field/${parameters.fieldId}/association/project`,
         method: 'GET',
@@ -230,8 +230,8 @@ export function getFieldProjectAssociations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -320,12 +320,12 @@ export function getProjectFields(
   parameters: GetProjectFields,
   options?: RequestOptions,
 ): PageRequest<Page<ProjectField>, 'values'> {
-  return requestPages(
-    'getProjectFields',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectFields',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ProjectField>> = {
         url: '/rest/api/3/projects/fields',
         method: 'GET',
@@ -342,6 +342,6 @@ export function getProjectFields(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

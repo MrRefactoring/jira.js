@@ -11,12 +11,12 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
  * Connect apps can make this request.
  */
 export function getModules(client: Client, options?: RequestOptions): PageRequest<ConnectModules, 'modules'> {
-  return requestPages(
-    'getModules',
-    undefined,
-    'modules',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getModules',
+    initial: undefined,
+    key: 'modules',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ConnectModules> = {
         url: '/rest/atlassian-connect/1/app/module/dynamic',
         method: 'GET',
@@ -26,8 +26,8 @@ export function getModules(client: Client, options?: RequestOptions): PageReques
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

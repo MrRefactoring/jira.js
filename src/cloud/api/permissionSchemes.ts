@@ -151,12 +151,12 @@ export function getAllPermissionSchemes(
   parameters?: GetAllPermissionSchemes,
   options?: RequestOptions,
 ): PageRequest<PermissionSchemes, 'permissionSchemes'> {
-  return requestPages(
-    'getAllPermissionSchemes',
-    parameters,
-    'permissionSchemes',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllPermissionSchemes',
+    initial: parameters,
+    key: 'permissionSchemes',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PermissionSchemes> = {
         url: '/rest/api/3/permissionscheme',
         method: 'GET',
@@ -169,8 +169,8 @@ export function getAllPermissionSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -302,12 +302,12 @@ export function getPermissionSchemeGrants(
   parameters: GetPermissionSchemeGrants,
   options?: RequestOptions,
 ): PageRequest<PermissionGrants, 'permissions'> {
-  return requestPages(
-    'getPermissionSchemeGrants',
-    parameters,
-    'permissions',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPermissionSchemeGrants',
+    initial: parameters,
+    key: 'permissions',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PermissionGrants> = {
         url: `/rest/api/3/permissionscheme/${parameters.schemeId}/permission`,
         method: 'GET',
@@ -320,8 +320,8 @@ export function getPermissionSchemeGrants(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

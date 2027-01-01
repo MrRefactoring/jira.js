@@ -30,12 +30,12 @@ export function getAuditEntries(
   parameters?: GetAuditEntries,
   options?: RequestOptions,
 ): PageRequest<AuditPage, 'entries'> {
-  return requestPages(
-    'getAuditEntries',
-    parameters,
-    'entries',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getAuditEntries',
+    initial: parameters,
+    key: 'entries',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AuditPage> = {
         url: '/rest/api/3/invalid-jqls-access-log',
         method: 'GET',
@@ -50,8 +50,8 @@ export function getAuditEntries(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -136,12 +136,12 @@ export function getFieldAutoCompleteForQueryString(
   parameters?: GetFieldAutoCompleteForQueryString,
   options?: RequestOptions,
 ): PageRequest<AutoCompleteSuggestions, 'results'> {
-  return requestPages(
-    'getFieldAutoCompleteForQueryString',
-    parameters,
-    'results',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getFieldAutoCompleteForQueryString',
+    initial: parameters,
+    key: 'results',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AutoCompleteSuggestions> = {
         url: '/rest/api/3/jql/autocompletedata/suggestions',
         method: 'GET',
@@ -158,8 +158,8 @@ export function getFieldAutoCompleteForQueryString(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -11,12 +11,12 @@ import { z } from 'zod';
  * @experimental
  */
 export function getAllTerminologyEntries(client: Client, options?: RequestOptions): PageRequest<TerminologyResponse[]> {
-  return requestPages(
-    'getAllTerminologyEntries',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllTerminologyEntries',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<TerminologyResponse[]> = {
         url: '/rest/api/2/terminology/entries',
         method: 'GET',
@@ -26,8 +26,8 @@ export function getAllTerminologyEntries(client: Client, options?: RequestOption
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

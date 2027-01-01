@@ -51,12 +51,12 @@ export function searchDirectoryUsers(
   parameters: SearchDirectoryUsers,
   options?: RequestOptions,
 ): PageRequest<MultiDirectoryUserSearchPage, 'data'> {
-  return requestPages(
-    'searchDirectoryUsers',
-    parameters,
-    'data',
-    'linkCursor',
-    async parameters => {
+  return requestPages({
+    method: 'searchDirectoryUsers',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkCursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<MultiDirectoryUserSearchPage> = {
         url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/users/search`,
         method: 'POST',
@@ -85,8 +85,8 @@ export function searchDirectoryUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -101,12 +101,12 @@ export function getUsers(
   parameters: GetUsers,
   options?: RequestOptions,
 ): PageRequest<UserPage, 'data'> {
-  return requestPages(
-    'getUsers',
-    parameters,
-    'data',
-    'linkUrl',
-    async parameters => {
+  return requestPages({
+    method: 'getUsers',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkUrl',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<UserPage> = {
         url: `/admin/v1/orgs/${parameters.orgId}/users`,
         method: 'GET',
@@ -119,8 +119,8 @@ export function getUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -168,12 +168,12 @@ export function getUserRoleAssignments(
   parameters: GetUserRoleAssignments,
   options?: RequestOptions,
 ): PageRequest<MultiDirectoryUserRoleAssignmentPage, 'data'> {
-  return requestPages(
-    'getUserRoleAssignments',
-    parameters,
-    'data',
-    'linkCursor',
-    async parameters => {
+  return requestPages({
+    method: 'getUserRoleAssignments',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkCursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<MultiDirectoryUserRoleAssignmentPage> = {
         url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/users/${parameters.accountId}/role-assignments`,
         method: 'GET',
@@ -191,8 +191,8 @@ export function getUserRoleAssignments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** This API can be used to grant Platform Roles to a user. */
@@ -430,12 +430,12 @@ export function getUserLastActiveDates(
   parameters: GetUserLastActiveDates,
   options?: RequestOptions,
 ): PageRequest<UserProductAccessActivityPage, 'data.product_access'> {
-  return requestPages(
-    'getUserLastActiveDates',
-    parameters,
-    'data.product_access',
-    'linkCursor',
-    async parameters => {
+  return requestPages({
+    method: 'getUserLastActiveDates',
+    initial: parameters,
+    key: 'data.product_access',
+    strategy: 'linkCursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<UserProductAccessActivityPage> = {
         url: `/admin/v1/orgs/${parameters.orgId}/directory/users/${parameters.accountId}/last-active-dates`,
         method: 'GET',
@@ -448,8 +448,8 @@ export function getUserLastActiveDates(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -477,12 +477,12 @@ export function getDirectoryUsers(
   parameters: GetDirectoryUsers,
   options?: RequestOptions,
 ): PageRequest<MultiDirectoryUserPage, 'data'> {
-  return requestPages(
-    'getDirectoryUsers',
-    parameters,
-    'data',
-    'linkCursor',
-    async parameters => {
+  return requestPages({
+    method: 'getDirectoryUsers',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkCursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<MultiDirectoryUserPage> = {
         url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/users`,
         method: 'GET',
@@ -509,6 +509,6 @@ export function getDirectoryUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

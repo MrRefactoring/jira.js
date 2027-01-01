@@ -129,12 +129,12 @@ export function getUsers(
   parameters: GetUsers,
   options?: RequestOptions,
 ): PageRequest<ScimUserListResponse, 'Resources'> {
-  return requestPages(
-    'getUsers',
-    parameters,
-    'Resources',
-    'startIndex',
-    async parameters => {
+  return requestPages({
+    method: 'getUsers',
+    initial: parameters,
+    key: 'Resources',
+    strategy: 'startIndex',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ScimUserListResponse> = {
         url: `/scim/directory/${parameters.directoryId}/Users`,
         method: 'GET',
@@ -151,8 +151,8 @@ export function getUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

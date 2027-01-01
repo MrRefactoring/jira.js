@@ -63,12 +63,12 @@ export function getIssuesWithoutEpic(
   parameters?: GetIssuesWithoutEpic,
   options?: RequestOptions,
 ): PageRequest<SoftwareIssueResults, 'issues'> {
-  return requestPages(
-    'getIssuesWithoutEpic',
-    parameters,
-    'issues',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuesWithoutEpic',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SoftwareIssueResults> = {
         url: '/rest/software/1.0/epic/none/issue',
         method: 'GET',
@@ -87,8 +87,8 @@ export function getIssuesWithoutEpic(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -184,12 +184,12 @@ export function getIssuesForEpic(
   parameters: GetIssuesForEpic,
   options?: RequestOptions,
 ): PageRequest<SoftwareIssueResults, 'issues'> {
-  return requestPages(
-    'getIssuesForEpic',
-    parameters,
-    'issues',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuesForEpic',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SoftwareIssueResults> = {
         url: `/rest/software/1.0/epic/${parameters.epicIdOrKey}/issue`,
         method: 'GET',
@@ -208,8 +208,8 @@ export function getIssuesForEpic(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

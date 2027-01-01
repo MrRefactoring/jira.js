@@ -37,12 +37,12 @@ export function getAllIssueFieldOptions(
   parameters: GetAllIssueFieldOptions,
   options?: RequestOptions,
 ): PageRequest<Page<IssueFieldOption>, 'values'> {
-  return requestPages(
-    'getAllIssueFieldOptions',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllIssueFieldOptions',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueFieldOption>> = {
         url: `/rest/api/3/field/${parameters.fieldKey}/option`,
         method: 'GET',
@@ -56,8 +56,8 @@ export function getAllIssueFieldOptions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -111,12 +111,12 @@ export function getSelectableIssueFieldOptions(
   parameters: GetSelectableIssueFieldOptions,
   options?: RequestOptions,
 ): PageRequest<Page<IssueFieldOption>, 'values'> {
-  return requestPages(
-    'getSelectableIssueFieldOptions',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getSelectableIssueFieldOptions',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueFieldOption>> = {
         url: `/rest/api/3/field/${parameters.fieldKey}/option/suggestions/edit`,
         method: 'GET',
@@ -131,8 +131,8 @@ export function getSelectableIssueFieldOptions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -152,12 +152,12 @@ export function getVisibleIssueFieldOptions(
   parameters: GetVisibleIssueFieldOptions,
   options?: RequestOptions,
 ): PageRequest<Page<IssueFieldOption>, 'values'> {
-  return requestPages(
-    'getVisibleIssueFieldOptions',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getVisibleIssueFieldOptions',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueFieldOption>> = {
         url: `/rest/api/3/field/${parameters.fieldKey}/option/suggestions/search`,
         method: 'GET',
@@ -172,8 +172,8 @@ export function getVisibleIssueFieldOptions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -37,12 +37,12 @@ export function getPaginatedVersions(
   parameters?: GetPaginatedVersions,
   options?: RequestOptions,
 ): PageRequest<Page<Version>, 'values'> {
-  return requestPages(
-    'getPaginatedVersions',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getPaginatedVersions',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Version>> = {
         url: '/rest/api/2/version',
         method: 'GET',
@@ -58,8 +58,8 @@ export function getPaginatedVersions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Creates a version. */
@@ -103,12 +103,12 @@ export function getRemoteVersionLinks(
   parameters?: GetRemoteVersionLinks,
   options?: RequestOptions,
 ): PageRequest<RemoteEntityLinksJson, 'links'> {
-  return requestPages(
-    'getRemoteVersionLinks',
-    parameters,
-    'links',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getRemoteVersionLinks',
+    initial: parameters,
+    key: 'links',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<RemoteEntityLinksJson> = {
         url: '/rest/api/2/version/remotelink',
         method: 'GET',
@@ -121,8 +121,8 @@ export function getRemoteVersionLinks(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a version. */
@@ -246,12 +246,12 @@ export function getRemoteVersionLinksByVersionId(
   parameters: GetRemoteVersionLinksByVersionId,
   options?: RequestOptions,
 ): PageRequest<RemoteEntityLinksJson, 'links'> {
-  return requestPages(
-    'getRemoteVersionLinksByVersionId',
-    parameters,
-    'links',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getRemoteVersionLinksByVersionId',
+    initial: parameters,
+    key: 'links',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<RemoteEntityLinksJson> = {
         url: `/rest/api/2/version/${encodeURIComponent(parameters.versionId)}/remotelink`,
         method: 'GET',
@@ -261,8 +261,8 @@ export function getRemoteVersionLinksByVersionId(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

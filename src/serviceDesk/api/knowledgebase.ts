@@ -19,12 +19,12 @@ export function getArticles(
   parameters: GetArticles,
   options?: RequestOptions,
 ): PageRequest<Page<Article>, 'values'> {
-  return requestPages(
-    'getArticles',
-    parameters,
-    'values',
-    'articleCursor',
-    async parameters => {
+  return requestPages({
+    method: 'getArticles',
+    initial: parameters,
+    key: 'values',
+    strategy: 'articleCursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Article>> = {
         url: '/rest/servicedeskapi/knowledgebase/article',
         method: 'GET',
@@ -42,8 +42,8 @@ export function getArticles(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 export async function viewArticle(client: Client, parameters: ViewArticle, options?: RequestOptions): Promise<string> {

@@ -22,12 +22,12 @@ export function getAllScreenTabFields(
   parameters: GetAllScreenTabFields,
   options?: RequestOptions,
 ): PageRequest<ScreenableField[]> {
-  return requestPages(
-    'getAllScreenTabFields',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllScreenTabFields',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ScreenableField[]> = {
         url: `/rest/api/3/screens/${parameters.screenId}/tabs/${parameters.tabId}/fields`,
         method: 'GET',
@@ -40,8 +40,8 @@ export function getAllScreenTabFields(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -63,12 +63,12 @@ export function getIssueWatchers(
   parameters: GetIssueWatchers,
   options?: RequestOptions,
 ): PageRequest<Watchers, 'watchers'> {
-  return requestPages(
-    'getIssueWatchers',
-    parameters,
-    'watchers',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueWatchers',
+    initial: parameters,
+    key: 'watchers',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Watchers> = {
         url: `/rest/api/3/issue/${parameters.issueIdOrKey}/watchers`,
         method: 'GET',
@@ -78,8 +78,8 @@ export function getIssueWatchers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

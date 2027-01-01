@@ -15,12 +15,12 @@ import { z } from 'zod';
  * project.
  */
 export function getStatuses(client: Client, options?: RequestOptions): PageRequest<StatusDetails[]> {
-  return requestPages(
-    'getStatuses',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getStatuses',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<StatusDetails[]> = {
         url: '/rest/api/3/status',
         method: 'GET',
@@ -30,8 +30,8 @@ export function getStatuses(client: Client, options?: RequestOptions): PageReque
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -22,12 +22,12 @@ export function getPolicies(
   parameters?: GetPolicies,
   options?: RequestOptions,
 ): PageRequest<ProjectDataPolicies, 'projectDataPolicies'> {
-  return requestPages(
-    'getPolicies',
-    parameters,
-    'projectDataPolicies',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPolicies',
+    initial: parameters,
+    key: 'projectDataPolicies',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ProjectDataPolicies> = {
         url: '/rest/api/3/data-policy/project',
         method: 'GET',
@@ -40,6 +40,6 @@ export function getPolicies(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

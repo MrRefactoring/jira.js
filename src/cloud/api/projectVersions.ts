@@ -41,12 +41,12 @@ export function getProjectVersionsPaginated(
   parameters: GetProjectVersionsPaginated,
   options?: RequestOptions,
 ): PageRequest<Page<Version>, 'values'> {
-  return requestPages(
-    'getProjectVersionsPaginated',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectVersionsPaginated',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Version>> = {
         url: `/rest/api/3/project/${parameters.projectIdOrKey}/version`,
         method: 'GET',
@@ -64,8 +64,8 @@ export function getProjectVersionsPaginated(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -83,12 +83,12 @@ export function getProjectVersions(
   parameters: GetProjectVersions,
   options?: RequestOptions,
 ): PageRequest<Version[]> {
-  return requestPages(
-    'getProjectVersions',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectVersions',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Version[]> = {
         url: `/rest/api/3/project/${parameters.projectIdOrKey}/versions`,
         method: 'GET',
@@ -101,8 +101,8 @@ export function getProjectVersions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -287,12 +287,12 @@ export function getRelatedWork(
   parameters: GetRelatedWork,
   options?: RequestOptions,
 ): PageRequest<VersionRelatedWork[]> {
-  return requestPages(
-    'getRelatedWork',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getRelatedWork',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<VersionRelatedWork[]> = {
         url: `/rest/api/3/version/${parameters.id}/relatedwork`,
         method: 'GET',
@@ -302,8 +302,8 @@ export function getRelatedWork(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

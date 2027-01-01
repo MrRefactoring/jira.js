@@ -102,12 +102,12 @@ export function getSecurityLevelsForProject(
   parameters: GetSecurityLevelsForProject,
   options?: RequestOptions,
 ): PageRequest<ProjectIssueSecurityLevels, 'levels'> {
-  return requestPages(
-    'getSecurityLevelsForProject',
-    parameters,
-    'levels',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getSecurityLevelsForProject',
+    initial: parameters,
+    key: 'levels',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ProjectIssueSecurityLevels> = {
         url: `/rest/api/3/project/${parameters.projectKeyOrId}/securitylevel`,
         method: 'GET',
@@ -117,6 +117,6 @@ export function getSecurityLevelsForProject(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

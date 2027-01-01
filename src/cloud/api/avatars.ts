@@ -24,12 +24,12 @@ export function getAllSystemAvatars(
   parameters: GetAllSystemAvatars,
   options?: RequestOptions,
 ): PageRequest<SystemAvatars, 'system'> {
-  return requestPages(
-    'getAllSystemAvatars',
-    parameters,
-    'system',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllSystemAvatars',
+    initial: parameters,
+    key: 'system',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SystemAvatars> = {
         url: `/rest/api/3/avatar/${parameters.type}/system`,
         method: 'GET',
@@ -39,8 +39,8 @@ export function getAllSystemAvatars(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

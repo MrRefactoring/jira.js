@@ -31,12 +31,12 @@ export function getServiceDesks(
   parameters?: GetServiceDesks,
   options?: RequestOptions,
 ): PageRequest<Page<ServiceDesk>, 'values'> {
-  return requestPages(
-    'getServiceDesks',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getServiceDesks',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ServiceDesk>> = {
         url: '/rest/servicedeskapi/servicedesk',
         method: 'GET',
@@ -51,6 +51,6 @@ export function getServiceDesks(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

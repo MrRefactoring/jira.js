@@ -41,12 +41,12 @@ export function searchDirectoryGroups(
   parameters: SearchDirectoryGroups,
   options?: RequestOptions,
 ): PageRequest<MultiDirectoryGroupSearchPage, 'data'> {
-  return requestPages(
-    'searchDirectoryGroups',
-    parameters,
-    'data',
-    'linkCursor',
-    async parameters => {
+  return requestPages({
+    method: 'searchDirectoryGroups',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkCursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<MultiDirectoryGroupSearchPage> = {
         url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/search`,
         method: 'POST',
@@ -70,8 +70,8 @@ export function searchDirectoryGroups(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -86,12 +86,12 @@ export function getGroupRoleAssignments(
   parameters: GetGroupRoleAssignments,
   options?: RequestOptions,
 ): PageRequest<MultiDirectoryGroupRoleAssignmentPage, 'data'> {
-  return requestPages(
-    'getGroupRoleAssignments',
-    parameters,
-    'data',
-    'linkCursor',
-    async parameters => {
+  return requestPages({
+    method: 'getGroupRoleAssignments',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkCursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<MultiDirectoryGroupRoleAssignmentPage> = {
         url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/${parameters.groupId}/role-assignments`,
         method: 'GET',
@@ -109,8 +109,8 @@ export function getGroupRoleAssignments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Assign a role to a group to assign all members the same role. */
@@ -302,12 +302,12 @@ export function getGroupsStats(
   parameters: GetGroupsStats,
   options?: RequestOptions,
 ): PageRequest<MultiDirectoryGroupStats, 'types'> {
-  return requestPages(
-    'getGroupsStats',
-    parameters,
-    'types',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getGroupsStats',
+    initial: parameters,
+    key: 'types',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<MultiDirectoryGroupStats> = {
         url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups/stats`,
         method: 'GET',
@@ -317,8 +317,8 @@ export function getGroupsStats(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -342,12 +342,12 @@ export function getGroups(
   parameters: GetGroups,
   options?: RequestOptions,
 ): PageRequest<MultiDirectoryGroupPage, 'data'> {
-  return requestPages(
-    'getGroups',
-    parameters,
-    'data',
-    'linkCursor',
-    async parameters => {
+  return requestPages({
+    method: 'getGroups',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkCursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<MultiDirectoryGroupPage> = {
         url: `/admin/v2/orgs/${parameters.orgId}/directories/${parameters.directoryId}/groups`,
         method: 'GET',
@@ -371,8 +371,8 @@ export function getGroups(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Create a group in a directory to manage app access and permissions for multiple users together. */

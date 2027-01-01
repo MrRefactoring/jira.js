@@ -203,12 +203,12 @@ export function getReadableAttachmentArchiveMetadata(
   parameters: GetReadableAttachmentArchiveMetadata,
   options?: RequestOptions,
 ): PageRequest<AttachmentArchiveMetadataReadable, 'entries'> {
-  return requestPages(
-    'getReadableAttachmentArchiveMetadata',
-    parameters,
-    'entries',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getReadableAttachmentArchiveMetadata',
+    initial: parameters,
+    key: 'entries',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AttachmentArchiveMetadataReadable> = {
         url: `/rest/api/3/attachment/${parameters.id}/expand/human`,
         method: 'GET',
@@ -218,8 +218,8 @@ export function getReadableAttachmentArchiveMetadata(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -251,12 +251,12 @@ export function getRawAttachmentArchiveMetadata(
   parameters: GetRawAttachmentArchiveMetadata,
   options?: RequestOptions,
 ): PageRequest<AttachmentArchiveImpl, 'entries'> {
-  return requestPages(
-    'getRawAttachmentArchiveMetadata',
-    parameters,
-    'entries',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getRawAttachmentArchiveMetadata',
+    initial: parameters,
+    key: 'entries',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AttachmentArchiveImpl> = {
         url: `/rest/api/3/attachment/${parameters.id}/expand/raw`,
         method: 'GET',
@@ -266,8 +266,8 @@ export function getRawAttachmentArchiveMetadata(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

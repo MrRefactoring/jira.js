@@ -19,12 +19,12 @@ export function getPrioritySchemes(
   parameters?: GetPrioritySchemes,
   options?: RequestOptions,
 ): PageRequest<PrioritySchemeList, 'schemes'> {
-  return requestPages(
-    'getPrioritySchemes',
-    parameters,
-    'schemes',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getPrioritySchemes',
+    initial: parameters,
+    key: 'schemes',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PrioritySchemeList> = {
         url: '/rest/api/2/priorityschemes',
         method: 'GET',
@@ -38,8 +38,8 @@ export function getPrioritySchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

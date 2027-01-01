@@ -34,12 +34,12 @@ export function getArchivedObjects(
   parameters?: GetArchivedObjects,
   options?: RequestOptions,
 ): PageRequest<ArchivedObjectsPage, 'results'> {
-  return requestPages(
-    'getArchivedObjects',
-    parameters,
-    'results',
-    'offset',
-    async parameters => {
+  return requestPages({
+    method: 'getArchivedObjects',
+    initial: parameters,
+    key: 'results',
+    strategy: 'offset',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ArchivedObjectsPage> = {
         url: '/rest/assets/1.0/object/archived',
         method: 'GET',
@@ -58,8 +58,8 @@ export function getArchivedObjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Archive the referenced object. */
@@ -327,12 +327,12 @@ export function findObject(
   parameters: FindObject,
   options?: RequestOptions,
 ): PageRequest<ObjectListResult, 'objectEntries'> {
-  return requestPages(
-    'findObject',
-    parameters,
-    'objectEntries',
-    'page',
-    async parameters => {
+  return requestPages({
+    method: 'findObject',
+    initial: parameters,
+    key: 'objectEntries',
+    strategy: 'page',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectListResult> = {
         url: '/rest/assets/1.0/object/navlist/aql',
         method: 'POST',
@@ -355,8 +355,8 @@ export function findObject(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Get all attributes for the given object. */
@@ -365,12 +365,12 @@ export function findObjectAttributes(
   parameters: FindObjectAttributes,
   options?: RequestOptions,
 ): PageRequest<ObjectAttribute[]> {
-  return requestPages(
-    'findObjectAttributes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectAttributes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectAttribute[]> = {
         url: `/rest/assets/1.0/object/${parameters.id}/attributes`,
         method: 'GET',
@@ -380,8 +380,8 @@ export function findObjectAttributes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Retrieve the history entries for this object. */
@@ -390,12 +390,12 @@ export function findObjectHistory(
   parameters: FindObjectHistory,
   options?: RequestOptions,
 ): PageRequest<ObjectHistory[]> {
-  return requestPages(
-    'findObjectHistory',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectHistory',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectHistory[]> = {
         url: `/rest/assets/1.0/object/${parameters.id}/history`,
         method: 'GET',
@@ -410,8 +410,8 @@ export function findObjectHistory(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Find all inbound references for an object. */
@@ -420,12 +420,12 @@ export function findObjectReferenceInfo(
   parameters: FindObjectReferenceInfo,
   options?: RequestOptions,
 ): PageRequest<ReferenceTypeObjectInfo[]> {
-  return requestPages(
-    'findObjectReferenceInfo',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectReferenceInfo',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ReferenceTypeObjectInfo[]> = {
         url: `/rest/assets/1.0/object/${parameters.id}/referenceinfo`,
         method: 'GET',
@@ -435,6 +435,6 @@ export function findObjectReferenceInfo(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

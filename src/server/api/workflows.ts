@@ -13,12 +13,12 @@ export function getAllWorkflows(
   parameters?: GetAllWorkflows,
   options?: RequestOptions,
 ): PageRequest<Workflow[]> {
-  return requestPages(
-    'getAllWorkflows',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllWorkflows',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Workflow[]> = {
         url: '/rest/api/2/workflow',
         method: 'GET',
@@ -31,6 +31,6 @@ export function getAllWorkflows(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

@@ -9,12 +9,12 @@ export function findObjects(
   parameters?: FindObjects,
   options?: RequestOptions,
 ): PageRequest<ObjectListResult, 'objectEntries'> {
-  return requestPages(
-    'findObjects',
-    parameters,
-    'objectEntries',
-    'page',
-    async parameters => {
+  return requestPages({
+    method: 'findObjects',
+    initial: parameters,
+    key: 'objectEntries',
+    strategy: 'page',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectListResult> = {
         url: '/rest/assets/1.0/aql/objects',
         method: 'GET',
@@ -34,6 +34,6 @@ export function findObjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

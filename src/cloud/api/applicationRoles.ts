@@ -12,12 +12,12 @@ import { z } from 'zod';
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
 export function getAllApplicationRoles(client: Client, options?: RequestOptions): PageRequest<ApplicationRole[]> {
-  return requestPages(
-    'getAllApplicationRoles',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllApplicationRoles',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ApplicationRole[]> = {
         url: '/rest/api/3/applicationrole',
         method: 'GET',
@@ -27,8 +27,8 @@ export function getAllApplicationRoles(client: Client, options?: RequestOptions)
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

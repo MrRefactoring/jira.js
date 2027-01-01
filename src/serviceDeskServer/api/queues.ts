@@ -28,12 +28,12 @@ export function getQueues(
   parameters: GetQueues,
   options?: RequestOptions,
 ): PageRequest<Page<Queue>, 'values'> {
-  return requestPages(
-    'getQueues',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getQueues',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Queue>> = {
         url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue`,
         method: 'GET',
@@ -48,8 +48,8 @@ export function getQueues(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -154,12 +154,12 @@ export function getIssuesInQueue(
   parameters: GetIssuesInQueue,
   options?: RequestOptions,
 ): PageRequest<Page<Issue>, 'values'> {
-  return requestPages(
-    'getIssuesInQueue',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuesInQueue',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Issue>> = {
         url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/queue/${parameters.queueId}/issue`,
         method: 'GET',
@@ -173,8 +173,8 @@ export function getIssuesInQueue(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

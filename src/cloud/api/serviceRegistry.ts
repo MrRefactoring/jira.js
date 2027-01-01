@@ -17,12 +17,12 @@ export function getServices(
   parameters: GetServices,
   options?: RequestOptions,
 ): PageRequest<ServiceRegistry[]> {
-  return requestPages(
-    'getServices',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getServices',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ServiceRegistry[]> = {
         url: '/rest/atlassian-connect/1/service-registry',
         method: 'GET',
@@ -35,6 +35,6 @@ export function getServices(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

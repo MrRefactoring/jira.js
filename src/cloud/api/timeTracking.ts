@@ -62,12 +62,12 @@ export function getAvailableTimeTrackingImplementations(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<TimeTrackingProvider[]> {
-  return requestPages(
-    'getAvailableTimeTrackingImplementations',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAvailableTimeTrackingImplementations',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<TimeTrackingProvider[]> = {
         url: '/rest/api/3/configuration/timetracking/list',
         method: 'GET',
@@ -77,8 +77,8 @@ export function getAvailableTimeTrackingImplementations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

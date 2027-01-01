@@ -36,12 +36,12 @@ export function getRequestComments(
   parameters: GetRequestComments,
   options?: RequestOptions,
 ): PageRequest<Page<Comment>, 'values'> {
-  return requestPages(
-    'getRequestComments',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getRequestComments',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Comment>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment`,
         method: 'GET',
@@ -57,8 +57,8 @@ export function getRequestComments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -129,12 +129,12 @@ export function getMyCustomerRequests(
   parameters?: GetMyCustomerRequests,
   options?: RequestOptions,
 ): PageRequest<Page<CustomerRequest>, 'values'> {
-  return requestPages(
-    'getMyCustomerRequests',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getMyCustomerRequests',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomerRequest>> = {
         url: '/rest/servicedeskapi/request',
         method: 'GET',
@@ -154,8 +154,8 @@ export function getMyCustomerRequests(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -225,12 +225,12 @@ export function getRequestParticipants(
   parameters: GetRequestParticipants,
   options?: RequestOptions,
 ): PageRequest<Page<User>, 'values'> {
-  return requestPages(
-    'getRequestParticipants',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getRequestParticipants',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<User>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/participant`,
         method: 'GET',
@@ -244,8 +244,8 @@ export function getRequestParticipants(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -323,12 +323,12 @@ export function getSlaInformation(
   parameters: GetSlaInformation,
   options?: RequestOptions,
 ): PageRequest<Page<SlaInformation>, 'values'> {
-  return requestPages(
-    'getSlaInformation',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getSlaInformation',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<SlaInformation>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/sla`,
         method: 'GET',
@@ -342,8 +342,8 @@ export function getSlaInformation(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -379,12 +379,12 @@ export function getCustomerRequestStatus(
   parameters: GetCustomerRequestStatus,
   options?: RequestOptions,
 ): PageRequest<Page<CustomerRequestStatus>, 'values'> {
-  return requestPages(
-    'getCustomerRequestStatus',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomerRequestStatus',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomerRequestStatus>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/status`,
         method: 'GET',
@@ -398,6 +398,6 @@ export function getCustomerRequestStatus(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

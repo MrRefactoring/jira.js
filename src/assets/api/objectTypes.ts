@@ -75,12 +75,12 @@ export function findObjectTypeAttributes(
   parameters: FindObjectTypeAttributes,
   options?: RequestOptions,
 ): PageRequest<ObjectTypeAttributeWithSiteInfo[]> {
-  return requestPages(
-    'findObjectTypeAttributes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectTypeAttributes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo[]> = {
         url: `/objecttype/${parameters.id}/attributes`,
         method: 'GET',
@@ -99,8 +99,8 @@ export function findObjectTypeAttributes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Change position of this object type */

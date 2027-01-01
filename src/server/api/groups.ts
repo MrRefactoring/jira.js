@@ -46,12 +46,12 @@ export function getUsersFromGroup(
   parameters: GetUsersFromGroupParameters,
   options?: RequestOptions,
 ): PageRequest<GetUsersFromGroup, 'values'> {
-  return requestPages(
-    'getUsersFromGroup',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getUsersFromGroup',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<GetUsersFromGroup> = {
         url: '/rest/api/2/group/member',
         method: 'GET',
@@ -67,8 +67,8 @@ export function getUsersFromGroup(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Adds given user to a group */
@@ -118,12 +118,12 @@ export function findGroups(
   parameters?: FindGroups,
   options?: RequestOptions,
 ): PageRequest<GroupSuggestions, 'groups'> {
-  return requestPages(
-    'findGroups',
-    parameters,
-    'groups',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findGroups',
+    initial: parameters,
+    key: 'groups',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<GroupSuggestions> = {
         url: '/rest/api/2/groups/picker',
         method: 'GET',
@@ -139,6 +139,6 @@ export function findGroups(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

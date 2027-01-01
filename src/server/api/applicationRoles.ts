@@ -8,12 +8,12 @@ import { z } from 'zod';
 
 /** Returns all application roles in the system. */
 export function getAll(client: Client, options?: RequestOptions): PageRequest<ApplicationRole[]> {
-  return requestPages(
-    'getAll',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAll',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ApplicationRole[]> = {
         url: '/rest/api/2/applicationrole',
         method: 'GET',
@@ -23,8 +23,8 @@ export function getAll(client: Client, options?: RequestOptions): PageRequest<Ap
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

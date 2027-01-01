@@ -105,12 +105,12 @@ export function searchAgentSessions(
   parameters: SearchAgentSessions,
   options?: RequestOptions,
 ): PageRequest<AgentSessionSearchResponse, 'workItems'> {
-  return requestPages(
-    'searchAgentSessions',
-    parameters,
-    'workItems',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'searchAgentSessions',
+    initial: parameters,
+    key: 'workItems',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AgentSessionSearchResponse> = {
         url: '/rest/api/3/agents/sessions/search',
         method: 'POST',
@@ -123,8 +123,8 @@ export function searchAgentSessions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

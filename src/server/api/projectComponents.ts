@@ -48,12 +48,12 @@ export function getPaginatedComponents(
   parameters?: GetPaginatedComponents,
   options?: RequestOptions,
 ): PageRequest<PagedResults, 'values'> {
-  return requestPages(
-    'getPaginatedComponents',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getPaginatedComponents',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PagedResults> = {
         url: '/rest/api/2/component/page',
         method: 'GET',
@@ -69,8 +69,8 @@ export function getPaginatedComponents(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a project component. */

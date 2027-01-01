@@ -87,12 +87,12 @@ export function getFieldAssociationSchemes(
   parameters?: GetFieldAssociationSchemes,
   options?: RequestOptions,
 ): PageRequest<Page<GetFieldAssociationSchemeResponse>, 'values'> {
-  return requestPages(
-    'getFieldAssociationSchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getFieldAssociationSchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<GetFieldAssociationSchemeResponse>> = {
         url: '/rest/api/3/config/fieldschemes',
         method: 'GET',
@@ -108,8 +108,8 @@ export function getFieldAssociationSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -269,12 +269,12 @@ export function getProjectsWithFieldSchemes(
   parameters: GetProjectsWithFieldSchemes,
   options?: RequestOptions,
 ): PageRequest<Page<GetProjectsWithFieldSchemesResponse>, 'values'> {
-  return requestPages(
-    'getProjectsWithFieldSchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectsWithFieldSchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<GetProjectsWithFieldSchemesResponse>> = {
         url: '/rest/api/3/config/fieldschemes/projects',
         method: 'GET',
@@ -289,8 +289,8 @@ export function getProjectsWithFieldSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -430,12 +430,12 @@ export function searchFieldAssociationSchemeFields(
   parameters: SearchFieldAssociationSchemeFields,
   options?: RequestOptions,
 ): PageRequest<Page<FieldAssociationSchemeFieldSearchResult>, 'values'> {
-  return requestPages(
-    'searchFieldAssociationSchemeFields',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchFieldAssociationSchemeFields',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<FieldAssociationSchemeFieldSearchResult>> = {
         url: `/rest/api/3/config/fieldschemes/${parameters.id}/fields`,
         method: 'GET',
@@ -450,8 +450,8 @@ export function searchFieldAssociationSchemeFields(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -467,12 +467,12 @@ export function getFieldAssociationSchemeItemParameters(
   parameters: GetFieldAssociationSchemeItemParameters,
   options?: RequestOptions,
 ): PageRequest<GetFieldAssociationParametersResponse, 'workTypeParameters'> {
-  return requestPages(
-    'getFieldAssociationSchemeItemParameters',
-    parameters,
-    'workTypeParameters',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getFieldAssociationSchemeItemParameters',
+    initial: parameters,
+    key: 'workTypeParameters',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<GetFieldAssociationParametersResponse> = {
         url: `/rest/api/3/config/fieldschemes/${parameters.id}/fields/${parameters.fieldId}/parameters`,
         method: 'GET',
@@ -482,8 +482,8 @@ export function getFieldAssociationSchemeItemParameters(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -499,12 +499,12 @@ export function searchFieldAssociationSchemeProjects(
   parameters: SearchFieldAssociationSchemeProjects,
   options?: RequestOptions,
 ): PageRequest<Page<FieldAssociationSchemeProjectSearchResult>, 'values'> {
-  return requestPages(
-    'searchFieldAssociationSchemeProjects',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchFieldAssociationSchemeProjects',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<FieldAssociationSchemeProjectSearchResult>> = {
         url: `/rest/api/3/config/fieldschemes/${parameters.id}/projects`,
         method: 'GET',
@@ -520,6 +520,6 @@ export function searchFieldAssociationSchemeProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

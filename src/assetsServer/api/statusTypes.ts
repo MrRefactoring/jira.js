@@ -62,12 +62,12 @@ export function findStatusTypes(
   parameters?: FindStatusTypes,
   options?: RequestOptions,
 ): PageRequest<StatusType[]> {
-  return requestPages(
-    'findStatusTypes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findStatusTypes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<StatusType[]> = {
         url: '/rest/assets/1.0/config/statustype',
         method: 'GET',
@@ -80,8 +80,8 @@ export function findStatusTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Store a new status type. */

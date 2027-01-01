@@ -9,12 +9,12 @@ export function getIssueSecuritySchemes(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<SecuritySchemesJson, 'issueSecuritySchemes'> {
-  return requestPages(
-    'getIssueSecuritySchemes',
-    undefined,
-    'issueSecuritySchemes',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getIssueSecuritySchemes',
+    initial: undefined,
+    key: 'issueSecuritySchemes',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<SecuritySchemesJson> = {
         url: '/rest/api/2/issuesecurityschemes',
         method: 'GET',
@@ -24,8 +24,8 @@ export function getIssueSecuritySchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the issue security scheme along with that are defined. */

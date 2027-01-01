@@ -45,12 +45,12 @@ export function getAllBoards(
   parameters?: GetAllBoards,
   options?: RequestOptions,
 ): PageRequest<Page<Board>, 'values'> {
-  return requestPages(
-    'getAllBoards',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllBoards',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Board>> = {
         url: '/rest/agile/1.0/board',
         method: 'GET',
@@ -67,8 +67,8 @@ export function getAllBoards(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -144,12 +144,12 @@ export function getIssuesForBacklog(
   parameters: GetIssuesForBacklog,
   options?: RequestOptions,
 ): PageRequest<SearchResults, 'issues'> {
-  return requestPages(
-    'getIssuesForBacklog',
-    parameters,
-    'issues',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuesForBacklog',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchResults> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/backlog`,
         method: 'GET',
@@ -167,8 +167,8 @@ export function getIssuesForBacklog(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -213,12 +213,12 @@ export function getEpics(
   parameters: GetEpics,
   options?: RequestOptions,
 ): PageRequest<Page<Epic>, 'values'> {
-  return requestPages(
-    'getEpics',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getEpics',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Epic>> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/epic`,
         method: 'GET',
@@ -233,8 +233,8 @@ export function getEpics(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns all issues that do not belong to any epic on a board, for a given board Id. */
@@ -256,12 +256,12 @@ export function getIssuesWithoutEpicForBoard(
   parameters: GetIssuesWithoutEpicForBoard,
   options?: RequestOptions,
 ): PageRequest<SearchResults, 'issues'> {
-  return requestPages(
-    'getIssuesWithoutEpicForBoard',
-    parameters,
-    'issues',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuesWithoutEpicForBoard',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchResults> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/epic/none/issue`,
         method: 'GET',
@@ -279,8 +279,8 @@ export function getIssuesWithoutEpicForBoard(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns all issues that belong to an epic on the board, for the given epic Id and the board Id. */
@@ -302,12 +302,12 @@ export function getIssuesForBoardEpic(
   parameters: GetIssuesForBoardEpic,
   options?: RequestOptions,
 ): PageRequest<SearchResults, 'issues'> {
-  return requestPages(
-    'getIssuesForBoardEpic',
-    parameters,
-    'issues',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuesForBoardEpic',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchResults> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/epic/${encodeURIComponent(parameters.epicId)}/issue`,
         method: 'GET',
@@ -325,8 +325,8 @@ export function getIssuesForBoardEpic(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -353,12 +353,12 @@ export function getIssuesForBoard(
   parameters: GetIssuesForBoard,
   options?: RequestOptions,
 ): PageRequest<SearchResults, 'issues'> {
-  return requestPages(
-    'getIssuesForBoard',
-    parameters,
-    'issues',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuesForBoard',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchResults> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/issue`,
         method: 'GET',
@@ -376,8 +376,8 @@ export function getIssuesForBoard(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -392,12 +392,12 @@ export function getProjects(
   parameters: GetProjects,
   options?: RequestOptions,
 ): PageRequest<Page<ProjectJson>, 'values'> {
-  return requestPages(
-    'getProjects',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getProjects',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ProjectJson>> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/project`,
         method: 'GET',
@@ -411,8 +411,8 @@ export function getProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -424,12 +424,12 @@ export function getBoardPropertyKeys(
   parameters: GetBoardPropertyKeys,
   options?: RequestOptions,
 ): PageRequest<EntityPropertiesKeys, 'keys'> {
-  return requestPages(
-    'getBoardPropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getBoardPropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<EntityPropertiesKeys> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/properties`,
         method: 'GET',
@@ -439,8 +439,8 @@ export function getBoardPropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -543,12 +543,12 @@ export function getAllSprints(
   parameters: GetAllSprints,
   options?: RequestOptions,
 ): PageRequest<Page<Sprint>, 'values'> {
-  return requestPages(
-    'getAllSprints',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllSprints',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Sprint>> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/sprint`,
         method: 'GET',
@@ -563,8 +563,8 @@ export function getAllSprints(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -590,12 +590,12 @@ export function getIssuesForBoardSprint(
   parameters: GetIssuesForBoardSprint,
   options?: RequestOptions,
 ): PageRequest<SearchResults, 'issues'> {
-  return requestPages(
-    'getIssuesForBoardSprint',
-    parameters,
-    'issues',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuesForBoardSprint',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchResults> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/sprint/${encodeURIComponent(parameters.sprintId)}/issue`,
         method: 'GET',
@@ -613,8 +613,8 @@ export function getIssuesForBoardSprint(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -627,12 +627,12 @@ export function getAllVersions(
   parameters: GetAllVersions,
   options?: RequestOptions,
 ): PageRequest<Page<AgileVersion>, 'values'> {
-  return requestPages(
-    'getAllVersions',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllVersions',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<AgileVersion>> = {
         url: `/rest/agile/1.0/board/${encodeURIComponent(parameters.boardId)}/version`,
         method: 'GET',
@@ -647,6 +647,6 @@ export function getAllVersions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

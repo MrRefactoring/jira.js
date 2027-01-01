@@ -46,12 +46,12 @@ export function getAllDashboards(
   parameters?: GetAllDashboards,
   options?: RequestOptions,
 ): PageRequest<PageOfDashboards, 'dashboards'> {
-  return requestPages(
-    'getAllDashboards',
-    parameters,
-    'dashboards',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllDashboards',
+    initial: parameters,
+    key: 'dashboards',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageOfDashboards> = {
         url: '/rest/api/3/dashboard',
         method: 'GET',
@@ -66,8 +66,8 @@ export function getAllDashboards(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -143,12 +143,12 @@ export function getAvailableDashboardGadgets(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<AvailableDashboardGadgetsResponse, 'gadgets'> {
-  return requestPages(
-    'getAvailableDashboardGadgets',
-    undefined,
-    'gadgets',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAvailableDashboardGadgets',
+    initial: undefined,
+    key: 'gadgets',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<AvailableDashboardGadgetsResponse> = {
         url: '/rest/api/3/dashboard/gadgets',
         method: 'GET',
@@ -158,8 +158,8 @@ export function getAvailableDashboardGadgets(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -185,12 +185,12 @@ export function getDashboardsPaginated(
   parameters?: GetDashboardsPaginated,
   options?: RequestOptions,
 ): PageRequest<Page<Dashboard>, 'values'> {
-  return requestPages(
-    'getDashboardsPaginated',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getDashboardsPaginated',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Dashboard>> = {
         url: '/rest/api/3/dashboard/search',
         method: 'GET',
@@ -212,8 +212,8 @@ export function getDashboardsPaginated(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -237,12 +237,12 @@ export function getDashboardGadgets(
   parameters: GetDashboardGadgets,
   options?: RequestOptions,
 ): PageRequest<DashboardGadgetResponse, 'gadgets'> {
-  return requestPages(
-    'getDashboardGadgets',
-    parameters,
-    'gadgets',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getDashboardGadgets',
+    initial: parameters,
+    key: 'gadgets',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DashboardGadgetResponse> = {
         url: `/rest/api/3/dashboard/${parameters.dashboardId}/gadget`,
         method: 'GET',
@@ -257,8 +257,8 @@ export function getDashboardGadgets(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -346,12 +346,12 @@ export function getDashboardItemPropertyKeys(
   parameters: GetDashboardItemPropertyKeys,
   options?: RequestOptions,
 ): PageRequest<PropertyKeys, 'keys'> {
-  return requestPages(
-    'getDashboardItemPropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getDashboardItemPropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PropertyKeys> = {
         url: `/rest/api/3/dashboard/${parameters.dashboardId}/items/${parameters.itemId}/properties`,
         method: 'GET',
@@ -361,8 +361,8 @@ export function getDashboardItemPropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

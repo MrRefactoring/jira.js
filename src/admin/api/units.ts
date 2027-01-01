@@ -16,12 +16,12 @@ export function getUnits(
   parameters: GetUnits,
   options?: RequestOptions,
 ): PageRequest<UnitPage, 'data.units'> {
-  return requestPages(
-    'getUnits',
-    parameters,
-    'data.units',
-    'linkUrl',
-    async parameters => {
+  return requestPages({
+    method: 'getUnits',
+    initial: parameters,
+    key: 'data.units',
+    strategy: 'linkUrl',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<UnitPage> = {
         url: `/admin/v1/orgs/${parameters.orgId}/units`,
         method: 'GET',
@@ -37,8 +37,8 @@ export function getUnits(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

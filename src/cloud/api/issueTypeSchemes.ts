@@ -33,12 +33,12 @@ export function getAllIssueTypeSchemes(
   parameters?: GetAllIssueTypeSchemes,
   options?: RequestOptions,
 ): PageRequest<Page<IssueTypeScheme>, 'values'> {
-  return requestPages(
-    'getAllIssueTypeSchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllIssueTypeSchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueTypeScheme>> = {
         url: '/rest/api/3/issuetypescheme',
         method: 'GET',
@@ -56,8 +56,8 @@ export function getAllIssueTypeSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -101,12 +101,12 @@ export function getIssueTypeSchemesMapping(
   parameters?: GetIssueTypeSchemesMapping,
   options?: RequestOptions,
 ): PageRequest<Page<IssueTypeSchemeMapping>, 'values'> {
-  return requestPages(
-    'getIssueTypeSchemesMapping',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueTypeSchemesMapping',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueTypeSchemeMapping>> = {
         url: '/rest/api/3/issuetypescheme/mapping',
         method: 'GET',
@@ -121,8 +121,8 @@ export function getIssueTypeSchemesMapping(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -139,12 +139,12 @@ export function getIssueTypeSchemeForProjects(
   parameters: GetIssueTypeSchemeForProjects,
   options?: RequestOptions,
 ): PageRequest<Page<IssueTypeSchemeProjects>, 'values'> {
-  return requestPages(
-    'getIssueTypeSchemeForProjects',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueTypeSchemeForProjects',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueTypeSchemeProjects>> = {
         url: '/rest/api/3/issuetypescheme/project',
         method: 'GET',
@@ -159,8 +159,8 @@ export function getIssueTypeSchemeForProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

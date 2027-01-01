@@ -13,12 +13,12 @@ export function getFeaturesForProject(
   parameters: GetFeaturesForProject,
   options?: RequestOptions,
 ): PageRequest<ContainerForProjectFeatures, 'features'> {
-  return requestPages(
-    'getFeaturesForProject',
-    parameters,
-    'features',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getFeaturesForProject',
+    initial: parameters,
+    key: 'features',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ContainerForProjectFeatures> = {
         url: `/rest/api/3/project/${parameters.projectIdOrKey}/features`,
         method: 'GET',
@@ -28,8 +28,8 @@ export function getFeaturesForProject(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Sets the state of a project feature. */

@@ -41,12 +41,12 @@ export async function getIconImage(
 
 /** Return all global icons i.e. icons not associated with a particular object schema */
 export function findGlobalIcons(client: Client, options?: RequestOptions): PageRequest<Icon[]> {
-  return requestPages(
-    'findGlobalIcons',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'findGlobalIcons',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<Icon[]> = {
         url: '/icon/global',
         method: 'GET',
@@ -56,6 +56,6 @@ export function findGlobalIcons(client: Client, options?: RequestOptions): PageR
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

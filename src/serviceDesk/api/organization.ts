@@ -37,12 +37,12 @@ export function getOrganizations(
   parameters?: GetOrganizations,
   options?: RequestOptions,
 ): PageRequest<Page<Organization>, 'values'> {
-  return requestPages(
-    'getOrganizations',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getOrganizations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Organization>> = {
         url: '/rest/servicedeskapi/organization',
         method: 'GET',
@@ -57,8 +57,8 @@ export function getOrganizations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -154,12 +154,12 @@ export function getPropertiesKeys(
   parameters: GetPropertiesKeys,
   options?: RequestOptions,
 ): PageRequest<PropertyKeys, 'keys'> {
-  return requestPages(
-    'getPropertiesKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPropertiesKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PropertyKeys> = {
         url: `/rest/servicedeskapi/organization/${parameters.organizationId}/property`,
         method: 'GET',
@@ -169,8 +169,8 @@ export function getPropertiesKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -272,12 +272,12 @@ export function getUsersInOrganization(
   parameters: GetUsersInOrganization,
   options?: RequestOptions,
 ): PageRequest<Page<User>, 'values'> {
-  return requestPages(
-    'getUsersInOrganization',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getUsersInOrganization',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<User>> = {
         url: `/rest/servicedeskapi/organization/${parameters.organizationId}/user`,
         method: 'GET',
@@ -291,8 +291,8 @@ export function getUsersInOrganization(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -354,12 +354,12 @@ export function getServiceDeskOrganizations(
   parameters: GetServiceDeskOrganizations,
   options?: RequestOptions,
 ): PageRequest<Page<Organization>, 'values'> {
-  return requestPages(
-    'getServiceDeskOrganizations',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getServiceDeskOrganizations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Organization>> = {
         url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/organization`,
         method: 'GET',
@@ -374,8 +374,8 @@ export function getServiceDeskOrganizations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

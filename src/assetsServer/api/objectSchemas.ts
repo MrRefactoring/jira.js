@@ -87,12 +87,12 @@ export function findSchemas(
   parameters?: FindSchemas,
   options?: RequestOptions,
 ): PageRequest<ObjectSchemaList, 'objectschemas'> {
-  return requestPages(
-    'findSchemas',
-    parameters,
-    'objectschemas',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findSchemas',
+    initial: parameters,
+    key: 'objectschemas',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectSchemaList> = {
         url: '/rest/assets/1.0/objectschema/list',
         method: 'GET',
@@ -106,8 +106,8 @@ export function findSchemas(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Get a flat list of all object types belonging to a certain object schema. */
@@ -116,12 +116,12 @@ export function findObjectTypeFlatList(
   parameters: FindObjectTypeFlatList,
   options?: RequestOptions,
 ): PageRequest<ObjectType[]> {
-  return requestPages(
-    'findObjectTypeFlatList',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectTypeFlatList',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectType[]> = {
         url: `/rest/assets/1.0/objectschema/${parameters.id}/objecttypes/flat`,
         method: 'GET',
@@ -136,6 +136,6 @@ export function findObjectTypeFlatList(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

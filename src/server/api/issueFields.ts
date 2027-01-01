@@ -18,12 +18,12 @@ export function getCustomFields(
   parameters?: GetCustomFields,
   options?: RequestOptions,
 ): PageRequest<Page<CustomField>, 'values'> {
-  return requestPages(
-    'getCustomFields',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomFields',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomField>> = {
         url: '/rest/api/2/customFields',
         method: 'GET',
@@ -44,8 +44,8 @@ export function getCustomFields(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Deletes custom fields in bulk. */
@@ -77,12 +77,12 @@ export function getCustomFieldOptions(
   parameters: GetCustomFieldOptions,
   options?: RequestOptions,
 ): PageRequest<CustomFieldOptions, 'options'> {
-  return requestPages(
-    'getCustomFieldOptions',
-    parameters,
-    'options',
-    'page',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomFieldOptions',
+    initial: parameters,
+    key: 'options',
+    strategy: 'page',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<CustomFieldOptions> = {
         url: `/rest/api/2/customFields/${encodeURIComponent(parameters.customFieldId)}/options`,
         method: 'GET',
@@ -101,18 +101,18 @@ export function getCustomFieldOptions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a list of all fields, both System and Custom */
 export function getFields(client: Client, options?: RequestOptions): PageRequest<Field[]> {
-  return requestPages(
-    'getFields',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getFields',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<Field[]> = {
         url: '/rest/api/2/field',
         method: 'GET',
@@ -122,8 +122,8 @@ export function getFields(client: Client, options?: RequestOptions): PageRequest
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Creates a custom field using a definition */

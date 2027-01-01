@@ -111,12 +111,12 @@ export function findObjectTypeAttributes(
   parameters: FindObjectTypeAttributes,
   options?: RequestOptions,
 ): PageRequest<ObjectTypeAttribute[]> {
-  return requestPages(
-    'findObjectTypeAttributes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectTypeAttributes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectTypeAttribute[]> = {
         url: `/rest/assets/1.0/objecttype/${parameters.id}/attributes`,
         method: 'GET',
@@ -135,6 +135,6 @@ export function findObjectTypeAttributes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

@@ -18,12 +18,12 @@ export function getPolicies(
   parameters: GetPolicies,
   options?: RequestOptions,
 ): PageRequest<PolicyPage, 'data'> {
-  return requestPages(
-    'getPolicies',
-    parameters,
-    'data',
-    'linkUrl',
-    async parameters => {
+  return requestPages({
+    method: 'getPolicies',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkUrl',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PolicyPage> = {
         url: `/admin/v1/orgs/${parameters.orgId}/policies`,
         method: 'GET',
@@ -37,8 +37,8 @@ export function getPolicies(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Create a policy for an org */

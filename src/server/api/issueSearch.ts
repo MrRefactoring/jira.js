@@ -36,12 +36,12 @@ export function search(
   parameters?: Search,
   options?: RequestOptions,
 ): PageRequest<SearchResults, 'issues'> {
-  return requestPages(
-    'search',
-    parameters,
-    'issues',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'search',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchResults> = {
         url: '/rest/api/2/search',
         method: 'GET',
@@ -59,8 +59,8 @@ export function search(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Performs a search using JQL. */
@@ -82,12 +82,12 @@ export function searchUsingSearchRequest(
   parameters: SearchUsingSearchRequest,
   options?: RequestOptions,
 ): PageRequest<SearchResults, 'issues'> {
-  return requestPages(
-    'searchUsingSearchRequest',
-    parameters,
-    'issues',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchUsingSearchRequest',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchResults> = {
         url: '/rest/api/2/search',
         method: 'POST',
@@ -105,8 +105,8 @@ export function searchUsingSearchRequest(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Available since Jira Data Center 11.3. */

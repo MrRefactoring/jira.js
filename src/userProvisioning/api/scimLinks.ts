@@ -19,12 +19,12 @@ export function getScimLinks(
   parameters: GetScimLinks,
   options?: RequestOptions,
 ): PageRequest<GetScimLinksForAaIdInAnOrgResponse, 'scimLinks'> {
-  return requestPages(
-    'getScimLinks',
-    parameters,
-    'scimLinks',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getScimLinks',
+    initial: parameters,
+    key: 'scimLinks',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<GetScimLinksForAaIdInAnOrgResponse> = {
         url: `/admin/user-provisioning/v1/org/${parameters.orgId}/user/${parameters.aaId}/get-scim-links`,
         method: 'GET',
@@ -34,8 +34,8 @@ export function getScimLinks(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Get SCIM Links for an email address in an organization. */
@@ -44,12 +44,12 @@ export function getScimLinksByEmail(
   parameters: GetScimLinksByEmail,
   options?: RequestOptions,
 ): PageRequest<GetScimLinksForEmailResponse, 'scimLinks'> {
-  return requestPages(
-    'getScimLinksByEmail',
-    parameters,
-    'scimLinks',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getScimLinksByEmail',
+    initial: parameters,
+    key: 'scimLinks',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<GetScimLinksForEmailResponse> = {
         url: `/admin/user-provisioning/v1/org/${parameters.orgId}/get-scim-links-for-email`,
         method: 'POST',
@@ -62,8 +62,8 @@ export function getScimLinksByEmail(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Unlinks a SCIM user from their Atlassian account without deleting the user. */

@@ -15,12 +15,12 @@ import { z } from 'zod';
  * to access Jira.
  */
 export function getAllProjectCategories(client: Client, options?: RequestOptions): PageRequest<ProjectCategory[]> {
-  return requestPages(
-    'getAllProjectCategories',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllProjectCategories',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ProjectCategory[]> = {
         url: '/rest/api/3/projectCategory',
         method: 'GET',
@@ -30,8 +30,8 @@ export function getAllProjectCategories(client: Client, options?: RequestOptions
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

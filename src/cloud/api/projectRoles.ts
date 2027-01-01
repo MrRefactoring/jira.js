@@ -90,12 +90,12 @@ export function getProjectRoleDetails(
   parameters: GetProjectRoleDetails,
   options?: RequestOptions,
 ): PageRequest<ProjectRoleDetails[]> {
-  return requestPages(
-    'getProjectRoleDetails',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectRoleDetails',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ProjectRoleDetails[]> = {
         url: `/rest/api/3/project/${parameters.projectIdOrKey}/roledetails`,
         method: 'GET',
@@ -110,8 +110,8 @@ export function getProjectRoleDetails(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -152,12 +152,12 @@ export function getProjectRoleDetails(
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
 export function getAllProjectRoles(client: Client, options?: RequestOptions): PageRequest<ProjectRole[]> {
-  return requestPages(
-    'getAllProjectRoles',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllProjectRoles',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ProjectRole[]> = {
         url: '/rest/api/3/role',
         method: 'GET',
@@ -167,8 +167,8 @@ export function getAllProjectRoles(client: Client, options?: RequestOptions): Pa
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

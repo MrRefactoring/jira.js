@@ -18,12 +18,12 @@ export function getDirectoriesForOrg(
   parameters: GetDirectoriesForOrg,
   options?: RequestOptions,
 ): PageRequest<MultiDirectoryUserDirectoryPage, 'data'> {
-  return requestPages(
-    'getDirectoriesForOrg',
-    parameters,
-    'data',
-    'linkCursor',
-    async parameters => {
+  return requestPages({
+    method: 'getDirectoriesForOrg',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkCursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<MultiDirectoryUserDirectoryPage> = {
         url: `/admin/v2/orgs/${parameters.orgId}/directories`,
         method: 'GET',
@@ -40,6 +40,6 @@ export function getDirectoriesForOrg(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

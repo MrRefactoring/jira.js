@@ -20,12 +20,12 @@ export function getIssueSecurityLevelMembers(
   parameters: GetIssueSecurityLevelMembers,
   options?: RequestOptions,
 ): PageRequest<Page<IssueSecurityLevelMember>, 'values'> {
-  return requestPages(
-    'getIssueSecurityLevelMembers',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueSecurityLevelMembers',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueSecurityLevelMember>> = {
         url: `/rest/api/3/issuesecurityschemes/${parameters.issueSecuritySchemeId}/members`,
         method: 'GET',
@@ -41,8 +41,8 @@ export function getIssueSecurityLevelMembers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

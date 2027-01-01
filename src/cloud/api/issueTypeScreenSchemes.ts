@@ -36,12 +36,12 @@ export function getIssueTypeScreenSchemes(
   parameters?: GetIssueTypeScreenSchemes,
   options?: RequestOptions,
 ): PageRequest<Page<IssueTypeScreenScheme>, 'values'> {
-  return requestPages(
-    'getIssueTypeScreenSchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueTypeScreenSchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueTypeScreenScheme>> = {
         url: '/rest/api/3/issuetypescreenscheme',
         method: 'GET',
@@ -59,8 +59,8 @@ export function getIssueTypeScreenSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -103,12 +103,12 @@ export function getIssueTypeScreenSchemeMappings(
   parameters?: GetIssueTypeScreenSchemeMappings,
   options?: RequestOptions,
 ): PageRequest<Page<IssueTypeScreenSchemeItem>, 'values'> {
-  return requestPages(
-    'getIssueTypeScreenSchemeMappings',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueTypeScreenSchemeMappings',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueTypeScreenSchemeItem>> = {
         url: '/rest/api/3/issuetypescreenscheme/mapping',
         method: 'GET',
@@ -123,8 +123,8 @@ export function getIssueTypeScreenSchemeMappings(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -141,12 +141,12 @@ export function getIssueTypeScreenSchemeProjectAssociations(
   parameters: GetIssueTypeScreenSchemeProjectAssociations,
   options?: RequestOptions,
 ): PageRequest<Page<IssueTypeScreenSchemesProjects>, 'values'> {
-  return requestPages(
-    'getIssueTypeScreenSchemeProjectAssociations',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueTypeScreenSchemeProjectAssociations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueTypeScreenSchemesProjects>> = {
         url: '/rest/api/3/issuetypescreenscheme/project',
         method: 'GET',
@@ -161,8 +161,8 @@ export function getIssueTypeScreenSchemeProjectAssociations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -319,12 +319,12 @@ export function getProjectsForIssueTypeScreenScheme(
   parameters: GetProjectsForIssueTypeScreenScheme,
   options?: RequestOptions,
 ): PageRequest<Page<ProjectDetails>, 'values'> {
-  return requestPages(
-    'getProjectsForIssueTypeScreenScheme',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectsForIssueTypeScreenScheme',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ProjectDetails>> = {
         url: `/rest/api/3/issuetypescreenscheme/${parameters.issueTypeScreenSchemeId}/project`,
         method: 'GET',
@@ -339,6 +339,6 @@ export function getProjectsForIssueTypeScreenScheme(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

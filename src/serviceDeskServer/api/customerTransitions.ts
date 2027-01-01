@@ -18,12 +18,12 @@ export function getCustomerTransitions(
   parameters: GetCustomerTransitions,
   options?: RequestOptions,
 ): PageRequest<Page<CustomerTransition>, 'values'> {
-  return requestPages(
-    'getCustomerTransitions',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomerTransitions',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomerTransition>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/transition`,
         method: 'GET',
@@ -37,8 +37,8 @@ export function getCustomerTransitions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

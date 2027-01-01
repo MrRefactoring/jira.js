@@ -148,12 +148,12 @@ export async function removeUser(client: Client, parameters: RemoveUser, options
  * logged-in user preference.
  */
 export function getA11yPersonalSettings(client: Client, options?: RequestOptions): PageRequest<A11yPersonalSetting[]> {
-  return requestPages(
-    'getA11yPersonalSettings',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getA11yPersonalSettings',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<A11yPersonalSetting[]> = {
         url: '/rest/api/2/user/a11y/personal-settings',
         method: 'GET',
@@ -163,8 +163,8 @@ export function getA11yPersonalSettings(client: Client, options?: RequestOptions
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Validates user anonymization process. */
@@ -333,12 +333,12 @@ export function findBulkAssignableUsers(
   parameters: FindBulkAssignableUsers,
   options?: RequestOptions,
 ): PageRequest<User[]> {
-  return requestPages(
-    'findBulkAssignableUsers',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findBulkAssignableUsers',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<User[]> = {
         url: '/rest/api/2/user/assignable/multiProjectSearch',
         method: 'GET',
@@ -353,8 +353,8 @@ export function findBulkAssignableUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -368,12 +368,12 @@ export function findAssignableUsers(
   parameters?: FindAssignableUsers,
   options?: RequestOptions,
 ): PageRequest<User[]> {
-  return requestPages(
-    'findAssignableUsers',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findAssignableUsers',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<User[]> = {
         url: '/rest/api/2/user/assignable/search',
         method: 'GET',
@@ -390,8 +390,8 @@ export function findAssignableUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Converts temporary avatar into a real avatar */
@@ -535,12 +535,12 @@ export function defaultColumns(
   parameters?: DefaultColumns,
   options?: RequestOptions,
 ): PageRequest<ColumnOptions[]> {
-  return requestPages(
-    'defaultColumns',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'defaultColumns',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ColumnOptions[]> = {
         url: '/rest/api/2/user/columns',
         method: 'GET',
@@ -553,8 +553,8 @@ export function defaultColumns(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -674,12 +674,12 @@ export function getUserList(
   parameters?: GetUserList,
   options?: RequestOptions,
 ): PageRequest<StreamPage, 'values'> {
-  return requestPages(
-    'getUserList',
-    parameters,
-    'values',
-    'cursor',
-    async parameters => {
+  return requestPages({
+    method: 'getUserList',
+    initial: parameters,
+    key: 'values',
+    strategy: 'cursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<StreamPage> = {
         url: '/rest/api/2/user/list',
         method: 'GET',
@@ -693,8 +693,8 @@ export function getUserList(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -730,12 +730,12 @@ export function findUsersForPicker(
   parameters: FindUsersForPicker,
   options?: RequestOptions,
 ): PageRequest<UserPickerResults, 'users'> {
-  return requestPages(
-    'findUsersForPicker',
-    parameters,
-    'users',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findUsersForPicker',
+    initial: parameters,
+    key: 'users',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<UserPickerResults> = {
         url: '/rest/api/2/user/picker',
         method: 'GET',
@@ -751,8 +751,8 @@ export function findUsersForPicker(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the keys of all properties for the user identified by the key or by the id. */
@@ -761,12 +761,12 @@ export function getUserPropertyKeys(
   parameters?: GetUserPropertyKeys,
   options?: RequestOptions,
 ): PageRequest<EntityPropertiesKeys, 'keys'> {
-  return requestPages(
-    'getUserPropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getUserPropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<EntityPropertiesKeys> = {
         url: '/rest/api/2/user/properties',
         method: 'GET',
@@ -780,8 +780,8 @@ export function getUserPropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the value of the property with a given key from the user identified by the key or by the id. */
@@ -852,12 +852,12 @@ export async function deleteUserProperty(
 
 /** Finds users. */
 export function findUsers(client: Client, parameters?: FindUsers, options?: RequestOptions): PageRequest<User[]> {
-  return requestPages(
-    'findUsers',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findUsers',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<User[]> = {
         url: '/rest/api/2/user/search',
         method: 'GET',
@@ -874,8 +874,8 @@ export function findUsers(client: Client, parameters?: FindUsers, options?: Requ
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Invalidates session of given user. */
@@ -903,12 +903,12 @@ export function findUsersWithBrowsePermission(
   parameters?: FindUsersWithBrowsePermission,
   options?: RequestOptions,
 ): PageRequest<User[]> {
-  return requestPages(
-    'findUsersWithBrowsePermission',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findUsersWithBrowsePermission',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<User[]> = {
         url: '/rest/api/2/user/viewissue/search',
         method: 'GET',
@@ -924,6 +924,6 @@ export function findUsersWithBrowsePermission(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

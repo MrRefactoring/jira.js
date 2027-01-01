@@ -54,12 +54,12 @@ export async function changeNodeStateToOffline(
 
 /** Returns all nodes in cluster. */
 export function getAllNodes(client: Client, options?: RequestOptions): PageRequest<Node[]> {
-  return requestPages(
-    'getAllNodes',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllNodes',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<Node[]> = {
         url: '/rest/api/2/cluster/nodes',
         method: 'GET',
@@ -69,8 +69,8 @@ export function getAllNodes(client: Client, options?: RequestOptions): PageReque
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Approves the cluster upgrade. */

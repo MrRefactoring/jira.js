@@ -77,12 +77,12 @@ export function getOptionsForContext(
   parameters: GetOptionsForContext,
   options?: RequestOptions,
 ): PageRequest<Page<CustomFieldContextOption>, 'values'> {
-  return requestPages(
-    'getOptionsForContext',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getOptionsForContext',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomFieldContextOption>> = {
         url: `/rest/api/3/field/${parameters.fieldId}/context/${parameters.contextId}/option`,
         method: 'GET',
@@ -99,8 +99,8 @@ export function getOptionsForContext(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

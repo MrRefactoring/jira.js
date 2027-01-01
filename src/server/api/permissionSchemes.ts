@@ -27,12 +27,12 @@ export function getPermissionSchemes(
   parameters?: GetPermissionSchemes,
   options?: RequestOptions,
 ): PageRequest<PermissionSchemes, 'permissionSchemes'> {
-  return requestPages(
-    'getPermissionSchemes',
-    parameters,
-    'permissionSchemes',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPermissionSchemes',
+    initial: parameters,
+    key: 'permissionSchemes',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PermissionSchemes> = {
         url: '/rest/api/2/permissionscheme',
         method: 'GET',
@@ -45,8 +45,8 @@ export function getPermissionSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Create a new permission scheme. This method can create schemes with a defined permission set, or without. */
@@ -177,12 +177,12 @@ export function getPermissionSchemeGrants(
   parameters: GetPermissionSchemeGrants,
   options?: RequestOptions,
 ): PageRequest<PermissionGrants, 'permissions'> {
-  return requestPages(
-    'getPermissionSchemeGrants',
-    parameters,
-    'permissions',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPermissionSchemeGrants',
+    initial: parameters,
+    key: 'permissions',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PermissionGrants> = {
         url: `/rest/api/2/permissionscheme/${encodeURIComponent(parameters.schemeId)}/permission`,
         method: 'GET',
@@ -195,8 +195,8 @@ export function getPermissionSchemeGrants(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Creates a permission grant in a permission scheme. */

@@ -32,12 +32,12 @@ export function getStatusesById(
   parameters: GetStatusesById,
   options?: RequestOptions,
 ): PageRequest<JiraStatus[]> {
-  return requestPages(
-    'getStatusesById',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getStatusesById',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<JiraStatus[]> = {
         url: '/rest/api/3/statuses',
         method: 'GET',
@@ -50,8 +50,8 @@ export function getStatusesById(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -145,12 +145,12 @@ export function getStatusesByName(
   parameters: GetStatusesByName,
   options?: RequestOptions,
 ): PageRequest<JiraStatus[]> {
-  return requestPages(
-    'getStatusesByName',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getStatusesByName',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<JiraStatus[]> = {
         url: '/rest/api/3/statuses/byNames',
         method: 'GET',
@@ -164,8 +164,8 @@ export function getStatusesByName(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -182,12 +182,12 @@ export function searchStatuses(
   parameters?: SearchStatuses,
   options?: RequestOptions,
 ): PageRequest<PageOfStatuses, 'values'> {
-  return requestPages(
-    'searchStatuses',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchStatuses',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageOfStatuses> = {
         url: '/rest/api/3/statuses/search',
         method: 'GET',
@@ -205,8 +205,8 @@ export function searchStatuses(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a page of issue types in a project using a given status. */
@@ -215,12 +215,12 @@ export function getProjectIssueTypeUsagesForStatus(
   parameters: GetProjectIssueTypeUsagesForStatus,
   options?: RequestOptions,
 ): PageRequest<StatusProjectIssueTypeUsageDTO, 'issueTypes.values'> {
-  return requestPages(
-    'getProjectIssueTypeUsagesForStatus',
-    parameters,
-    'issueTypes.values',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectIssueTypeUsagesForStatus',
+    initial: parameters,
+    key: 'issueTypes.values',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<StatusProjectIssueTypeUsageDTO> = {
         url: `/rest/api/3/statuses/${parameters.statusId}/project/${parameters.projectId}/issueTypeUsages`,
         method: 'GET',
@@ -234,8 +234,8 @@ export function getProjectIssueTypeUsagesForStatus(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a page of projects using a given status. */
@@ -244,12 +244,12 @@ export function getProjectUsagesForStatus(
   parameters: GetProjectUsagesForStatus,
   options?: RequestOptions,
 ): PageRequest<StatusProjectUsageDTO, 'projects.values'> {
-  return requestPages(
-    'getProjectUsagesForStatus',
-    parameters,
-    'projects.values',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectUsagesForStatus',
+    initial: parameters,
+    key: 'projects.values',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<StatusProjectUsageDTO> = {
         url: `/rest/api/3/statuses/${parameters.statusId}/projectUsages`,
         method: 'GET',
@@ -263,8 +263,8 @@ export function getProjectUsagesForStatus(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a page of workflows using a given status. */
@@ -273,12 +273,12 @@ export function getWorkflowUsagesForStatus(
   parameters: GetWorkflowUsagesForStatus,
   options?: RequestOptions,
 ): PageRequest<StatusWorkflowUsageDTO, 'workflows.values'> {
-  return requestPages(
-    'getWorkflowUsagesForStatus',
-    parameters,
-    'workflows.values',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getWorkflowUsagesForStatus',
+    initial: parameters,
+    key: 'workflows.values',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<StatusWorkflowUsageDTO> = {
         url: `/rest/api/3/statuses/${parameters.statusId}/workflowUsages`,
         method: 'GET',
@@ -292,8 +292,8 @@ export function getWorkflowUsagesForStatus(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

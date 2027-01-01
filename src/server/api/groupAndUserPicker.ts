@@ -28,31 +28,31 @@ export async function findUsersAndGroups(
 }
 
 export function findPickerUsers(client: Client, parameters: FindUsersAndGroups, options?: RequestOptions) {
-  return requestPages(
-    'findPickerUsers',
-    parameters,
-    null,
-    'single',
-    async input => {
+  return requestPages({
+    method: 'findPickerUsers',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async input => {
       const result = await findUsersAndGroups(client, input, options);
 
       return result.users?.users ?? [];
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 export function findPickerGroups(client: Client, parameters: FindUsersAndGroups, options?: RequestOptions) {
-  return requestPages(
-    'findPickerGroups',
-    parameters,
-    null,
-    'single',
-    async input => {
+  return requestPages({
+    method: 'findPickerGroups',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async input => {
       const result = await findUsersAndGroups(client, input, options);
 
       return result.groups?.groups ?? [];
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

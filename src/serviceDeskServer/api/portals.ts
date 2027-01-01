@@ -41,12 +41,12 @@ export function getPortals(
   parameters?: GetPortals,
   options?: RequestOptions,
 ): PageRequest<Page<Portal>, 'values'> {
-  return requestPages(
-    'getPortals',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getPortals',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Portal>> = {
         url: '/rest/servicedeskapi/portals',
         method: 'GET',
@@ -60,6 +60,6 @@ export function getPortals(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

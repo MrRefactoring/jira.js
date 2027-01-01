@@ -11,12 +11,12 @@ export function getStatusCategories(
   parameters?: GetStatusCategories,
   options?: RequestOptions,
 ): PageRequest<StatusCategoryJson[]> {
-  return requestPages(
-    'getStatusCategories',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getStatusCategories',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<StatusCategoryJson[]> = {
         url: '/rest/api/2/statuscategory',
         method: 'GET',
@@ -30,8 +30,8 @@ export function getStatusCategories(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a full representation of the StatusCategory having the given id or key */

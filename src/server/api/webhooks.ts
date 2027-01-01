@@ -25,12 +25,12 @@ export function getWebhooks(
   parameters?: GetWebhooks,
   options?: RequestOptions,
 ): PageRequest<Webhook[]> {
-  return requestPages(
-    'getWebhooks',
-    parameters,
-    null,
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getWebhooks',
+    initial: parameters,
+    key: null,
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Webhook[]> = {
         url: '/rest/jira-webhook/1.0/webhooks',
         method: 'GET',
@@ -46,8 +46,8 @@ export function getWebhooks(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Registers a webhook. Requires administrator permission. */
@@ -175,12 +175,12 @@ export function getWebhookTransitions(
   parameters: GetWebhookTransitions,
   options?: RequestOptions,
 ): PageRequest<WebhookTransition[]> {
-  return requestPages(
-    'getWebhookTransitions',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getWebhookTransitions',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<WebhookTransition[]> = {
         url: `/rest/jira-webhook/1.0/webhooks/${encodeURIComponent(parameters.webhookId)}/transitions`,
         method: 'GET',
@@ -193,8 +193,8 @@ export function getWebhookTransitions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the most recent matching delivery, or undefined if none exists. Requires administrator permission. */

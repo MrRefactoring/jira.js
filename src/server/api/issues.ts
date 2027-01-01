@@ -290,12 +290,12 @@ export function getCreateIssueMetaProjectIssueTypes(
   parameters: GetCreateIssueMetaProjectIssueTypes,
   options?: RequestOptions,
 ): PageRequest<Page<CreateMetaIssueType>, 'values'> {
-  return requestPages(
-    'getCreateIssueMetaProjectIssueTypes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getCreateIssueMetaProjectIssueTypes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CreateMetaIssueType>> = {
         url: `/rest/api/2/issue/createmeta/${encodeURIComponent(parameters.projectIdOrKey)}/issuetypes`,
         method: 'GET',
@@ -309,8 +309,8 @@ export function getCreateIssueMetaProjectIssueTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -322,12 +322,12 @@ export function getCreateIssueMetaFields(
   parameters: GetCreateIssueMetaFields,
   options?: RequestOptions,
 ): PageRequest<Page<FieldMeta>, 'values'> {
-  return requestPages(
-    'getCreateIssueMetaFields',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getCreateIssueMetaFields',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<FieldMeta>> = {
         url: `/rest/api/2/issue/createmeta/${encodeURIComponent(parameters.projectIdOrKey)}/issuetypes/${encodeURIComponent(parameters.issueTypeId)}`,
         method: 'GET',
@@ -341,8 +341,8 @@ export function getCreateIssueMetaFields(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Get issue picker resource */
@@ -351,12 +351,12 @@ export function getIssuePickerResource(
   parameters?: GetIssuePickerResource,
   options?: RequestOptions,
 ): PageRequest<IssuePickerResult, 'sections'> {
-  return requestPages(
-    'getIssuePickerResource',
-    parameters,
-    'sections',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuePickerResource',
+    initial: parameters,
+    key: 'sections',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<IssuePickerResult> = {
         url: '/rest/api/2/issue/picker',
         method: 'GET',
@@ -374,8 +374,8 @@ export function getIssuePickerResource(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -596,12 +596,12 @@ export function getComments(
   parameters: GetComments,
   options?: RequestOptions,
 ): PageRequest<CommentsWithPaginationJson, 'comments'> {
-  return requestPages(
-    'getComments',
-    parameters,
-    'comments',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getComments',
+    initial: parameters,
+    key: 'comments',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<CommentsWithPaginationJson> = {
         url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/comment`,
         method: 'GET',
@@ -617,8 +617,8 @@ export function getComments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Adds a new comment to an issue. */
@@ -765,12 +765,12 @@ export function getPinnedComments(
   parameters: GetPinnedComments,
   options?: RequestOptions,
 ): PageRequest<PinnedCommentJson[]> {
-  return requestPages(
-    'getPinnedComments',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPinnedComments',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PinnedCommentJson[]> = {
         url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/pinned-comments`,
         method: 'GET',
@@ -780,8 +780,8 @@ export function getPinnedComments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -794,12 +794,12 @@ export function getIssuePropertyKeys(
   parameters: GetIssuePropertyKeys,
   options?: RequestOptions,
 ): PageRequest<EntityPropertiesKeys, 'keys'> {
-  return requestPages(
-    'getIssuePropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuePropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<EntityPropertiesKeys> = {
         url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/properties`,
         method: 'GET',
@@ -809,8 +809,8 @@ export function getIssuePropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -878,12 +878,12 @@ export function getRemoteIssueLinks(
   parameters: GetRemoteIssueLinks,
   options?: RequestOptions,
 ): PageRequest<RemoteIssueLink[]> {
-  return requestPages(
-    'getRemoteIssueLinks',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getRemoteIssueLinks',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<RemoteIssueLink[]> = {
         url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/remotelink`,
         method: 'GET',
@@ -896,8 +896,8 @@ export function getRemoteIssueLinks(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -1015,12 +1015,12 @@ export function getSubTasks(
   parameters: GetSubTasks,
   options?: RequestOptions,
 ): PageRequest<IssueRefJson[]> {
-  return requestPages(
-    'getSubTasks',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getSubTasks',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<IssueRefJson[]> = {
         url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/subtask`,
         method: 'GET',
@@ -1030,8 +1030,8 @@ export function getSubTasks(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Checks if a subtask can be moved */
@@ -1075,12 +1075,12 @@ export function getTransitions(
   parameters: GetTransitions,
   options?: RequestOptions,
 ): PageRequest<TransitionsMeta, 'transitions'> {
-  return requestPages(
-    'getTransitions',
-    parameters,
-    'transitions',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getTransitions',
+    initial: parameters,
+    key: 'transitions',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<TransitionsMeta> = {
         url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/transitions`,
         method: 'GET',
@@ -1093,8 +1093,8 @@ export function getTransitions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -1126,12 +1126,12 @@ export async function doTransition(client: Client, parameters: DoTransition, opt
 
 /** A REST sub-resource representing the voters on the issue. */
 export function getVotes(client: Client, parameters: GetVotes, options?: RequestOptions): PageRequest<Vote, 'voters'> {
-  return requestPages(
-    'getVotes',
-    parameters,
-    'voters',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getVotes',
+    initial: parameters,
+    key: 'voters',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Vote> = {
         url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/votes`,
         method: 'GET',
@@ -1141,8 +1141,8 @@ export function getVotes(client: Client, parameters: GetVotes, options?: Request
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Adds voter (currently logged user) to particular ticket. You need to be logged in to use this method. */
@@ -1173,12 +1173,12 @@ export function getIssueWatchers(
   parameters: GetIssueWatchers,
   options?: RequestOptions,
 ): PageRequest<Watchers, 'watchers'> {
-  return requestPages(
-    'getIssueWatchers',
-    parameters,
-    'watchers',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueWatchers',
+    initial: parameters,
+    key: 'watchers',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Watchers> = {
         url: `/rest/api/2/issue/${encodeURIComponent(parameters.issueIdOrKey)}/watchers`,
         method: 'GET',
@@ -1188,8 +1188,8 @@ export function getIssueWatchers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Adds a user to an issue's watcher list. */

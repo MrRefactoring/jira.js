@@ -73,18 +73,20 @@ function nextCursor(page: Metadata, strategy: Cursor) {
   }
 }
 
+type PageRequestOptions<P, Page, Key> = {
+  method: string;
+  initial: P;
+  key: Key;
+  strategy: Offset | Cursor | 'single' | 'page' | 'after' | 'since';
+  fetchPage: (parameters: P) => Promise<Page>;
+  signal?: AbortSignal;
+};
+
 export function requestPages<
   P extends Record<string, unknown> | undefined,
   Page extends object,
   Key extends string | null,
->(
-  method: string,
-  initial: P,
-  key: Key,
-  strategy: Offset | Cursor | 'single' | 'page' | 'after' | 'since',
-  fetchPage: (parameters: P) => Promise<Page>,
-  signal?: AbortSignal,
-): PageRequest<Page, Key> {
+>({ method, initial, key, strategy, fetchPage, signal }: PageRequestOptions<P, Page, Key>): PageRequest<Page, Key> {
   const params = initial && { ...initial };
   const [outer, inner] = key?.split('.') ?? [];
 

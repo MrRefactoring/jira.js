@@ -22,12 +22,12 @@ export function getUiModifications(
   parameters?: GetUiModifications,
   options?: RequestOptions,
 ): PageRequest<Page<UiModificationDetails>, 'values'> {
-  return requestPages(
-    'getUiModifications',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getUiModifications',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<UiModificationDetails>> = {
         url: '/rest/api/3/uiModifications',
         method: 'GET',
@@ -42,8 +42,8 @@ export function getUiModifications(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

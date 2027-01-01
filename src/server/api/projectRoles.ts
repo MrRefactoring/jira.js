@@ -14,12 +14,12 @@ import { z } from 'zod';
 
 /** Get all the ProjectRoles available in Jira. Currently this list is global. */
 export function getAllProjectRoles(client: Client, options?: RequestOptions): PageRequest<ProjectRole[]> {
-  return requestPages(
-    'getAllProjectRoles',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllProjectRoles',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ProjectRole[]> = {
         url: '/rest/api/2/role',
         method: 'GET',
@@ -29,8 +29,8 @@ export function getAllProjectRoles(client: Client, options?: RequestOptions): Pa
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Creates a new ProjectRole to be available in Jira. The created role does not have any default actors assigned. */
@@ -133,12 +133,12 @@ export function getProjectRoleActorsForRole(
   parameters: GetProjectRoleActorsForRole,
   options?: RequestOptions,
 ): PageRequest<ProjectRoleActors, 'actors'> {
-  return requestPages(
-    'getProjectRoleActorsForRole',
-    parameters,
-    'actors',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectRoleActorsForRole',
+    initial: parameters,
+    key: 'actors',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ProjectRoleActors> = {
         url: `/rest/api/2/role/${encodeURIComponent(parameters.id)}/actors`,
         method: 'GET',
@@ -148,8 +148,8 @@ export function getProjectRoleActorsForRole(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

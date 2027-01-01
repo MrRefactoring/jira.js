@@ -31,12 +31,12 @@ export function getAllRequestTypes(
   parameters?: GetAllRequestTypes,
   options?: RequestOptions,
 ): PageRequest<Page<RequestType>, 'values'> {
-  return requestPages(
-    'getAllRequestTypes',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getAllRequestTypes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<RequestType>> = {
         url: '/rest/servicedeskapi/requesttype',
         method: 'GET',
@@ -58,6 +58,6 @@ export function getAllRequestTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

@@ -35,12 +35,12 @@ export async function createComment(
 
 /** Get the comments for an object by object ID. */
 export function getComments(client: Client, parameters: GetComments, options?: RequestOptions): PageRequest<Comment[]> {
-  return requestPages(
-    'getComments',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getComments',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Comment[]> = {
         url: `/rest/assets/1.0/comment/object/${parameters.objectId}`,
         method: 'GET',
@@ -53,6 +53,6 @@ export function getComments(client: Client, parameters: GetComments, options?: R
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

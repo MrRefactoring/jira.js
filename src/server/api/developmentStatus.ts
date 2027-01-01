@@ -68,12 +68,12 @@ export function getIssueDevelopmentTargets(
   parameters: GetIssueDevelopmentTargets,
   options?: RequestOptions,
 ): PageRequest<DevelopmentStatusTargets, 'remoteApps'> {
-  return requestPages(
-    'getIssueDevelopmentTargets',
-    parameters,
-    'remoteApps',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueDevelopmentTargets',
+    initial: parameters,
+    key: 'remoteApps',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DevelopmentStatusTargets> = {
         url: '/rest/dev-status/1.0/issue/targets',
         method: 'GET',
@@ -87,8 +87,8 @@ export function getIssueDevelopmentTargets(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -124,12 +124,12 @@ export function getStaleIssueIds(
   parameters: GetStaleIssueIds,
   options?: RequestOptions,
 ): PageRequest<number[]> {
-  return requestPages(
-    'getStaleIssueIds',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getStaleIssueIds',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<number[]> = {
         url: '/rest/dev-status/1.0/issue/stale-issues',
         method: 'GET',
@@ -143,8 +143,8 @@ export function getStaleIssueIds(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -157,12 +157,12 @@ export function getBrokenProviders(
   parameters: GetBrokenProviders,
   options?: RequestOptions,
 ): PageRequest<DevelopmentStatusSource[]> {
-  return requestPages(
-    'getBrokenProviders',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getBrokenProviders',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DevelopmentStatusSource[]> = {
         url: '/rest/dev-status/1.0/issue/broken-providers',
         method: 'GET',
@@ -175,8 +175,8 @@ export function getBrokenProviders(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -211,12 +211,12 @@ export function getBuildTriggerApps(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<DevelopmentStatusBuildApp[]> {
-  return requestPages(
-    'getBuildTriggerApps',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getBuildTriggerApps',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<DevelopmentStatusBuildApp[]> = {
         url: '/rest/dev-status/1.0/trigger/build/config/apps',
         method: 'GET',
@@ -226,8 +226,8 @@ export function getBuildTriggerApps(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -240,12 +240,12 @@ export function getBuildTriggerEnvironments(
   parameters: GetBuildTriggerEnvironments,
   options?: RequestOptions,
 ): PageRequest<DevelopmentStatusDeploymentProject[]> {
-  return requestPages(
-    'getBuildTriggerEnvironments',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getBuildTriggerEnvironments',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DevelopmentStatusDeploymentProject[]> = {
         url: `/rest/dev-status/1.0/trigger/build/config/apps/${encodeURIComponent(parameters.appLinkId)}/environments`,
         method: 'GET',
@@ -255,8 +255,8 @@ export function getBuildTriggerEnvironments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -268,12 +268,12 @@ export function getPullRequestTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
-  return requestPages(
-    'getPullRequestTriggerDiagnostics',
-    undefined,
-    'appLinkDiagnosticResults',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getPullRequestTriggerDiagnostics',
+    initial: undefined,
+    key: 'appLinkDiagnosticResults',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
         url: '/rest/dev-status/1.0/trigger/diagnostics/pullrequests',
         method: 'GET',
@@ -283,8 +283,8 @@ export function getPullRequestTriggerDiagnostics(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -296,12 +296,12 @@ export function getPullRequestReopenedTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
-  return requestPages(
-    'getPullRequestReopenedTriggerDiagnostics',
-    undefined,
-    'appLinkDiagnosticResults',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getPullRequestReopenedTriggerDiagnostics',
+    initial: undefined,
+    key: 'appLinkDiagnosticResults',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
         url: '/rest/dev-status/1.0/trigger/diagnostics/pullrequestreopened',
         method: 'GET',
@@ -311,8 +311,8 @@ export function getPullRequestReopenedTriggerDiagnostics(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -324,12 +324,12 @@ export function getBranchCreatedTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
-  return requestPages(
-    'getBranchCreatedTriggerDiagnostics',
-    undefined,
-    'appLinkDiagnosticResults',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getBranchCreatedTriggerDiagnostics',
+    initial: undefined,
+    key: 'appLinkDiagnosticResults',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
         url: '/rest/dev-status/1.0/trigger/diagnostics/branchcreated',
         method: 'GET',
@@ -339,8 +339,8 @@ export function getBranchCreatedTriggerDiagnostics(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -352,12 +352,12 @@ export function getCommitTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
-  return requestPages(
-    'getCommitTriggerDiagnostics',
-    undefined,
-    'appLinkDiagnosticResults',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getCommitTriggerDiagnostics',
+    initial: undefined,
+    key: 'appLinkDiagnosticResults',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
         url: '/rest/dev-status/1.0/trigger/diagnostics/commit',
         method: 'GET',
@@ -367,8 +367,8 @@ export function getCommitTriggerDiagnostics(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -380,12 +380,12 @@ export function getReviewTriggerDiagnostics(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<DevelopmentStatusDiagnostics, 'appLinkDiagnosticResults'> {
-  return requestPages(
-    'getReviewTriggerDiagnostics',
-    undefined,
-    'appLinkDiagnosticResults',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getReviewTriggerDiagnostics',
+    initial: undefined,
+    key: 'appLinkDiagnosticResults',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<DevelopmentStatusDiagnostics> = {
         url: '/rest/dev-status/1.0/trigger/diagnostics/review',
         method: 'GET',
@@ -395,8 +395,8 @@ export function getReviewTriggerDiagnostics(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

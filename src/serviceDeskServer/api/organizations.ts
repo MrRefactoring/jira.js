@@ -23,12 +23,12 @@ export function getUsersInOrganization(
   parameters: GetUsersInOrganization,
   options?: RequestOptions,
 ): PageRequest<Page<User>, 'values'> {
-  return requestPages(
-    'getUsersInOrganization',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getUsersInOrganization',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<User>> = {
         url: `/rest/servicedeskapi/organization/${parameters.organizationId}/user`,
         method: 'GET',
@@ -42,8 +42,8 @@ export function getUsersInOrganization(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Adds users to an organization. */
@@ -88,12 +88,12 @@ export function previewCleanUpOrganizations(
   parameters?: PreviewCleanUpOrganizations,
   options?: RequestOptions,
 ): PageRequest<CustomerOrganization[]> {
-  return requestPages(
-    'previewCleanUpOrganizations',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'previewCleanUpOrganizations',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<CustomerOrganization[]> = {
         url: '/rest/servicedeskapi/organization/cleanup',
         method: 'GET',
@@ -107,8 +107,8 @@ export function previewCleanUpOrganizations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -143,12 +143,12 @@ export function getOrganizations(
   parameters?: GetOrganizations,
   options?: RequestOptions,
 ): PageRequest<Page<Organization>, 'values'> {
-  return requestPages(
-    'getOrganizations',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getOrganizations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Organization>> = {
         url: '/rest/servicedeskapi/organization',
         method: 'GET',
@@ -162,8 +162,8 @@ export function getOrganizations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

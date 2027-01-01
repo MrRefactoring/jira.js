@@ -33,12 +33,12 @@ export function getPrioritySchemes(
   parameters?: GetPrioritySchemes,
   options?: RequestOptions,
 ): PageRequest<Page<PrioritySchemeWithPaginatedPrioritiesAndProjects>, 'values'> {
-  return requestPages(
-    'getPrioritySchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getPrioritySchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<PrioritySchemeWithPaginatedPrioritiesAndProjects>> = {
         url: '/rest/api/3/priorityscheme',
         method: 'GET',
@@ -58,8 +58,8 @@ export function getPrioritySchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -103,12 +103,12 @@ export function getSuggestedPrioritiesForMappings(
   parameters: GetSuggestedPrioritiesForMappings,
   options?: RequestOptions,
 ): PageRequest<Page<PriorityWithSequence>, 'values'> {
-  return requestPages(
-    'getSuggestedPrioritiesForMappings',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getSuggestedPrioritiesForMappings',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<PriorityWithSequence>> = {
         url: '/rest/api/3/priorityscheme/mappings',
         method: 'POST',
@@ -125,8 +125,8 @@ export function getSuggestedPrioritiesForMappings(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -141,12 +141,12 @@ export function getAvailablePrioritiesByPriorityScheme(
   parameters: GetAvailablePrioritiesByPriorityScheme,
   options?: RequestOptions,
 ): PageRequest<Page<PriorityWithSequence>, 'values'> {
-  return requestPages(
-    'getAvailablePrioritiesByPriorityScheme',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAvailablePrioritiesByPriorityScheme',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<PriorityWithSequence>> = {
         url: '/rest/api/3/priorityscheme/priorities/available',
         method: 'GET',
@@ -163,8 +163,8 @@ export function getAvailablePrioritiesByPriorityScheme(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -231,12 +231,12 @@ export function getPrioritiesByPriorityScheme(
   parameters: GetPrioritiesByPriorityScheme,
   options?: RequestOptions,
 ): PageRequest<Page<PriorityWithSequence>, 'values'> {
-  return requestPages(
-    'getPrioritiesByPriorityScheme',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getPrioritiesByPriorityScheme',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<PriorityWithSequence>> = {
         url: `/rest/api/3/priorityscheme/${parameters.schemeId}/priorities`,
         method: 'GET',
@@ -250,8 +250,8 @@ export function getPrioritiesByPriorityScheme(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -266,12 +266,12 @@ export function getProjectsByPriorityScheme(
   parameters: GetProjectsByPriorityScheme,
   options?: RequestOptions,
 ): PageRequest<Page<Project>, 'values'> {
-  return requestPages(
-    'getProjectsByPriorityScheme',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectsByPriorityScheme',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Project>> = {
         url: `/rest/api/3/priorityscheme/${parameters.schemeId}/projects`,
         method: 'GET',
@@ -287,6 +287,6 @@ export function getProjectsByPriorityScheme(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

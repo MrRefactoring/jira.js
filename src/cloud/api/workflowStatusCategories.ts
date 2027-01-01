@@ -11,12 +11,12 @@ import { z } from 'zod';
  * to access Jira.
  */
 export function getStatusCategories(client: Client, options?: RequestOptions): PageRequest<StatusCategory[]> {
-  return requestPages(
-    'getStatusCategories',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getStatusCategories',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<StatusCategory[]> = {
         url: '/rest/api/3/statuscategory',
         method: 'GET',
@@ -26,8 +26,8 @@ export function getStatusCategories(client: Client, options?: RequestOptions): P
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
