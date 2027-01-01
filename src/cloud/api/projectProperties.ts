@@ -22,12 +22,12 @@ export function getProjectPropertyKeys(
   parameters: GetProjectPropertyKeys,
   options?: RequestOptions,
 ): PageRequest<PropertyKeys, 'keys'> {
-  return requestPages(
-    'getProjectPropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectPropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PropertyKeys> = {
         url: `/rest/api/3/project/${parameters.projectIdOrKey}/properties`,
         method: 'GET',
@@ -37,8 +37,8 @@ export function getProjectPropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -26,12 +26,12 @@ export function getAddonProperties(
   parameters: GetAddonProperties,
   options?: RequestOptions,
 ): PageRequest<PropertyKeys, 'keys'> {
-  return requestPages(
-    'getAddonProperties',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAddonProperties',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PropertyKeys> = {
         url: `/rest/atlassian-connect/1/addons/${parameters.addonKey}/properties`,
         method: 'GET',
@@ -41,8 +41,8 @@ export function getAddonProperties(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

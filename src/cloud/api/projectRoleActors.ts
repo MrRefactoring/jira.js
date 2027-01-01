@@ -102,12 +102,12 @@ export function getProjectRoleActorsForRole(
   parameters: GetProjectRoleActorsForRole,
   options?: RequestOptions,
 ): PageRequest<ProjectRole, 'actors'> {
-  return requestPages(
-    'getProjectRoleActorsForRole',
-    parameters,
-    'actors',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectRoleActorsForRole',
+    initial: parameters,
+    key: 'actors',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ProjectRole> = {
         url: `/rest/api/3/role/${parameters.id}/actors`,
         method: 'GET',
@@ -117,8 +117,8 @@ export function getProjectRoleActorsForRole(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

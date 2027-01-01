@@ -13,12 +13,12 @@ export function getAttachments(
   parameters: GetAttachments,
   options?: RequestOptions,
 ): PageRequest<Attachment[]> {
-  return requestPages(
-    'getAttachments',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAttachments',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Attachment[]> = {
         url: `/rest/assets/1.0/attachments/object/${parameters.objectId}`,
         method: 'GET',
@@ -28,8 +28,8 @@ export function getAttachments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Add an attachment to an object by object ID. */

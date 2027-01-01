@@ -7,12 +7,12 @@ import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /** Returns a list of your organizations (based on your API key). */
 export function getOrgs(client: Client, parameters?: GetOrgs, options?: RequestOptions): PageRequest<OrgPage, 'data'> {
-  return requestPages(
-    'getOrgs',
-    parameters,
-    'data',
-    'linkUrl',
-    async parameters => {
+  return requestPages({
+    method: 'getOrgs',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkUrl',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<OrgPage> = {
         url: '/admin/v1/orgs',
         method: 'GET',
@@ -25,8 +25,8 @@ export function getOrgs(client: Client, parameters?: GetOrgs, options?: RequestO
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

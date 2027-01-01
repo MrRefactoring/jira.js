@@ -17,12 +17,12 @@ export function getCommentPropertyKeys(
   parameters: GetCommentPropertyKeys,
   options?: RequestOptions,
 ): PageRequest<EntityPropertiesKeys, 'keys'> {
-  return requestPages(
-    'getCommentPropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getCommentPropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<EntityPropertiesKeys> = {
         url: `/rest/api/2/comment/${encodeURIComponent(parameters.commentId)}/properties`,
         method: 'GET',
@@ -32,8 +32,8 @@ export function getCommentPropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

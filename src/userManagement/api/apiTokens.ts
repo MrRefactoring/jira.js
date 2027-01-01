@@ -11,12 +11,12 @@ export function getApiTokens(
   parameters: GetApiTokens,
   options?: RequestOptions,
 ): PageRequest<ApiTokenModel[]> {
-  return requestPages(
-    'getApiTokens',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getApiTokens',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ApiTokenModel[]> = {
         url: `/users/${parameters.accountId}/manage/api-tokens`,
         method: 'GET',
@@ -26,8 +26,8 @@ export function getApiTokens(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Deletes a specifid API token by ID. */

@@ -14,12 +14,12 @@ export function findStatusTypes(
   parameters?: FindStatusTypes,
   options?: RequestOptions,
 ): PageRequest<Status[]> {
-  return requestPages(
-    'findStatusTypes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findStatusTypes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Status[]> = {
         url: '/config/statustype',
         method: 'GET',
@@ -32,8 +32,8 @@ export function findStatusTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Create a new status */

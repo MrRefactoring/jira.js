@@ -27,12 +27,12 @@ export function getScreensForField(
   parameters: GetScreensForField,
   options?: RequestOptions,
 ): PageRequest<Page<ScreenWithTab>, 'values'> {
-  return requestPages(
-    'getScreensForField',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getScreensForField',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ScreenWithTab>> = {
         url: `/rest/api/3/field/${parameters.fieldId}/screens`,
         method: 'GET',
@@ -47,8 +47,8 @@ export function getScreensForField(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -63,12 +63,12 @@ export function getScreens(
   parameters?: GetScreens,
   options?: RequestOptions,
 ): PageRequest<Page<Screen>, 'values'> {
-  return requestPages(
-    'getScreens',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getScreens',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Screen>> = {
         url: '/rest/api/3/screens',
         method: 'GET',
@@ -86,8 +86,8 @@ export function getScreens(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -192,12 +192,12 @@ export function getAvailableScreenFields(
   parameters: GetAvailableScreenFields,
   options?: RequestOptions,
 ): PageRequest<ScreenableField[]> {
-  return requestPages(
-    'getAvailableScreenFields',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAvailableScreenFields',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ScreenableField[]> = {
         url: `/rest/api/3/screens/${parameters.screenId}/availableFields`,
         method: 'GET',
@@ -207,6 +207,6 @@ export function getAvailableScreenFields(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

@@ -14,12 +14,12 @@ export function getPasswordPolicy(
   parameters?: GetPasswordPolicy,
   options?: RequestOptions,
 ): PageRequest<string[]> {
-  return requestPages(
-    'getPasswordPolicy',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPasswordPolicy',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<string[]> = {
         url: '/rest/api/2/password/policy',
         method: 'GET',
@@ -32,8 +32,8 @@ export function getPasswordPolicy(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

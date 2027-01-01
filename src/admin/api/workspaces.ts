@@ -21,12 +21,12 @@ export function queryWorkspaces(
   parameters: QueryWorkspaces,
   options?: RequestOptions,
 ): PageRequest<PageDataResponseV2, 'data'> {
-  return requestPages(
-    'queryWorkspaces',
-    parameters,
-    'data',
-    'linkUrl',
-    async parameters => {
+  return requestPages({
+    method: 'queryWorkspaces',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkUrl',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageDataResponseV2> = {
         url: `/admin/v2/orgs/${parameters.orgId}/workspaces`,
         method: 'POST',
@@ -42,6 +42,6 @@ export function queryWorkspaces(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

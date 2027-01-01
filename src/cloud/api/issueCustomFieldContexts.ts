@@ -47,12 +47,12 @@ export function getContextsForField(
   parameters: GetContextsForField,
   options?: RequestOptions,
 ): PageRequest<Page<CustomFieldContext>, 'values'> {
-  return requestPages(
-    'getContextsForField',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getContextsForField',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomFieldContext>> = {
         url: `/rest/api/3/field/${parameters.fieldId}/context`,
         method: 'GET',
@@ -69,8 +69,8 @@ export function getContextsForField(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -131,12 +131,12 @@ export function getContextDefaultValues(
   parameters: GetContextDefaultValues,
   options?: RequestOptions,
 ): PageRequest<Page<ContextDefaultValues>, 'values'> {
-  return requestPages(
-    'getContextDefaultValues',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getContextDefaultValues',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ContextDefaultValues>> = {
         url: `/rest/api/3/field/${parameters.fieldId}/context/defaultValues`,
         method: 'GET',
@@ -152,8 +152,8 @@ export function getContextDefaultValues(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -207,12 +207,12 @@ export function getIssueTypeMappingsForContexts(
   parameters: GetIssueTypeMappingsForContexts,
   options?: RequestOptions,
 ): PageRequest<Page<IssueTypeToContextMapping>, 'values'> {
-  return requestPages(
-    'getIssueTypeMappingsForContexts',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueTypeMappingsForContexts',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueTypeToContextMapping>> = {
         url: `/rest/api/3/field/${parameters.fieldId}/context/issuetypemapping`,
         method: 'GET',
@@ -227,8 +227,8 @@ export function getIssueTypeMappingsForContexts(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -252,12 +252,12 @@ export function getCustomFieldContextsForProjectsAndIssueTypes(
   parameters: GetCustomFieldContextsForProjectsAndIssueTypes,
   options?: RequestOptions,
 ): PageRequest<Page<ContextForProjectAndIssueType>, 'values'> {
-  return requestPages(
-    'getCustomFieldContextsForProjectsAndIssueTypes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomFieldContextsForProjectsAndIssueTypes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ContextForProjectAndIssueType>> = {
         url: `/rest/api/3/field/${parameters.fieldId}/context/mapping`,
         method: 'POST',
@@ -274,8 +274,8 @@ export function getCustomFieldContextsForProjectsAndIssueTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -297,12 +297,12 @@ export function getProjectContextMapping(
   parameters: GetProjectContextMapping,
   options?: RequestOptions,
 ): PageRequest<Page<CustomFieldContextProjectMapping>, 'values'> {
-  return requestPages(
-    'getProjectContextMapping',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectContextMapping',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomFieldContextProjectMapping>> = {
         url: `/rest/api/3/field/${parameters.fieldId}/context/projectmapping`,
         method: 'GET',
@@ -317,8 +317,8 @@ export function getProjectContextMapping(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

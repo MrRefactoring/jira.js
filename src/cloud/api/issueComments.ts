@@ -31,12 +31,12 @@ export function getCommentsByIds(
   parameters: GetCommentsByIds,
   options?: RequestOptions,
 ): PageRequest<Page<Comment>, 'values'> {
-  return requestPages(
-    'getCommentsByIds',
-    parameters,
-    'values',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getCommentsByIds',
+    initial: parameters,
+    key: 'values',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Comment>> = {
         url: '/rest/api/3/comment/list',
         method: 'POST',
@@ -52,8 +52,8 @@ export function getCommentsByIds(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -76,12 +76,12 @@ export function getComments(
   parameters: GetComments,
   options?: RequestOptions,
 ): PageRequest<PageOfComments, 'comments'> {
-  return requestPages(
-    'getComments',
-    parameters,
-    'comments',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getComments',
+    initial: parameters,
+    key: 'comments',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageOfComments> = {
         url: `/rest/api/3/issue/${parameters.issueIdOrKey}/comment`,
         method: 'GET',
@@ -97,8 +97,8 @@ export function getComments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

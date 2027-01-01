@@ -17,12 +17,12 @@ export function getDomains(
   parameters: GetDomains,
   options?: RequestOptions,
 ): PageRequest<DomainPage, 'data'> {
-  return requestPages(
-    'getDomains',
-    parameters,
-    'data',
-    'linkUrl',
-    async parameters => {
+  return requestPages({
+    method: 'getDomains',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkUrl',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DomainPage> = {
         url: `/admin/v1/orgs/${parameters.orgId}/domains`,
         method: 'GET',
@@ -35,8 +35,8 @@ export function getDomains(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

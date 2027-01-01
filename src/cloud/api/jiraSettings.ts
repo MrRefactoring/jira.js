@@ -22,12 +22,12 @@ export function getApplicationProperty(
   parameters?: GetApplicationProperty,
   options?: RequestOptions,
 ): PageRequest<ApplicationProperty[]> {
-  return requestPages(
-    'getApplicationProperty',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getApplicationProperty',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ApplicationProperty[]> = {
         url: '/rest/api/3/application-properties',
         method: 'GET',
@@ -42,8 +42,8 @@ export function getApplicationProperty(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -55,12 +55,12 @@ export function getApplicationProperty(
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
 export function getAdvancedSettings(client: Client, options?: RequestOptions): PageRequest<ApplicationProperty[]> {
-  return requestPages(
-    'getAdvancedSettings',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAdvancedSettings',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ApplicationProperty[]> = {
         url: '/rest/api/3/application-properties/advanced-settings',
         method: 'GET',
@@ -70,8 +70,8 @@ export function getAdvancedSettings(client: Client, options?: RequestOptions): P
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -24,12 +24,12 @@ export function getAllScreens(
   parameters?: GetAllScreens,
   options?: RequestOptions,
 ): PageRequest<Screen[]> {
-  return requestPages(
-    'getAllScreens',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllScreens',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Screen[]> = {
         url: '/rest/api/2/screens',
         method: 'GET',
@@ -45,8 +45,8 @@ export function getAllScreens(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Moves field on the given tab. */
@@ -70,12 +70,12 @@ export function getFieldsToAdd(
   parameters: GetFieldsToAdd,
   options?: RequestOptions,
 ): PageRequest<ScreenableField[]> {
-  return requestPages(
-    'getFieldsToAdd',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getFieldsToAdd',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ScreenableField[]> = {
         url: `/rest/api/2/screens/${encodeURIComponent(parameters.screenId)}/availableFields`,
         method: 'GET',
@@ -85,8 +85,8 @@ export function getFieldsToAdd(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a list of all tabs for the given screen. */
@@ -95,12 +95,12 @@ export function getAllTabs(
   parameters: GetAllTabs,
   options?: RequestOptions,
 ): PageRequest<ScreenableTab[]> {
-  return requestPages(
-    'getAllTabs',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllTabs',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ScreenableTab[]> = {
         url: `/rest/api/2/screens/${encodeURIComponent(parameters.screenId)}/tabs`,
         method: 'GET',
@@ -113,8 +113,8 @@ export function getAllTabs(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Creates tab for given screen. */
@@ -170,12 +170,12 @@ export function getAllFields(
   parameters: GetAllFields,
   options?: RequestOptions,
 ): PageRequest<ScreenableField[]> {
-  return requestPages(
-    'getAllFields',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllFields',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ScreenableField[]> = {
         url: `/rest/api/2/screens/${encodeURIComponent(parameters.screenId)}/tabs/${encodeURIComponent(parameters.tabId)}/fields`,
         method: 'GET',
@@ -188,8 +188,8 @@ export function getAllFields(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Adds field to the given tab. */

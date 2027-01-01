@@ -85,12 +85,12 @@ export function expandForMachines(
   parameters: ExpandForMachines,
   options?: RequestOptions,
 ): PageRequest<AttachmentArchiveImpl, 'entries'> {
-  return requestPages(
-    'expandForMachines',
-    parameters,
-    'entries',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'expandForMachines',
+    initial: parameters,
+    key: 'entries',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AttachmentArchiveImpl> = {
         url: `/rest/api/2/attachment/${encodeURIComponent(parameters.id)}/expand/raw`,
         method: 'GET',
@@ -100,6 +100,6 @@ export function expandForMachines(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

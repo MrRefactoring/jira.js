@@ -99,12 +99,12 @@ export function getRecentProjects(
   parameters?: GetRecentProjects,
   options?: RequestOptions,
 ): PageRequest<Project[]> {
-  return requestPages(
-    'getRecentProjects',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getRecentProjects',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Project[]> = {
         url: '/rest/api/3/project/recent',
         method: 'GET',
@@ -118,8 +118,8 @@ export function getRecentProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -140,12 +140,12 @@ export function searchProjects(
   parameters?: SearchProjects,
   options?: RequestOptions,
 ): PageRequest<Page<Project>, 'values'> {
-  return requestPages(
-    'searchProjects',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchProjects',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Project>> = {
         url: '/rest/api/3/project/search',
         method: 'GET',
@@ -171,8 +171,8 @@ export function searchProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -359,12 +359,12 @@ export function getAllStatuses(
   parameters: GetAllStatuses,
   options?: RequestOptions,
 ): PageRequest<IssueTypeWithStatus[]> {
-  return requestPages(
-    'getAllStatuses',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllStatuses',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<IssueTypeWithStatus[]> = {
         url: `/rest/api/3/project/${parameters.projectIdOrKey}/statuses`,
         method: 'GET',
@@ -374,8 +374,8 @@ export function getAllStatuses(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -397,12 +397,12 @@ export function getHierarchy(
   parameters: GetHierarchy,
   options?: RequestOptions,
 ): PageRequest<ProjectIssueTypeHierarchy, 'hierarchy'> {
-  return requestPages(
-    'getHierarchy',
-    parameters,
-    'hierarchy',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getHierarchy',
+    initial: parameters,
+    key: 'hierarchy',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ProjectIssueTypeHierarchy> = {
         url: `/rest/api/3/project/${parameters.projectId}/hierarchy`,
         method: 'GET',
@@ -412,8 +412,8 @@ export function getHierarchy(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -111,12 +111,12 @@ export function searchResolutions(
   parameters?: SearchResolutions,
   options?: RequestOptions,
 ): PageRequest<Page<ResolutionJson>, 'values'> {
-  return requestPages(
-    'searchResolutions',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchResolutions',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ResolutionJson>> = {
         url: '/rest/api/3/resolution/search',
         method: 'GET',
@@ -132,8 +132,8 @@ export function searchResolutions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

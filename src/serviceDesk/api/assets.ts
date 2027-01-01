@@ -19,12 +19,12 @@ export function getAssetsWorkspaces(
   parameters?: GetAssetsWorkspaces,
   options?: RequestOptions,
 ): PageRequest<Page<AssetsWorkspace>, 'values'> {
-  return requestPages(
-    'getAssetsWorkspaces',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getAssetsWorkspaces',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<AssetsWorkspace>> = {
         url: '/rest/servicedeskapi/assets/workspace',
         method: 'GET',
@@ -38,8 +38,8 @@ export function getAssetsWorkspaces(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -51,12 +51,12 @@ export function getInsightWorkspaces(
   parameters?: GetInsightWorkspaces,
   options?: RequestOptions,
 ): PageRequest<Page<InsightWorkspace>, 'values'> {
-  return requestPages(
-    'getInsightWorkspaces',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getInsightWorkspaces',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<InsightWorkspace>> = {
         url: '/rest/servicedeskapi/insight/workspace',
         method: 'GET',
@@ -70,6 +70,6 @@ export function getInsightWorkspaces(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

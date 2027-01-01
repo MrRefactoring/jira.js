@@ -33,12 +33,12 @@ export function getEvents(
   parameters: GetEvents,
   options?: RequestOptions,
 ): PageRequest<EventPage, 'data'> {
-  return requestPages(
-    'getEvents',
-    parameters,
-    'data',
-    'linkUrl',
-    async parameters => {
+  return requestPages({
+    method: 'getEvents',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkUrl',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<EventPage> = {
         url: `/admin/v1/orgs/${parameters.orgId}/events`,
         method: 'GET',
@@ -60,8 +60,8 @@ export function getEvents(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -81,12 +81,12 @@ export function pollEvents(
   parameters: PollEvents,
   options?: RequestOptions,
 ): PageRequest<PollingEventPage, 'data'> {
-  return requestPages(
-    'pollEvents',
-    parameters,
-    'data',
-    'poll',
-    async parameters => {
+  return requestPages({
+    method: 'pollEvents',
+    initial: parameters,
+    key: 'data',
+    strategy: 'poll',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PollingEventPage> = {
         url: `/admin/v1/orgs/${parameters.orgId}/events-stream`,
         method: 'GET',
@@ -103,8 +103,8 @@ export function pollEvents(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -146,12 +146,12 @@ export function getEventActions(
   parameters: GetEventActions,
   options?: RequestOptions,
 ): PageRequest<EventActions, 'data'> {
-  return requestPages(
-    'getEventActions',
-    parameters,
-    'data',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getEventActions',
+    initial: parameters,
+    key: 'data',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<EventActions> = {
         url: `/admin/v1/orgs/${parameters.orgId}/event-actions`,
         method: 'GET',
@@ -161,6 +161,6 @@ export function getEventActions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

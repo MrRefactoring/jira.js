@@ -23,12 +23,12 @@ export function getScreenSchemes(
   parameters?: GetScreenSchemes,
   options?: RequestOptions,
 ): PageRequest<Page<ScreenScheme>, 'values'> {
-  return requestPages(
-    'getScreenSchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getScreenSchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ScreenScheme>> = {
         url: '/rest/api/3/screenscheme',
         method: 'GET',
@@ -46,8 +46,8 @@ export function getScreenSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -89,12 +89,12 @@ export function getFavouriteFilters(
   parameters?: GetFavouriteFilters,
   options?: RequestOptions,
 ): PageRequest<Filter[]> {
-  return requestPages(
-    'getFavouriteFilters',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getFavouriteFilters',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Filter[]> = {
         url: '/rest/api/3/filter/favourite',
         method: 'GET',
@@ -107,8 +107,8 @@ export function getFavouriteFilters(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -133,12 +133,12 @@ export function getMyFilters(
   parameters?: GetMyFilters,
   options?: RequestOptions,
 ): PageRequest<Filter[]> {
-  return requestPages(
-    'getMyFilters',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getMyFilters',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Filter[]> = {
         url: '/rest/api/3/filter/my',
         method: 'GET',
@@ -152,8 +152,8 @@ export function getMyFilters(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -181,12 +181,12 @@ export function getFiltersPaginated(
   parameters?: GetFiltersPaginated,
   options?: RequestOptions,
 ): PageRequest<Page<FilterDetails>, 'values'> {
-  return requestPages(
-    'getFiltersPaginated',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getFiltersPaginated',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<FilterDetails>> = {
         url: '/rest/api/3/filter/search',
         method: 'GET',
@@ -210,8 +210,8 @@ export function getFiltersPaginated(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -311,12 +311,12 @@ export function getColumns(
   parameters: GetColumns,
   options?: RequestOptions,
 ): PageRequest<ColumnItem[]> {
-  return requestPages(
-    'getColumns',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getColumns',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ColumnItem[]> = {
         url: `/rest/api/3/filter/${parameters.id}/columns`,
         method: 'GET',
@@ -326,8 +326,8 @@ export function getColumns(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

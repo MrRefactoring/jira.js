@@ -21,12 +21,12 @@ export function getIssueLinkTypes(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<IssueLinkTypes, 'issueLinkTypes'> {
-  return requestPages(
-    'getIssueLinkTypes',
-    undefined,
-    'issueLinkTypes',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getIssueLinkTypes',
+    initial: undefined,
+    key: 'issueLinkTypes',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<IssueLinkTypes> = {
         url: '/rest/api/3/issueLinkType',
         method: 'GET',
@@ -36,8 +36,8 @@ export function getIssueLinkTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

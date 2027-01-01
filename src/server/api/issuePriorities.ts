@@ -9,12 +9,12 @@ import { z } from 'zod';
 
 /** Returns a list of all issue priorities */
 export function getPriorities(client: Client, options?: RequestOptions): PageRequest<PriorityJson[]> {
-  return requestPages(
-    'getPriorities',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getPriorities',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<PriorityJson[]> = {
         url: '/rest/api/2/priority',
         method: 'GET',
@@ -24,8 +24,8 @@ export function getPriorities(client: Client, options?: RequestOptions): PageReq
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a page with list of issue priorities whose names (or their translations) match query */
@@ -34,12 +34,12 @@ export function getPrioritiesPaginated(
   parameters?: GetPrioritiesPaginated,
   options?: RequestOptions,
 ): PageRequest<Page<PriorityJson>, 'values'> {
-  return requestPages(
-    'getPrioritiesPaginated',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getPrioritiesPaginated',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<PriorityJson>> = {
         url: '/rest/api/2/priority/page',
         method: 'GET',
@@ -55,8 +55,8 @@ export function getPrioritiesPaginated(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns an issue priority */

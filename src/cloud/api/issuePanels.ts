@@ -55,12 +55,12 @@ export function getBulkPinStatus(
   parameters: GetBulkPinStatus,
   options?: RequestOptions,
 ): PageRequest<ForgePanelProjectPinStatusResponse, 'statuses'> {
-  return requestPages(
-    'getBulkPinStatus',
-    parameters,
-    'statuses',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getBulkPinStatus',
+    initial: parameters,
+    key: 'statuses',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ForgePanelProjectPinStatusResponse> = {
         url: '/rest/api/3/forge/panel/action/bulk/status',
         method: 'POST',
@@ -74,6 +74,6 @@ export function getBulkPinStatus(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

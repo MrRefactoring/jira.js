@@ -116,12 +116,12 @@ export function searchPriorities(
   parameters?: SearchPriorities,
   options?: RequestOptions,
 ): PageRequest<Page<Priority>, 'values'> {
-  return requestPages(
-    'searchPriorities',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchPriorities',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Priority>> = {
         url: '/rest/api/3/priority/search',
         method: 'GET',
@@ -140,8 +140,8 @@ export function searchPriorities(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -27,12 +27,12 @@ import { z } from 'zod';
  * - If the user authentication is incorrect they will fall back to anonymous
  */
 export function getIssueAllTypes(client: Client, options?: RequestOptions): PageRequest<IssueTypeDetails[]> {
-  return requestPages(
-    'getIssueAllTypes',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getIssueAllTypes',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<IssueTypeDetails[]> = {
         url: '/rest/api/3/issuetype',
         method: 'GET',
@@ -42,8 +42,8 @@ export function getIssueAllTypes(client: Client, options?: RequestOptions): Page
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -86,12 +86,12 @@ export function getIssueTypesForProject(
   parameters: GetIssueTypesForProject,
   options?: RequestOptions,
 ): PageRequest<IssueTypeDetails[]> {
-  return requestPages(
-    'getIssueTypesForProject',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueTypesForProject',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<IssueTypeDetails[]> = {
         url: '/rest/api/3/issuetype/project',
         method: 'GET',
@@ -105,8 +105,8 @@ export function getIssueTypesForProject(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -198,12 +198,12 @@ export function getAlternativeIssueTypes(
   parameters: GetAlternativeIssueTypes,
   options?: RequestOptions,
 ): PageRequest<IssueTypeDetails[]> {
-  return requestPages(
-    'getAlternativeIssueTypes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAlternativeIssueTypes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<IssueTypeDetails[]> = {
         url: `/rest/api/3/issuetype/${parameters.id}/alternatives`,
         method: 'GET',
@@ -213,8 +213,8 @@ export function getAlternativeIssueTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

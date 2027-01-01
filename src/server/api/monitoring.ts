@@ -86,12 +86,12 @@ export async function areMetricsExposed(client: Client, options?: RequestOptions
 
 /** Gets the available JMX metrics */
 export function getAvailableMetrics(client: Client, options?: RequestOptions): PageRequest<string[]> {
-  return requestPages(
-    'getAvailableMetrics',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAvailableMetrics',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<string[]> = {
         url: '/rest/api/2/monitoring/jmx/getAvailableMetrics',
         method: 'GET',
@@ -101,8 +101,8 @@ export function getAvailableMetrics(client: Client, options?: RequestOptions): P
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Starts exposing JMX metrics */

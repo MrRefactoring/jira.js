@@ -226,12 +226,12 @@ export function getIssuesForSprint(
   parameters: GetIssuesForSprint,
   options?: RequestOptions,
 ): PageRequest<SearchResults, 'issues'> {
-  return requestPages(
-    'getIssuesForSprint',
-    parameters,
-    'issues',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuesForSprint',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchResults> = {
         url: `/rest/agile/1.0/sprint/${encodeURIComponent(parameters.sprintId)}/issue`,
         method: 'GET',
@@ -249,8 +249,8 @@ export function getIssuesForSprint(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -283,12 +283,12 @@ export function getSprintPropertyKeys(
   parameters: GetSprintPropertyKeys,
   options?: RequestOptions,
 ): PageRequest<EntityPropertiesKeys, 'keys'> {
-  return requestPages(
-    'getSprintPropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getSprintPropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<EntityPropertiesKeys> = {
         url: `/rest/agile/1.0/sprint/${encodeURIComponent(parameters.sprintId)}/properties`,
         method: 'GET',
@@ -298,8 +298,8 @@ export function getSprintPropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

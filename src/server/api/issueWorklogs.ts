@@ -16,12 +16,12 @@ export function getIdsOfWorklogsDeletedSince(
   parameters?: GetIdsOfWorklogsDeletedSince,
   options?: RequestOptions,
 ): PageRequest<WorklogChangedSince, 'values'> {
-  return requestPages(
-    'getIdsOfWorklogsDeletedSince',
-    parameters,
-    'values',
-    'since',
-    async parameters => {
+  return requestPages({
+    method: 'getIdsOfWorklogsDeletedSince',
+    initial: parameters,
+    key: 'values',
+    strategy: 'since',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<WorklogChangedSince> = {
         url: '/rest/api/2/worklog/deleted',
         method: 'GET',
@@ -34,8 +34,8 @@ export function getIdsOfWorklogsDeletedSince(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -47,12 +47,12 @@ export function getWorklogsForIds(
   parameters: GetWorklogsForIds,
   options?: RequestOptions,
 ): PageRequest<Worklog[]> {
-  return requestPages(
-    'getWorklogsForIds',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getWorklogsForIds',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Worklog[]> = {
         url: '/rest/api/2/worklog/list',
         method: 'POST',
@@ -65,8 +65,8 @@ export function getWorklogsForIds(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -78,12 +78,12 @@ export function getIdsOfWorklogsModifiedSince(
   parameters?: GetIdsOfWorklogsModifiedSince,
   options?: RequestOptions,
 ): PageRequest<WorklogChangedSince, 'values'> {
-  return requestPages(
-    'getIdsOfWorklogsModifiedSince',
-    parameters,
-    'values',
-    'since',
-    async parameters => {
+  return requestPages({
+    method: 'getIdsOfWorklogsModifiedSince',
+    initial: parameters,
+    key: 'values',
+    strategy: 'since',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<WorklogChangedSince> = {
         url: '/rest/api/2/worklog/updated',
         method: 'GET',
@@ -96,6 +96,6 @@ export function getIdsOfWorklogsModifiedSince(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

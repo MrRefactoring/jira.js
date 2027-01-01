@@ -39,12 +39,12 @@ export function getIssueSecuritySchemes(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<SecuritySchemes, 'issueSecuritySchemes'> {
-  return requestPages(
-    'getIssueSecuritySchemes',
-    undefined,
-    'issueSecuritySchemes',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getIssueSecuritySchemes',
+    initial: undefined,
+    key: 'issueSecuritySchemes',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<SecuritySchemes> = {
         url: '/rest/api/3/issuesecurityschemes',
         method: 'GET',
@@ -54,8 +54,8 @@ export function getIssueSecuritySchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -111,12 +111,12 @@ export function getSecurityLevels(
   parameters?: GetSecurityLevels,
   options?: RequestOptions,
 ): PageRequest<Page<SecurityLevel>, 'values'> {
-  return requestPages(
-    'getSecurityLevels',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getSecurityLevels',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<SecurityLevel>> = {
         url: '/rest/api/3/issuesecurityschemes/level',
         method: 'GET',
@@ -133,8 +133,8 @@ export function getSecurityLevels(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -181,12 +181,12 @@ export function getSecurityLevelMembers(
   parameters?: GetSecurityLevelMembers,
   options?: RequestOptions,
 ): PageRequest<Page<SecurityLevelMember>, 'values'> {
-  return requestPages(
-    'getSecurityLevelMembers',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getSecurityLevelMembers',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<SecurityLevelMember>> = {
         url: '/rest/api/3/issuesecurityschemes/level/member',
         method: 'GET',
@@ -204,8 +204,8 @@ export function getSecurityLevelMembers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -223,12 +223,12 @@ export function searchProjectsUsingSecuritySchemes(
   parameters?: SearchProjectsUsingSecuritySchemes,
   options?: RequestOptions,
 ): PageRequest<Page<IssueSecuritySchemeToProjectMapping>, 'values'> {
-  return requestPages(
-    'searchProjectsUsingSecuritySchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchProjectsUsingSecuritySchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<IssueSecuritySchemeToProjectMapping>> = {
         url: '/rest/api/3/issuesecurityschemes/project',
         method: 'GET',
@@ -244,8 +244,8 @@ export function searchProjectsUsingSecuritySchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -302,12 +302,12 @@ export function searchSecuritySchemes(
   parameters?: SearchSecuritySchemes,
   options?: RequestOptions,
 ): PageRequest<Page<SecuritySchemeWithProjects>, 'values'> {
-  return requestPages(
-    'searchSecuritySchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchSecuritySchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<SecuritySchemeWithProjects>> = {
         url: '/rest/api/3/issuesecurityschemes/search',
         method: 'GET',
@@ -323,8 +323,8 @@ export function searchSecuritySchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

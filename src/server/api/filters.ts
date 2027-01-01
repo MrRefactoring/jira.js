@@ -96,12 +96,12 @@ export function getFavouriteFilters(
   parameters?: GetFavouriteFilters,
   options?: RequestOptions,
 ): PageRequest<Filter[]> {
-  return requestPages(
-    'getFavouriteFilters',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getFavouriteFilters',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Filter[]> = {
         url: '/rest/api/2/filter/favourite',
         method: 'GET',
@@ -114,8 +114,8 @@ export function getFavouriteFilters(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a filter given an id */
@@ -176,12 +176,12 @@ export function getFilterColumns(
   parameters: GetFilterColumns,
   options?: RequestOptions,
 ): PageRequest<ColumnLayout[]> {
-  return requestPages(
-    'getFilterColumns',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getFilterColumns',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ColumnLayout[]> = {
         url: `/rest/api/2/filter/${encodeURIComponent(parameters.id)}/columns`,
         method: 'GET',
@@ -191,8 +191,8 @@ export function getFilterColumns(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Sets the default columns for the given filter */
@@ -226,12 +226,12 @@ export function getSharePermissions(
   parameters: GetSharePermissions,
   options?: RequestOptions,
 ): PageRequest<FilterPermission[]> {
-  return requestPages(
-    'getSharePermissions',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getSharePermissions',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<FilterPermission[]> = {
         url: `/rest/api/2/filter/${encodeURIComponent(parameters.id)}/permission`,
         method: 'GET',
@@ -241,8 +241,8 @@ export function getSharePermissions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

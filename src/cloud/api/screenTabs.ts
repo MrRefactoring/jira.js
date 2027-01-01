@@ -24,12 +24,12 @@ export function getTabsForScreens(
   parameters?: GetTabsForScreens,
   options?: RequestOptions,
 ): PageRequest<ScreenTabPage, 'values'> {
-  return requestPages(
-    'getTabsForScreens',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getTabsForScreens',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ScreenTabPage> = {
         url: '/rest/api/3/screens/tabs',
         method: 'GET',
@@ -45,8 +45,8 @@ export function getTabsForScreens(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -64,12 +64,12 @@ export function getAllScreenTabs(
   parameters: GetAllScreenTabs,
   options?: RequestOptions,
 ): PageRequest<ScreenableTab[]> {
-  return requestPages(
-    'getAllScreenTabs',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAllScreenTabs',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ScreenableTab[]> = {
         url: `/rest/api/3/screens/${parameters.screenId}/tabs`,
         method: 'GET',
@@ -82,8 +82,8 @@ export function getAllScreenTabs(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

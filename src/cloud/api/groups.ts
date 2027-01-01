@@ -70,12 +70,12 @@ export function bulkGetGroups(
   parameters?: BulkGetGroups,
   options?: RequestOptions,
 ): PageRequest<Page<GroupDetails>, 'values'> {
-  return requestPages(
-    'bulkGetGroups',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'bulkGetGroups',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<GroupDetails>> = {
         url: '/rest/api/3/group/bulk',
         method: 'GET',
@@ -93,8 +93,8 @@ export function bulkGetGroups(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -113,12 +113,12 @@ export function getUsersFromGroup(
   parameters?: GetUsersFromGroup,
   options?: RequestOptions,
 ): PageRequest<Page<UserDetails>, 'values'> {
-  return requestPages(
-    'getUsersFromGroup',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getUsersFromGroup',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<UserDetails>> = {
         url: '/rest/api/3/group/member',
         method: 'GET',
@@ -135,8 +135,8 @@ export function getUsersFromGroup(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -217,12 +217,12 @@ export function findGroups(
   parameters?: FindGroups,
   options?: RequestOptions,
 ): PageRequest<FoundGroups, 'groups'> {
-  return requestPages(
-    'findGroups',
-    parameters,
-    'groups',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findGroups',
+    initial: parameters,
+    key: 'groups',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<FoundGroups> = {
         url: '/rest/api/3/groups/picker',
         method: 'GET',
@@ -239,6 +239,6 @@ export function findGroups(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

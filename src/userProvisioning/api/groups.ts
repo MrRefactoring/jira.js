@@ -176,12 +176,12 @@ export function getGroups(
   parameters: GetGroups,
   options?: RequestOptions,
 ): PageRequest<ScimGroupListResponse, 'Resources'> {
-  return requestPages(
-    'getGroups',
-    parameters,
-    'Resources',
-    'startIndex',
-    async parameters => {
+  return requestPages({
+    method: 'getGroups',
+    initial: parameters,
+    key: 'Resources',
+    strategy: 'startIndex',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ScimGroupListResponse> = {
         url: `/scim/directory/${parameters.directoryId}/Groups`,
         method: 'GET',
@@ -196,8 +196,8 @@ export function getGroups(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

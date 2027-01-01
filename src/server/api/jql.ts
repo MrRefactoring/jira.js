@@ -22,12 +22,12 @@ export function getFieldAutoCompleteForQueryString(
   parameters?: GetFieldAutoCompleteForQueryString,
   options?: RequestOptions,
 ): PageRequest<AutoCompleteResultWrapper, 'results'> {
-  return requestPages(
-    'getFieldAutoCompleteForQueryString',
-    parameters,
-    'results',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getFieldAutoCompleteForQueryString',
+    initial: parameters,
+    key: 'results',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AutoCompleteResultWrapper> = {
         url: '/rest/api/2/jql/autocompletedata/suggestions',
         method: 'GET',
@@ -43,6 +43,6 @@ export function getFieldAutoCompleteForQueryString(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

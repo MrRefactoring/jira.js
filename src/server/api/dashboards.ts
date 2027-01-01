@@ -17,12 +17,12 @@ export function list(
   parameters?: List,
   options?: RequestOptions,
 ): PageRequest<Dashboards, 'dashboards'> {
-  return requestPages(
-    'list',
-    parameters,
-    'dashboards',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'list',
+    initial: parameters,
+    key: 'dashboards',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Dashboards> = {
         url: '/rest/api/2/dashboard',
         method: 'GET',
@@ -37,8 +37,8 @@ export function list(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the keys of all properties for the dashboard item identified by the id. */
@@ -47,12 +47,12 @@ export function getDashboardItemPropertyKeys(
   parameters: GetDashboardItemPropertyKeys,
   options?: RequestOptions,
 ): PageRequest<EntityPropertiesKeys, 'keys'> {
-  return requestPages(
-    'getDashboardItemPropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getDashboardItemPropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<EntityPropertiesKeys> = {
         url: `/rest/api/2/dashboard/${encodeURIComponent(parameters.dashboardId)}/items/${encodeURIComponent(parameters.itemId)}/properties`,
         method: 'GET',
@@ -62,8 +62,8 @@ export function getDashboardItemPropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the value of the property with a given key from the dashboard item identified by the id. */

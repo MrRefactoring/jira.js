@@ -30,12 +30,12 @@ export function getPrecomputations(
   parameters?: GetPrecomputations,
   options?: RequestOptions,
 ): PageRequest<Page<JqlFunctionPrecomputation>, 'values'> {
-  return requestPages(
-    'getPrecomputations',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getPrecomputations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<JqlFunctionPrecomputation>> = {
         url: '/rest/api/3/jql/function/computation',
         method: 'GET',
@@ -51,8 +51,8 @@ export function getPrecomputations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

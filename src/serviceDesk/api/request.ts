@@ -71,12 +71,12 @@ export function getCustomerRequests(
   parameters?: GetCustomerRequests,
   options?: RequestOptions,
 ): PageRequest<Page<CustomerRequest>, 'values'> {
-  return requestPages(
-    'getCustomerRequests',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomerRequests',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomerRequest>> = {
         url: '/rest/servicedeskapi/request',
         method: 'GET',
@@ -99,8 +99,8 @@ export function getCustomerRequests(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -231,12 +231,12 @@ export function getApprovals(
   parameters: GetApprovals,
   options?: RequestOptions,
 ): PageRequest<Page<Approval>, 'values'> {
-  return requestPages(
-    'getApprovals',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getApprovals',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Approval>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/approval`,
         method: 'GET',
@@ -250,8 +250,8 @@ export function getApprovals(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -313,12 +313,12 @@ export function getAttachmentsForRequest(
   parameters: GetAttachmentsForRequest,
   options?: RequestOptions,
 ): PageRequest<Page<Attachment>, 'values'> {
-  return requestPages(
-    'getAttachmentsForRequest',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getAttachmentsForRequest',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Attachment>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/attachment`,
         method: 'GET',
@@ -332,8 +332,8 @@ export function getAttachmentsForRequest(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -443,12 +443,12 @@ export function getRequestComments(
   parameters: GetRequestComments,
   options?: RequestOptions,
 ): PageRequest<Page<Comment>, 'values'> {
-  return requestPages(
-    'getRequestComments',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getRequestComments',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Comment>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment`,
         method: 'GET',
@@ -465,8 +465,8 @@ export function getRequestComments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -540,12 +540,12 @@ export function getCommentAttachments(
   parameters: GetCommentAttachments,
   options?: RequestOptions,
 ): PageRequest<Page<Attachment>, 'values'> {
-  return requestPages(
-    'getCommentAttachments',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getCommentAttachments',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Attachment>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/comment/${parameters.commentId}/attachment`,
         method: 'GET',
@@ -562,8 +562,8 @@ export function getCommentAttachments(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -631,12 +631,12 @@ export function getRequestParticipants(
   parameters: GetRequestParticipants,
   options?: RequestOptions,
 ): PageRequest<Page<User>, 'values'> {
-  return requestPages(
-    'getRequestParticipants',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getRequestParticipants',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<User>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/participant`,
         method: 'GET',
@@ -650,8 +650,8 @@ export function getRequestParticipants(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -724,12 +724,12 @@ export function getSlaInformation(
   parameters: GetSlaInformation,
   options?: RequestOptions,
 ): PageRequest<Page<SlaInformation>, 'values'> {
-  return requestPages(
-    'getSlaInformation',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getSlaInformation',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<SlaInformation>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/sla`,
         method: 'GET',
@@ -743,8 +743,8 @@ export function getSlaInformation(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -784,12 +784,12 @@ export function getCustomerRequestStatus(
   parameters: GetCustomerRequestStatus,
   options?: RequestOptions,
 ): PageRequest<Page<CustomerRequestStatus>, 'values'> {
-  return requestPages(
-    'getCustomerRequestStatus',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomerRequestStatus',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomerRequestStatus>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/status`,
         method: 'GET',
@@ -803,8 +803,8 @@ export function getCustomerRequestStatus(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -820,12 +820,12 @@ export function getCustomerTransitions(
   parameters: GetCustomerTransitions,
   options?: RequestOptions,
 ): PageRequest<Page<CustomerTransition>, 'values'> {
-  return requestPages(
-    'getCustomerTransitions',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomerTransitions',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<CustomerTransition>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/transition`,
         method: 'GET',
@@ -839,8 +839,8 @@ export function getCustomerTransitions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

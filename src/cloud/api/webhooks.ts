@@ -28,12 +28,12 @@ export function getDynamicWebhooksForApp(
   parameters?: GetDynamicWebhooksForApp,
   options?: RequestOptions,
 ): PageRequest<Page<Webhook>, 'values'> {
-  return requestPages(
-    'getDynamicWebhooksForApp',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getDynamicWebhooksForApp',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Webhook>> = {
         url: '/rest/api/3/webhook',
         method: 'GET',
@@ -47,8 +47,8 @@ export function getDynamicWebhooksForApp(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -125,12 +125,12 @@ export function getFailedWebhooks(
   parameters?: GetFailedWebhooks,
   options?: RequestOptions,
 ): PageRequest<FailedWebhooks, 'values'> {
-  return requestPages(
-    'getFailedWebhooks',
-    parameters,
-    'values',
-    'after',
-    async parameters => {
+  return requestPages({
+    method: 'getFailedWebhooks',
+    initial: parameters,
+    key: 'values',
+    strategy: 'after',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<FailedWebhooks> = {
         url: '/rest/api/3/webhook/failed',
         method: 'GET',
@@ -144,8 +144,8 @@ export function getFailedWebhooks(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

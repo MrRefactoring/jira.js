@@ -31,12 +31,12 @@ export function getTeams(
   parameters: GetTeams,
   options?: RequestOptions,
 ): PageRequest<PageWithCursorGetTeamResponseForPage, 'values'> {
-  return requestPages(
-    'getTeams',
-    parameters,
-    'values',
-    'cursor',
-    async parameters => {
+  return requestPages({
+    method: 'getTeams',
+    initial: parameters,
+    key: 'values',
+    strategy: 'cursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageWithCursorGetTeamResponseForPage> = {
         url: `/rest/api/3/plans/plan/${parameters.planId}/team`,
         method: 'GET',
@@ -50,8 +50,8 @@ export function getTeams(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

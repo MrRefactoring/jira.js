@@ -114,12 +114,12 @@ export function bulkGetUsers(
   parameters: BulkGetUsers,
   options?: RequestOptions,
 ): PageRequest<Page<DashboardUser>, 'values'> {
-  return requestPages(
-    'bulkGetUsers',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'bulkGetUsers',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<DashboardUser>> = {
         url: '/rest/api/3/user/bulk',
         method: 'GET',
@@ -134,8 +134,8 @@ export function bulkGetUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -152,12 +152,12 @@ export function getAccountIdsForUsers(
   parameters?: GetAccountIdsForUsers,
   options?: RequestOptions,
 ): PageRequest<UserMigration[]> {
-  return requestPages(
-    'getAccountIdsForUsers',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAccountIdsForUsers',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<UserMigration[]> = {
         url: '/rest/api/3/user/bulk/migration',
         method: 'GET',
@@ -173,8 +173,8 @@ export function getAccountIdsForUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -192,12 +192,12 @@ export function getUserDefaultColumns(
   parameters?: GetUserDefaultColumns,
   options?: RequestOptions,
 ): PageRequest<ColumnItem[]> {
-  return requestPages(
-    'getUserDefaultColumns',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getUserDefaultColumns',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ColumnItem[]> = {
         url: '/rest/api/3/user/columns',
         method: 'GET',
@@ -210,8 +210,8 @@ export function getUserDefaultColumns(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -334,12 +334,12 @@ export function getUserGroups(
   parameters: GetUserGroups,
   options?: RequestOptions,
 ): PageRequest<GroupName[]> {
-  return requestPages(
-    'getUserGroups',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getUserGroups',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<GroupName[]> = {
         url: '/rest/api/3/user/groups',
         method: 'GET',
@@ -352,8 +352,8 @@ export function getUserGroups(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -372,12 +372,12 @@ export function getAllUsersDefault(
   parameters?: GetAllUsersDefault,
   options?: RequestOptions,
 ): PageRequest<DashboardUser[]> {
-  return requestPages(
-    'getAllUsersDefault',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllUsersDefault',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DashboardUser[]> = {
         url: '/rest/api/3/users',
         method: 'GET',
@@ -392,8 +392,8 @@ export function getAllUsersDefault(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -412,12 +412,12 @@ export function getAllUsers(
   parameters?: GetAllUsers,
   options?: RequestOptions,
 ): PageRequest<DashboardUser[]> {
-  return requestPages(
-    'getAllUsers',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getAllUsers',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DashboardUser[]> = {
         url: '/rest/api/3/users/search',
         method: 'GET',
@@ -432,6 +432,6 @@ export function getAllUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

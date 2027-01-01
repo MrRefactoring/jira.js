@@ -80,12 +80,12 @@ export function findObjectAttributes(
   parameters: FindObjectAttributes,
   options?: RequestOptions,
 ): PageRequest<ObjectAttribute[]> {
-  return requestPages(
-    'findObjectAttributes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectAttributes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectAttribute[]> = {
         url: `/object/${parameters.id}/attributes`,
         method: 'GET',
@@ -95,8 +95,8 @@ export function findObjectAttributes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Retrieve the history entries for this object */
@@ -105,12 +105,12 @@ export function findObjectHistory(
   parameters: FindObjectHistory,
   options?: RequestOptions,
 ): PageRequest<ObjectHistory[]> {
-  return requestPages(
-    'findObjectHistory',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectHistory',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectHistory[]> = {
         url: `/object/${parameters.id}/history`,
         method: 'GET',
@@ -123,8 +123,8 @@ export function findObjectHistory(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Find all references for an object */
@@ -133,12 +133,12 @@ export function findObjectReferenceInfo(
   parameters: FindObjectReferenceInfo,
   options?: RequestOptions,
 ): PageRequest<ObjectReferenceTypeInfo[]> {
-  return requestPages(
-    'findObjectReferenceInfo',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectReferenceInfo',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectReferenceTypeInfo[]> = {
         url: `/object/${parameters.id}/referenceinfo`,
         method: 'GET',
@@ -148,8 +148,8 @@ export function findObjectReferenceInfo(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Create a new object in Assets */
@@ -180,12 +180,12 @@ export function findObjectsByAql(
   parameters: FindObjectsByAql,
   options?: RequestOptions,
 ): PageRequest<ObjectListInclTypeAttributesEntryResult, 'values'> {
-  return requestPages(
-    'findObjectsByAql',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findObjectsByAql',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectListInclTypeAttributesEntryResult> = {
         url: '/object/aql',
         method: 'POST',
@@ -203,8 +203,8 @@ export function findObjectsByAql(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

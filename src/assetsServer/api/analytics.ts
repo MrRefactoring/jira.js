@@ -5,12 +5,12 @@ import { z } from 'zod';
 
 /** Get the shape of the data held in each schema. */
 export function getSchemaAnalytics(client: Client, options?: RequestOptions): PageRequest<SchemaStats[]> {
-  return requestPages(
-    'getSchemaAnalytics',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getSchemaAnalytics',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<SchemaStats[]> = {
         url: '/rest/assets/1.0/analytics/schema',
         method: 'GET',
@@ -20,6 +20,6 @@ export function getSchemaAnalytics(client: Client, options?: RequestOptions): Pa
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

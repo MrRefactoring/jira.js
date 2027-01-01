@@ -14,12 +14,12 @@ import { z } from 'zod';
  * **[Permissions](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#permissions) required:** None.
  */
 export function getAllProjectTypes(client: Client, options?: RequestOptions): PageRequest<ProjectType[]> {
-  return requestPages(
-    'getAllProjectTypes',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllProjectTypes',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ProjectType[]> = {
         url: '/rest/api/3/project/type',
         method: 'GET',
@@ -29,18 +29,18 @@ export function getAllProjectTypes(client: Client, options?: RequestOptions): Pa
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns all [project types](https://confluence.atlassian.com/x/Var1Nw) with a valid license. */
 export function getAllAccessibleProjectTypes(client: Client, options?: RequestOptions): PageRequest<ProjectType[]> {
-  return requestPages(
-    'getAllAccessibleProjectTypes',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllAccessibleProjectTypes',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ProjectType[]> = {
         url: '/rest/api/3/project/type/accessible',
         method: 'GET',
@@ -50,8 +50,8 @@ export function getAllAccessibleProjectTypes(client: Client, options?: RequestOp
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

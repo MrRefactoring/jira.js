@@ -11,12 +11,12 @@ import { z } from 'zod';
  * _Administer Jira_ [global permission](https://confluence.atlassian.com/x/x4dKLg).
  */
 export function getIssueNavigatorDefaultColumns(client: Client, options?: RequestOptions): PageRequest<ColumnItem[]> {
-  return requestPages(
-    'getIssueNavigatorDefaultColumns',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getIssueNavigatorDefaultColumns',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ColumnItem[]> = {
         url: '/rest/api/3/settings/columns',
         method: 'GET',
@@ -26,8 +26,8 @@ export function getIssueNavigatorDefaultColumns(client: Client, options?: Reques
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

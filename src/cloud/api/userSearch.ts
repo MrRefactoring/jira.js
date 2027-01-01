@@ -42,12 +42,12 @@ export function findBulkAssignableUsers(
   parameters: FindBulkAssignableUsers,
   options?: RequestOptions,
 ): PageRequest<DashboardUser[]> {
-  return requestPages(
-    'findBulkAssignableUsers',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findBulkAssignableUsers',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DashboardUser[]> = {
         url: '/rest/api/3/user/assignable/multiProjectSearch',
         method: 'GET',
@@ -64,8 +64,8 @@ export function findBulkAssignableUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -101,12 +101,12 @@ export function findAssignableUsers(
   parameters?: FindAssignableUsers,
   options?: RequestOptions,
 ): PageRequest<DashboardUser[]> {
-  return requestPages(
-    'findAssignableUsers',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findAssignableUsers',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DashboardUser[]> = {
         url: '/rest/api/3/user/assignable/search',
         method: 'GET',
@@ -130,8 +130,8 @@ export function findAssignableUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -166,12 +166,12 @@ export function findUsersWithAllPermissions(
   parameters: FindUsersWithAllPermissions,
   options?: RequestOptions,
 ): PageRequest<DashboardUser[]> {
-  return requestPages(
-    'findUsersWithAllPermissions',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findUsersWithAllPermissions',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DashboardUser[]> = {
         url: '/rest/api/3/user/permission/search',
         method: 'GET',
@@ -192,8 +192,8 @@ export function findUsersWithAllPermissions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -222,12 +222,12 @@ export function findUsersForPicker(
   parameters: FindUsersForPicker,
   options?: RequestOptions,
 ): PageRequest<FoundUsers, 'users'> {
-  return requestPages(
-    'findUsersForPicker',
-    parameters,
-    'users',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findUsersForPicker',
+    initial: parameters,
+    key: 'users',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<FoundUsers> = {
         url: '/rest/api/3/user/picker',
         method: 'GET',
@@ -245,8 +245,8 @@ export function findUsersForPicker(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -273,12 +273,12 @@ export function findUsers(
   parameters?: FindUsers,
   options?: RequestOptions,
 ): PageRequest<DashboardUser[]> {
-  return requestPages(
-    'findUsers',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findUsers',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DashboardUser[]> = {
         url: '/rest/api/3/user/search',
         method: 'GET',
@@ -296,8 +296,8 @@ export function findUsers(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -336,12 +336,12 @@ export function findUsersByQuery(
   parameters: FindUsersByQuery,
   options?: RequestOptions,
 ): PageRequest<Page<DashboardUser>, 'values'> {
-  return requestPages(
-    'findUsersByQuery',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findUsersByQuery',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<DashboardUser>> = {
         url: '/rest/api/3/user/search/query',
         method: 'GET',
@@ -356,8 +356,8 @@ export function findUsersByQuery(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -396,12 +396,12 @@ export function findUserKeysByQuery(
   parameters: FindUserKeysByQuery,
   options?: RequestOptions,
 ): PageRequest<Page<UserKey>, 'values'> {
-  return requestPages(
-    'findUserKeysByQuery',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findUserKeysByQuery',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<UserKey>> = {
         url: '/rest/api/3/user/search/query/key',
         method: 'GET',
@@ -416,8 +416,8 @@ export function findUserKeysByQuery(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -453,12 +453,12 @@ export function findUsersWithBrowsePermission(
   parameters?: FindUsersWithBrowsePermission,
   options?: RequestOptions,
 ): PageRequest<DashboardUser[]> {
-  return requestPages(
-    'findUsersWithBrowsePermission',
-    parameters,
-    null,
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findUsersWithBrowsePermission',
+    initial: parameters,
+    key: null,
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DashboardUser[]> = {
         url: '/rest/api/3/user/viewissue/search',
         method: 'GET',
@@ -476,6 +476,6 @@ export function findUsersWithBrowsePermission(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

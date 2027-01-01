@@ -10,12 +10,12 @@ export function getTenantUsageInfo(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<TenantUsageResponse, 'perSchemaUsageInfo'> {
-  return requestPages(
-    'getTenantUsageInfo',
-    undefined,
-    'perSchemaUsageInfo',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getTenantUsageInfo',
+    initial: undefined,
+    key: 'perSchemaUsageInfo',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<TenantUsageResponse> = {
         url: '/usage',
         method: 'GET',
@@ -25,6 +25,6 @@ export function getTenantUsageInfo(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

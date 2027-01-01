@@ -11,12 +11,12 @@ export function getApplicationProperties(
   parameters?: GetApplicationProperties,
   options?: RequestOptions,
 ): PageRequest<ApplicationProperty[]> {
-  return requestPages(
-    'getApplicationProperties',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getApplicationProperties',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ApplicationProperty[]> = {
         url: '/rest/api/2/application-properties',
         method: 'GET',
@@ -31,18 +31,18 @@ export function getApplicationProperties(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns the properties that are displayed on the "General Configuration > Advanced Settings" page. */
 export function getAdvancedSettings(client: Client, options?: RequestOptions): PageRequest<ApplicationProperty[]> {
-  return requestPages(
-    'getAdvancedSettings',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAdvancedSettings',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ApplicationProperty[]> = {
         url: '/rest/api/2/application-properties/advanced-settings',
         method: 'GET',
@@ -52,8 +52,8 @@ export function getAdvancedSettings(client: Client, options?: RequestOptions): P
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Update an application property via PUT. The "value" field present in the PUT will override the existing value. */

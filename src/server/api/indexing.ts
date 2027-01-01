@@ -16,12 +16,12 @@ import { z } from 'zod';
 
 /** Lists available index snapshots absolute paths with timestamps */
 export function listIndexSnapshot(client: Client, options?: RequestOptions): PageRequest<IndexSnapshot[]> {
-  return requestPages(
-    'listIndexSnapshot',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'listIndexSnapshot',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<IndexSnapshot[]> = {
         url: '/rest/api/2/index-snapshot',
         method: 'GET',
@@ -31,8 +31,8 @@ export function listIndexSnapshot(client: Client, options?: RequestOptions): Pag
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Starts taking an index snapshot if no other snapshot creation process is in progress */

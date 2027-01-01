@@ -35,12 +35,12 @@ export function getWorkflowTransitionRuleConfigurations(
   parameters: GetWorkflowTransitionRuleConfigurations,
   options?: RequestOptions,
 ): PageRequest<Page<WorkflowTransitionRules>, 'values'> {
-  return requestPages(
-    'getWorkflowTransitionRuleConfigurations',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getWorkflowTransitionRuleConfigurations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<WorkflowTransitionRules>> = {
         url: '/rest/api/3/workflow/rule/config',
         method: 'GET',
@@ -59,8 +59,8 @@ export function getWorkflowTransitionRuleConfigurations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

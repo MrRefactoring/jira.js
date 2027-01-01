@@ -23,12 +23,12 @@ export function findSchemas(
   parameters?: FindSchemas,
   options?: RequestOptions,
 ): PageRequest<ObjectSchemaList, 'values'> {
-  return requestPages(
-    'findSchemas',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'findSchemas',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectSchemaList> = {
         url: '/objectschema/list',
         method: 'GET',
@@ -44,8 +44,8 @@ export function findSchemas(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Create a new object schema */
@@ -130,12 +130,12 @@ export function findSchemaAttributes(
   parameters: FindSchemaAttributes,
   options?: RequestOptions,
 ): PageRequest<ObjectTypeAttributeWithSiteInfo[]> {
-  return requestPages(
-    'findSchemaAttributes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findSchemaAttributes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectTypeAttributeWithSiteInfo[]> = {
         url: `/objectschema/${parameters.id}/attributes`,
         method: 'GET',
@@ -150,8 +150,8 @@ export function findSchemaAttributes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Find all object types for this object schema */
@@ -160,12 +160,12 @@ export function findSchemaObjectTypes(
   parameters: FindSchemaObjectTypes,
   options?: RequestOptions,
 ): PageRequest<ObjectType[]> {
-  return requestPages(
-    'findSchemaObjectTypes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findSchemaObjectTypes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectType[]> = {
         url: `/objectschema/${parameters.id}/objecttypes`,
         method: 'GET',
@@ -178,8 +178,8 @@ export function findSchemaObjectTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Find all object types for this object schema */
@@ -188,12 +188,12 @@ export function findSchemaObjectTypesFlat(
   parameters: FindSchemaObjectTypesFlat,
   options?: RequestOptions,
 ): PageRequest<ObjectType[]> {
-  return requestPages(
-    'findSchemaObjectTypesFlat',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findSchemaObjectTypesFlat',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ObjectType[]> = {
         url: `/objectschema/${parameters.id}/objecttypes/flat`,
         method: 'GET',
@@ -208,6 +208,6 @@ export function findSchemaObjectTypesFlat(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

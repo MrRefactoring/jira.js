@@ -59,12 +59,12 @@ export async function revertEmailTemplatesToDefault(client: Client, options?: Re
 
 /** Returns a list of root templates mapped with Event Types. The list can be used to decide which test emails to send. */
 export function getEmailTypes(client: Client, options?: RequestOptions): PageRequest<EmailTemplateTypes, 'emailTypes'> {
-  return requestPages(
-    'getEmailTypes',
-    undefined,
-    'emailTypes',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getEmailTypes',
+    initial: undefined,
+    key: 'emailTypes',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<EmailTemplateTypes> = {
         url: '/rest/api/2/email-templates/types',
         method: 'GET',
@@ -74,6 +74,6 @@ export function getEmailTypes(client: Client, options?: RequestOptions): PageReq
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

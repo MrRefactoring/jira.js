@@ -7,12 +7,12 @@ import { z } from 'zod';
 
 /** Get all global icons i.e. icons not associated with a particular object schema. */
 export function findGlobalIcons(client: Client, options?: RequestOptions): PageRequest<Icon[]> {
-  return requestPages(
-    'findGlobalIcons',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'findGlobalIcons',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<Icon[]> = {
         url: '/rest/assets/1.0/icon/global',
         method: 'GET',
@@ -22,18 +22,18 @@ export function findGlobalIcons(client: Client, options?: RequestOptions): PageR
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Get all icons associated with an object schema. This resource will not include global icons. */
 export function findIcons(client: Client, parameters: FindIcons, options?: RequestOptions): PageRequest<Icon[]> {
-  return requestPages(
-    'findIcons',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findIcons',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Icon[]> = {
         url: `/rest/assets/1.0/icon/objectschema/${parameters.id}`,
         method: 'GET',
@@ -43,8 +43,8 @@ export function findIcons(client: Client, parameters: FindIcons, options?: Reque
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Get a single icon by ID. */

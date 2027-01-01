@@ -9,12 +9,12 @@ import { z } from 'zod';
 
 /** Returns all project categories */
 export function getAllProjectCategories(client: Client, options?: RequestOptions): PageRequest<ProjectCategory[]> {
-  return requestPages(
-    'getAllProjectCategories',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllProjectCategories',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ProjectCategory[]> = {
         url: '/rest/api/2/projectCategory',
         method: 'GET',
@@ -24,8 +24,8 @@ export function getAllProjectCategories(client: Client, options?: RequestOptions
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Create a project category. */

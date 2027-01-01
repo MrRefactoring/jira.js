@@ -22,12 +22,12 @@ export function getIssueNavigatorDefaultColumns(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<ColumnOptions[]> {
-  return requestPages(
-    'getIssueNavigatorDefaultColumns',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getIssueNavigatorDefaultColumns',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ColumnOptions[]> = {
         url: '/rest/api/2/settings/columns',
         method: 'GET',
@@ -37,8 +37,8 @@ export function getIssueNavigatorDefaultColumns(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Sets the default system columns for issue navigator. Admin permission will be required. */

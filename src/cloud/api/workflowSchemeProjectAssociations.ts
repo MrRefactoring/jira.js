@@ -23,12 +23,12 @@ export function getWorkflowSchemeProjectAssociations(
   parameters: GetWorkflowSchemeProjectAssociations,
   options?: RequestOptions,
 ): PageRequest<ContainerOfWorkflowSchemeAssociations, 'values'> {
-  return requestPages(
-    'getWorkflowSchemeProjectAssociations',
-    parameters,
-    'values',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getWorkflowSchemeProjectAssociations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ContainerOfWorkflowSchemeAssociations> = {
         url: '/rest/api/3/workflowscheme/project',
         method: 'GET',
@@ -41,8 +41,8 @@ export function getWorkflowSchemeProjectAssociations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

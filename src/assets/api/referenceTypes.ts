@@ -11,12 +11,12 @@ export function findReferenceTypes(
   parameters?: FindReferenceTypes,
   options?: RequestOptions,
 ): PageRequest<ReferenceType[]> {
-  return requestPages(
-    'findReferenceTypes',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'findReferenceTypes',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<ReferenceType[]> = {
         url: '/config/referencetype',
         method: 'GET',
@@ -30,8 +30,8 @@ export function findReferenceTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Update a reference type */

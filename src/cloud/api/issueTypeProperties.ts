@@ -26,12 +26,12 @@ export function getIssueTypePropertyKeys(
   parameters: GetIssueTypePropertyKeys,
   options?: RequestOptions,
 ): PageRequest<PropertyKeys, 'keys'> {
-  return requestPages(
-    'getIssueTypePropertyKeys',
-    parameters,
-    'keys',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getIssueTypePropertyKeys',
+    initial: parameters,
+    key: 'keys',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PropertyKeys> = {
         url: `/rest/api/3/issuetype/${parameters.issueTypeId}/properties`,
         method: 'GET',
@@ -41,8 +41,8 @@ export function getIssueTypePropertyKeys(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

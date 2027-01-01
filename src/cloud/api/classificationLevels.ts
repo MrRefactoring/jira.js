@@ -15,12 +15,12 @@ export function getDataClassificationLevels(
   parameters?: GetDataClassificationLevels,
   options?: RequestOptions,
 ): PageRequest<DataClassificationLevels, 'classifications'> {
-  return requestPages(
-    'getDataClassificationLevels',
-    parameters,
-    'classifications',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getDataClassificationLevels',
+    initial: parameters,
+    key: 'classifications',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<DataClassificationLevels> = {
         url: '/rest/api/3/classification-levels',
         method: 'GET',
@@ -34,6 +34,6 @@ export function getDataClassificationLevels(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

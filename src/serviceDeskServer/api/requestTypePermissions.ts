@@ -13,12 +13,12 @@ export function getPermissionsByRequestTypeId(
   parameters: GetPermissionsByRequestTypeId,
   options?: RequestOptions,
 ): PageRequest<RequestTypePermission, 'permissions'> {
-  return requestPages(
-    'getPermissionsByRequestTypeId',
-    parameters,
-    'permissions',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPermissionsByRequestTypeId',
+    initial: parameters,
+    key: 'permissions',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<RequestTypePermission> = {
         url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/permission`,
         method: 'GET',
@@ -28,8 +28,8 @@ export function getPermissionsByRequestTypeId(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Upsert the permissions for a customer request type. This operation will overwrite any existing permissions. */

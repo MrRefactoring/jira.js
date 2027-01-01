@@ -25,12 +25,12 @@ export function getAllIssueTypeSchemes(
   client: Client,
   options?: RequestOptions,
 ): PageRequest<IssueTypeSchemeList, 'schemes'> {
-  return requestPages(
-    'getAllIssueTypeSchemes',
-    undefined,
-    'schemes',
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getAllIssueTypeSchemes',
+    initial: undefined,
+    key: 'schemes',
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<IssueTypeSchemeList> = {
         url: '/rest/api/2/issuetypescheme',
         method: 'GET',
@@ -40,8 +40,8 @@ export function getAllIssueTypeSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Creates an issue type scheme from a JSON representation */
@@ -130,12 +130,12 @@ export function getAssociatedProjects(
   parameters: GetAssociatedProjects,
   options?: RequestOptions,
 ): PageRequest<Project[]> {
-  return requestPages(
-    'getAssociatedProjects',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getAssociatedProjects',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Project[]> = {
         url: `/rest/api/2/issuetypescheme/${encodeURIComponent(parameters.schemeId)}/associations`,
         method: 'GET',
@@ -148,8 +148,8 @@ export function getAssociatedProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Adds additional projects to those already associated with the specified issue type scheme */

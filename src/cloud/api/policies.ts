@@ -30,12 +30,12 @@ export function listPolicies(
   parameters?: ListPolicies,
   options?: RequestOptions,
 ): PageRequest<PolicySummaryResponse, 'values'> {
-  return requestPages(
-    'listPolicies',
-    parameters,
-    'values',
-    'cursor',
-    async parameters => {
+  return requestPages({
+    method: 'listPolicies',
+    initial: parameters,
+    key: 'values',
+    strategy: 'cursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PolicySummaryResponse> = {
         url: '/rest/api/3/policies',
         method: 'GET',
@@ -50,8 +50,8 @@ export function listPolicies(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -64,12 +64,12 @@ export function getPolicyState(
   parameters: GetPolicyState,
   options?: RequestOptions,
 ): PageRequest<StatePolicyDocument[]> {
-  return requestPages(
-    'getPolicyState',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPolicyState',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<StatePolicyDocument[]> = {
         url: `/rest/api/3/policies/project/${parameters.projectIdOrKey}`,
         method: 'GET',
@@ -79,8 +79,8 @@ export function getPolicyState(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -122,12 +122,12 @@ export function getProjectRules(
   parameters: GetProjectRules,
   options?: RequestOptions,
 ): PageRequest<StatePolicyRule[]> {
-  return requestPages(
-    'getProjectRules',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectRules',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<StatePolicyRule[]> = {
         url: `/rest/api/3/policies/project/${parameters.projectIdOrKey}/rules`,
         method: 'GET',
@@ -140,8 +140,8 @@ export function getProjectRules(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

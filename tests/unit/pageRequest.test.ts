@@ -8,6 +8,7 @@ import {
   PaginationError,
 } from '#/index';
 import type { Issue, PageString } from '#/cloud/models';
+import { requestPages } from '#/core/pageRequest';
 import { paginatedResponse } from '#/tests';
 
 const host = 'https://example.atlassian.net';
@@ -29,6 +30,74 @@ function pages(...responses: unknown[]) {
 
   return { host, fetch, auth, onSchemaMismatch: 'throw' as const };
 }
+
+describe('requestPages', () => {
+  it('infers the input, page and nested item from the options', async () => {
+    const request = requestPages({
+      method: 'search',
+      initial: { query: 'project = EX' },
+      key: 'data.values',
+      strategy: 'nextPageToken',
+      fetchPage: async parameters => {
+        expectTypeOf(parameters).toEqualTypeOf<{ query: string }>();
+
+        return { data: { values: [parameters.query] } };
+      },
+    });
+
+    expectTypeOf(await request).toEqualTypeOf<{ data: { values: string[] } }>();
+    expectTypeOf(await collect(request)).toEqualTypeOf<string[]>();
+    expect(await collect(request)).toEqual(['project = EX']);
+  });
+
+  it.each([
+    ['startAt', { startAt: 0 }, { startAt: 1 }],
+    ['start', { start: 0 }, { start: 1 }],
+    ['startIndex', { startIndex: 1 }, { startIndex: 2 }],
+    ['offset', { offset: 0 }, { offset: 1 }],
+    ['page', { pageNumber: 1 }, { page: 2 }],
+    ['after', { next: '?after=2' }, { after: 2 }],
+    ['since', { nextPage: '?since=2' }, { since: 2 }],
+    ['nextPageToken', { nextPageToken: 't' }, { nextPageToken: 't' }],
+    ['cursor', { nextCursor: 't' }, { cursor: 't' }],
+    ['linkCursor', { links: { next: 't' } }, { cursor: 't' }],
+    ['linkUrl', { links: { next: '?cursor=t' } }, { cursor: 't' }],
+    ['articleCursor', { _links: { next: '?cursor=t' } }, { cursor: 't' }],
+    ['poll', { meta: { next: 't' } }, { cursor: 't' }],
+  ] as const)('advances %s and retains the initial filters', async (strategy, metadata, continuation) => {
+    const initial = { filter: 'open' };
+    const fetchPage = vi
+      .fn<(params: typeof initial) => Promise<{ values: number[]; isLast?: boolean }>>()
+      .mockResolvedValueOnce({ values: [1], ...metadata })
+      .mockResolvedValueOnce({ values: [2], isLast: true });
+    const request = requestPages({ method: 'list', initial, key: 'values', strategy, fetchPage });
+
+    expect(await collect(request)).toEqual([1, 2]);
+    expect(fetchPage.mock.calls).toEqual([[initial], [{ filter: 'open', ...continuation }]]);
+    expect(initial).toEqual({ filter: 'open' });
+  });
+
+  it('takes a single array page without parameters and preserves the abort reason', async () => {
+    const controller = new AbortController();
+    const request = requestPages({
+      method: 'list',
+      initial: undefined,
+      key: null,
+      strategy: 'single',
+      fetchPage: async parameters => {
+        expectTypeOf(parameters).toBeUndefined();
+
+        return [1, 2];
+      },
+      signal: controller.signal,
+    });
+
+    expectTypeOf(await request).toEqualTypeOf<number[]>();
+    expect(await collect(request)).toEqual([1, 2]);
+    controller.abort(new Error('cancelled'));
+    await expect(collect(request)).rejects.toBe(controller.signal.reason);
+  });
+});
 
 describe('iterable requests', () => {
   it('shares page one, reads the server offset, and restarts each iterator independently', async () => {

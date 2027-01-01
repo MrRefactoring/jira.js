@@ -51,12 +51,12 @@ export function listMeters(
   parameters: ListMeters,
   options?: RequestOptions,
 ): PageRequest<MeterListResponse, 'data'> {
-  return requestPages(
-    'listMeters',
-    parameters,
-    'data',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'listMeters',
+    initial: parameters,
+    key: 'data',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<MeterListResponse> = {
         url: `/admin/v1/orgs/${parameters.orgId}/meters`,
         method: 'GET',
@@ -69,8 +69,8 @@ export function listMeters(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -141,12 +141,12 @@ export function searchAccountMeterUsage(
   parameters: SearchAccountMeterUsage,
   options?: RequestOptions,
 ): PageRequest<AccountMeterUsageSearchResults, 'data'> {
-  return requestPages(
-    'searchAccountMeterUsage',
-    parameters,
-    'data',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'searchAccountMeterUsage',
+    initial: parameters,
+    key: 'data',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AccountMeterUsageSearchResults> = {
         url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/usage/search`,
         method: 'POST',
@@ -159,8 +159,8 @@ export function searchAccountMeterUsage(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -182,12 +182,12 @@ export function searchAccountMeterLimits(
   parameters: SearchAccountMeterLimits,
   options?: RequestOptions,
 ): PageRequest<AccountMeterLimitSearchResults, 'data'> {
-  return requestPages(
-    'searchAccountMeterLimits',
-    parameters,
-    'data',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'searchAccountMeterLimits',
+    initial: parameters,
+    key: 'data',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<AccountMeterLimitSearchResults> = {
         url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/limits/search`,
         method: 'POST',
@@ -200,8 +200,8 @@ export function searchAccountMeterLimits(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -216,12 +216,12 @@ export function listAccountMeterLimits(
   parameters: ListAccountMeterLimits,
   options?: RequestOptions,
 ): PageRequest<UbpLimitPage, 'data'> {
-  return requestPages(
-    'listAccountMeterLimits',
-    parameters,
-    'data',
-    'linkUrl',
-    async parameters => {
+  return requestPages({
+    method: 'listAccountMeterLimits',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkUrl',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<UbpLimitPage> = {
         url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/limits`,
         method: 'GET',
@@ -235,8 +235,8 @@ export function listAccountMeterLimits(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -409,12 +409,12 @@ export function listAccountMeterUsage(
   parameters: ListAccountMeterUsage,
   options?: RequestOptions,
 ): PageRequest<UbpUsagePage, 'data'> {
-  return requestPages(
-    'listAccountMeterUsage',
-    parameters,
-    'data',
-    'linkUrl',
-    async parameters => {
+  return requestPages({
+    method: 'listAccountMeterUsage',
+    initial: parameters,
+    key: 'data',
+    strategy: 'linkUrl',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<UbpUsagePage> = {
         url: `/admin/v1/orgs/${parameters.orgId}/meters/${parameters.meterId}/usage`,
         method: 'GET',
@@ -428,8 +428,8 @@ export function listAccountMeterUsage(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

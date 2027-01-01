@@ -13,12 +13,12 @@ export function getServiceDeskOrganizations(
   parameters: GetServiceDeskOrganizations,
   options?: RequestOptions,
 ): PageRequest<Page<Organization>, 'values'> {
-  return requestPages(
-    'getServiceDeskOrganizations',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getServiceDeskOrganizations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Organization>> = {
         url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/organization`,
         method: 'GET',
@@ -32,8 +32,8 @@ export function getServiceDeskOrganizations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Adds an organization to a service project for a given service project id and organization id. */

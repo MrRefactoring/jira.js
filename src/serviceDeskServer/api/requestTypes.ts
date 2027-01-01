@@ -29,12 +29,12 @@ export function getRequestTypeFields(
   parameters: GetRequestTypeFields,
   options?: RequestOptions,
 ): PageRequest<CustomerRequestCreateMeta, 'requestTypeFields'> {
-  return requestPages(
-    'getRequestTypeFields',
-    parameters,
-    'requestTypeFields',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getRequestTypeFields',
+    initial: parameters,
+    key: 'requestTypeFields',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<CustomerRequestCreateMeta> = {
         url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype/${parameters.requestTypeId}/field`,
         method: 'GET',
@@ -44,8 +44,8 @@ export function getRequestTypeFields(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -57,12 +57,12 @@ export function getRequestTypeGroups(
   parameters: GetRequestTypeGroups,
   options?: RequestOptions,
 ): PageRequest<Page<RequestTypeGroup>, 'values'> {
-  return requestPages(
-    'getRequestTypeGroups',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getRequestTypeGroups',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<RequestTypeGroup>> = {
         url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttypegroup`,
         method: 'GET',
@@ -76,8 +76,8 @@ export function getRequestTypeGroups(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns all request types from a service project, for a given service project Id. */
@@ -86,12 +86,12 @@ export function getRequestTypes(
   parameters: GetRequestTypes,
   options?: RequestOptions,
 ): PageRequest<Page<RequestType>, 'values'> {
-  return requestPages(
-    'getRequestTypes',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getRequestTypes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<RequestType>> = {
         url: `/rest/servicedeskapi/servicedesk/${parameters.serviceDeskId}/requesttype`,
         method: 'GET',
@@ -107,8 +107,8 @@ export function getRequestTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

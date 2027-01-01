@@ -149,12 +149,12 @@ export function getPermittedProjects(
   parameters: GetPermittedProjects,
   options?: RequestOptions,
 ): PageRequest<PermittedProjects, 'projects'> {
-  return requestPages(
-    'getPermittedProjects',
-    parameters,
-    'projects',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getPermittedProjects',
+    initial: parameters,
+    key: 'projects',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PermittedProjects> = {
         url: '/rest/api/3/permissions/project',
         method: 'POST',
@@ -167,6 +167,6 @@ export function getPermittedProjects(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

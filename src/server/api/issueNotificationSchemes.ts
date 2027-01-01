@@ -17,12 +17,12 @@ export function getNotificationSchemes(
   parameters?: GetNotificationSchemes,
   options?: RequestOptions,
 ): PageRequest<PageOfNotificationSchemes, 'values'> {
-  return requestPages(
-    'getNotificationSchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getNotificationSchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageOfNotificationSchemes> = {
         url: '/rest/api/2/notificationscheme',
         method: 'GET',
@@ -37,8 +37,8 @@ export function getNotificationSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

@@ -90,12 +90,12 @@ export function listWorkflowHistory(
   parameters: ListWorkflowHistory,
   options?: RequestOptions,
 ): PageRequest<WorkflowHistoryListResponseDTO, 'entries'> {
-  return requestPages(
-    'listWorkflowHistory',
-    parameters,
-    'entries',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'listWorkflowHistory',
+    initial: parameters,
+    key: 'entries',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<WorkflowHistoryListResponseDTO> = {
         url: '/rest/api/3/workflow/history/list',
         method: 'POST',
@@ -111,8 +111,8 @@ export function listWorkflowHistory(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -148,12 +148,12 @@ export function getWorkflowProjectIssueTypeUsages(
   parameters: GetWorkflowProjectIssueTypeUsages,
   options?: RequestOptions,
 ): PageRequest<WorkflowProjectIssueTypeUsageDTO, 'issueTypes.values'> {
-  return requestPages(
-    'getWorkflowProjectIssueTypeUsages',
-    parameters,
-    'issueTypes.values',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getWorkflowProjectIssueTypeUsages',
+    initial: parameters,
+    key: 'issueTypes.values',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<WorkflowProjectIssueTypeUsageDTO> = {
         url: `/rest/api/3/workflow/${parameters.workflowId}/project/${parameters.projectId}/issueTypeUsages`,
         method: 'GET',
@@ -167,8 +167,8 @@ export function getWorkflowProjectIssueTypeUsages(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a page of projects using a given workflow. */
@@ -177,12 +177,12 @@ export function getProjectUsagesForWorkflow(
   parameters: GetProjectUsagesForWorkflow,
   options?: RequestOptions,
 ): PageRequest<WorkflowProjectUsageDTO, 'projects.values'> {
-  return requestPages(
-    'getProjectUsagesForWorkflow',
-    parameters,
-    'projects.values',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getProjectUsagesForWorkflow',
+    initial: parameters,
+    key: 'projects.values',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<WorkflowProjectUsageDTO> = {
         url: `/rest/api/3/workflow/${parameters.workflowId}/projectUsages`,
         method: 'GET',
@@ -196,8 +196,8 @@ export function getProjectUsagesForWorkflow(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a page of workflow schemes using a given workflow. */
@@ -206,12 +206,12 @@ export function getWorkflowSchemeUsagesForWorkflow(
   parameters: GetWorkflowSchemeUsagesForWorkflow,
   options?: RequestOptions,
 ): PageRequest<WorkflowSchemeUsageDTO, 'workflowSchemes.values'> {
-  return requestPages(
-    'getWorkflowSchemeUsagesForWorkflow',
-    parameters,
-    'workflowSchemes.values',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getWorkflowSchemeUsagesForWorkflow',
+    initial: parameters,
+    key: 'workflowSchemes.values',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<WorkflowSchemeUsageDTO> = {
         url: `/rest/api/3/workflow/${parameters.workflowId}/workflowSchemes`,
         method: 'GET',
@@ -225,8 +225,8 @@ export function getWorkflowSchemeUsagesForWorkflow(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -1025,12 +1025,12 @@ export function searchWorkflows(
   parameters?: SearchWorkflows,
   options?: RequestOptions,
 ): PageRequest<WorkflowSearchResponse, 'values'> {
-  return requestPages(
-    'searchWorkflows',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'searchWorkflows',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<WorkflowSearchResponse> = {
         url: '/rest/api/3/workflows/search',
         method: 'GET',
@@ -1050,8 +1050,8 @@ export function searchWorkflows(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

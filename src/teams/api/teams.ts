@@ -23,12 +23,12 @@ export function queryTeams(
   parameters: QueryTeams,
   options?: RequestOptions,
 ): PageRequest<TeamPaginationResult, 'entities'> {
-  return requestPages(
-    'queryTeams',
-    parameters,
-    'entities',
-    'cursor',
-    async parameters => {
+  return requestPages({
+    method: 'queryTeams',
+    initial: parameters,
+    key: 'entities',
+    strategy: 'cursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<TeamPaginationResult> = {
         url: `/gateway/api/public/teams/v1/org/${parameters.orgId}/teams`,
         method: 'GET',
@@ -43,8 +43,8 @@ export function queryTeams(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Creates a team, and adds the requesting user as the initial member. */

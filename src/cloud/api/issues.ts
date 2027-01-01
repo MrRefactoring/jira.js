@@ -73,12 +73,12 @@ export function getBulkChangelogs(
   parameters: GetBulkChangelogs,
   options?: RequestOptions,
 ): PageRequest<BulkChangelogResponse, 'issueChangeLogs'> {
-  return requestPages(
-    'getBulkChangelogs',
-    parameters,
-    'issueChangeLogs',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'getBulkChangelogs',
+    initial: parameters,
+    key: 'issueChangeLogs',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<BulkChangelogResponse> = {
         url: '/rest/api/3/changelog/bulkfetch',
         method: 'POST',
@@ -94,8 +94,8 @@ export function getBulkChangelogs(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -107,12 +107,12 @@ export function getBulkChangelogs(
  * @experimental
  */
 export function getIssueEvents(client: Client, options?: RequestOptions): PageRequest<IssueEvent[]> {
-  return requestPages(
-    'getIssueEvents',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getIssueEvents',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<IssueEvent[]> = {
         url: '/rest/api/3/events',
         method: 'GET',
@@ -122,8 +122,8 @@ export function getIssueEvents(client: Client, options?: RequestOptions): PageRe
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -418,12 +418,12 @@ export function getCreateIssueMetaIssueTypes(
   parameters: GetCreateIssueMetaIssueTypes,
   options?: RequestOptions,
 ): PageRequest<PageOfCreateMetaIssueTypes, 'issueTypes'> {
-  return requestPages(
-    'getCreateIssueMetaIssueTypes',
-    parameters,
-    'issueTypes',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getCreateIssueMetaIssueTypes',
+    initial: parameters,
+    key: 'issueTypes',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageOfCreateMetaIssueTypes> = {
         url: `/rest/api/3/issue/createmeta/${parameters.projectIdOrKey}/issuetypes`,
         method: 'GET',
@@ -437,8 +437,8 @@ export function getCreateIssueMetaIssueTypes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -458,12 +458,12 @@ export function getCreateIssueMetaIssueTypeId(
   parameters: GetCreateIssueMetaIssueTypeId,
   options?: RequestOptions,
 ): PageRequest<PageOfCreateMetaIssueTypeWithField, 'fields'> {
-  return requestPages(
-    'getCreateIssueMetaIssueTypeId',
-    parameters,
-    'fields',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getCreateIssueMetaIssueTypeId',
+    initial: parameters,
+    key: 'fields',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageOfCreateMetaIssueTypeWithField> = {
         url: `/rest/api/3/issue/createmeta/${parameters.projectIdOrKey}/issuetypes/${parameters.issueTypeId}`,
         method: 'GET',
@@ -477,8 +477,8 @@ export function getCreateIssueMetaIssueTypeId(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -816,12 +816,12 @@ export function getChangeLogs(
   parameters: GetChangeLogs,
   options?: RequestOptions,
 ): PageRequest<Page<Changelog>, 'values'> {
-  return requestPages(
-    'getChangeLogs',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getChangeLogs',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Changelog>> = {
         url: `/rest/api/3/issue/${parameters.issueIdOrKey}/changelog`,
         method: 'GET',
@@ -835,8 +835,8 @@ export function getChangeLogs(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -856,12 +856,12 @@ export function getChangeLogsByIds(
   parameters: GetChangeLogsByIds,
   options?: RequestOptions,
 ): PageRequest<PageOfChangelogs, 'histories'> {
-  return requestPages(
-    'getChangeLogsByIds',
-    parameters,
-    'histories',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getChangeLogsByIds',
+    initial: parameters,
+    key: 'histories',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageOfChangelogs> = {
         url: `/rest/api/3/issue/${parameters.issueIdOrKey}/changelog/list`,
         method: 'POST',
@@ -874,8 +874,8 @@ export function getChangeLogsByIds(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -1002,12 +1002,12 @@ export function getTransitions(
   parameters: GetTransitions,
   options?: RequestOptions,
 ): PageRequest<Transitions, 'transitions'> {
-  return requestPages(
-    'getTransitions',
-    parameters,
-    'transitions',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getTransitions',
+    initial: parameters,
+    key: 'transitions',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Transitions> = {
         url: `/rest/api/3/issue/${parameters.issueIdOrKey}/transitions`,
         method: 'GET',
@@ -1024,8 +1024,8 @@ export function getTransitions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

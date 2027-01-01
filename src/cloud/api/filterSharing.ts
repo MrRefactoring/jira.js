@@ -71,12 +71,12 @@ export function getSharePermissions(
   parameters: GetSharePermissions,
   options?: RequestOptions,
 ): PageRequest<SharePermission[]> {
-  return requestPages(
-    'getSharePermissions',
-    parameters,
-    null,
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getSharePermissions',
+    initial: parameters,
+    key: null,
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SharePermission[]> = {
         url: `/rest/api/3/filter/${parameters.id}/permission`,
         method: 'GET',
@@ -86,8 +86,8 @@ export function getSharePermissions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

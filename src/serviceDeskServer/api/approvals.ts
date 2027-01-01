@@ -68,12 +68,12 @@ export function getApprovals(
   parameters: GetApprovals,
   options?: RequestOptions,
 ): PageRequest<Page<Approval>, 'values'> {
-  return requestPages(
-    'getApprovals',
-    parameters,
-    'values',
-    'start',
-    async parameters => {
+  return requestPages({
+    method: 'getApprovals',
+    initial: parameters,
+    key: 'values',
+    strategy: 'start',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<Approval>> = {
         url: `/rest/servicedeskapi/request/${parameters.issueIdOrKey}/approval`,
         method: 'GET',
@@ -87,6 +87,6 @@ export function getApprovals(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }

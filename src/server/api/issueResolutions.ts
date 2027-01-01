@@ -9,12 +9,12 @@ import { z } from 'zod';
 
 /** Returns a list of all resolutions. */
 export function getResolutions(client: Client, options?: RequestOptions): PageRequest<ResolutionJson[]> {
-  return requestPages(
-    'getResolutions',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getResolutions',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<ResolutionJson[]> = {
         url: '/rest/api/2/resolution',
         method: 'GET',
@@ -24,8 +24,8 @@ export function getResolutions(client: Client, options?: RequestOptions): PageRe
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -38,12 +38,12 @@ export function getPaginatedResolutions(
   parameters?: GetPaginatedResolutions,
   options?: RequestOptions,
 ): PageRequest<Page<ResolutionJson>, 'values'> {
-  return requestPages(
-    'getPaginatedResolutions',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getPaginatedResolutions',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ResolutionJson>> = {
         url: '/rest/api/2/resolution/page',
         method: 'GET',
@@ -58,8 +58,8 @@ export function getPaginatedResolutions(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a resolution. */

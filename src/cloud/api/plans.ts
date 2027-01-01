@@ -27,12 +27,12 @@ export function getPlans(
   parameters?: GetPlans,
   options?: RequestOptions,
 ): PageRequest<PageWithCursorGetPlanResponseForPage, 'values'> {
-  return requestPages(
-    'getPlans',
-    parameters,
-    'values',
-    'cursor',
-    async parameters => {
+  return requestPages({
+    method: 'getPlans',
+    initial: parameters,
+    key: 'values',
+    strategy: 'cursor',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<PageWithCursorGetPlanResponseForPage> = {
         url: '/rest/api/3/plans/plan',
         method: 'GET',
@@ -48,8 +48,8 @@ export function getPlans(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

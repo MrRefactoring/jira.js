@@ -9,12 +9,12 @@ import { z } from 'zod';
 
 /** Returns a list of all statuses */
 export function getStatuses(client: Client, options?: RequestOptions): PageRequest<StatusJson[]> {
-  return requestPages(
-    'getStatuses',
-    undefined,
-    null,
-    'single',
-    async () => {
+  return requestPages({
+    method: 'getStatuses',
+    initial: undefined,
+    key: null,
+    strategy: 'single',
+    fetchPage: async () => {
       const config: SendRequestOptions<StatusJson[]> = {
         url: '/rest/api/2/status',
         method: 'GET',
@@ -24,8 +24,8 @@ export function getStatuses(client: Client, options?: RequestOptions): PageReque
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -38,12 +38,12 @@ export function getPaginatedStatuses(
   parameters?: GetPaginatedStatuses,
   options?: RequestOptions,
 ): PageRequest<Page<StatusJson>, 'values'> {
-  return requestPages(
-    'getPaginatedStatuses',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getPaginatedStatuses',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<StatusJson>> = {
         url: '/rest/api/2/status/page',
         method: 'GET',
@@ -60,8 +60,8 @@ export function getPaginatedStatuses(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /** Returns a full representation of the Status having the given id or name. */

@@ -35,12 +35,12 @@ export function getCustomFieldConfigurations(
   parameters: GetCustomFieldConfigurations,
   options?: RequestOptions,
 ): PageRequest<Page<BulkContextualConfiguration>, 'values'> {
-  return requestPages(
-    'getCustomFieldConfigurations',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomFieldConfigurations',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<BulkContextualConfiguration>> = {
         url: '/rest/api/3/app/field/context/configuration/list',
         method: 'POST',
@@ -62,8 +62,8 @@ export function getCustomFieldConfigurations(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -90,12 +90,12 @@ export function getCustomFieldConfiguration(
   parameters: GetCustomFieldConfiguration,
   options?: RequestOptions,
 ): PageRequest<Page<ContextualConfiguration>, 'values'> {
-  return requestPages(
-    'getCustomFieldConfiguration',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getCustomFieldConfiguration',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<ContextualConfiguration>> = {
         url: `/rest/api/3/app/field/${parameters.fieldIdOrKey}/context/configuration`,
         method: 'GET',
@@ -114,8 +114,8 @@ export function getCustomFieldConfiguration(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

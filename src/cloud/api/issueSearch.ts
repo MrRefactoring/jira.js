@@ -32,12 +32,12 @@ export function getIssuePickerResource(
   parameters?: GetIssuePickerResource,
   options?: RequestOptions,
 ): PageRequest<IssuePickerSuggestions, 'sections'> {
-  return requestPages(
-    'getIssuePickerResource',
-    parameters,
-    'sections',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getIssuePickerResource',
+    initial: parameters,
+    key: 'sections',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<IssuePickerSuggestions> = {
         url: '/rest/api/3/issue/picker',
         method: 'GET',
@@ -55,8 +55,8 @@ export function getIssuePickerResource(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -156,12 +156,12 @@ export function searchIssues(
   parameters?: SearchIssues,
   options?: RequestOptions,
 ): PageRequest<SearchAndReconcileResults, 'issues'> {
-  return requestPages(
-    'searchIssues',
-    parameters,
-    'issues',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'searchIssues',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchAndReconcileResults> = {
         url: '/rest/api/3/search/jql',
         method: 'GET',
@@ -183,8 +183,8 @@ export function searchIssues(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -220,12 +220,12 @@ export function searchIssuesPost(
   parameters: SearchIssuesPost,
   options?: RequestOptions,
 ): PageRequest<SearchAndReconcileResults, 'issues'> {
-  return requestPages(
-    'searchIssuesPost',
-    parameters,
-    'issues',
-    'nextPageToken',
-    async parameters => {
+  return requestPages({
+    method: 'searchIssuesPost',
+    initial: parameters,
+    key: 'issues',
+    strategy: 'nextPageToken',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<SearchAndReconcileResults> = {
         url: '/rest/api/3/search/jql',
         method: 'POST',
@@ -246,8 +246,8 @@ export function searchIssuesPost(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

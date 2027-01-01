@@ -30,12 +30,12 @@ export function getNotificationSchemes(
   parameters?: GetNotificationSchemes,
   options?: RequestOptions,
 ): PageRequest<Page<NotificationScheme>, 'values'> {
-  return requestPages(
-    'getNotificationSchemes',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getNotificationSchemes',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<NotificationScheme>> = {
         url: '/rest/api/3/notificationscheme',
         method: 'GET',
@@ -53,8 +53,8 @@ export function getNotificationSchemes(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**
@@ -100,12 +100,12 @@ export function getNotificationSchemeToProjectMappings(
   parameters?: GetNotificationSchemeToProjectMappings,
   options?: RequestOptions,
 ): PageRequest<Page<NotificationSchemeAndProjectMapping>, 'values'> {
-  return requestPages(
-    'getNotificationSchemeToProjectMappings',
-    parameters,
-    'values',
-    'startAt',
-    async parameters => {
+  return requestPages({
+    method: 'getNotificationSchemeToProjectMappings',
+    initial: parameters,
+    key: 'values',
+    strategy: 'startAt',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<Page<NotificationSchemeAndProjectMapping>> = {
         url: '/rest/api/3/notificationscheme/project',
         method: 'GET',
@@ -121,8 +121,8 @@ export function getNotificationSchemeToProjectMappings(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
 
 /**

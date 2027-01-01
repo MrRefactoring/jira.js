@@ -20,12 +20,12 @@ export function getWorklogsByIssueIdAndWorklogId(
   parameters: GetWorklogsByIssueIdAndWorklogId,
   options?: RequestOptions,
 ): PageRequest<BulkWorklogKeyResponse, 'worklogs'> {
-  return requestPages(
-    'getWorklogsByIssueIdAndWorklogId',
-    parameters,
-    'worklogs',
-    'single',
-    async parameters => {
+  return requestPages({
+    method: 'getWorklogsByIssueIdAndWorklogId',
+    initial: parameters,
+    key: 'worklogs',
+    strategy: 'single',
+    fetchPage: async parameters => {
       const config: SendRequestOptions<BulkWorklogKeyResponse> = {
         url: '/rest/internal/api/latest/worklog/bulk',
         method: 'POST',
@@ -38,6 +38,6 @@ export function getWorklogsByIssueIdAndWorklogId(
 
       return await client.sendRequest(config);
     },
-    options?.signal,
-  );
+    signal: options?.signal,
+  });
 }
