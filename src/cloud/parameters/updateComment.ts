@@ -21,7 +21,16 @@ export const UpdateCommentSchema = z.object({
    * rendered in HTML.
    */
   expand: z.union([openEnum(['renderedBody']), z.array(openEnum(['renderedBody']))]).optional(),
-  body: CommentInputSchema,
+  body: z.union([
+    CommentInputSchema.shape.body.unwrap(),
+    CommentInputSchema.refine(value => !('type' in value || 'version' in value || 'content' in value)),
+  ]),
+  properties: CommentInputSchema.shape.properties,
+  visibility: CommentInputSchema.shape.visibility,
 });
 
 export type UpdateComment = z.input<typeof UpdateCommentSchema>;
+
+export type LegacyUpdateComment = Omit<UpdateComment, 'body' | 'visibility' | 'properties'> & {
+  body: z.input<typeof CommentInputSchema>;
+};

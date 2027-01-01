@@ -78,7 +78,9 @@ export const DEFAULT_MIME_TYPE = 'application/octet-stream';
 export function mimeTypeFor(filename: string): string {
   const lastDot = filename.lastIndexOf('.');
 
-  if (lastDot <= 0) return DEFAULT_MIME_TYPE;
+  if (lastDot <= 0) {
+    return DEFAULT_MIME_TYPE;
+  }
 
   return MIME_TYPES[filename.slice(lastDot + 1).toLowerCase()] ?? DEFAULT_MIME_TYPE;
 }

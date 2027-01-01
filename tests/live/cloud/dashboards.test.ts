@@ -54,14 +54,19 @@ describe('Jira Cloud — dashboards (live, read-only)', () => {
     const favourites = await client.dashboards.getAllDashboards({ filter: 'favourite', maxResults: 50 });
 
     expect(Array.isArray(favourites.dashboards)).toBe(true);
-    for (const dashboard of favourites.dashboards ?? []) expect(dashboard.isFavourite).toBe(true);
+
+    for (const dashboard of favourites.dashboards ?? []) {
+      expect(dashboard.isFavourite).toBe(true);
+    }
   });
 
   it('searches by name through the paginated listing', async () => {
     const all = await client.dashboards.getDashboardsPaginated({ maxResults: 1 });
     const first = all.values?.[0];
 
-    if (!first) return;
+    if (!first) {
+      return;
+    }
 
     const found = await client.dashboards.getDashboardsPaginated({ dashboardName: first.name!, maxResults: 10 });
 
@@ -72,7 +77,9 @@ describe('Jira Cloud — dashboards (live, read-only)', () => {
     const all = await client.dashboards.getAllDashboards({ maxResults: 1 });
     const first = all.dashboards?.[0];
 
-    if (!first) return;
+    if (!first) {
+      return;
+    }
 
     const dashboard = await client.dashboards.getDashboard({ id: first.id! });
 

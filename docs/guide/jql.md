@@ -87,3 +87,18 @@ Your site can have additional fields and functions. Use `jql.field('cf[10001]').
 The keys `field`, `and`, `or`, `not` and `orderBy` are reserved. Empty conditions, empty lists, invalid function names and unknown operators fail before the request. Omit an optional condition entirely instead of setting its value to `undefined`.
 
 Use an existing JQL string for history operators such as `WAS` or `CHANGED`. Strings pass through unchanged. Keep user-supplied values inside object conditions or builder methods. Jira checks field availability and operator compatibility.
+
+## Cloud search limits from January 11, 2027
+
+[Jira Cloud search limits](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3657) apply to strings and structured queries alike. The SDK sends one request for each `jira.issueSearch.matchIssues` call. Split larger inputs before calling it and keep the original query order when matching results to queries.
+
+| Search | Jira behavior |
+| --- | --- |
+| `POST /rest/api/3/jql/match` | Rejects more than 50 issue IDs or 10 JQL queries in one request. |
+| Assets `aql()` or `iql()` in JQL | Each function can match 10,000 assets. More matches fail the search. |
+| Issue links | Searches up to 1,000 local and 500 remote links per issue. Additional links are excluded. |
+| Worklogs | Only the latest 1,000 per issue are searchable. |
+| Saved filters | Rejects cycles and nesting deeper than eight levels. Expanded clauses and values count towards query limits. |
+| `WAS`, `WAS IN`, `CHANGED`, `UPDATEDBY()` | The [history window](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3652) defaults to one year, or three years on sites with frequent use. Administrators can set one to three years. |
+
+The window applies to field changes. Older issues and searches on current field values remain available. For a complete history, read issue changelogs through REST. A successful JQL response can omit older data and excess links. The SDK cannot infer completeness from the HTTP status.

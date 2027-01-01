@@ -18,7 +18,7 @@ import type { ResetColumns } from '../parameters/resetColumns';
 import type { SetFavouriteForFilter } from '../parameters/setFavouriteForFilter';
 import type { DeleteFavouriteForFilter } from '../parameters/deleteFavouriteForFilter';
 import type { ChangeFilterOwner } from '../parameters/changeFilterOwner';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /**

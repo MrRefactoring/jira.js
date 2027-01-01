@@ -58,7 +58,9 @@ describe('Jira Cloud — status (live, read-only)', () => {
   });
 
   it('returns a different set of statuses from the older API', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const modern = await client.status.searchStatuses({ maxResults: 100 });
     const legacy = await client.workflowStatuses.getStatuses();
@@ -73,7 +75,9 @@ describe('Jira Cloud — status (live, read-only)', () => {
   });
 
   it('describes a shared status differently in each API', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const modern = await client.status.searchStatuses({ maxResults: 100 });
     const legacy = await client.workflowStatuses.getStatuses();
@@ -81,7 +85,9 @@ describe('Jira Cloud — status (live, read-only)', () => {
 
     const shared = (modern.values ?? []).find(status => legacyIds.has(status.id));
 
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
 
     const viaOld = legacy.find(status => status.id === shared.id)!;
 
@@ -91,16 +97,22 @@ describe('Jira Cloud — status (live, read-only)', () => {
   });
 
   it('filters the search by category and by name', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const done = await client.status.searchStatuses({ statusCategory: 'DONE', maxResults: 50 });
 
-    for (const status of done.values ?? []) expect(status.statusCategory).toBe('DONE');
+    for (const status of done.values ?? []) {
+      expect(status.statusCategory).toBe('DONE');
+    }
 
     const all = await client.status.searchStatuses({ maxResults: 1 });
     const name = all.values?.[0]?.name;
 
-    if (!name) return;
+    if (!name) {
+      return;
+    }
 
     const byName = await client.status.searchStatuses({ searchString: name, maxResults: 50 });
 
@@ -108,33 +120,45 @@ describe('Jira Cloud — status (live, read-only)', () => {
   });
 
   it('distinguishes global statuses from project-scoped ones', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const project = await client.projects.getProject({ projectIdOrKey: TEST_PROJECT_KEY });
 
     const scoped = await client.status.searchStatuses({ projectId: project.id!, maxResults: 50 }).catch(() => undefined);
 
-    if (!scoped) return;
+    if (!scoped) {
+      return;
+    }
 
     expect(Array.isArray(scoped.values)).toBe(true);
   });
 
   it('reports which projects and workflows use a status', async () => {
-    if (!permitted || !sampleId) return;
+    if (!permitted || !sampleId) {
+      return;
+    }
 
     const projects = await client.status.getProjectUsagesForStatus({ statusId: sampleId }).catch((e: unknown) => e);
 
-    if (projects instanceof Error) return;
+    if (projects instanceof Error) {
+      return;
+    }
 
     expect(projects).toBeDefined();
 
     const workflows = await client.status.getWorkflowUsagesForStatus({ statusId: sampleId }).catch(() => undefined);
 
-    if (workflows) expect(workflows).toBeDefined();
+    if (workflows) {
+      expect(workflows).toBeDefined();
+    }
   });
 
   it('surfaces an unknown status id as an empty result rather than an error', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const result = await client.status.getStatusesById({ id: ['99999999'] }).catch((e: unknown) => e);
 

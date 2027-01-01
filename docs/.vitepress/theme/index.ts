@@ -14,7 +14,9 @@ export default {
   extends: DefaultTheme,
 
   enhanceApp({ router }) {
-    if (!inBrowser) return;
+    if (!inBrowser) {
+      return;
+    }
 
     const originalOnAfter = router.onAfterRouteChange;
     router.onAfterRouteChange = (to: string) => {

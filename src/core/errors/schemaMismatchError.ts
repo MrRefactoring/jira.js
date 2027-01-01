@@ -11,8 +11,8 @@ import type { SchemaMismatchReport } from '../schemaMismatch.js';
  * They are one error rather than two on purpose: from a caller's side both mean "the API answered 2xx and the value
  * cannot be trusted", and nobody should have to know which validator this library uses in order to catch that.
  *
- * `report` names paths and types and never the values at them. Products preserving the legacy contract also retain
- * the raw response in `body`; other products leave it empty. The string constructor retains a supplied legacy body.
+ * `report` names paths and types and never the values at them. Products preserving the legacy contract also retain the
+ * raw response in `body`; other products leave it empty. The string constructor retains a supplied legacy body.
  *
  * Distinct from `ApiError`, which means the request itself failed.
  *
@@ -31,7 +31,7 @@ export class SchemaMismatchError extends Error {
     super(message, options);
     this.name = 'SchemaMismatchError';
     this.report = typeof report === 'string' ? { endpoint: '', issues: [] } : report;
-    this.body = typeof report === 'string' ? report : options?.body ?? '';
+    this.body = typeof report === 'string' ? report : (options?.body ?? '');
     Object.setPrototypeOf(this, new.target.prototype);
   }
 

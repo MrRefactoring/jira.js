@@ -97,6 +97,19 @@ await jira.issueComments.addComment({
 });
 ```
 
+To edit a Cloud comment, pass the comment ID alongside the new body. As with `addComment`, the body accepts wiki markup or an ADF document.
+
+```typescript
+await jira.issueComments.updateComment({
+  issueIdOrKey: 'TEST-1',
+  id: '10001',
+  body: 'Updated *comment*',
+  notifyUsers: false,
+});
+```
+
+Since 6.7.0 the nested form `body: { body: text, visibility, properties }` is deprecated. Move `visibility` and `properties` alongside `body`. Existing nested calls continue to work.
+
 Read requests always return the field as a document.
 
 ## Next steps

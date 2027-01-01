@@ -90,11 +90,15 @@ describe('Jira Cloud — issueFields (live, read-only)', () => {
       .getFieldsPaginated({ type: ['custom'], maxResults: 50 })
       .catch((e: unknown) => e);
 
-    if (result instanceof Error) return;
+    if (result instanceof Error) {
+      return;
+    }
 
     const page = result as Awaited<ReturnType<typeof client.issueFields.getFieldsPaginated>>;
 
-    for (const field of page.values ?? []) expect(field.id).toMatch(/^customfield_\d+$/);
+    for (const field of page.values ?? []) {
+      expect(field.id).toMatch(/^customfield_\d+$/);
+    }
   });
 
   it('fails typed on the destructive path, without ever aiming it at a real field', async () => {

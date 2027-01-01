@@ -56,7 +56,9 @@ describe('Jira Cloud — issueNotificationSchemes (live, read-only)', () => {
   });
 
   it('returns the notification events only when expanded', async () => {
-    if (!permitted || schemeId === undefined) return;
+    if (!permitted || schemeId === undefined) {
+      return;
+    }
 
     const plain = await client.issueNotificationSchemes.getNotificationScheme({ id: schemeId });
     const expanded = await client.issueNotificationSchemes.getNotificationScheme({
@@ -69,7 +71,9 @@ describe('Jira Cloud — issueNotificationSchemes (live, read-only)', () => {
   });
 
   it('pairs each event with the holders that get notified', async () => {
-    if (!permitted || schemeId === undefined) return;
+    if (!permitted || schemeId === undefined) {
+      return;
+    }
 
     const scheme = await client.issueNotificationSchemes.getNotificationScheme({ id: schemeId, expand: ['all'] });
 
@@ -84,13 +88,17 @@ describe('Jira Cloud — issueNotificationSchemes (live, read-only)', () => {
   });
 
   it('maps schemes to the projects using them', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const mappings = await client.issueNotificationSchemes
       .getNotificationSchemeToProjectMappings({})
       .catch((e: unknown) => e);
 
-    if (mappings instanceof Error) return;
+    if (mappings instanceof Error) {
+      return;
+    }
 
     const page = mappings as Awaited<
       ReturnType<typeof client.issueNotificationSchemes.getNotificationSchemeToProjectMappings>

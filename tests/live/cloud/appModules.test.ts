@@ -92,7 +92,9 @@ describe('Jira Cloud — app-only platform modules (live)', () => {
   it('reports per-project data policies alongside the site one', async () => {
     const policies = await client.appDataPolicies.getPolicies().catch((e: unknown) => e);
 
-    if (policies instanceof Error) return;
+    if (policies instanceof Error) {
+      return;
+    }
 
     const page = policies as Awaited<ReturnType<typeof client.appDataPolicies.getPolicies>>;
 

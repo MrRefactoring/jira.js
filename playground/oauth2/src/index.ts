@@ -154,6 +154,7 @@ async function main(): Promise<void> {
 
   console.log('\n4) Accessible resources (accessible-resources):');
   const resources = await getAccessibleResources(tokens.accessToken);
+
   for (const resource of resources) {
     console.log(`   • ${resource.name} — ${resource.url}  (cloudId: ${resource.id})`);
   }

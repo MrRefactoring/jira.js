@@ -36,7 +36,9 @@ export interface OAuth2Manager {
 function normalizeUrl(url: string): string {
   let end = url.length;
 
-  while (end > 0 && url[end - 1] === '/') end -= 1;
+  while (end > 0 && url[end - 1] === '/') {
+    end -= 1;
+  }
 
   return url.slice(0, end).toLowerCase();
 }
@@ -62,11 +64,17 @@ export function createOAuth2Manager(options: OAuth2ManagerOptions): OAuth2Manage
   const canRefresh = (): boolean => refreshToken !== undefined && clientId !== undefined && clientSecret !== undefined;
 
   const needsRefresh = (): boolean => {
-    if (!canRefresh()) return false;
+    if (!canRefresh()) {
+      return false;
+    }
 
-    if (accessToken === undefined) return true;
+    if (accessToken === undefined) {
+      return true;
+    }
 
-    if (expiresAt === undefined) return false;
+    if (expiresAt === undefined) {
+      return false;
+    }
 
     return Date.now() >= expiresAt - EXPIRY_SKEW_MS;
   };
@@ -107,7 +115,9 @@ export function createOAuth2Manager(options: OAuth2ManagerOptions): OAuth2Manage
   };
 
   const ensureAccessToken = async (): Promise<string> => {
-    if (needsRefresh()) await refresh();
+    if (needsRefresh()) {
+      await refresh();
+    }
 
     if (accessToken === undefined) {
       throw new OAuthError(
@@ -130,7 +140,9 @@ export function createOAuth2Manager(options: OAuth2ManagerOptions): OAuth2Manage
     try {
       return await getAccessibleResources(await ensureAccessToken(), fetchImpl);
     } catch (err) {
-      if (!isOAuthError(err) || err.status !== 401 || !canRefresh()) throw err;
+      if (!isOAuthError(err) || err.status !== 401 || !canRefresh()) {
+        throw err;
+      }
 
       await refresh();
 
@@ -170,7 +182,9 @@ export function createOAuth2Manager(options: OAuth2ManagerOptions): OAuth2Manage
   };
 
   const resolveCloudId = async (): Promise<string> => {
-    if (cloudId !== undefined) return cloudId;
+    if (cloudId !== undefined) {
+      return cloudId;
+    }
 
     cloudIdPromise ??= (async () => {
       const resources = await listResources();

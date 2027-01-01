@@ -71,8 +71,13 @@ describe('Jira Cloud — issueTypes (live)', () => {
     const types = await client.issueTypes.getIssueAllTypes();
 
     for (const type of types) {
-      if (type.subtask) expect(type.hierarchyLevel).toBe(-1);
-      if (type.hierarchyLevel === -1) expect(type.subtask).toBe(true);
+      if (type.subtask) {
+        expect(type.hierarchyLevel).toBe(-1);
+      }
+
+      if (type.hierarchyLevel === -1) {
+        expect(type.subtask).toBe(true);
+      }
     }
   });
 

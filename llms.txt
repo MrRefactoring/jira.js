@@ -16,6 +16,7 @@ Select a client for the API and the deployment.
 - For Jira Service Management Data Center, use `createServiceDeskServerClient`.
 - For Assets Data Center, use `createAssetsServerClient`.
 - For teams in an organization, use `createTeamsClient`.
+- For workspace audit events and asynchronous exports, use `createAuditLogClient` from `jira.js/auditLog`. Pass a raw workspace ARI, for example `ari:cloud:jira::site/abc`.
 - For organization administration, use `createAdminClient`.
 - For managed user accounts, use `createUserManagementClient`.
 - For SCIM, use `createUserProvisioningClient`.

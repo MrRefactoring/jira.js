@@ -119,3 +119,31 @@ Use them to correct duplicate records or links to the incorrect directory.
 ## Atlassian Guard {#what-this-does-not-cover}
 
 Atlassian Guard is necessary for a SCIM directory. Without it, `userProvisioning` operations return `403` or `404`.
+
+### Organization meter permissions
+
+[Scoped organization keys](https://developer.atlassian.com/changelog/#CHANGE-3697) use `read:meters:admin`, `write:meters:admin` or `delete:meters:admin` for reading, setting or deleting limits. Unscoped keys continue to work. Check each row of the `207` response from [`meters.deleteAccountMeterLimits`](https://developer.atlassian.com/changelog/#CHANGE-3698). One request accepts up to 50 accounts.
+
+## Workspace audit events
+
+Migrate Jira `auditRecords.getAuditRecords` before [May 31, 2027](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3711). After that date the same endpoint, credentials, parameters and response shape use a compatibility layer. IDs can be nonsequential, filtering and default time ranges can change, and large requests may time out or require asynchronous processing. Atlassian has announced no removal date.
+
+[Workspace Events](https://developer.atlassian.com/cloud/admin/audit-log/rest/intro/) requires workspace administration permission and an eligible plan. Use a separate `createAuditLogClient` with a user API token or OAuth. Jira OAuth requires `manage:jira-configuration` or both `read:audit-log:jira` and `read:user:jira`. The SDK uses `https://api.atlassian.com/audit-log/v1`. Pass the raw workspace ARI so the SDK can encode it once.
+
+```typescript
+import { createAuditLogClient } from 'jira.js/auditLog';
+
+const audit = createAuditLogClient({ auth: { type: 'basic', email, apiToken } });
+const workspaceId = 'ari:cloud:jira::site/' + cloudId;
+const actions = await audit.eventActions.getEventActions({ workspaceId });
+const action = actions.data[0]?.id;
+if (action) {
+  for await (const event of audit.events.getWorkspaceEvents({ workspaceId, action: [action], limit: 50 })) {
+    console.log(event.id, event.attributes.time, event.attributes.action);
+  }
+}
+```
+
+Use `eventQueries.createWorkspaceEventQuery({ workspaceId, filters: { from, to } })` for exports. Supply both time bounds together, as epoch milliseconds or ISO timestamps. Save `data.id` as `queryId`. Use `listWorkspaceEventQueries` to recover queries, `getWorkspaceEventQuery` to inspect `data.attributes.status` and `cancelWorkspaceEventQuery` to stop a running query. Pass `{ workspaceId, queryId }` to the individual query methods.
+
+Call `getWorkspaceEventQueryResults` after completion. A pending `202` with no body resolves to `undefined`. A completed page contains `data` and `links`. For each next page pass `new URL(page.links.next).searchParams.get('cursor')` when the link exists and contains a cursor. The SDK exposes the response body. Use a custom `fetch` to inspect `Retry-After` if polling pending results. Retrieve completed results before they expire (`410`).

@@ -1,15 +1,15 @@
 /**
  * The bodies Jira posts to a webhook.
  *
- * How much of this is documented, plainly: Atlassian publishes one complete payload, the one for issue events, and
- * says of the rest only that a callback carries "information about the entity associated with the event". So
- * {@link IssueWebhookPayload} below is written from that example and from a capture of a real delivery, and every
- * other group is written from the event's own name. Each of those says so, and each names its entity optionally —
- * there was nothing to verify it against, and an optional field costs you a guard rather than a crash.
+ * How much of this is documented, plainly: Atlassian publishes one complete payload, the one for issue events, and says
+ * of the rest only that a callback carries "information about the entity associated with the event". So
+ * {@link IssueWebhookPayload} below is written from that example and from a capture of a real delivery, and every other
+ * group is written from the event's own name. Each of those says so, and each names its entity optionally — there was
+ * nothing to verify it against, and an optional field costs you a guard rather than a crash.
  *
- * Nothing here is parsed or validated. A webhook body is whatever a site's configuration makes it: custom fields
- * appear in `issue.fields` under generated keys, an app may add its own, and a schema strict enough to be worth
- * having would reject bodies that are perfectly valid somewhere else.
+ * Nothing here is parsed or validated. A webhook body is whatever a site's configuration makes it: custom fields appear
+ * in `issue.fields` under generated keys, an app may add its own, and a schema strict enough to be worth having would
+ * reject bodies that are perfectly valid somewhere else.
  */
 import type { Attachment } from '../cloud/models/attachment';
 import type { Changelog } from '../cloud/models/changelog';
@@ -105,8 +105,8 @@ export interface WorklogWebhookPayload extends WebhookPayloadBase {
 /**
  * A comment was added, edited or removed.
  *
- * Undocumented as a payload of its own — `comment` and `issue` are named after the entities the event concerns.
- * Note that a comment on an issue also raises `jira:issue_updated`, which *is* documented and carries the comment.
+ * Undocumented as a payload of its own — `comment` and `issue` are named after the entities the event concerns. Note
+ * that a comment on an issue also raises `jira:issue_updated`, which _is_ documented and carries the comment.
  */
 export interface CommentWebhookPayload extends WebhookPayloadBase {
   webhookEvent: CommentWebhookEvent;

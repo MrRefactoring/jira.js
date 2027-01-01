@@ -25,6 +25,7 @@ describe.runIf(inject('jsmFixtures').serviceDeskLicensed)('licensed service desk
     });
     expect(created.id).toMatch(/^\d+$/);
     const requestTypeId = created.id!;
+
     try {
       const loaded = await api.requestTypes.getRequestTypeById({ serviceDeskId, requestTypeId });
       expect(loaded.name).toBe(created.name);

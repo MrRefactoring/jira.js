@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { apiObject } from '#/core';
 import { ChangelogSchema } from './changelog';
 import { FieldMetadataSchema } from './fieldMetadata';
+import { IssueFieldsSchema } from './issueFields';
 import { IncludedFieldsSchema } from './includedFields';
 import { OperationsSchema } from './operations';
 import { JsonTypeSchema } from './jsonType';
@@ -26,7 +27,7 @@ export const IssueSchema = apiObject({
   }).optional(),
   /** Expand options that include additional issue details in the response. */
   expand: z.string().optional(),
-  fields: z.record(z.string(), z.any()).optional(),
+  fields: IssueFieldsSchema.optional(),
   fieldsToInclude: IncludedFieldsSchema.optional(),
   /** The ID of the issue. */
   id: z.string(),

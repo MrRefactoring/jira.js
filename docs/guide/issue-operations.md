@@ -69,3 +69,17 @@ const progress = await jira.bulk.task(task.taskId).wait({ interval: 2000, timeou
 The example subscribes you to two issues. `getMany` groups up to 100 distinct IDs or keys per request. It preserves order and duplicates. Moved keys can require additional lookups. A partial failure rejects the default await with `BulkOperationError`. Use `settled()` for individual results.
 
 Cloud also supports bulk edit, move, transition, unwatch and delete. Save the task ID to resume polling. Use `getProgress()` for one request or `for await` for updates. Polling respects `Retry-After`. A partial failure rejects `wait()`. Use `settled()` to read the final report. Transport errors and timeouts reject both calls. An abort signal stops local polling. Only general Cloud tasks expose `jira.task(id).cancel()`.
+
+## Cloud archive status and notifications
+
+Read [`fields.softArchived`](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3719) on Cloud and Software issues and in issue webhook payloads. Use `isArchived` for the state. `archivedBy` has the assignee user shape and can be absent. Platform v2 and v3 issue reads and bulk fetches include the field by default. Request `fields: ['softArchived']` to select it, or `fields: ['*all', '-softArchived']` to exclude it. Use the archive and unarchive operations to change state. The field is read-only.
+
+On `jira.issues`, pass `notifyUsers: false` to `createIssue`, `createIssues`, `assignIssue`, `deleteIssue` and `doTransition` to request suppression of notifications. The query parameter defaults to true on Jira. The SDK also forwards it on v2 wiki markup routes. For `createIssues` the setting applies to the full request.
+
+## Cloud workflow versions
+
+In `workflows.updateWorkflows`, set [`changeSummary`](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3748) on each entry of `workflows`. Use at most 2,048 characters without control characters. Jira treats blank text as absent. The exported `WorkflowUpdateSchema` checks the length when explicitly parsed. The client leaves enforcement to Jira.
+
+`workflows.listWorkflowHistory` and `workflows.readWorkflowFromHistory` return an optional object containing `fromVersion`, `summary` and `writtenAt`. The first field identifies the version the update started from. The timestamp records the last summary write. Versions without a summary omit it. The list also omits it on intermediate versions.
+
+Remove calls to [`workflows.getDefaultEditor`](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3707) before June 15, 2027. The only result is `NEW`. For custom field defaults, migrate to the plural [`defaultValues` operations](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3543) before July 2027.

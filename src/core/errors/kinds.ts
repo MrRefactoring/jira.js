@@ -25,7 +25,9 @@ export type ErrorKind =
 
 /** Whether `value` is one of this package's errors of the given kind. */
 export function hasErrorKind(value: unknown, kind: ErrorKind): boolean {
-  if (typeof value !== 'object' || value === null) return false;
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
 
   const kinds = (value as Record<symbol, unknown>)[ERROR_KINDS];
 

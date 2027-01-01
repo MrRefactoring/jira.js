@@ -24,23 +24,39 @@ export function getMany<I extends Issue>(keys: readonly string[], fetch: Fetch<I
     const execute = async (group: string[]) => {
       options.signal?.throwIfAborted();
       const page = await fetch(group, options);
+
       for (const error of page.issueErrors ?? []) {
-        if (error.id) errors.set(normalize(error.id), new Error(error.errorMessage ?? 'Issue unavailable'));
+        if (error.id) {
+          errors.set(normalize(error.id), new Error(error.errorMessage ?? 'Issue unavailable'));
+        }
       }
+
       for (const issue of page.issues ?? []) {
-        if (issue.key) results.set(normalize(issue.key), issue);
-        if (issue.id) results.set(issue.id, issue);
+        if (issue.key) {
+          results.set(normalize(issue.key), issue);
+        }
+
+        if (issue.id) {
+          results.set(issue.id, issue);
+        }
       }
-      if (group.length === 1 && page.issues?.length === 1) results.set(group[0], page.issues[0]);
+
+      if (group.length === 1 && page.issues?.length === 1) {
+        results.set(group[0], page.issues[0]);
+      }
 
       return page;
     };
+
     for (let start = 0; start < unique.length; start += 100) {
       const group = unique.slice(start, start + 100);
       const page = await execute(group);
+
       if (group.length > 1 && page.issues?.length) {
         for (const key of group) {
-          if (!results.has(key) && !errors.has(key) && !/^\d+$/.test(key)) await execute([key]);
+          if (!results.has(key) && !errors.has(key) && !/^\d+$/.test(key)) {
+            await execute([key]);
+          }
         }
       }
     }
@@ -58,8 +74,11 @@ export function getMany<I extends Issue>(keys: readonly string[], fetch: Fetch<I
   const all = async () => {
     const report = await settled();
     const values: I[] = [];
+
     for (const entry of report) {
-      if (entry.status === 'rejected') throw new BulkOperationError(report);
+      if (entry.status === 'rejected') {
+        throw new BulkOperationError(report);
+      }
       values.push(entry.value);
     }
 
@@ -94,16 +113,26 @@ function pause(ms: number, signal?: AbortSignal) {
 }
 
 export function progressTask<P extends Progress>(taskId: string, fetch: (options: RequestOptions) => Promise<P>) {
-  if (!taskId) throw new TypeError('Expected a task ID');
+  if (!taskId) {
+    throw new TypeError('Expected a task ID');
+  }
   async function* progress(options: PollOptions = {}) {
     const interval = options.interval ?? 1000;
-    if (!Number.isSafeInteger(interval) || interval < 0) throw new RangeError('Invalid polling interval');
+
+    if (!Number.isSafeInteger(interval) || interval < 0) {
+      throw new RangeError('Invalid polling interval');
+    }
     const signals = options.signal ? [options.signal] : [];
-    if (options.timeout !== undefined) signals.push(AbortSignal.timeout(options.timeout));
+
+    if (options.timeout !== undefined) {
+      signals.push(AbortSignal.timeout(options.timeout));
+    }
     const signal = signals.length ? AbortSignal.any(signals) : undefined;
+
     for (;;) {
       signal?.throwIfAborted();
       const page = await fetch({ signal });
+
       if (
         !page.status ||
         !['ENQUEUED', 'RUNNING', 'CANCEL_REQUESTED', 'COMPLETE', 'FAILED', 'DEAD', 'CANCELLED'].includes(page.status)
@@ -111,18 +140,25 @@ export function progressTask<P extends Progress>(taskId: string, fetch: (options
         throw new TypeError('Unknown Jira task status');
       }
       yield page;
-      if (['COMPLETE', 'FAILED', 'DEAD', 'CANCELLED'].includes(page.status)) return;
+
+      if (['COMPLETE', 'FAILED', 'DEAD', 'CANCELLED'].includes(page.status)) {
+        return;
+      }
       await pause(Math.max(interval, retryDelay.get(page) ?? 0), signal);
     }
   }
   async function settled(options?: PollOptions) {
     let last: P | undefined;
-    for await (const page of progress(options)) last = page;
+
+    for await (const page of progress(options)) {
+      last = page;
+    }
 
     return last!;
   }
   async function wait(options?: PollOptions) {
     const page = await settled(options);
+
     if (
       page.status !== 'COMPLETE' ||
       page.invalidOrInaccessibleIssueCount ||

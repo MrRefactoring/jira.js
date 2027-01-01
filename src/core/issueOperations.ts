@@ -20,7 +20,9 @@ type Settled<S extends readonly Step[]> = {
 };
 
 function scope(options: Options): RequestOptions {
-  if (options.timeout === undefined) return options;
+  if (options.timeout === undefined) {
+    return options;
+  }
   const timeout = AbortSignal.timeout(options.timeout);
 
   return { signal: options.signal ? AbortSignal.any([options.signal, timeout]) : timeout };
@@ -118,6 +120,7 @@ export class IssueOperation<
 
       return (await this.read(key, this.selection, current)) as SelectedIssue<I, F, E>;
     };
+
     try {
       return await refresh(this.active);
     } catch (cause) {
@@ -152,14 +155,19 @@ export class IssueEdit<I, W extends object, D> extends IssueOperation<I, void> {
   }
 
   private set(fields: Params) {
-    for (const key of Object.keys(fields))
-      if (this.payload.update?.[key]) throw new TypeError('Conflicting field: ' + key);
+    for (const key of Object.keys(fields)) {
+      if (this.payload.update?.[key]) {
+        throw new TypeError('Conflicting field: ' + key);
+      }
+    }
 
     return this.next({ ...this.payload, fields: { ...this.payload.fields, ...fields } });
   }
 
   private change(key: string, action: 'add' | 'remove', values: unknown[]) {
-    if (!values.length || Object.hasOwn(this.payload.fields ?? {}, key)) throw new TypeError('Invalid update: ' + key);
+    if (!values.length || Object.hasOwn(this.payload.fields ?? {}, key)) {
+      throw new TypeError('Invalid update: ' + key);
+    }
     const update = this.payload.update;
     const operations = [...(update?.[key] ?? []), ...values.map(value => ({ [action]: value }))];
 
@@ -229,11 +237,15 @@ export class IssueSequence<I, S extends readonly Step[]> extends IssueOperation<
     read: Read<I>,
     private steps: S,
   ) {
-    if (steps.some(step => step.issueIdOrKey !== key)) throw new TypeError('All operations must target the same issue');
+    if (steps.some(step => step.issueIdOrKey !== key)) {
+      throw new TypeError('All operations must target the same issue');
+    }
     super(key, 'sequence', read, async options => {
       const results: unknown[] = [];
+
       for (const step of steps) {
         options.signal?.throwIfAborted();
+
         try {
           results.push(await step.withoutResult(options));
         } catch (cause) {
@@ -253,8 +265,10 @@ export class IssueSequence<I, S extends readonly Step[]> extends IssueOperation<
   async settled(options: Options = {}) {
     const current = scope(options);
     const results: PromiseSettledResult<unknown>[] = [];
+
     for (const step of this.steps) {
       current.signal?.throwIfAborted();
+
       try {
         results.push({ status: 'fulfilled', value: await step.withoutResult(current) });
       } catch (reason) {
@@ -291,7 +305,9 @@ export function issueTools<I, W extends object, D, C, A, Comment, Create, Create
   actions: Actions<I, C, A, Comment, Create, Created>,
 ) {
   function issue(key: string) {
-    if (!key.trim()) throw new TypeError('An issue key or ID is required');
+    if (!key.trim()) {
+      throw new TypeError('An issue key or ID is required');
+    }
     const edit = new IssueEdit<I, W, D>(key, actions.read, (payload, options) => actions.edit(key, payload, options));
     const op = <T>(name: string, run: Run<T>) => new IssueOperation(key, name, actions.read, run);
     const get = (options: Options = {}) => actions.read(key, {}, scope(options));

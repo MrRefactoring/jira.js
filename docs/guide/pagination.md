@@ -96,3 +96,35 @@ for await (const label of jira.labels.getAllLabels({ maxResults: 50 })) {
   console.log(label);
 }
 ```
+
+## Jira Software Cloud issue lists
+
+[CHANGE-3193](https://developer.atlassian.com/cloud/jira/software/changelog/#CHANGE-3193) originally referred to November 2026. The [current Software API](https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/) gives **January 30, 2027** as the shutdown date. For the eight GET requests below, replace the old `/rest/agile/1.0` prefix with `/rest/software/1.0` in any custom requests. The methods on `createAgileClient` already use the new paths.
+
+| Method | Path after the prefix |
+| --- | --- |
+| `board.getIssuesForBoard` | `/board/{boardId}/issue` |
+| `board.getIssuesForBacklog` | `/board/{boardId}/backlog` |
+| `board.getBoardIssuesForEpic` | `/board/{boardId}/epic/{epicId}/issue` |
+| `board.getIssuesWithoutEpicForBoard` | `/board/{boardId}/epic/none/issue` |
+| `board.getBoardIssuesForSprint` | `/board/{boardId}/sprint/{sprintId}/issue` |
+| `epic.getIssuesForEpic` | `/epic/{epicIdOrKey}/issue` |
+| `epic.getIssuesWithoutEpic` | `/epic/none/issue` |
+| `sprint.getIssuesForSprint` | `/sprint/{sprintId}/issue` |
+
+```typescript
+const request = agile.sprint.getIssuesForSprint({
+  sprintId: 42,
+  maxResults: 50,
+  fields: ['summary', 'softArchived'],
+  expand: ['names', 'schema'],
+  reconcileIssues: [10001],
+});
+for await (const issue of request) {
+  console.log(issue.key, issue.fields?.softArchived?.archivedBy?.accountId);
+}
+```
+
+For manual paging, omit `startAt` and send the opaque `nextPageToken` from the previous page. Keep `jql`, `validateQuery`, `fields`, `expand` and `reconcileIssues` unchanged. Jira may return fewer than `maxResults` (up to 5,000). Supply up to 50 numeric issue IDs to reconcile recent writes. The SDK serializes `fields` and `expand` as comma-separated values and repeats `reconcileIssues`.
+
+Read `issues` and `isLast`. The last page can omit the token or return `null`. The SDK exposes either case as `undefined`. Pages can include `names`, `schema`, `expand` and `warningMessages`. For estimates, use `board.getApproximateIssueCountForBoard` or `board.getApproximateIssueCountForBacklog` with optional JQL. These pages have no `total`. Other Software operations and [Data Center](./data-center.md) keep their own paths and pagination.

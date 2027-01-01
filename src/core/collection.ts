@@ -28,7 +28,9 @@ export interface CollectionMethods<T> {
 export type Collection<T> = CollectionMethods<T> & AsyncIterable<T> & PromiseLike<T[]>;
 
 function validate(size: number, minimum = 1) {
-  if (!Number.isSafeInteger(size) || size < minimum) throw new RangeError(`Expected an integer >= ${minimum}`);
+  if (!Number.isSafeInteger(size) || size < minimum) {
+    throw new RangeError(`Expected an integer >= ${minimum}`);
+  }
 }
 
 async function* ordered<T, R>(source: AsyncIterable<T>, fn: Callback<T, R>, size: number) {
@@ -42,10 +44,15 @@ async function* ordered<T, R>(source: AsyncIterable<T>, fn: Callback<T, R>, size
       .then(result => ({ item, result }));
     task.catch(() => undefined);
     pending.push(task);
-    if (pending.length === size) yield await pending.shift()!;
+
+    if (pending.length === size) {
+      yield await pending.shift()!;
+    }
   }
 
-  for (const task of pending) yield await task;
+  for (const task of pending) {
+    yield await task;
+  }
 }
 
 export function collectionMethods<T>(source: AsyncIterable<T>, size = 1): CollectionMethods<T> {
@@ -59,7 +66,10 @@ export function collectionMethods<T>(source: AsyncIterable<T>, size = 1): Collec
 
   async function all() {
     const items: T[] = [];
-    for await (const item of source) items.push(item);
+
+    for await (const item of source) {
+      items.push(item);
+    }
 
     return items;
   }
@@ -68,11 +78,17 @@ export function collectionMethods<T>(source: AsyncIterable<T>, size = 1): Collec
     validate(n, 0);
 
     return derive(async function* () {
-      if (!n) return;
+      if (!n) {
+        return;
+      }
       let left = n;
+
       for await (const item of source) {
         yield item;
-        if (!--left) return;
+
+        if (!--left) {
+          return;
+        }
       }
     });
   }
@@ -82,7 +98,12 @@ export function collectionMethods<T>(source: AsyncIterable<T>, size = 1): Collec
 
     return derive(async function* () {
       let index = 0;
-      for await (const item of source) if (index++ >= n) yield item;
+
+      for await (const item of source) {
+        if (index++ >= n) {
+          yield item;
+        }
+      }
     });
   }
 
@@ -90,7 +111,11 @@ export function collectionMethods<T>(source: AsyncIterable<T>, size = 1): Collec
   function filter(test: Predicate<T>): Collection<T>;
   function filter(test: Predicate<T>) {
     return derive(async function* () {
-      for await (const { item, result } of ordered(source, test, size)) if (result) yield item;
+      for await (const { item, result } of ordered(source, test, size)) {
+        if (result) {
+          yield item;
+        }
+      }
     });
   }
 
@@ -112,20 +137,27 @@ export function collectionMethods<T>(source: AsyncIterable<T>, size = 1): Collec
 
       return derive(async function* () {
         let group: T[] = [];
+
         for await (const item of source) {
           group.push(item);
+
           if (group.length === n) {
             yield group;
             group = [];
           }
         }
-        if (group.length) yield group;
+
+        if (group.length) {
+          yield group;
+        }
       });
     },
     takeWhile(test) {
       return derive(async function* () {
         for await (const { item, result } of ordered(source, test, size)) {
-          if (!result) return;
+          if (!result) {
+            return;
+          }
           yield item;
         }
       });
@@ -134,8 +166,11 @@ export function collectionMethods<T>(source: AsyncIterable<T>, size = 1): Collec
       return derive(async function* () {
         let dropping = true;
         let index = 0;
+
         for await (const item of source) {
-          if (dropping && (await test(item, index++))) continue;
+          if (dropping && (await test(item, index++))) {
+            continue;
+          }
           dropping = false;
           yield item;
         }
@@ -143,19 +178,26 @@ export function collectionMethods<T>(source: AsyncIterable<T>, size = 1): Collec
     },
     map(fn) {
       return derive(async function* () {
-        for await (const { result } of ordered(source, fn, size)) yield result;
+        for await (const { result } of ordered(source, fn, size)) {
+          yield result;
+        }
       });
     },
     flatMap(fn) {
       return derive(async function* () {
-        for await (const { result } of ordered(source, fn, size)) yield* result;
+        for await (const { result } of ordered(source, fn, size)) {
+          yield* result;
+        }
       });
     },
     async first() {
-      for await (const item of source) return item;
+      for await (const item of source) {
+        return item;
+      }
     },
     async count() {
       let count = 0;
+
       for await (const item of source) {
         void item;
         count++;
@@ -164,27 +206,44 @@ export function collectionMethods<T>(source: AsyncIterable<T>, size = 1): Collec
       return count;
     },
     async find(test) {
-      for await (const { item, result } of ordered(source, test, size)) if (result) return item;
+      for await (const { item, result } of ordered(source, test, size)) {
+        if (result) {
+          return item;
+        }
+      }
     },
     async some(test) {
-      for await (const { result } of ordered(source, test, size)) if (result) return true;
+      for await (const { result } of ordered(source, test, size)) {
+        if (result) {
+          return true;
+        }
+      }
 
       return false;
     },
     async every(test) {
-      for await (const { result } of ordered(source, test, size)) if (!result) return false;
+      for await (const { result } of ordered(source, test, size)) {
+        if (!result) {
+          return false;
+        }
+      }
 
       return true;
     },
     async reduce(fn, initial) {
       let value = initial;
       let index = 0;
-      for await (const item of source) value = await fn(value, item, index++);
+
+      for await (const item of source) {
+        value = await fn(value, item, index++);
+      }
 
       return value;
     },
     async forEach(fn) {
-      for await (const item of ordered(source, fn, size)) void item;
+      for await (const item of ordered(source, fn, size)) {
+        void item;
+      }
     },
   };
 }

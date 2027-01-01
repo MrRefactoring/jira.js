@@ -10,7 +10,7 @@ import type { PartiallyUpdateEpic } from '../parameters/partiallyUpdateEpic';
 import type { GetIssuesForEpic } from '../parameters/getIssuesForEpic';
 import type { MoveIssuesToEpic } from '../parameters/moveIssuesToEpic';
 import type { RankEpics } from '../parameters/rankEpics';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
  * Returns all issues that do not belong to any epic. This only includes issues that the user has permission to view.

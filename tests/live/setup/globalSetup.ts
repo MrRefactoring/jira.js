@@ -54,12 +54,16 @@ function connect(): CloudClient {
 async function ensureAccessRole(): Promise<void> {
   loadCredentialsIntoEnv();
 
-  if (!hasLiveEnv()) return;
+  if (!hasLiveEnv()) {
+    return;
+  }
 
   const client = connect();
   const accountId = (await client.myself.getCurrentUser()).accountId;
 
-  if (!accountId) throw new Error('[live:setup] the credentials resolve to a user without an accountId');
+  if (!accountId) {
+    throw new Error('[live:setup] the credentials resolve to a user without an accountId');
+  }
 
   const roles = await client.projectRoles.getProjectRoles({ projectIdOrKey: TEST_PROJECT_KEY });
   const roleId = Number(/\/role\/(\d+)$/.exec(roles[ACCESS_ROLE])?.[1]);
@@ -70,7 +74,9 @@ async function ensureAccessRole(): Promise<void> {
 
   const role = await client.projectRoles.getProjectRole({ projectIdOrKey: TEST_PROJECT_KEY, id: roleId });
 
-  if (role.actors?.some(actor => actor.actorUser?.accountId === accountId)) return;
+  if (role.actors?.some(actor => actor.actorUser?.accountId === accountId)) {
+    return;
+  }
 
   await client.projectRoleActors.addActorUsers({ projectIdOrKey: TEST_PROJECT_KEY, id: roleId, user: [accountId] });
 
@@ -80,7 +86,9 @@ async function ensureAccessRole(): Promise<void> {
 async function sweep(label: string): Promise<void> {
   loadCredentialsIntoEnv();
 
-  if (!hasLiveEnv()) return;
+  if (!hasLiveEnv()) {
+    return;
+  }
 
   const client = connect();
 
@@ -92,7 +100,9 @@ async function sweep(label: string): Promise<void> {
 
   const issues = found?.issues ?? [];
 
-  if (issues.length === 0) return;
+  if (issues.length === 0) {
+    return;
+  }
 
   let removed = 0;
 
@@ -102,7 +112,9 @@ async function sweep(label: string): Promise<void> {
       .then(() => true)
       .catch(() => false);
 
-    if (deleted) removed++;
+    if (deleted) {
+      removed++;
+    }
   }
 
   const leaked = issues.length - removed;

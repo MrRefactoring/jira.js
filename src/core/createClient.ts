@@ -20,6 +20,7 @@ import { describeIssues, reportSchemaMismatch } from './schemaMismatch.js';
 import type { SchemaMismatchReport } from './schemaMismatch.js';
 import { buildUrlWithSearchParams } from './serializeSearchParams.js';
 import { clientConfigSchema } from './schemas/index.js';
+import { ATLASSIAN_GATEWAY } from './atlassianGateway.js';
 import { createOAuth2Manager } from './oauth/index.js';
 import { createServerOAuth2Manager } from './oauthServer/index.js';
 
@@ -48,7 +49,9 @@ async function isScopeMismatchResponse(response: Response): Promise<boolean> {
 
 /** What an undocumented value looks like, in the vocabulary a schema would use to describe it. */
 function describeValue(value: unknown): string {
-  if (value === null) return 'null';
+  if (value === null) {
+    return 'null';
+  }
 
   if (Array.isArray(value)) {
     const elements = new Set(value.slice(0, 10).map(element => describeValue(element)));
@@ -70,7 +73,9 @@ function describeValueAtPath(body: unknown, path: readonly PropertyKey[]): strin
   let target = body;
 
   for (const segment of path) {
-    if (target === null || typeof target !== 'object') return 'nothing';
+    if (target === null || typeof target !== 'object') {
+      return 'nothing';
+    }
 
     target = (target as Record<PropertyKey, unknown>)[segment];
   }
@@ -96,12 +101,16 @@ function takeKeyTypes(
   let target = body;
 
   for (const segment of path) {
-    if (target === null || typeof target !== 'object') return {};
+    if (target === null || typeof target !== 'object') {
+      return {};
+    }
 
     target = (target as Record<PropertyKey, unknown>)[segment];
   }
 
-  if (target === null || typeof target !== 'object') return {};
+  if (target === null || typeof target !== 'object') {
+    return {};
+  }
 
   const types: Record<string, string> = {};
 
@@ -162,7 +171,9 @@ function readDrift(
         .map(branchIssues => readDrift(branchIssues, path, true))
         .find(result => result !== undefined);
 
-      if (branch === undefined) return undefined;
+      if (branch === undefined) {
+        return undefined;
+      }
 
       findings.push(...branch);
       continue;
@@ -212,7 +223,9 @@ function definedHeaders(headers: Record<string, string | undefined> | undefined)
   const defined: Record<string, string> = {};
 
   for (const [name, value] of Object.entries(headers ?? {})) {
-    if (value !== undefined) defined[name] = value;
+    if (value !== undefined) {
+      defined[name] = value;
+    }
   }
 
   return defined;
@@ -267,7 +280,9 @@ function base64Encode(value: string): string {
 
   let binary = '';
 
-  for (const byte of bytes) binary += String.fromCharCode(byte);
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
 
   return btoa(binary);
 }
@@ -277,9 +292,13 @@ function createManagerFor(
   host: string | undefined,
   customFetch: ClientConfig['fetch'],
 ): OAuth2Manager | undefined {
-  if (auth?.type === 'oauth2') return createOAuth2Manager({ ...auth, fetch: customFetch });
+  if (auth?.type === 'oauth2') {
+    return createOAuth2Manager({ ...auth, fetch: customFetch });
+  }
 
-  if (auth?.type === 'oauth2Server') return createServerOAuth2Manager({ ...auth, host: host!, fetch: customFetch });
+  if (auth?.type === 'oauth2Server') {
+    return createServerOAuth2Manager({ ...auth, host: host!, fetch: customFetch });
+  }
 
   return undefined;
 }
@@ -294,7 +313,9 @@ function contentTypeHeader(
     return body instanceof URLSearchParams ? {} : { 'Content-Type': contentType };
   }
 
-  if (shouldSetJsonContentType(rawBody, method)) return { 'Content-Type': 'application/json' };
+  if (shouldSetJsonContentType(rawBody, method)) {
+    return { 'Content-Type': 'application/json' };
+  }
 
   return {};
 }
@@ -333,7 +354,9 @@ async function getAuthHeaders(auth: Auth): Promise<Record<string, string>> {
  * @public
  */
 export function createClient(config: ClientConfig | Client): Client {
-  if (isClient(config)) return config;
+  if (isClient(config)) {
+    return config;
+  }
 
   clientConfigSchema.parse(config);
 
@@ -354,8 +377,16 @@ export function createClient(config: ClientConfig | Client): Client {
 
   async function prepare<T>(requestConfig: SendRequestOptions<T>) {
     const path = requestConfig.url.startsWith('/') ? requestConfig.url : `/${requestConfig.url}`;
-    const effectiveHost = oauth2Manager ? await oauth2Manager.getBaseUrl() : host;
-    const normalizedHost = effectiveHost && (effectiveHost.endsWith('/') ? effectiveHost.slice(0, -1) : effectiveHost);
+    const globalAudit = auth?.type === 'oauth2' && path.startsWith('/audit-log/v1/');
+    let effectiveHost = host;
+
+    if (oauth2Manager && globalAudit) {
+      effectiveHost = ATLASSIAN_GATEWAY;
+    } else if (oauth2Manager) {
+      effectiveHost = await oauth2Manager.getBaseUrl();
+    }
+
+    const normalizedHost = effectiveHost?.endsWith('/') ? effectiveHost.slice(0, -1) : effectiveHost;
     const url = normalizedHost ? normalizedHost + path : requestConfig.url;
     const fullUrl = buildUrlWithSearchParams(url, requestConfig.searchParams);
 
@@ -387,7 +418,9 @@ export function createClient(config: ClientConfig | Client): Client {
     };
 
     const currentAuthHeaders = async (): Promise<Record<string, string>> => {
-      if (oauth2Manager) return { Authorization: await oauth2Manager.getAuthorizationHeader() };
+      if (oauth2Manager) {
+        return { Authorization: await oauth2Manager.getAuthorizationHeader() };
+      }
 
       return auth ? getAuthHeaders(auth) : {};
     };
@@ -405,13 +438,20 @@ export function createClient(config: ClientConfig | Client): Client {
 
     async function refreshCredentials(response: Response) {
       const unauthenticated = response.status === 401 || credentialsRejected(response, auth !== undefined);
-      if (!unauthenticated || (await isScopeMismatchResponse(response))) return;
+
+      if (!unauthenticated || (await isScopeMismatchResponse(response))) {
+        return;
+      }
+
       if (oauth2Manager?.canRefresh()) {
         await oauth2Manager.forceRefresh();
 
         return currentAuthHeaders();
       }
-      if (getAuthOn401) return getAuthHeaders(await getAuthOn401());
+
+      if (getAuthOn401) {
+        return getAuthHeaders(await getAuthOn401());
+      }
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- intentional retry loop
@@ -419,7 +459,9 @@ export function createClient(config: ClientConfig | Client): Client {
       try {
         response = await doRequest(derivedAuthHeaders);
       } catch (err) {
-        if (requestConfig.signal?.aborted) throw err;
+        if (requestConfig.signal?.aborted) {
+          throw err;
+        }
 
         const networkError = isNetworkError(err) ? err : toNetworkError(err, fullUrl);
 
@@ -435,12 +477,14 @@ export function createClient(config: ClientConfig | Client): Client {
 
       if (!reauthenticated) {
         const fresh = await refreshCredentials(response);
+
         if (fresh) {
           reauthenticated = true;
           derivedAuthHeaders = fresh;
           continue;
         }
       }
+
       if (TRANSIENT_HTTP_STATUSES.has(response.status) && networkAttempt + 1 < retryMaxAttempts) {
         networkAttempt += 1;
         await sleep(delayMs, requestConfig.signal);
@@ -509,7 +553,9 @@ export function createClient(config: ClientConfig | Client): Client {
       data = text || undefined;
     }
 
-    if (requestConfig.useLinkHeader) applyLink(response, data);
+    if (requestConfig.useLinkHeader) {
+      applyLink(response, data);
+    }
 
     return data;
   }
@@ -519,7 +565,9 @@ export function createClient(config: ClientConfig | Client): Client {
       const next = response.headers.get('link')?.match(/<([^>]+)>\s*;\s*rel="?next"?(?:[,;\s]|$)/i)?.[1];
       const page = data as { _links?: { next?: string } };
 
-      if (next && !page._links?.next) page._links = { ...page._links, next };
+      if (next && !page._links?.next) {
+        page._links = { ...page._links, next };
+      }
     }
   }
 
@@ -581,7 +629,10 @@ export function createClient(config: ClientConfig | Client): Client {
   function rememberDelay(data: unknown, response: Response) {
     if (data && typeof data === 'object' && response.headers.has('retry-after')) {
       const delay = parseRetryAfter(response.headers.get('retry-after'));
-      if (delay !== undefined) retryDelay.set(data, delay);
+
+      if (delay !== undefined) {
+        retryDelay.set(data, delay);
+      }
     }
   }
 
@@ -593,7 +644,9 @@ export function createClient(config: ClientConfig | Client): Client {
       await checkResponse(response);
       const contentType = response.headers.get('content-type');
 
-      if (response.status === 204) return undefined as T;
+      if (response.status === 204) {
+        return undefined as T;
+      }
 
       if ((requestConfig.schema as unknown) === BufferSchema) {
         return BufferSchema.parse(new Uint8Array(await response.arrayBuffer())) as T;

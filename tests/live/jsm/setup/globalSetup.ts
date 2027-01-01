@@ -16,7 +16,10 @@ declare module 'vitest' {
 
 async function isServiceDeskLicensed(): Promise<boolean> {
   const info = await serviceDesk().info.getInfo();
-  if (typeof info.isLicensedForUse !== 'boolean') throw new Error('Service Desk info omitted its license status.');
+
+  if (typeof info.isLicensedForUse !== 'boolean') {
+    throw new Error('Service Desk info omitted its license status.');
+  }
   return info.isLicensedForUse;
 }
 
@@ -24,6 +27,7 @@ const cleanup: Cleanup[] = [];
 
 async function removeWhatWasCreated(): Promise<void> {
   const errors: unknown[] = [];
+
   while (cleanup.length > 0) {
     try {
       await cleanup.pop()!();
@@ -31,7 +35,10 @@ async function removeWhatWasCreated(): Promise<void> {
       errors.push(error);
     }
   }
-  if (errors.length > 0) throw new AggregateError(errors, 'Failed to remove live-test fixtures.');
+
+  if (errors.length > 0) {
+    throw new AggregateError(errors, 'Failed to remove live-test fixtures.');
+  }
 }
 
 export async function setup(project: TestProject): Promise<void> {
@@ -44,7 +51,9 @@ export async function setup(project: TestProject): Promise<void> {
   try {
     const response = await fetch(`${host}/status`, { signal: AbortSignal.timeout(10_000) });
 
-    if (!response.ok) throw new Error(`${host}/status answered ${response.status}`);
+    if (!response.ok) {
+      throw new Error(`${host}/status answered ${response.status}`);
+    }
 
     state = ((await response.json()) as { state?: string }).state ?? 'UNKNOWN';
   } catch (error) {
@@ -77,7 +86,10 @@ export async function setup(project: TestProject): Promise<void> {
 
   try {
     created = await createFixtures(assets(), licensed, cleanup);
-    if (licensed) created.serviceDesk = await createServiceDeskFixtures(cleanup);
+
+    if (licensed) {
+      created.serviceDesk = await createServiceDeskFixtures(cleanup);
+    }
   } catch (error) {
     try {
       await removeWhatWasCreated();

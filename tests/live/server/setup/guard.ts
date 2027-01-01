@@ -5,7 +5,9 @@ const LOOPBACK = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:|\/|$
 export function refuseUnlessThrowaway(): void {
   const { host } = serverTestEnv();
 
-  if (LOOPBACK.test(host) || process.env.JIRA_SERVER_ALLOW_DESTRUCTIVE === 'true') return;
+  if (LOOPBACK.test(host) || process.env.JIRA_SERVER_ALLOW_DESTRUCTIVE === 'true') {
+    return;
+  }
 
   throw new Error(
     `${host} is not the throwaway rig. These suites create a project, anonymise a user, rename the signed-in `

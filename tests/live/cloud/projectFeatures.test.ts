@@ -39,7 +39,9 @@ describe('Jira Cloud — projectFeatures (live, read-only)', () => {
     const features = await client.projectFeatures.getFeaturesForProject({ projectIdOrKey: TEST_PROJECT_KEY });
     const locked = features.features!.filter(feature => feature.toggleLocked);
 
-    for (const feature of locked) expect(typeof feature.feature).toBe('string');
+    for (const feature of locked) {
+      expect(typeof feature.feature).toBe('string');
+    }
   });
 
   it('names prerequisites as feature keys that exist on the same project', async () => {
@@ -47,7 +49,9 @@ describe('Jira Cloud — projectFeatures (live, read-only)', () => {
     const keys = new Set(features.features!.map(feature => feature.feature));
 
     for (const feature of features.features!) {
-      for (const prerequisite of feature.prerequisites ?? []) expect(keys.has(prerequisite)).toBe(true);
+      for (const prerequisite of feature.prerequisites ?? []) {
+        expect(keys.has(prerequisite)).toBe(true);
+      }
     }
   });
 

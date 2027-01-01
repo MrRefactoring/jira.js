@@ -67,7 +67,9 @@ describe('Jira Software — board (live)', () => {
   });
 
   it('describes a board and the projects behind it', async () => {
-    if (boardId === undefined) return;
+    if (boardId === undefined) {
+      return;
+    }
 
     const board = await agile.board.getBoard({ boardId });
 
@@ -80,7 +82,9 @@ describe('Jira Software — board (live)', () => {
   });
 
   it('exposes the filter and columns a board is built from', async () => {
-    if (boardId === undefined) return;
+    if (boardId === undefined) {
+      return;
+    }
 
     const configuration = await agile.board.getConfiguration({ boardId });
 
@@ -90,7 +94,9 @@ describe('Jira Software — board (live)', () => {
   });
 
   it('lists the issues on the board', async () => {
-    if (boardId === undefined) return;
+    if (boardId === undefined) {
+      return;
+    }
 
     const issues = await agile.board.getIssuesForBoard({ boardId, maxResults: 5 });
 

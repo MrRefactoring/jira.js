@@ -33,7 +33,9 @@ export async function createFixtures(
   const icons = await assets.icons.findGlobalIcons();
   const iconId = icons[0]?.id;
 
-  if (iconId === undefined) throw new Error('The instance ships no global icons, so no object type can be created.');
+  if (iconId === undefined) {
+    throw new Error('The instance ships no global icons, so no object type can be created.');
+  }
 
   const schema = await assets.objectSchemas.createSchema({
     name: assetName('schema'),
@@ -41,7 +43,9 @@ export async function createFixtures(
     description: 'Created by the jira.js Service Management live suite.',
   });
 
-  if (schema.id === undefined) throw new Error('Creating the object schema returned no id.');
+  if (schema.id === undefined) {
+    throw new Error('Creating the object schema returned no id.');
+  }
 
   cleanup.push(() => assets.objectSchemas.deleteSchema({ id: String(schema.id) }));
 
@@ -52,7 +56,9 @@ export async function createFixtures(
     description: 'Created by the jira.js Service Management live suite.',
   });
 
-  if (objectType.id === undefined) throw new Error('Creating the object type returned no id.');
+  if (objectType.id === undefined) {
+    throw new Error('Creating the object type returned no id.');
+  }
 
   cleanup.push(() => assets.objectTypes.deleteObjectType({ id: String(objectType.id) }));
 

@@ -127,6 +127,7 @@ describe('JQL', () => {
     await server.issueSearch.searchUsingSearchRequest({ jql: objectQuery });
     await searchIssuesPost(createClient(config), { jql: builder });
     await cloud.issueSearch.searchIssuesPost({ jql: expected });
+
     for (const [url, init] of fetch.mock.calls) {
       const value = init.method === 'GET' ? new URL(url).searchParams.get('jql') : JSON.parse(String(init.body)).jql;
       expect(value).toBe(expected);

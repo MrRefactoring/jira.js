@@ -11,9 +11,9 @@ export interface PaginationOptions<TParameters, TPage, TItem> {
 /**
  * @deprecated Since 6.6.0. Use for await...of directly on iterable collection methods.
  * @example
- * for await (const issue of jira.issueSearch.searchIssues({ jql })) {
- *   console.log(issue.key);
- * }
+ *   for await (const issue of jira.issueSearch.searchIssues({ jql })) {
+ *     console.log(issue.key);
+ *   }
  */
 export async function* paginate<TParameters, TPage, TItem>({
   initialParameters,
@@ -40,7 +40,9 @@ export async function* paginate<TParameters, TPage, TItem>({
 
     const next = getNextParameters(page, parameters);
 
-    if (next === undefined) return;
+    if (next === undefined) {
+      return;
+    }
 
     parameters = next;
   }

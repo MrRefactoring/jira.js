@@ -61,10 +61,7 @@ export type UserProvisioningClientConfig = Omit<ClientConfig, 'auth' | 'host'> &
 };
 
 export function createUserProvisioningClient(config: UserProvisioningClientConfig) {
-  const client = createClient({
-    ...config,
-    host: config.host ?? ATLASSIAN_GATEWAY,
-  });
+  const client = createClient({ ...config, host: config.host ?? ATLASSIAN_GATEWAY });
 
   return {
     groups: {

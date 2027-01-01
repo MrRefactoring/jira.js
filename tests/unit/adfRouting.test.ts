@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { UpdateCommentSchema, type UpdateComment } from '#/cloud/parameters/updateComment';
 import { createCloudClient } from '#/cloud/createCloudClient';
 
 /**
@@ -51,6 +52,68 @@ const client = () =>
 const DOCUMENT = { type: 'doc' as const, version: 1, content: [] };
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('Cloud comment updates', () => {
+  const target = { issueIdOrKey: 'TEST-1', id: '99' };
+  const visibility = { type: 'role' as const, value: 'Developers' };
+  const properties = [{ key: 'source', value: 'test' }];
+
+  it('accepts flat and nested documents without leaking URL parameters into the payload', async () => {
+    const payload = { body: DOCUMENT, visibility, properties };
+    const options = { ...target, notifyUsers: false, overrideEditableFlag: true, expand: 'renderedBody' };
+    const flat: UpdateComment = { ...options, ...payload };
+    const legacy: UpdateComment = { ...options, body: payload };
+
+    for (const parameters of [flat, legacy]) {
+      const calls = mockFetch();
+      expect(UpdateCommentSchema.parse(parameters)).toEqual(parameters);
+      await client().issueComments.updateComment(parameters);
+      expect(calls).toHaveLength(1);
+      expect(calls[0].method).toBe('PUT');
+      expect(calls[0].body).toEqual(payload);
+      const url = new URL(calls[0].url);
+      expect(url.pathname).toBe('/rest/api/3/issue/TEST-1/comment/99');
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        notifyUsers: 'false',
+        overrideEditableFlag: 'true',
+        expand: 'renderedBody',
+      });
+    }
+  });
+
+  it('sends flat markup to v2 and expands the v3 read', async () => {
+    const calls = mockFetch();
+    const payload = { body: '*bold*', properties, visibility };
+    const parameters = { ...target, ...payload, notifyUsers: false, expand: 'renderedBody' };
+    expect(UpdateCommentSchema.parse(parameters)).toEqual(parameters);
+    await client().issueComments.updateComment(parameters);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].body).toEqual(payload);
+    expect(new URL(calls[0].url).pathname).toBe('/rest/api/2/issue/TEST-1/comment/99');
+    expect(new URL(calls[0].url).searchParams.get('notifyUsers')).toBe('false');
+    expect(new URL(calls[1].url).searchParams.get('expand')).toBe('renderedBody');
+  });
+
+  it('preserves metadata-only legacy updates and distinguishes path and payload IDs', async () => {
+    const calls = mockFetch();
+    const payload = { visibility, id: '42' };
+    await client().issueComments.updateComment({ ...target, body: payload });
+    expect(calls[0].url).toContain('/comment/99');
+    expect(calls[0].body).toEqual(payload);
+  });
+
+  it('rejects malformed documents instead of treating them as legacy comments', () => {
+    expect(
+      UpdateCommentSchema.safeParse({
+        ...target,
+        body: {
+          type: 'doc',
+          version: 1,
+        },
+      }).success,
+    ).toBe(false);
+  });
+});
 
 describe('a document takes the v3 path', () => {
   it('posts a comment straight to v3 with no second request', async () => {

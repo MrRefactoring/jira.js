@@ -49,7 +49,9 @@ describe('Jira Cloud — avatars (live)', () => {
     expect(Array.isArray(avatars.system)).toBe(true);
     expect(Array.isArray(avatars.custom)).toBe(true);
 
-    for (const avatar of avatars.custom ?? []) expect(avatar.isSystemAvatar).toBe(false);
+    for (const avatar of avatars.custom ?? []) {
+      expect(avatar.isSystemAvatar).toBe(false);
+    }
   });
 
   it('returns an avatar image as bytes, not JSON', async () => {

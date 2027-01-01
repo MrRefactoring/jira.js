@@ -85,7 +85,9 @@ const issueCreated = {
 
 describe('webhook types', () => {
   it('narrows an issue event to the payload Atlassian documents', () => {
-    if (issueCreated.webhookEvent !== 'jira:issue_created') throw new Error('the fixture is not an issue creation');
+    if (issueCreated.webhookEvent !== 'jira:issue_created') {
+      throw new Error('the fixture is not an issue creation');
+    }
 
     expectTypeOf(issueCreated).toEqualTypeOf<IssueWebhookPayload>();
     expect(issueCreated.issue.key).toBe('TEST-1');
@@ -95,7 +97,9 @@ describe('webhook types', () => {
   it('narrows a sprint event to the sprint payload', () => {
     const payload = { timestamp: 0, webhookEvent: 'sprint_started' } as WebhookPayload;
 
-    if (payload.webhookEvent !== 'sprint_started') throw new Error('the fixture is not a sprint start');
+    if (payload.webhookEvent !== 'sprint_started') {
+      throw new Error('the fixture is not a sprint start');
+    }
 
     expectTypeOf(payload).toEqualTypeOf<SprintWebhookPayload>();
     expect(payload.sprint).toBeUndefined();

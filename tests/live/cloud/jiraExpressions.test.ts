@@ -50,7 +50,9 @@ describe('Jira Cloud — jiraExpressions (live)', () => {
       .evaluateExpression({ expression: 'user.accountId' })
       .catch(() => undefined);
 
-    if (!result) return;
+    if (!result) {
+      return;
+    }
 
     expect((result as { value?: unknown }).value).toBe(me.accountId);
   });
@@ -63,7 +65,9 @@ describe('Jira Cloud — jiraExpressions (live)', () => {
       })
       .catch(() => undefined);
 
-    if (!result) return;
+    if (!result) {
+      return;
+    }
 
     expect((result as { value?: unknown }).value).toBe(issue.key);
   });
@@ -82,7 +86,9 @@ describe('Jira Cloud — jiraExpressions (live)', () => {
       .analyseExpression({ expressions: ['1 + 1'], check: 'syntax' })
       .catch(() => undefined);
 
-    if (!result) return;
+    if (!result) {
+      return;
+    }
 
     const analysis = result as { results?: { valid?: boolean; expression?: string }[] };
 
@@ -94,7 +100,9 @@ describe('Jira Cloud — jiraExpressions (live)', () => {
       .analyseExpression({ expressions: ['1 +'], check: 'syntax' })
       .catch(() => undefined);
 
-    if (!result) return;
+    if (!result) {
+      return;
+    }
 
     const analysis = result as { results?: { valid?: boolean; errors?: unknown[] }[] };
 
@@ -107,7 +115,9 @@ describe('Jira Cloud — jiraExpressions (live)', () => {
       .analyseExpression({ expressions: ['issues.map(i => i.key)'], check: 'complexity' })
       .catch(() => undefined);
 
-    if (!result) return;
+    if (!result) {
+      return;
+    }
 
     expect(result).toBeDefined();
   });

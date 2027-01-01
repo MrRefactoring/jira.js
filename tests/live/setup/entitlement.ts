@@ -16,7 +16,9 @@ import { ApiError } from '#/core';
  * Every other failure stays a failure, so the same tests are real again the moment the site is on a paid plan.
  */
 export function isNotEntitled(error: unknown): boolean {
-  if (!(error instanceof ApiError)) return false;
+  if (!(error instanceof ApiError)) {
+    return false;
+  }
 
   return /Free plans?\b|not entitled to/i.test(JSON.stringify(error.body ?? ''));
 }

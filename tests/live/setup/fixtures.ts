@@ -99,7 +99,9 @@ async function createBoardOnceTheFilterIsVisible(
     try {
       return await agile.board.createBoard(request);
     } catch (error) {
-      if (attempt + 1 >= attempts || !isFilterNotVisibleYet(error)) throw error;
+      if (attempt + 1 >= attempts || !isFilterNotVisibleYet(error)) {
+        throw error;
+      }
 
       await new Promise<void>(resolve => setTimeout(resolve, delay));
       delay = Math.round(delay * 1.8);
@@ -108,7 +110,9 @@ async function createBoardOnceTheFilterIsVisible(
 }
 
 function isFilterNotVisibleYet(error: unknown): boolean {
-  if (!(error instanceof ApiError)) return false;
+  if (!(error instanceof ApiError)) {
+    return false;
+  }
 
   return /filter is not available/i.test(JSON.stringify(error.body ?? ''));
 }

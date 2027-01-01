@@ -16,6 +16,8 @@ Version 6.0 removed JWT support for Atlassian Connect. Version 6.x has no other 
 
 ## Email and API token {#email-api-token}
 
+From [March 1, 2027](https://developer.atlassian.com/changelog/#CHANGE-3551), Atlassian revokes personal API tokens after 90 days without a successful API call. Service account tokens and OAuth tokens are exempt.
+
 Generate an API token at [id.atlassian.com/manage-profile/security/api-tokens](https://id.atlassian.com/manage-profile/security/api-tokens).
 
 ```typescript

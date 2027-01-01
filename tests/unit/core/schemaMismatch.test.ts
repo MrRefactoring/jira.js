@@ -5,7 +5,9 @@ import { describeIssues, resetSchemaMismatchReporting, warnOnce } from '#/core/s
 function issuesFor(schema: z.ZodType, body: unknown) {
   const parsed = schema.safeParse(body);
 
-  if (parsed.success) throw new Error('expected the body to fail the schema');
+  if (parsed.success) {
+    throw new Error('expected the body to fail the schema');
+  }
 
   return describeIssues(parsed.error.issues, body);
 }

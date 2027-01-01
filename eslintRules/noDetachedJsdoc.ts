@@ -18,13 +18,23 @@ export const noDetachedJsdoc: Rule.RuleModule = {
     return {
       Program() {
         for (const comment of sourceCode.getAllComments()) {
-          if (comment.type !== 'Block' || !comment.value.startsWith('*')) continue;
-          if (sourceCode.getTokenBefore(comment, { includeComments: true }) === null) continue;
+          if (comment.type !== 'Block' || !comment.value.startsWith('*')) {
+            continue;
+          }
+
+          if (sourceCode.getTokenBefore(comment, { includeComments: true }) === null) {
+            continue;
+          }
 
           const next = sourceCode.getTokenAfter(comment, { includeComments: true });
 
-          if (!next?.loc || !comment.loc || !comment.range || !next.range) continue;
-          if (next.loc.start.line - comment.loc.end.line < 2) continue;
+          if (!next?.loc || !comment.loc || !comment.range || !next.range) {
+            continue;
+          }
+
+          if (next.loc.start.line - comment.loc.end.line < 2) {
+            continue;
+          }
 
           const indent = ' '.repeat(next.loc.start.column);
 

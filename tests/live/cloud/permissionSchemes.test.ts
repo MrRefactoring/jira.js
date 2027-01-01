@@ -27,7 +27,9 @@ describe('Jira Cloud — permissionSchemes (live, read-only)', () => {
     client = getCloudClient();
     permitted = await hasCloudAdminPermission(client);
 
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const attached = await client.projectPermissionSchemes.getAssignedPermissionScheme({
       projectKeyOrId: TEST_PROJECT_KEY,

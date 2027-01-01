@@ -5,26 +5,60 @@ import { defineConfig } from 'eslint/config';
 import stylistic from '@stylistic/eslint-plugin';
 import { noDetachedJsdoc } from './eslintRules/noDetachedJsdoc';
 
+const controlFlow = { blankLine: 'always', prev: '*', next: ['if', 'for', 'while', 'do', 'switch', 'try'] };
+
 export default defineConfig([
-  { files: ['**/*.{js,mjs,cjs,ts}'], plugins: { js }, extends: ['js/recommended'] },
-  { files: ['**/*.{js,mjs,cjs,ts}'], languageOptions: { globals: { ...globals.browser, ...globals.node } } },
-  tseslint.configs.recommended,
   {
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      'docs/api/**',
+      'docs/.vitepress/{cache,dist,.temp}/**',
+      'playground/oauth2/src/config.ts',
+    ],
+  },
+  {
+    files: ['**/*.{js,mjs,cjs,ts}'],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { '@stylistic': stylistic },
+    rules: {
+      curly: ['error', 'all'],
+      'no-nested-ternary': 'error',
+      '@stylistic/indent': [
+        'error',
+        2,
+        {
+          offsetTernaryExpressions: true,
+          ignoredNodes: [
+            'TSUnionType > TSTupleType',
+            'TSConditionalType[checkType.type="TSTupleType"]',
+            'TSIntersectionType > TSConditionalType',
+            'TSIntersectionType > TSMappedType',
+            'TSUnionType > TSIndexedAccessType > TSMappedType',
+          ],
+        },
+      ],
+      '@stylistic/brace-style': ['error', '1tbs'],
+      '@stylistic/padded-blocks': ['error', { blocks: 'never', switches: 'never' }],
+      '@stylistic/padding-line-between-statements': ['error', controlFlow],
+    },
+  },
+  {
+    files: ['src/**/*.{js,mjs,cjs,ts}'],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
     plugins: {
-      '@stylistic': stylistic,
       local: { rules: { 'no-detached-jsdoc': noDetachedJsdoc } },
     },
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
-      'no-nested-ternary': 'error',
       '@stylistic/comma-dangle': ['error', 'always-multiline'],
-      '@stylistic/indent': ['error', 2],
       '@stylistic/lines-between-class-members': [
         'error',
         'always',
@@ -34,9 +68,10 @@ export default defineConfig([
         },
       ],
       '@stylistic/no-trailing-spaces': 'error',
-      '@stylistic/object-curly-spacing': ['error', 'always'],
+      '@stylistic/list-style': ['error', { overrides: { '{}': { singleLine: { spacing: 'always' } } } }],
       '@stylistic/padding-line-between-statements': [
         'error',
+        controlFlow,
         { blankLine: 'always', prev: '*', next: 'return' },
         { blankLine: 'always', prev: 'import', next: '*' },
         { blankLine: 'any', prev: 'import', next: 'import' },

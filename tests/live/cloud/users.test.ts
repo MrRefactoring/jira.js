@@ -37,9 +37,13 @@ describe('Jira Cloud — users (live)', () => {
   it('treats personal data as optional, because privacy settings make it so', async () => {
     const user = await client.users.getUser({ accountId });
 
-    if (user.emailAddress !== undefined) expect(typeof user.emailAddress).toBe('string');
+    if (user.emailAddress !== undefined) {
+      expect(typeof user.emailAddress).toBe('string');
+    }
 
-    if (user.displayName !== undefined) expect(typeof user.displayName).toBe('string');
+    if (user.displayName !== undefined) {
+      expect(typeof user.displayName).toBe('string');
+    }
 
     expect(user.avatarUrls?.['48x48']).toMatch(/^https:\/\//);
   });
@@ -68,7 +72,10 @@ describe('Jira Cloud — users (live)', () => {
 
     expect(Array.isArray(all)).toBe(true);
     expect(all.length).toBeLessThanOrEqual(2);
-    for (const user of all) expect(typeof user.accountType).toBe('string');
+
+    for (const user of all) {
+      expect(typeof user.accountType).toBe('string');
+    }
 
     const offset = await client.users.getAllUsers({ maxResults: 2, startAt: 2 });
 

@@ -7,6 +7,7 @@ import { SimpleListWrapperGroupNameSchema } from '../models';
 export const AssignIssueSchema = z.object({
   /** The ID or key of the issue to be assigned. */
   issueIdOrKey: z.string(),
+  notifyUsers: z.boolean().optional(),
   /**
    * The account ID of the user, which uniquely identifies the user across all Atlassian products. For example,
    * _5b10ac8d82e05b22cc7d4ef5_. Required in requests.

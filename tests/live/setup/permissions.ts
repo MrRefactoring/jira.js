@@ -4,7 +4,9 @@ export async function hasCloudAdminPermission(client: CloudClient): Promise<bool
   const result = await client.permissions.getMyPermissions({ permissions: ['ADMINISTER'] });
   const allowed = result.permissions?.ADMINISTER?.havePermission;
 
-  if (typeof allowed !== 'boolean') throw new Error('Jira did not report ADMINISTER.havePermission');
+  if (typeof allowed !== 'boolean') {
+    throw new Error('Jira did not report ADMINISTER.havePermission');
+  }
 
   return allowed;
 }

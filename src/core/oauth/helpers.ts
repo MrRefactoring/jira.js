@@ -69,6 +69,7 @@ export function generateAuthorizationUrl(params: {
   state: string;
   prompt?: string;
   audience?: string;
+  selectedIds?: readonly string[];
 }): string {
   const query = new URLSearchParams({
     audience: params.audience ?? DEFAULT_AUDIENCE,
@@ -79,6 +80,21 @@ export function generateAuthorizationUrl(params: {
     response_type: 'code',
     prompt: params.prompt ?? 'consent',
   });
+
+  const ids = params.selectedIds;
+
+  if (ids !== undefined) {
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 50) {
+      throw new RangeError('selectedIds must contain between 1 and 50 IDs');
+    }
+
+    for (const id of ids) {
+      if (typeof id !== 'string' || !id.trim() || id.includes(',') || id.length > 128) {
+        throw new TypeError('Each selectedIds entry must be a single nonblank ID of at most 128 characters');
+      }
+      query.append('selectedIds', id);
+    }
+  }
 
   return `${AUTHORIZE_URL}?${query.toString()}`;
 }
@@ -96,17 +112,21 @@ export async function exchangeAuthorizationCode(params: {
   /** The `fetch` to reach Atlassian by. Defaults to the global one. */
   fetch?: FetchLike;
 }): Promise<OAuth2TokenResponse> {
-  const data = await requestJson<RawTokenResponse>(TOKEN_URL, {
-    method: 'POST',
-    headers: JSON_HEADERS,
-    body: JSON.stringify({
-      grant_type: 'authorization_code',
-      client_id: params.clientId,
-      client_secret: params.clientSecret,
-      code: params.code,
-      redirect_uri: params.redirectUri,
-    }),
-  }, params.fetch);
+  const data = await requestJson<RawTokenResponse>(
+    TOKEN_URL,
+    {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({
+        grant_type: 'authorization_code',
+        client_id: params.clientId,
+        client_secret: params.clientSecret,
+        code: params.code,
+        redirect_uri: params.redirectUri,
+      }),
+    },
+    params.fetch,
+  );
 
   return mapTokenResponse(data);
 }
@@ -126,16 +146,20 @@ export async function refreshOAuth2Token(params: {
   /** The `fetch` to reach Atlassian by. Defaults to the global one. */
   fetch?: FetchLike;
 }): Promise<OAuth2TokenResponse> {
-  const data = await requestJson<RawTokenResponse>(TOKEN_URL, {
-    method: 'POST',
-    headers: JSON_HEADERS,
-    body: JSON.stringify({
-      grant_type: 'refresh_token',
-      client_id: params.clientId,
-      client_secret: params.clientSecret,
-      refresh_token: params.refreshToken,
-    }),
-  }, params.fetch);
+  const data = await requestJson<RawTokenResponse>(
+    TOKEN_URL,
+    {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({
+        grant_type: 'refresh_token',
+        client_id: params.clientId,
+        client_secret: params.clientSecret,
+        refresh_token: params.refreshToken,
+      }),
+    },
+    params.fetch,
+  );
 
   return mapTokenResponse(data);
 }
@@ -145,9 +169,16 @@ export async function refreshOAuth2Token(params: {
  *
  * @public
  */
-export async function getAccessibleResources(accessToken: string, fetchImpl?: FetchLike): Promise<AccessibleResource[]> {
-  return requestJson<AccessibleResource[]>(ACCESSIBLE_RESOURCES_URL, {
-    method: 'GET',
-    headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
-  }, fetchImpl);
+export async function getAccessibleResources(
+  accessToken: string,
+  fetchImpl?: FetchLike,
+): Promise<AccessibleResource[]> {
+  return requestJson<AccessibleResource[]>(
+    ACCESSIBLE_RESOURCES_URL,
+    {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
+    },
+    fetchImpl,
+  );
 }

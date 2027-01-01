@@ -18,7 +18,9 @@ const repoRoot = import.meta.dirname;
 export default defineConfig(({ mode }) => {
   const serverEnv = loadEnv(mode, repoRoot, '');
 
-  for (const [key, value] of Object.entries(serverEnv)) process.env[key] ??= value;
+  for (const [key, value] of Object.entries(serverEnv)) {
+    process.env[key] ??= value;
+  }
 
   return {
     test: {

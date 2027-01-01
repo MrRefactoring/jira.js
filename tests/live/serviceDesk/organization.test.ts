@@ -48,7 +48,9 @@ describe('Jira Service Management — organizations and customers (live)', () =>
   });
 
   it('pages with start and limit, as the rest of this surface does', async () => {
-    if (!licensed) return;
+    if (!licensed) {
+      return;
+    }
 
     const page = await serviceDesk.organization.getOrganizations({ limit: 1 });
 

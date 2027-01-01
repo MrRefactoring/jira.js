@@ -56,7 +56,7 @@ export const GetCustomerRequestsSchema = z.object({
    * Service desks that don't exist, or that the user doesn't have permission to access, are left out of the results. If
    * none of the service desks can be accessed, a 404 is returned. Can't be used with `serviceDeskId`.
    */
-  serviceDeskIds: z.union([z.array(z.string()).optional(), z.string()]).optional(),
+  serviceDeskIds: z.union([z.array(z.string()), z.string()]).optional(),
   /**
    * Filters customer requests by request type. Note that the service desk in which the request type belongs must be
    * specified, either in `serviceDeskId` or as the only ID in `serviceDeskIds`.
@@ -77,7 +77,7 @@ export const GetCustomerRequestsSchema = z.object({
    * - `comment.renderedBody` (Experimental) returns the rendered body in HTML format (in addition to the raw body) for
    *   each comment.
    */
-  expand: z.union([z.array(z.string()).optional(), z.string()]).optional(),
+  expand: z.union([z.array(z.string()), z.string()]).optional(),
   /**
    * The starting index of the returned objects. Base index: 0. See the
    * [Pagination](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#pagination) section for more

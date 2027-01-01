@@ -23,10 +23,12 @@ export function searchCollection<T, Page>(
 ) {
   function build(size?: number, max = Infinity): IssueSearch<T> | IssueSearch<T, true> {
     let request: PaginatedResponse<Page, T> | undefined;
-    const load = () => request ??= fetch(size);
+    const load = () => (request ??= fetch(size));
     const iterable = {
       async *[Symbol.asyncIterator]() {
-        if (max === 0) return;
+        if (max === 0) {
+          return;
+        }
         const pages = load();
         yield* max === Infinity ? pages : pages.take(max);
       },
@@ -35,7 +37,9 @@ export function searchCollection<T, Page>(
     const then: PromiseLike<T[]>['then'] = (resolve, reject) => methods.all().then(resolve, reject);
 
     function limit(count: number) {
-      if (!Number.isSafeInteger(count) || count < 0) throw new RangeError('Expected a non-negative limit');
+      if (!Number.isSafeInteger(count) || count < 0) {
+        throw new RangeError('Expected a non-negative limit');
+      }
 
       return build(size, Math.min(count, max));
     }
@@ -47,24 +51,37 @@ export function searchCollection<T, Page>(
       limit,
       take: limit,
       pageSize(value: number) {
-        if (!Number.isSafeInteger(value) || value < 1) throw new RangeError('Expected a positive page size');
+        if (!Number.isSafeInteger(value) || value < 1) {
+          throw new RangeError('Expected a positive page size');
+        }
 
         return build(value, max);
       },
       async count() {
-        if (max === 0) return 0;
+        if (max === 0) {
+          return 0;
+        }
+
         if ('total' in mode) {
           const total = mode.total(await load());
-          if (total !== undefined) return Math.min(total, max);
+
+          if (total !== undefined) {
+            return Math.min(total, max);
+          }
         }
 
         return methods.count();
       },
       ...('estimate' in mode && {
         async estimatedCount() {
-          if (max === 0) return 0;
+          if (max === 0) {
+            return 0;
+          }
           const estimate = await mode.estimate();
-          if (estimate === undefined) throw new Error('Jira omitted the estimated count');
+
+          if (estimate === undefined) {
+            throw new Error('Jira omitted the estimated count');
+          }
 
           return Math.min(estimate, max);
         },

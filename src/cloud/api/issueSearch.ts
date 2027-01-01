@@ -10,7 +10,7 @@ import type { MatchIssues } from '../parameters/matchIssues';
 import type { CountIssues } from '../parameters/countIssues';
 import type { SearchIssues } from '../parameters/searchIssues';
 import type { SearchIssuesPost } from '../parameters/searchIssuesPost';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
  * Returns lists of issues matching a query string. Use this resource to provide auto-completion suggestions when the

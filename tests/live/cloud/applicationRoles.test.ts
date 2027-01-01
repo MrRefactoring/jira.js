@@ -47,7 +47,9 @@ describe('Jira Cloud — applicationRoles (live, admin-gated)', () => {
   });
 
   it('resolves a single role by key when admin rights allow it', async () => {
-    if (!hasAdmin) return;
+    if (!hasAdmin) {
+      return;
+    }
 
     const roles = await client.applicationRoles.getAllApplicationRoles();
     const sample = roles[0]!;

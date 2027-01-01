@@ -17,7 +17,7 @@ import type { GetProperty } from '../parameters/getProperty';
 import type { SetProperty } from '../parameters/setProperty';
 import type { DeleteProperty } from '../parameters/deleteProperty';
 import type { SwapSprint } from '../parameters/swapSprint';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
  * Creates a future sprint. Sprint name and origin board id are required. Start date, end date, and goal are optional.
@@ -217,7 +217,7 @@ export function getIssuesForSprint(
           jql: await resolveJql(client, parameters.jql),
           validateQuery: parameters.validateQuery,
           fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-          expand: parameters.expand,
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
         },
         schema: SoftwareIssueResultsSchema,
         signal: options?.signal,

@@ -66,7 +66,9 @@ describe('assets content', () => {
   });
 
   afterAll(async () => {
-    if (attachmentId === undefined) return;
+    if (attachmentId === undefined) {
+      return;
+    }
 
     await api.attachments.deleteAttachment({ attachmentId: String(attachmentId) }).catch(() => {});
   });

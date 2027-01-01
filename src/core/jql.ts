@@ -168,22 +168,34 @@ function object(value: unknown): value is Record<string, unknown> {
 }
 
 function field(name: string) {
-  if (!name.trim()) throw new TypeError('Expected a non-empty JQL field name');
+  if (!name.trim()) {
+    throw new TypeError('Expected a non-empty JQL field name');
+  }
 
-  if (/^(?:and|or|not|order|by|in|is|empty|was|changed)$/i.test(name)) return JSON.stringify(name);
+  if (/^(?:and|or|not|order|by|in|is|empty|was|changed)$/i.test(name)) {
+    return JSON.stringify(name);
+  }
 
   return /^(?:[a-zA-Z][a-zA-Z0-9_]*|cf\[\d+\])$/.test(name) ? name : JSON.stringify(name);
 }
 
 function literal(value: unknown): string {
-  if (typeof value === 'string') return JSON.stringify(value);
-  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  if (typeof value === 'string') {
+    return JSON.stringify(value);
+  }
+
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
   throw new TypeError('Expected a JQL string or finite number');
 }
 
 function operand(value: unknown): string {
-  if (!object(value)) return literal(value);
+  if (!object(value)) {
+    return literal(value);
+  }
   const { func, args = [] } = value;
+
   if (
     typeof func !== 'string' ||
     !/^[a-zA-Z][a-zA-Z0-9_]*$/.test(func) ||
@@ -200,9 +212,15 @@ function comparison(name: string, key: string, value: unknown): string {
   if (Object.hasOwn(comparisons, key)) {
     return name + ' ' + comparisons[key as keyof typeof comparisons] + ' ' + operand(value);
   }
-  if (key === 'isEmpty' && typeof value === 'boolean') return name + (value ? ' IS EMPTY' : ' IS NOT EMPTY');
+
+  if (key === 'isEmpty' && typeof value === 'boolean') {
+    return name + (value ? ' IS EMPTY' : ' IS NOT EMPTY');
+  }
+
   if (key === 'in' || key === 'notIn') {
-    if (!Array.isArray(value) || !value.length) throw new TypeError('Expected a non-empty JQL list');
+    if (!Array.isArray(value) || !value.length) {
+      throw new TypeError('Expected a non-empty JQL list');
+    }
 
     return name + (key === 'in' ? ' IN (' : ' NOT IN (') + Array.from(value, operand).join(', ') + ')';
   }
@@ -210,7 +228,9 @@ function comparison(name: string, key: string, value: unknown): string {
 }
 
 function renderOrder(value: unknown, root: boolean): string {
-  if (!root || !object(value) || !Object.keys(value).length) throw new TypeError('Invalid JQL orderBy');
+  if (!root || !object(value) || !Object.keys(value).length) {
+    throw new TypeError('Invalid JQL orderBy');
+  }
   const fields = Object.entries(value).map(([name, direction]) => {
     if (direction !== 'asc' && direction !== 'desc' && direction !== 'ASC' && direction !== 'DESC') {
       throw new TypeError('Invalid JQL sort direction');
@@ -223,36 +243,57 @@ function renderOrder(value: unknown, root: boolean): string {
 }
 
 function renderGroup(key: 'and' | 'or', value: unknown, grouped: boolean): string {
-  if (!Array.isArray(value) || !value.length) throw new TypeError('Expected a non-empty JQL group');
+  if (!Array.isArray(value) || !value.length) {
+    throw new TypeError('Expected a non-empty JQL group');
+  }
   const group = Array.from(value, child => clause(child)).join(key === 'and' ? ' AND ' : ' OR ');
 
   return key === 'or' && !grouped ? '(' + group + ')' : group;
 }
 
 function clause(query: unknown, root = false, grouped = false): string {
-  if (query instanceof JqlBuilder) return clause(query.query, root, grouped);
-  if (!object(query)) throw new TypeError('Expected a JQL query object');
+  if (query instanceof JqlBuilder) {
+    return clause(query.query, root, grouped);
+  }
+
+  if (!object(query)) {
+    throw new TypeError('Expected a JQL query object');
+  }
   const explicit = Object.hasOwn(query, 'field');
-  if (explicit && typeof query.field !== 'string') throw new TypeError('Invalid JQL field');
+
+  if (explicit && typeof query.field !== 'string') {
+    throw new TypeError('Invalid JQL field');
+  }
   const parts: string[] = [];
   let order = '';
+
   for (const [key, value] of Object.entries(query)) {
     if (key === 'orderBy') {
       order = renderOrder(value, root);
     } else if (explicit) {
-      if (key !== 'field') parts.push(comparison(field(query.field as string), key, value));
+      if (key !== 'field') {
+        parts.push(comparison(field(query.field as string), key, value));
+      }
     } else if (key === 'and' || key === 'or') {
       parts.push(renderGroup(key, value, grouped && Object.keys(query).length === 1));
     } else if (key === 'not') {
       parts.push('NOT (' + clause(value, false, true) + ')');
     } else if (object(value) && !Object.hasOwn(value, 'func')) {
-      if (!Object.keys(value).length) throw new TypeError('Empty JQL condition');
-      for (const [operator, arg] of Object.entries(value)) parts.push(comparison(field(key), operator, arg));
+      if (!Object.keys(value).length) {
+        throw new TypeError('Empty JQL condition');
+      }
+
+      for (const [operator, arg] of Object.entries(value)) {
+        parts.push(comparison(field(key), operator, arg));
+      }
     } else {
       parts.push(comparison(field(key), 'eq', value));
     }
   }
-  if (!parts.length) throw new TypeError('Expected at least one JQL condition');
+
+  if (!parts.length) {
+    throw new TypeError('Expected at least one JQL condition');
+  }
 
   return parts.join(' AND ') + order;
 }

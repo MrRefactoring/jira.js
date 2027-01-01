@@ -300,3 +300,13 @@ Set `ATL_DB_TYPE` to `postgres72` for all PostgreSQL versions.
 
 Only the database setup uses environment variables.
 `scripts/lib/dcRig.ts` configures the license, administrator, and mail with HTTP requests.
+
+## API compatibility with 11.3 and 12.0
+
+The SDK uses the [11.3 API](https://developer.atlassian.com/server/jira/platform/rest/v11003/intro/) as its baseline. The [12.0 API](https://developer.atlassian.com/server/jira/platform/rest/v12000/intro/) retains the platform and Agile paths. Continue using `createServerClient` and `startAt` for board and sprint issue lists. Cloud cursor tokens, `reconcileIssues`, Cloud workflow history and Workspace Events are separate contracts.
+
+- Send sprint start and end dates with seconds and an explicit offset, for example `2027-01-01T12:00:00+03:00`. Jira 12 rejects date-only values and timestamps without an offset.
+- Role actors can include `id`, `displayName` and `type`. Remote issue link writes can return `id` and `self`. Treat `clusterLocks` as optional. The 11.3 cluster snapshot deprecation remains relevant for 11.x callers.
+- On Service Management Data Center, read `_links ?? get_links` on a portal or software info response. A request type field choice can contain nested `children`.
+
+These additions follow the published schemas. Availability of individual resources also depends on the installed applications, permissions and instance configuration.

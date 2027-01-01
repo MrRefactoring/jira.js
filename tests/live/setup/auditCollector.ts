@@ -15,11 +15,15 @@ import { getCollectedSchemaDrift } from '#/core/schemaAudit';
 const OUTPUT = process.env.AUDIT_SCHEMAS_OUTPUT;
 
 afterAll(() => {
-  if (!OUTPUT) return;
+  if (!OUTPUT) {
+    return;
+  }
 
   const drift = getCollectedSchemaDrift();
 
-  if (drift.length === 0) return;
+  if (drift.length === 0) {
+    return;
+  }
 
   appendFileSync(OUTPUT, `${drift.map(entry => JSON.stringify(entry)).join('\n')}\n`, 'utf8');
 });

@@ -5,7 +5,7 @@ import { SearchResultsSchema, type SearchResults } from '../models/searchResults
 import { ResponseValueSchema, type ResponseValue } from '../models/responseValue';
 import type { Search } from '../parameters/search';
 import type { SearchUsingSearchRequest } from '../parameters/searchUsingSearchRequest';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
  * Searches for issues using JQL. Sorting the jql parameter is a full

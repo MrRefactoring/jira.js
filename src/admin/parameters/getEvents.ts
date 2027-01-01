@@ -18,13 +18,13 @@ export const GetEventsSchema = z.object({
   /** A query filter that returns events of a specific action type. */
   action: z.string().optional(),
   /** A query filter that returns events by one or more specific actors. */
-  actor: z.union([z.array(z.string()).optional(), z.string()]).optional(),
+  actor: z.union([z.array(z.string()), z.string()]).optional(),
   /** A query filter that returns events by one or more specific ip addresses. */
-  ip: z.union([z.array(z.string()).optional(), z.string()]).optional(),
+  ip: z.union([z.array(z.string()), z.string()]).optional(),
   /** A query filter that returns events by one or more specific products. */
   product: z
     .union([
-      z.array(openEnum(['bitbucket', 'confluence', 'guard_detect', 'jira', 'loom'])).optional(),
+      z.array(openEnum(['bitbucket', 'confluence', 'guard_detect', 'jira', 'loom'])),
       openEnum(['bitbucket', 'confluence', 'guard_detect', 'jira', 'loom']),
     ])
     .optional(),

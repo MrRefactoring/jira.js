@@ -124,6 +124,8 @@ export * from './issueAssignRequest';
 
 export * from './issueCount';
 
+export * from './issueFields';
+
 export * from './issueIdOrKeysAssociation';
 
 export * from './issueRankRequest';

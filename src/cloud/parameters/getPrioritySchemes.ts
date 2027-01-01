@@ -27,7 +27,7 @@ export const GetPrioritySchemesSchema = z.object({
    * priority scheme. "projects" will return projects associated with the priority scheme.
    * `expand=priorities,projects`.
    */
-  expand: z.union([z.string().optional(), z.array(z.string())]).optional(),
+  expand: z.union([z.string(), z.array(z.string())]).optional(),
 });
 
 export type GetPrioritySchemes = z.input<typeof GetPrioritySchemesSchema>;

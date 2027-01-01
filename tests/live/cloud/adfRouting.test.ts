@@ -19,8 +19,13 @@ const WIKI = 'h2. Heading\n\n*bold* and _italic_\n\n{code}const x = 1;{code}';
 function nodeTypes(document: unknown): string[] {
   const types: string[] = [];
   const walk = (node: { type?: string; content?: unknown[] }) => {
-    if (node.type) types.push(node.type);
-    for (const child of node.content ?? []) walk(child as never);
+    if (node.type) {
+      types.push(node.type);
+    }
+
+    for (const child of node.content ?? []) {
+      walk(child as never);
+    }
   };
 
   walk(document as never);

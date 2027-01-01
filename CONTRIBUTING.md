@@ -13,7 +13,7 @@ src/cloud/**            src/serviceDeskServer/**   src/admin/**
 src/agile/**            src/assets/**              src/userManagement/**
 src/serviceDesk/**      src/assetsServer/**        src/userProvisioning/**
 src/server/**           src/teams/**
-src/core/**
+src/core/**             src/auditLog/**
 ```
 
 A surface directory is generated *whole*, not just its `api`, `models` and `parameters`. Its `index.ts` and its
@@ -54,6 +54,14 @@ pnpm test             # unit tests; no network
 pnpm check:consumers  # packs the tarball and consumes it from a clean project
 pnpm check:browser    # static browser-safety scan of dist/
 ```
+
+Run `pnpm lint:fix` for automatic fixes across the repository. Use braces for every branch and loop. Leave a blank
+line before an `if`, loop, `switch` or `try` that follows another statement in the same block. Keep `else`, `catch`
+and `finally` on the line with the preceding closing brace. The first statement needs no leading blank line.
+
+After syncing generated files, run `pnpm code:formatting` and `pnpm exec prettier --check src`. The SDK also has
+type-aware ESLint checks. The generator applies the control flow rules after it writes Jira-specific extensions,
+including the internal pagination runtime and picker methods.
 
 After a build, `pnpm check:consumers` compares the packed SDK with the published version pinned in `scripts/lib/checkCompatibility.ts`. It checks public exports, top-level model and parameter schema fields, and client method arguments and results. The TypeScript checks run with the minimum supported compiler and the build compiler.
 

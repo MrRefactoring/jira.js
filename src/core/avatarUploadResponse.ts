@@ -15,7 +15,9 @@ export async function parseAvatarUploadResponse(response: Response): Promise<unk
     });
   }
 
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) return data;
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    return data;
+  }
 
   const result = { ...data } as Record<string, unknown>;
 
@@ -29,7 +31,9 @@ export async function parseAvatarUploadResponse(response: Response): Promise<unk
   for (const key of ['cropperWidth', 'cropperOffsetX', 'cropperOffsetY']) {
     const value = result[key];
 
-    if (typeof value === 'string' && /^-?\d+$/.test(value)) result[key] = Number(value);
+    if (typeof value === 'string' && /^-?\d+$/.test(value)) {
+      result[key] = Number(value);
+    }
   }
 
   if (Object.hasOwn(result, 'isCroppingNeeded')) {
@@ -37,7 +41,9 @@ export async function parseAvatarUploadResponse(response: Response): Promise<unk
 
     result.needsCropping = value;
 
-    if (value === 'true' || value === 'false') result.needsCropping = value === 'true';
+    if (value === 'true' || value === 'false') {
+      result.needsCropping = value === 'true';
+    }
     delete result.isCroppingNeeded;
   }
 

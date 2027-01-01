@@ -61,17 +61,9 @@ export type OptionWebhookEvent =
   | 'option_timetracking_provider_changed';
 
 export type SprintWebhookEvent =
-  | 'sprint_created'
-  | 'sprint_updated'
-  | 'sprint_deleted'
-  | 'sprint_started'
-  | 'sprint_closed';
+  'sprint_created' | 'sprint_updated' | 'sprint_deleted' | 'sprint_started' | 'sprint_closed';
 
-export type BoardWebhookEvent =
-  | 'board_created'
-  | 'board_updated'
-  | 'board_deleted'
-  | 'board_configuration_changed';
+export type BoardWebhookEvent = 'board_created' | 'board_updated' | 'board_deleted' | 'board_configuration_changed';
 
 /** An app was refused access to data it asked for. Delivered to the app, not to a user's webhook. */
 export type AppAccessWebhookEvent = 'app_access_to_objects_blocked' | 'app_access_to_objects_in_container_blocked';

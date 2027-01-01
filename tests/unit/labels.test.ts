@@ -19,7 +19,9 @@ describe('Cloud labels filters', () => {
     const result = await client.labels.getAllLabels(parameters);
     const expected = new URL(`${host}/rest/api/3/label`);
 
-    for (const [key, value] of Object.entries(parameters ?? {})) expected.searchParams.set(key, String(value));
+    for (const [key, value] of Object.entries(parameters ?? {})) {
+      expected.searchParams.set(key, String(value));
+    }
 
     expect(fetch).toHaveBeenCalledExactlyOnceWith(expected.toString(), expect.objectContaining({ method: 'GET' }));
     expect(result).toEqual(page);

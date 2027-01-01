@@ -123,7 +123,7 @@ export const SearchProjectsSchema = z.object({
    */
   status: z.array(openEnum(['live', 'archived', 'deleted'])).optional(),
   /** A list of project properties to return for the project. This parameter accepts a comma-separated list. */
-  properties: z.union([z.array(StringListSchema).optional(), z.string(), z.array(z.string())]).optional(),
+  properties: z.union([z.array(StringListSchema), z.string(), z.array(z.string())]).optional(),
   /**
    * A query string used to search properties. The query string cannot be specified using a JSON object. For example, to
    * search for the value of `nested` from `{"something":{"nested":1,"other":2}}` use

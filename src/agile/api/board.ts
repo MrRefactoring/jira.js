@@ -50,7 +50,7 @@ import type { GetReportsForBoard as GetReportsForBoardParameters } from '../para
 import type { GetAllSprints as GetAllSprintsParameters } from '../parameters/getAllSprints';
 import type { GetBoardIssuesForSprint } from '../parameters/getBoardIssuesForSprint';
 import type { GetAllVersions as GetAllVersionsParameters } from '../parameters/getAllVersions';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
  * Returns all boards. This only includes boards that the user has permission to view.
@@ -241,7 +241,7 @@ export function getIssuesForBacklog(
           jql: await resolveJql(client, parameters.jql),
           validateQuery: parameters.validateQuery,
           fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-          expand: parameters.expand,
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
         },
         schema: SoftwareIssueResultsSchema,
         signal: options?.signal,
@@ -387,7 +387,7 @@ export function getIssuesWithoutEpicForBoard(
           jql: await resolveJql(client, parameters.jql),
           validateQuery: parameters.validateQuery,
           fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-          expand: parameters.expand,
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
         },
         schema: SoftwareIssueResultsSchema,
         signal: options?.signal,
@@ -440,7 +440,7 @@ export function getBoardIssuesForEpic(
           jql: await resolveJql(client, parameters.jql),
           validateQuery: parameters.validateQuery,
           fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-          expand: parameters.expand,
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
         },
         schema: SoftwareIssueResultsSchema,
         signal: options?.signal,
@@ -484,10 +484,9 @@ export async function toggleFeatures(
 }
 
 /**
- * Move issues from the backog to the board (if they are already in the backlog of that board).\
- * This operation either moves an issue(s) onto a board from the backlog (by adding it to the issueList for the board)
- * Or transitions the issue(s) to the first column for a kanban board with backlog. At most 50 issues may be moved at
- * once.
+ * Move issues from the backog to the board (if they are already in the backlog of that board). This operation either
+ * moves an issue(s) onto a board from the backlog (by adding it to the issueList for the board) Or transitions the
+ * issue(s) to the first column for a kanban board with backlog. At most 50 issues may be moved at once.
  */
 export async function moveIssuesToBoard(
   client: Client,
@@ -552,7 +551,7 @@ export function getIssuesForBoard(
           jql: await resolveJql(client, parameters.jql),
           validateQuery: parameters.validateQuery,
           fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-          expand: parameters.expand,
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
         },
         schema: SoftwareIssueResultsSchema,
         signal: options?.signal,
@@ -881,7 +880,7 @@ export function getBoardIssuesForSprint(
           jql: await resolveJql(client, parameters.jql),
           validateQuery: parameters.validateQuery,
           fields: Array.isArray(parameters.fields) ? parameters.fields.join(',') : parameters.fields,
-          expand: parameters.expand,
+          expand: Array.isArray(parameters.expand) ? parameters.expand.join(',') : parameters.expand,
         },
         schema: SoftwareIssueResultsSchema,
         signal: options?.signal,

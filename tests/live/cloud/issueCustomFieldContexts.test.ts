@@ -26,7 +26,9 @@ describe('Jira Cloud — custom field contexts and options (live, read-only)', (
 
     fieldId = fields.find(field => field.custom)?.id;
 
-    if (!fieldId) return;
+    if (!fieldId) {
+      return;
+    }
 
     permitted = await client.issueCustomFieldContexts
       .getContextsForField({ fieldId, maxResults: 1 })
@@ -35,7 +37,9 @@ describe('Jira Cloud — custom field contexts and options (live, read-only)', (
   });
 
   it('lists the contexts of a custom field, or refuses typed', async () => {
-    if (!fieldId) return;
+    if (!fieldId) {
+      return;
+    }
 
     if (!permitted) {
       const error = await client.issueCustomFieldContexts.getContextsForField({ fieldId }).catch((e: unknown) => e);
@@ -58,7 +62,9 @@ describe('Jira Cloud — custom field contexts and options (live, read-only)', (
   });
 
   it('filters contexts by scope', async () => {
-    if (!fieldId || !permitted) return;
+    if (!fieldId || !permitted) {
+      return;
+    }
 
     const global = await client.issueCustomFieldContexts.getContextsForField({
       fieldId,
@@ -66,22 +72,30 @@ describe('Jira Cloud — custom field contexts and options (live, read-only)', (
       maxResults: 10,
     });
 
-    for (const context of global.values ?? []) expect(context.isGlobalContext).toBe(true);
+    for (const context of global.values ?? []) {
+      expect(context.isGlobalContext).toBe(true);
+    }
   });
 
   it('reports the projects a context applies to', async () => {
-    if (!fieldId || !permitted) return;
+    if (!fieldId || !permitted) {
+      return;
+    }
 
     const contexts = await client.issueCustomFieldContexts.getContextsForField({ fieldId, maxResults: 1 });
     const contextId = Number(contexts.values?.[0]?.id);
 
-    if (!contextId) return;
+    if (!contextId) {
+      return;
+    }
 
     const mapping = await client.issueCustomFieldContexts
       .getProjectContextMapping({ fieldId, contextId: [contextId] })
       .catch((e: unknown) => e);
 
-    if (mapping instanceof Error) return;
+    if (mapping instanceof Error) {
+      return;
+    }
 
     const result = mapping as Awaited<ReturnType<typeof client.issueCustomFieldContexts.getProjectContextMapping>>;
 
@@ -89,29 +103,39 @@ describe('Jira Cloud — custom field contexts and options (live, read-only)', (
   });
 
   it('reports the issue types a context applies to', async () => {
-    if (!fieldId || !permitted) return;
+    if (!fieldId || !permitted) {
+      return;
+    }
 
     const contexts = await client.issueCustomFieldContexts.getContextsForField({ fieldId, maxResults: 1 });
     const contextId = Number(contexts.values?.[0]?.id);
 
-    if (!contextId) return;
+    if (!contextId) {
+      return;
+    }
 
     const mapping = await client.issueCustomFieldContexts
       .getIssueTypeMappingsForContexts({ fieldId, contextId: [contextId] })
       .catch((e: unknown) => e);
 
-    if (mapping instanceof Error) return;
+    if (mapping instanceof Error) {
+      return;
+    }
 
     expect(mapping).toBeDefined();
   });
 
   it('lists the options of a context, which are what a select field offers', async () => {
-    if (!fieldId || !permitted) return;
+    if (!fieldId || !permitted) {
+      return;
+    }
 
     const contexts = await client.issueCustomFieldContexts.getContextsForField({ fieldId, maxResults: 1 });
     const contextId = Number(contexts.values?.[0]?.id);
 
-    if (!contextId) return;
+    if (!contextId) {
+      return;
+    }
 
     const options = await client.issueCustomFieldOptions
       .getOptionsForContext({ fieldId, contextId, maxResults: 20 })
@@ -133,17 +157,23 @@ describe('Jira Cloud — custom field contexts and options (live, read-only)', (
   });
 
   it('reports default values per context rather than per field', async () => {
-    if (!fieldId || !permitted) return;
+    if (!fieldId || !permitted) {
+      return;
+    }
 
     const defaults = await client.issueCustomFieldContexts
       .getContextDefaultValues({ fieldId, maxResults: 10 })
       .catch((e: unknown) => e);
 
-    if (defaults instanceof Error) return;
+    if (defaults instanceof Error) {
+      return;
+    }
 
     const page = defaults as Awaited<ReturnType<typeof client.issueCustomFieldContexts.getContextDefaultValues>>;
 
-    for (const value of page.values ?? []) expect(value.contextId).toBeTruthy();
+    for (const value of page.values ?? []) {
+      expect(value.contextId).toBeTruthy();
+    }
   });
 
   it('surfaces an unknown field as a typed error', async () => {

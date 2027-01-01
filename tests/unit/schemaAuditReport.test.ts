@@ -35,7 +35,9 @@ function audit(entries: unknown[], reportOnly = true) {
 }
 
 afterEach(() => {
-  for (const workspace of workspaces.splice(0)) rmSync(workspace, { recursive: true, force: true });
+  for (const workspace of workspaces.splice(0)) {
+    rmSync(workspace, { recursive: true, force: true });
+  }
 });
 
 describe('schema audit report output', () => {

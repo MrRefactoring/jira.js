@@ -49,7 +49,7 @@ import type { Notify } from '../parameters/notify';
 import type { GetTransitions } from '../parameters/getTransitions';
 import type { DoTransition } from '../parameters/doTransition';
 import type { ExportArchivedIssues } from '../parameters/exportArchivedIssues';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /**
@@ -182,7 +182,7 @@ export async function createIssue(
     return client.sendRequest({
       url: '/rest/api/2/issue',
       method: 'POST',
-      searchParams: { updateHistory: parameters.updateHistory },
+      searchParams: { updateHistory: parameters.updateHistory, notifyUsers: parameters.notifyUsers },
       body: {
         fields: parameters.fields,
         historyMetadata: parameters.historyMetadata,
@@ -193,12 +193,14 @@ export async function createIssue(
       signal: options?.signal,
     });
   }
+
   const config: SendRequestOptions<CreatedIssue> = {
     url: '/rest/api/3/issue',
     method: 'POST',
     searchParams: {
       updateHistory: parameters.updateHistory,
       preferFieldAssociatedErrors: parameters.preferFieldAssociatedErrors,
+      notifyUsers: parameters.notifyUsers,
     },
     body: {
       fields: parameters.fields,
@@ -335,6 +337,9 @@ export async function createIssues(
   const config: SendRequestOptions<CreatedIssues> = {
     url: '/rest/api/3/issue/bulk',
     method: 'POST',
+    searchParams: {
+      notifyUsers: parameters.notifyUsers,
+    },
     body: {
       issueUpdates: parameters.issueUpdates,
     },
@@ -703,6 +708,7 @@ export async function editIssue(client: Client, parameters: EditIssue, options?:
       signal: options?.signal,
     });
   }
+
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}`,
     method: 'PUT',
@@ -747,6 +753,7 @@ export async function deleteIssue(client: Client, parameters: DeleteIssue, optio
     method: 'DELETE',
     searchParams: {
       deleteSubtasks: parameters.deleteSubtasks,
+      notifyUsers: parameters.notifyUsers,
     },
     signal: options?.signal,
   };
@@ -776,6 +783,9 @@ export async function assignIssue(client: Client, parameters: AssignIssue, optio
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/assignee`,
     method: 'PUT',
+    searchParams: {
+      notifyUsers: parameters.notifyUsers,
+    },
     body: {
       accountId: parameters.accountId,
       accountType: parameters.accountType,
@@ -1072,6 +1082,7 @@ export async function doTransition(client: Client, parameters: DoTransition, opt
     return client.sendRequest({
       url: `/rest/api/2/issue/${parameters.issueIdOrKey}/transitions`,
       method: 'POST',
+      searchParams: { notifyUsers: parameters.notifyUsers },
       body: {
         fields: parameters.fields,
         historyMetadata: parameters.historyMetadata,
@@ -1082,11 +1093,13 @@ export async function doTransition(client: Client, parameters: DoTransition, opt
       signal: options?.signal,
     });
   }
+
   const config: SendRequestOptions<void> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/transitions`,
     method: 'POST',
     searchParams: {
       preferFieldAssociatedErrors: parameters.preferFieldAssociatedErrors,
+      notifyUsers: parameters.notifyUsers,
     },
     body: {
       fields: parameters.fields,

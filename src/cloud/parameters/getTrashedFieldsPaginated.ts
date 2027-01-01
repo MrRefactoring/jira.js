@@ -24,7 +24,7 @@ export const GetTrashedFieldsPaginatedSchema = z.object({
         'projectsCount',
         '-projectsCount',
         '+projectsCount',
-      ]).optional(),
+      ]),
       z.array(
         openEnum([
           'name',

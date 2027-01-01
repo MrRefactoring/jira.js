@@ -102,3 +102,10 @@ If the token refresh fails, the client returns `OAuthError`. Use `isReauthorizat
 ## Schema mismatches {#responses-that-arrive-but-do-not-fit}
 
 By default, if a `2xx` response body does not agree with the schema, the client gives a warning. It returns the body without validation. Refer to [Response Validation](./response-validation).
+
+## Cloud write and request limits
+
+- [Jira and Jira Service Management](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3691) can return `413` for oversized writes. Previously unbounded fields such as plain text, URLs, sprint goals and SLA strings have a 25 MB limit from December 14, 2026. The 500 MB total per issue excludes attachments and applies from December 22. Individual rich text entries retain their 1 MB limit. Inspect `error.status` and `error.body` and reduce the data before retrying. The request size alone cannot tell you the stored issue size.
+- From January 11, 2027, all apps share a budget of [1,000 searchable entity properties per issue](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3700). Jira rejects a write that would exceed it and keeps existing properties. Listing keys cannot tell you which properties are indexed across apps. Consolidate keys or remove your unused properties. Unindexed properties, the 32 KB value limit and the Forge limit of 30 searchable properties per app are unchanged. Atlassian does not specify a dedicated HTTP status for this limit.
+- For [customer requests](https://developer.atlassian.com/cloud/jira/service-desk/changelog/#CHANGE-3696), use `request.getCustomerRequests({ serviceDeskIds: ['1', '2'] })` or a comma-separated string. Jira rejects more than 100 IDs, non-integer IDs, combining this with `serviceDeskId`, or using `requestTypeId` without exactly one desk (`400`). Inaccessible desks are skipped. If none is accessible, Jira returns `404`.
+- When group deletion returns `429`, respect `Retry-After`. See [Delete group](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-groups/#api-rest-api-3-group-delete).

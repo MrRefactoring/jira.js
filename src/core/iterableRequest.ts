@@ -17,7 +17,14 @@ export function iterableRequest<Parameters, Page, Item>(
   initial: Parameters,
   fetchPage: (parameters: Parameters) => Promise<Page>,
   items: (page: Page) => readonly Item[],
-  next: (page: Page, count: number, index: number, current: Parameters, seen: Set<string>, consumed: number) => Parameters | undefined,
+  next: (
+    page: Page,
+    count: number,
+    index: number,
+    current: Parameters,
+    seen: Set<string>,
+    consumed: number,
+  ) => Parameters | undefined,
   signal?: AbortSignal,
   checkRepeatedPage?: string,
 ): PaginatedResponse<Page, Item> {
@@ -40,7 +47,9 @@ export function iterableRequest<Parameters, Page, Item>(
         if (checkRepeatedPage && values.length) {
           const signature = JSON.stringify(values);
 
-          if (signature === previous) throw new PaginationError(checkRepeatedPage, index, 'repeated-page');
+          if (signature === previous) {
+            throw new PaginationError(checkRepeatedPage, index, 'repeated-page');
+          }
 
           previous = signature;
         }
@@ -55,7 +64,9 @@ export function iterableRequest<Parameters, Page, Item>(
         consumed += values.length;
         const parameters = next(page, values.length, index, current, seen, consumed);
 
-        if (parameters === undefined) return;
+        if (parameters === undefined) {
+          return;
+        }
 
         current = parameters;
         page = await fetchPage(current);

@@ -17,7 +17,12 @@ export const SoftwareIssueResultsSchema = apiObject({
    * Continuation token to fetch the next page. If this result represents the last or only page, this token will be
    * null.
    */
-  nextPageToken: z.string().optional(),
+  nextPageToken: z
+    .codec(z.string().nullable(), z.string().optional(), {
+      decode: token => token ?? undefined,
+      encode: token => token ?? null,
+    })
+    .optional(),
   /** The schema describing the field types in the search results. */
   schema: z.record(z.string(), JsonTypeSchema).optional(),
   /** Any warnings related to the JQL query. */

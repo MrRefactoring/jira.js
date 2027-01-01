@@ -17,6 +17,7 @@ export const CreateIssueSchema = z.object(IssueUpdateDetailsSchema.shape).extend
    * @experimental
    */
   preferFieldAssociatedErrors: z.boolean().optional(),
+  notifyUsers: z.boolean().optional(),
 });
 
 export type CreateIssue = z.input<typeof CreateIssueSchema> & {

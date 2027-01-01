@@ -19,9 +19,17 @@ export function querySearch<T, E extends boolean>(
 ): QuerySearch<T, E> {
   function search(query: JqlQuery | string, options?: RequestOptions): Search<T, E> {
     function expression() {
-      if (typeof query === 'string') throw new TypeError('Use an object or builder to compose JQL');
-      if (query instanceof JqlBuilder) return query.query;
-      if (typeof query.orderBy === 'function') throw new TypeError('Expected a JQL builder');
+      if (typeof query === 'string') {
+        throw new TypeError('Use an object or builder to compose JQL');
+      }
+
+      if (query instanceof JqlBuilder) {
+        return query.query;
+      }
+
+      if (typeof query.orderBy === 'function') {
+        throw new TypeError('Expected a JQL builder');
+      }
 
       return query as JqlBuilder['query'];
     }

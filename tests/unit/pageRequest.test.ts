@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
   createCloudClient,
+  createAgileClient,
   createServerClient,
   createServiceDeskClient,
   createAdminClient,
@@ -16,20 +17,85 @@ const auth = { type: 'bearer' as const, token: 'token' };
 
 async function collect<T>(request: AsyncIterable<T>) {
   const values: T[] = [];
-  for await (const item of request) values.push(item);
+
+  for await (const item of request) {
+    values.push(item);
+  }
 
   return values;
 }
 
 function pages(...responses: unknown[]) {
   const fetch = vi.fn<typeof globalThis.fetch>(async () => {
-    if (!responses.length) throw new Error('Unexpected request');
+    if (!responses.length) {
+      throw new Error('Unexpected request');
+    }
 
     return Response.json(responses.shift());
   });
 
   return { host, fetch, auth, onSchemaMismatch: 'throw' as const };
 }
+
+it('uses enhanced issue lists and keeps the reconciliation set across Software pages', async () => {
+  const params = {
+    fields: ['softArchived', 'summary'],
+    expand: ['names', 'schema'],
+    reconcileIssues: [41, 42],
+    maxResults: 10,
+    validateQuery: false,
+  };
+  const board = { ...params, boardId: 1 };
+  const sprint = { ...params, sprintId: 2 };
+  const issue = {
+    id: '42',
+    key: 'EX-42',
+    self: host,
+    fields: { softArchived: { isArchived: true, archivedBy: { accountId: 'a' } } },
+  };
+  const config = pages();
+  const agile = createAgileClient(config);
+  const routes = [
+    ['board/1/issue', () => agile.board.getIssuesForBoard(board)],
+    ['board/1/backlog', () => agile.board.getIssuesForBacklog(board)],
+    ['board/1/epic/3/issue', () => agile.board.getBoardIssuesForEpic({ ...board, epicId: 3 })],
+    ['board/1/epic/none/issue', () => agile.board.getIssuesWithoutEpicForBoard(board)],
+    ['board/1/sprint/2/issue', () => agile.board.getBoardIssuesForSprint({ ...board, sprintId: 2 })],
+    ['epic/EX-3/issue', () => agile.epic.getIssuesForEpic({ ...params, epicIdOrKey: 'EX-3' })],
+    ['epic/none/issue', () => agile.epic.getIssuesWithoutEpic(params)],
+    ['sprint/2/issue', () => agile.sprint.getIssuesForSprint(sprint)],
+  ] as const;
+
+  for (const [route, request] of routes) {
+    config.fetch
+      .mockClear()
+      .mockResolvedValueOnce(Response.json({ issues: [], nextPageToken: 'a+/=', isLast: false }))
+      .mockResolvedValueOnce(Response.json({ issues: [issue], nextPageToken: null, isLast: true }));
+    const results = await collect(request());
+    expect(results).toEqual([issue]);
+    expectTypeOf(results[0].fields?.softArchived?.archivedBy?.accountId).toEqualTypeOf<string | undefined>();
+    expect(config.fetch).toHaveBeenCalledTimes(2);
+
+    for (const [index, [input, init]] of config.fetch.mock.calls.entries()) {
+      const url = new URL(String(input));
+      expect(init?.method).toBe('GET');
+      expect(url.pathname).toBe('/rest/software/1.0/' + route);
+      expect(url.searchParams.has('startAt')).toBe(false);
+      expect(url.searchParams.get('nextPageToken')).toBe(index ? 'a+/=' : null);
+      expect(url.searchParams.getAll('reconcileIssues')).toEqual(['41', '42']);
+      expect(url.searchParams.get('fields')).toBe('softArchived,summary');
+      expect(url.searchParams.getAll('expand')).toEqual(['names,schema']);
+      expect(url.searchParams.get('validateQuery')).toBe('false');
+    }
+  }
+});
+
+it('retains all requested service desks when paging customer requests', async () => {
+  const config = pages({ values: [], isLastPage: true });
+  await createServiceDeskClient(config).request.getCustomerRequests({ serviceDeskIds: ['1', '2'] });
+  const url = new URL(String(config.fetch.mock.calls[0][0]));
+  expect(url.searchParams.getAll('serviceDeskIds')).toEqual(['1', '2']);
+});
 
 describe('requestPages', () => {
   it('infers the input, page and nested item from the options', async () => {
@@ -108,6 +174,7 @@ describe('iterable requests', () => {
 
     expectTypeOf(request).toExtend<AsyncIterable<string>>();
     expect((await request).values).toEqual(['a']);
+
     for await (const value of request) {
       expect(value).toBe('a');
       break;
@@ -340,7 +407,10 @@ describe('request collections', () => {
       .concurrency(2)
       .map(async value => {
         started.push(value);
-        if (value === 1) await gate;
+
+        if (value === 1) {
+          await gate;
+        }
 
         return value;
       })
@@ -353,7 +423,9 @@ describe('request collections', () => {
       paginatedResponse([1, 2])
         .concurrency(2)
         .map(async value => {
-          if (value === 2) throw failure;
+          if (value === 2) {
+            throw failure;
+          }
 
           return value;
         })
