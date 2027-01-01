@@ -46,7 +46,9 @@ try {
     .split('\n')
     .map(entry => entry.replace(/^package\//, ''));
 
-  if (!packed.includes('llms.txt')) problems.push('The package does not contain llms.txt');
+  if (!packed.includes('llms.txt')) {
+    problems.push('The package does not contain llms.txt');
+  }
 
   const nestedManifests = packed.filter(entry => /^src\/.+\/package\.json$/.test(entry));
 
@@ -76,7 +78,10 @@ try {
 
       return signature.includes(name);
     });
-    if (!tagged) problems.push(`Missing @experimental for ${name} in ${file}.d.ts`);
+
+    if (!tagged) {
+      problems.push(`Missing @experimental for ${name} in ${file}.d.ts`);
+    }
   }
 
   const SUBPATHS = Object.keys(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).exports)

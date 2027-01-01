@@ -23,7 +23,7 @@ import type { UpdateCustomFieldOption } from '../parameters/updateCustomFieldOpt
 import type { ReorderCustomFieldOptions } from '../parameters/reorderCustomFieldOptions';
 import type { DeleteCustomFieldOption } from '../parameters/deleteCustomFieldOption';
 import type { ReplaceCustomFieldOption } from '../parameters/replaceCustomFieldOption';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
  * Returns a custom field option. For example, an option in a select list.

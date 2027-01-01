@@ -505,9 +505,8 @@ export function getRequestTypes(
  *   customer request type.
  *
  * These fields can be updated by a service desk administrator using the **Request types** option in **Project
- * settings**.\
- * Request Types are created in next-gen projects by creating Issue Types. Please use the Jira Cloud Platform Create
- * issue type endpoint instead.
+ * settings**. Request Types are created in next-gen projects by creating Issue Types. Please use the Jira Cloud
+ * Platform Create issue type endpoint instead.
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Service
  * desk's administrator
@@ -610,8 +609,8 @@ export async function getRequestTypeById(
 }
 
 /**
- * This method deletes a customer request type from a service desk, and removes it from all customer requests.\
- * This only supports classic projects.
+ * This method deletes a customer request type from a service desk, and removes it from all customer requests. This only
+ * supports classic projects.
  *
  * **[Permissions](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro#permissions) required**: Service
  * desk administrator.

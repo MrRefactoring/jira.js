@@ -121,13 +121,17 @@ export async function exchangeServerAuthorizationCode(params: {
   /** The `fetch` to reach the instance by. Defaults to the global one. */
   fetch?: FetchLike;
 }): Promise<OAuth2TokenResponse> {
-  return requestToken(`${normalizeHost(params.host)}${TOKEN_PATH}`, {
-    grant_type: 'authorization_code',
-    client_id: params.clientId,
-    client_secret: params.clientSecret,
-    code: params.code,
-    redirect_uri: params.redirectUri,
-  }, params.fetch);
+  return requestToken(
+    `${normalizeHost(params.host)}${TOKEN_PATH}`,
+    {
+      grant_type: 'authorization_code',
+      client_id: params.clientId,
+      client_secret: params.clientSecret,
+      code: params.code,
+      redirect_uri: params.redirectUri,
+    },
+    params.fetch,
+  );
 }
 
 /**
@@ -147,11 +151,15 @@ export async function refreshServerOAuth2Token(params: {
   /** The `fetch` to reach the instance by. Defaults to the global one. */
   fetch?: FetchLike;
 }): Promise<OAuth2TokenResponse> {
-  return requestToken(`${normalizeHost(params.host)}${TOKEN_PATH}`, {
-    grant_type: 'refresh_token',
-    client_id: params.clientId,
-    client_secret: params.clientSecret,
-    refresh_token: params.refreshToken,
-    redirect_uri: params.redirectUri,
-  }, params.fetch);
+  return requestToken(
+    `${normalizeHost(params.host)}${TOKEN_PATH}`,
+    {
+      grant_type: 'refresh_token',
+      client_id: params.clientId,
+      client_secret: params.clientSecret,
+      refresh_token: params.refreshToken,
+      redirect_uri: params.redirectUri,
+    },
+    params.fetch,
+  );
 }

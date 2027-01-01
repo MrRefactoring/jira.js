@@ -40,7 +40,9 @@ function networkErrorCode(err: unknown): string | undefined {
   for (let depth = 0; cursor instanceof Error && depth < 5; depth += 1) {
     const code = (cursor as Error & { code?: string }).code;
 
-    if (code) return code;
+    if (code) {
+      return code;
+    }
 
     cursor = (cursor as { cause?: unknown }).cause;
   }
@@ -50,7 +52,9 @@ function networkErrorCode(err: unknown): string | undefined {
 
 /** Whether a transport failure is worth retrying. Broken TLS sessions (`ERR_SSL_*`) count. */
 export function isTransientCode(code: string | undefined): boolean {
-  if (!code) return false;
+  if (!code) {
+    return false;
+  }
 
   return TRANSIENT_NETWORK_CODES.has(code) || code.startsWith('ERR_SSL_');
 }
@@ -72,15 +76,21 @@ export function toNetworkError(err: unknown, url: string): NetworkError {
  * else is ignored rather than guessed at.
  */
 export function parseRetryAfter(header: string | null, now = Date.now()): number | undefined {
-  if (!header) return undefined;
+  if (!header) {
+    return undefined;
+  }
 
   const seconds = Number(header);
 
-  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+  if (Number.isFinite(seconds)) {
+    return Math.max(0, seconds * 1000);
+  }
 
   const date = Date.parse(header);
 
-  if (Number.isNaN(date)) return undefined;
+  if (Number.isNaN(date)) {
+    return undefined;
+  }
 
   return Math.max(0, date - now);
 }
@@ -108,20 +118,26 @@ export function createApiError(
   options?: ApiErrorOptions,
 ): ApiError {
   if (status === 401) {
-    return isScopeMismatch(body)
-      ? new ScopeError(
-        `${message}\n\nThe token is missing a scope this endpoint requires. Refreshing will not help: add the ` +
-            `scope in the developer console and have the user authorize again.${PRODUCT.scopeHint ? ` ${PRODUCT.scopeHint}` : ''}`,
-        statusText,
-        body,
-        options,
-      )
-      : new AuthError(message, statusText, body, options);
+    if (!isScopeMismatch(body)) {
+      return new AuthError(message, statusText, body, options);
+    }
+
+    return new ScopeError(
+      `${message}\n\nThe token is missing a scope this endpoint requires. Refreshing will not help: add the ` +
+        `scope in the developer console and have the user authorize again.${PRODUCT.scopeHint ? ` ${PRODUCT.scopeHint}` : ''}`,
+      statusText,
+      body,
+      options,
+    );
   }
 
-  if (status === 403) return new ForbiddenError(message, statusText, body, options);
+  if (status === 403) {
+    return new ForbiddenError(message, statusText, body, options);
+  }
 
-  if (status === 404) return new NotFoundError(message, statusText, body, options);
+  if (status === 404) {
+    return new NotFoundError(message, statusText, body, options);
+  }
 
   if (status === 429) {
     return new RateLimitError(message, statusText, body, {
@@ -130,7 +146,9 @@ export function createApiError(
     });
   }
 
-  if (status >= 500) return new ServerError(message, status, statusText, body, options);
+  if (status >= 500) {
+    return new ServerError(message, status, statusText, body, options);
+  }
 
   return new ApiError(message, status, statusText, body, options);
 }

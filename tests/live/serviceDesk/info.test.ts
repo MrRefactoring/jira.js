@@ -37,7 +37,9 @@ describe('Jira Service Management — info and service desks (live)', () => {
   });
 
   it('refuses service-desk data typed when the account holds no agent licence', async () => {
-    if (licensed) return;
+    if (licensed) {
+      return;
+    }
 
     const error = await serviceDesk.servicedesk.getServiceDesks({ limit: 1 }).catch((e: unknown) => e);
 
@@ -46,7 +48,9 @@ describe('Jira Service Management — info and service desks (live)', () => {
   });
 
   it('lists the service desks, each tied to a project', async () => {
-    if (!licensed) return;
+    if (!licensed) {
+      return;
+    }
 
     const desks = await serviceDesk.servicedesk.getServiceDesks({ limit: 10 });
 
@@ -61,7 +65,9 @@ describe('Jira Service Management — info and service desks (live)', () => {
   });
 
   it('pages with `start` and `limit` rather than startAt and maxResults', async () => {
-    if (!licensed) return;
+    if (!licensed) {
+      return;
+    }
 
     const page = await serviceDesk.servicedesk.getServiceDesks({ limit: 1 });
 
@@ -71,12 +77,16 @@ describe('Jira Service Management — info and service desks (live)', () => {
   });
 
   it('resolves a single service desk and its request types', async () => {
-    if (!licensed) return;
+    if (!licensed) {
+      return;
+    }
 
     const desks = await serviceDesk.servicedesk.getServiceDesks({ limit: 1 });
     const first = desks.values?.[0];
 
-    if (!first) return;
+    if (!first) {
+      return;
+    }
 
     const desk = await serviceDesk.servicedesk.getServiceDeskById({ serviceDeskId: String(first.id) });
 
@@ -100,7 +110,9 @@ describe('Jira Service Management — info and service desks (live)', () => {
   });
 
   it('surfaces an unknown service desk as a typed error', async () => {
-    if (!licensed) return;
+    if (!licensed) {
+      return;
+    }
 
     const error = await serviceDesk.servicedesk
       .getServiceDeskById({ serviceDeskId: '99999999' })

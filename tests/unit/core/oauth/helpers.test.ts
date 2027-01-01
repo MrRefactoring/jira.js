@@ -54,6 +54,18 @@ describe('generateAuthorizationUrl', () => {
     expect(url.searchParams.get('response_type')).toBe('code');
     expect(url.searchParams.get('prompt')).toBe('consent');
     expect(url.searchParams.get('state')).toBe('xyz');
+    expect(url.searchParams.has('selectedIds')).toBe(false);
+  });
+
+  it('preserves each selected site, organization or workspace as one query parameter', () => {
+    const params = { clientId: 'id', redirectUri: 'https://app.example', scopes: ['read:jira-work'], state: 'state' };
+    const selectedIds = ['ari:cloud:jira::site/abc', ...Array<string>(49).fill('a'.repeat(128))];
+    const url = new URL(generateAuthorizationUrl({ ...params, selectedIds }));
+    expect(url.searchParams.getAll('selectedIds')).toEqual(selectedIds);
+
+    for (const ids of [[], [...selectedIds, 'extra'], ['a'.repeat(129)], [' '], ['a,b']]) {
+      expect(() => generateAuthorizationUrl({ ...params, selectedIds: ids })).toThrow(/selectedIds/);
+    }
   });
 
   it('honours a custom prompt and audience', () => {

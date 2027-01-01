@@ -15,7 +15,7 @@ import type { GetIssueFieldOption } from '../parameters/getIssueFieldOption';
 import type { UpdateIssueFieldOption } from '../parameters/updateIssueFieldOption';
 import type { DeleteIssueFieldOption } from '../parameters/deleteIssueFieldOption';
 import type { ReplaceIssueFieldOption } from '../parameters/replaceIssueFieldOption';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
  * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of all the

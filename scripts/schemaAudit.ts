@@ -3,11 +3,11 @@
  *
  * Two things can go wrong and they are not the same thing:
  *
- * - a test fails, which means the library is actually broken against the live API;
- * - drift is found, which means Atlassian's spec has fallen behind its own API.
+ * - A test fails, which means the library is actually broken against the live API;
+ * - Drift is found, which means Atlassian's spec has fallen behind its own API.
  *
- * Both fail the run, but the summary keeps them apart — a red run for the second reason is a documentation debt, not
- * an outage, and reading it as one wastes the signal.
+ * Both fail the run, but the summary keeps them apart — a red run for the second reason is a documentation debt, not an
+ * outage, and reading it as one wastes the signal.
  *
  * Runs on bare `node` — keep the types here erasable, as in scripts/checkBrowserSafe.ts.
  */
@@ -41,15 +41,17 @@ const reportOnly = process.argv.includes('--report-only');
 
 mkdirSync(dirname(findings), { recursive: true });
 
-if (!reportOnly) rmSync(findings, { force: true });
+if (!reportOnly) {
+  rmSync(findings, { force: true });
+}
 
 const run = reportOnly
   ? { status: 0 }
   : spawnSync('npx', ['vitest', 'run', '--config', 'vitest.config.audit.ts'], {
-    cwd: root,
-    stdio: 'inherit',
-    env: { ...process.env, AUDIT_SCHEMAS_OUTPUT: findings },
-  });
+      cwd: root,
+      stdio: 'inherit',
+      env: { ...process.env, AUDIT_SCHEMAS_OUTPUT: findings },
+    });
 
 /**
  * Array indices carry no information here.
@@ -65,10 +67,11 @@ function normalize(path: string): string {
  * Collapses the resource identifiers the suite happened to create, so one gap in one route is not counted once per id.
  *
  * Jira names resources in several shapes, and each would otherwise read as its own endpoint:
- *   - issue and project keys — `PROJ-123`, and a bare `PROJ` is a route word, so only the `-number` form collapses;
- *   - account ids — the `557058:uuid` realm form and the 24-hex form;
- *   - UUIDs — sprints, boards and objects on the newer APIs;
- *   - numeric ids — issues, comments, worklogs.
+ *
+ * - Issue and project keys — `PROJ-123`, and a bare `PROJ` is a route word, so only the `-number` form collapses;
+ * - Account ids — the `557058:uuid` realm form and the 24-hex form;
+ * - UUIDs — sprints, boards and objects on the newer APIs;
+ * - Numeric ids — issues, comments, worklogs.
  *
  * The pure-numeric run has to stay long: `/rest/api/3/` and `/rest/api/2/` carry the API version, not an identity, and
  * a threshold of four digits leaves them alone. The cost is that a short agile board or sprint id (one or two digits)
@@ -79,11 +82,25 @@ function normalizeEndpoint(endpoint: string): string {
   return endpoint
     .split('/')
     .map(segment => {
-      if (/^[A-Z][A-Z0-9]+-\d+$/.test(segment)) return '{key}';
-      if (/^[0-9a-z]+:[0-9a-f-]{8,}$/i.test(segment)) return '{accountId}';
-      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)) return '{uuid}';
-      if (/^[0-9a-f]{24,}$/i.test(segment)) return '{accountId}';
-      if (/^\d{4,}$/.test(segment)) return '{id}';
+      if (/^[A-Z][A-Z0-9]+-\d+$/.test(segment)) {
+        return '{key}';
+      }
+
+      if (/^[0-9a-z]+:[0-9a-f-]{8,}$/i.test(segment)) {
+        return '{accountId}';
+      }
+
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)) {
+        return '{uuid}';
+      }
+
+      if (/^[0-9a-f]{24,}$/i.test(segment)) {
+        return '{accountId}';
+      }
+
+      if (/^\d{4,}$/.test(segment)) {
+        return '{id}';
+      }
 
       return segment;
     })
@@ -99,7 +116,9 @@ const documentedByField = new Map<string, Set<string>>();
 const valueEndpoints = new Map<string, Set<string>>();
 
 function collect(index: Map<string, Set<string>>, field: string, entry: string): void {
-  if (!index.has(field)) index.set(field, new Set());
+  if (!index.has(field)) {
+    index.set(field, new Set());
+  }
 
   index.get(field)!.add(entry);
 }
@@ -130,14 +149,10 @@ if (existsSync(findings)) {
   }
 }
 
-const ranked = [...byField.entries()].sort(
-  (a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]),
-);
+const ranked = [...byField.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
 const endpoints = new Set([...byField.values()].flatMap(set => [...set]));
 
-const rankedValues = [...valuesByField.entries()].sort(
-  (a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]),
-);
+const rankedValues = [...valuesByField.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
 
 const summary: string[] = ['## Schema audit', ''];
 
@@ -157,8 +172,14 @@ if (rankedValues.length > 0) {
   );
 
   for (const [field, seen] of rankedValues) {
-    const values = [...seen].sort().map(value => `\`${value}\``).join('<br>');
-    const documented = [...(documentedByField.get(field) ?? new Set())].sort().map(value => `\`${value}\``).join(' \\| ');
+    const values = [...seen]
+      .sort()
+      .map(value => `\`${value}\``)
+      .join('<br>');
+    const documented = [...(documentedByField.get(field) ?? new Set())]
+      .sort()
+      .map(value => `\`${value}\``)
+      .join(' \\| ');
 
     summary.push(`| \`${field}\` | ${values} | ${documented} | ${valueEndpoints.get(field)?.size ?? 0} |`);
   }

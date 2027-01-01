@@ -29,7 +29,9 @@ describe('issues', () => {
   });
 
   afterAll(async () => {
-    for (const key of created) await touch(() => jira.issues.deleteIssue({ issueIdOrKey: key, deleteSubtasks: true }));
+    for (const key of created) {
+      await touch(() => jira.issues.deleteIssue({ issueIdOrKey: key, deleteSubtasks: true }));
+    }
   });
 
   it('reads back the issue it created, description and all', async () => {
@@ -97,7 +99,9 @@ describe('issues', () => {
 
     expect(bulk.issues?.length).toBe(2);
 
-    for (const issue of bulk.issues ?? []) created.push(issue.key!);
+    for (const issue of bulk.issues ?? []) {
+      created.push(issue.key!);
+    }
   });
 
   it('updates a field and assigns the issue', async () => {

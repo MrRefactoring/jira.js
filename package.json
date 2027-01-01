@@ -1,6 +1,6 @@
 {
   "name": "jira.js",
-  "version": "6.6.0",
+  "version": "6.7.0",
   "description": "Modern Jira REST API client for JavaScript and TypeScript. Full-featured library for the Jira Cloud platform API, Jira Agile API, Jira Service Management API, the Assets API, and the self-hosted Jira Data Center and Service Management APIs, with every response validated at runtime. Works in Node.js and browsers with TypeScript support, tree-shaking, and comprehensive type definitions.",
   "repository": {
     "type": "git",
@@ -51,6 +51,18 @@
     "./assets/parameters": {
       "types": "./dist/assets/parameters/index.d.ts",
       "import": "./dist/assets/parameters/index.js"
+    },
+    "./auditLog": {
+      "types": "./dist/auditLog/index.d.ts",
+      "import": "./dist/auditLog/index.js"
+    },
+    "./auditLog/models": {
+      "types": "./dist/auditLog/models/index.d.ts",
+      "import": "./dist/auditLog/models/index.js"
+    },
+    "./auditLog/parameters": {
+      "types": "./dist/auditLog/parameters/index.d.ts",
+      "import": "./dist/auditLog/parameters/index.js"
     },
     "./admin": {
       "types": "./dist/admin/index.d.ts",
@@ -213,8 +225,8 @@
     "typecheck:src": "tsc --noEmit -p tsconfig.json",
     "typecheck:tests": "tsc --noEmit -p tests/tsconfig.json",
     "typecheck:scripts": "tsc --noEmit -p scripts/tsconfig.json",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "prettier": "prettier --write src",
     "code:formatting": "pnpm run prettier && pnpm run lint:fix",
     "check:browser": "node scripts/checkBrowserSafe.ts",

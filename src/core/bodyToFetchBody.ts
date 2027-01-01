@@ -1,5 +1,7 @@
 function isAsyncIterable(value: unknown): value is AsyncIterable<unknown> {
-  if (value == null) return false;
+  if (value == null) {
+    return false;
+  }
 
   return typeof (value as { [Symbol.asyncIterator]?: unknown })[Symbol.asyncIterator] === 'function';
 }
@@ -13,19 +15,33 @@ function isAsyncIterable(value: unknown): value is AsyncIterable<unknown> {
  * arrives here as a string: the multipart builder normalizes it into `FormData` or a stream first.
  */
 function isBinaryBody(body: unknown): boolean {
-  if (typeof FormData !== 'undefined' && body instanceof FormData) return true;
+  if (typeof FormData !== 'undefined' && body instanceof FormData) {
+    return true;
+  }
 
-  if (typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams) return true;
+  if (typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams) {
+    return true;
+  }
 
-  if (typeof Blob !== 'undefined' && body instanceof Blob) return true;
+  if (typeof Blob !== 'undefined' && body instanceof Blob) {
+    return true;
+  }
 
-  if (typeof ReadableStream !== 'undefined' && body instanceof ReadableStream) return true;
+  if (typeof ReadableStream !== 'undefined' && body instanceof ReadableStream) {
+    return true;
+  }
 
-  if (typeof ArrayBuffer !== 'undefined' && body instanceof ArrayBuffer) return true;
+  if (typeof ArrayBuffer !== 'undefined' && body instanceof ArrayBuffer) {
+    return true;
+  }
 
-  if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(body as ArrayBufferView)) return true;
+  if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(body as ArrayBufferView)) {
+    return true;
+  }
 
-  if (isAsyncIterable(body)) return true;
+  if (isAsyncIterable(body)) {
+    return true;
+  }
 
   return false;
 }
@@ -42,10 +58,14 @@ function toFormBody(body: unknown): URLSearchParams {
   const encoded = new URLSearchParams();
 
   for (const [key, value] of Object.entries(body as Record<string, unknown>)) {
-    if (value === undefined || value === null) continue;
+    if (value === undefined || value === null) {
+      continue;
+    }
 
     if (Array.isArray(value)) {
-      for (const item of value) encoded.append(key, String(item));
+      for (const item of value) {
+        encoded.append(key, String(item));
+      }
 
       continue;
     }
@@ -81,9 +101,13 @@ export function bodyToFetchBody(body: unknown, contentType?: string): BodyInit |
  * left to set the multipart boundary itself.
  */
 export function shouldSetJsonContentType(body: unknown, method?: string): boolean {
-  if (isBinaryBody(body)) return false;
+  if (isBinaryBody(body)) {
+    return false;
+  }
 
-  if (body !== undefined && body !== null) return true;
+  if (body !== undefined && body !== null) {
+    return true;
+  }
 
   const verb = (method ?? 'GET').toUpperCase();
 
@@ -91,7 +115,9 @@ export function shouldSetJsonContentType(body: unknown, method?: string): boolea
 }
 
 export function requiresDuplex(body: unknown): boolean {
-  if (typeof ReadableStream !== 'undefined' && body instanceof ReadableStream) return true;
+  if (typeof ReadableStream !== 'undefined' && body instanceof ReadableStream) {
+    return true;
+  }
 
   return isAsyncIterable(body);
 }

@@ -75,7 +75,10 @@ describe('SchemaMismatchError constructor compatibility', () => {
       .catch((value: unknown) => value);
 
     expect(isSchemaMismatchError(error)).toBe(true);
-    if (!isSchemaMismatchError(error)) throw error;
+
+    if (!isSchemaMismatchError(error)) {
+      throw error;
+    }
 
     expect(error.body).toBe('');
     expect(error.report).toEqual(report);
@@ -93,7 +96,10 @@ describe('SchemaMismatchError constructor compatibility', () => {
       .catch((value: unknown) => value);
 
     expect(isSchemaMismatchError(error)).toBe(true);
-    if (!isSchemaMismatchError(error)) throw error;
+
+    if (!isSchemaMismatchError(error)) {
+      throw error;
+    }
 
     expect(error.body).toBe('');
     expect(error.report.issues[0]?.received).toBe('text/html');

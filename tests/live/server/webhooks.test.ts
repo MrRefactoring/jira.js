@@ -21,7 +21,9 @@ describe('webhooks', () => {
   afterAll(async () => {
     const id = webhookId;
 
-    if (id !== undefined) await touch(() => jira.webhooks.deleteWebhook({ webhookId: id }));
+    if (id !== undefined) {
+      await touch(() => jira.webhooks.deleteWebhook({ webhookId: id }));
+    }
   });
 
   it('registers a webhook and reads it back', async () => {

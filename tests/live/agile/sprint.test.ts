@@ -40,7 +40,9 @@ describe('Jira Software — sprint (live)', () => {
   afterAll(() => tracker.cleanup());
 
   it('lists sprints for the scrum board', async () => {
-    if (boardId === undefined) return;
+    if (boardId === undefined) {
+      return;
+    }
 
     const sprints = await agile.board.getAllSprints({ boardId, maxResults: 5 });
 
@@ -54,7 +56,9 @@ describe('Jira Software — sprint (live)', () => {
   });
 
   it('creates a sprint in the future state', async () => {
-    if (boardId === undefined) return;
+    if (boardId === undefined) {
+      return;
+    }
 
     const sprint = await agile.sprint.createSprint({ name, originBoardId: boardId });
 
@@ -69,7 +73,9 @@ describe('Jira Software — sprint (live)', () => {
   });
 
   it('reads the sprint back by id', async () => {
-    if (sprintId === undefined) return;
+    if (sprintId === undefined) {
+      return;
+    }
 
     const sprint = await agile.sprint.getSprint({ sprintId });
 
@@ -78,7 +84,9 @@ describe('Jira Software — sprint (live)', () => {
   });
 
   it('renames the sprint through a partial update', async () => {
-    if (sprintId === undefined) return;
+    if (sprintId === undefined) {
+      return;
+    }
 
     const renamed = `${name.slice(0, 20)}-edited`;
 
@@ -91,7 +99,9 @@ describe('Jira Software — sprint (live)', () => {
   });
 
   it('filters the board listing by sprint state', async () => {
-    if (boardId === undefined || sprintId === undefined) return;
+    if (boardId === undefined || sprintId === undefined) {
+      return;
+    }
 
     const future = await agile.board.getAllSprints({ boardId, state: 'future', maxResults: 50 });
 
@@ -103,7 +113,9 @@ describe('Jira Software — sprint (live)', () => {
   });
 
   it('reports a fresh sprint as holding no issues', async () => {
-    if (sprintId === undefined) return;
+    if (sprintId === undefined) {
+      return;
+    }
 
     const issues = await agile.sprint.getIssuesForSprint({ sprintId, maxResults: 5 });
 
@@ -111,7 +123,9 @@ describe('Jira Software — sprint (live)', () => {
   });
 
   it('refuses to close a sprint that was never started', async () => {
-    if (sprintId === undefined) return;
+    if (sprintId === undefined) {
+      return;
+    }
 
     const error = await agile.sprint.partiallyUpdateSprint({ sprintId, state: 'closed' }).catch((e: unknown) => e);
 

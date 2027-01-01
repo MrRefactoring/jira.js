@@ -21,7 +21,9 @@ describe('Jira Cloud — issueTypeSchemes (live, read-only)', () => {
     client = getCloudClient();
     permitted = await hasCloudAdminPermission(client);
 
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
     projectId = Number((await client.projects.getProject({ projectIdOrKey: TEST_PROJECT_KEY })).id);
   });
 
@@ -39,7 +41,10 @@ describe('Jira Cloud — issueTypeSchemes (live, read-only)', () => {
     for (const scheme of page.values ?? []) {
       expect(typeof scheme.id).toBe('string');
       expect(typeof scheme.name).toBe('string');
-      if (scheme.defaultIssueTypeId !== undefined) expect(typeof scheme.defaultIssueTypeId).toBe('string');
+
+      if (scheme.defaultIssueTypeId !== undefined) {
+        expect(typeof scheme.defaultIssueTypeId).toBe('string');
+      }
     }
   });
 

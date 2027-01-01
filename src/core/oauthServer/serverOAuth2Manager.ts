@@ -27,8 +27,8 @@ export interface ServerOAuth2ManagerOptions {
  * Holds the OAuth 2.0 token state for one Data Center client.
  *
  * The Cloud manager's counterpart to this file spends most of its length resolving a cloud id and picking between the
- * sites a 3LO token can reach. None of that exists here: a self-hosted instance is the one site, and `getBaseUrl`
- * hands back the host it was given. What remains is the part that is genuinely shared — refresh before expiry, single
+ * sites a 3LO token can reach. None of that exists here: a self-hosted instance is the one site, and `getBaseUrl` hands
+ * back the host it was given. What remains is the part that is genuinely shared — refresh before expiry, single
  * -flighted so N concurrent requests produce one token call, and report the rotated refresh token onwards.
  *
  * Implements the same interface as the Cloud manager so the transport keeps one code path for both.
@@ -43,17 +43,20 @@ export function createServerOAuth2Manager(options: ServerOAuth2ManagerOptions): 
   let refreshPromise: Promise<void> | undefined;
 
   const canRefresh = (): boolean =>
-    refreshToken !== undefined
-    && clientId !== undefined
-    && clientSecret !== undefined
-    && redirectUri !== undefined;
+    refreshToken !== undefined && clientId !== undefined && clientSecret !== undefined && redirectUri !== undefined;
 
   const needsRefresh = (): boolean => {
-    if (!canRefresh()) return false;
+    if (!canRefresh()) {
+      return false;
+    }
 
-    if (accessToken === undefined) return true;
+    if (accessToken === undefined) {
+      return true;
+    }
 
-    if (expiresAt === undefined) return false;
+    if (expiresAt === undefined) {
+      return false;
+    }
 
     return Date.now() >= expiresAt - EXPIRY_SKEW_MS;
   };
@@ -61,8 +64,8 @@ export function createServerOAuth2Manager(options: ServerOAuth2ManagerOptions): 
   const doRefresh = async (): Promise<void> => {
     if (!canRefresh()) {
       throw new OAuthError(
-        'Cannot refresh the OAuth 2.0 access token: `refreshToken`, `clientId`, `clientSecret` and `redirectUri` '
-          + 'are required.',
+        'Cannot refresh the OAuth 2.0 access token: `refreshToken`, `clientId`, `clientSecret` and `redirectUri` ' +
+          'are required.',
       );
     }
 
@@ -97,12 +100,14 @@ export function createServerOAuth2Manager(options: ServerOAuth2ManagerOptions): 
   };
 
   const ensureAccessToken = async (): Promise<string> => {
-    if (needsRefresh()) await refresh();
+    if (needsRefresh()) {
+      await refresh();
+    }
 
     if (accessToken === undefined) {
       throw new OAuthError(
-        'No OAuth 2.0 access token is available and it cannot be refreshed. Provide an `accessToken`, or the full '
-          + 'refresh credentials (`refreshToken`, `clientId`, `clientSecret`, `redirectUri`).',
+        'No OAuth 2.0 access token is available and it cannot be refreshed. Provide an `accessToken`, or the full ' +
+          'refresh credentials (`refreshToken`, `clientId`, `clientSecret`, `redirectUri`).',
       );
     }
 

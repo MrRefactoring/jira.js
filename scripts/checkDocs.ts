@@ -28,13 +28,18 @@ function notFound(response: ServerResponse): void {
 const server = createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
 
-  if (!pathname.startsWith(base)) return notFound(response);
+  if (!pathname.startsWith(base)) {
+    return notFound(response);
+  }
 
   const relative = pathname.slice(base.length);
   let file = join(dist, relative);
 
-  if (pathname.endsWith('/')) file = join(file, 'index.html');
-  else if (!extname(file)) file += '.html';
+  if (pathname.endsWith('/')) {
+    file = join(file, 'index.html');
+  } else if (!extname(file)) {
+    file += '.html';
+  }
 
   const resolved = resolve(file);
 
@@ -49,7 +54,10 @@ const server = createServer((request, response) => {
 await new Promise<void>(done => server.listen(0, done));
 
 const address = server.address();
-if (address === null || typeof address === 'string') throw new Error('Documentation server did not start');
+
+if (address === null || typeof address === 'string') {
+  throw new Error('Documentation server did not start');
+}
 
 const origin = `http://127.0.0.1:${address.port}`;
 const browser = await chromium.launch();
@@ -59,7 +67,9 @@ const failures: string[] = [];
 async function verifyApiPage(): Promise<void> {
   await page.getByRole('heading', { name: /^jira\.js/ }).waitFor({ state: 'visible' });
 
-  if ((await page.title()).startsWith('404')) throw new Error('VitePress rendered its 404 page');
+  if ((await page.title()).startsWith('404')) {
+    throw new Error('VitePress rendered its 404 page');
+  }
 }
 
 let passed = 0;
@@ -95,6 +105,7 @@ for (const link of links) {
 
 await check('JQL guide and llms.txt', async () => {
   const response = await page.request.get(origin + base + 'llms.txt');
+
   if (!response.ok() || (await response.text()) !== readFileSync(join(root, 'llms.txt'), 'utf8')) {
     throw new Error('The published llms.txt file does not match the repository');
   }
@@ -110,6 +121,13 @@ await check('direct API landing', async () => {
 await check('published deep link', async () => {
   await page.goto(`${origin}${base}api/functions/cloud.getAllDashboards.html`);
   await page.getByRole('heading', { name: 'Function: getAllDashboards()' }).waitFor({ state: 'visible' });
+});
+
+await check('API signature type links', async () => {
+  await page.goto(`${origin}${base}api/functions/cloud.getAllDashboards.html`);
+  await page.getByRole('link', { name: 'PageRequest', exact: true }).first().click();
+  await page.waitForURL('**/guide/api-types#pages');
+  await page.getByRole('heading', { name: /^Pages/, level: 2 }).waitFor({ state: 'visible' });
 });
 
 await check('API signatures and highlighted examples', async () => {

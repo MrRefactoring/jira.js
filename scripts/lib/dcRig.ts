@@ -27,7 +27,9 @@ async function readState(rig: Rig): Promise<string> {
   try {
     const response = await fetch(`${rig.baseUrl}/status`);
 
-    if (!response.ok) return `HTTP ${response.status}`;
+    if (!response.ok) {
+      return `HTTP ${response.status}`;
+    }
 
     const body = (await response.json()) as { state?: string };
 
@@ -49,7 +51,9 @@ async function waitForState(rig: Rig, accepted: string[]): Promise<string> {
       last = state;
     }
 
-    if (accepted.includes(state)) return state;
+    if (accepted.includes(state)) {
+      return state;
+    }
 
     await sleep(POLL_INTERVAL_MS);
   }
@@ -67,7 +71,9 @@ export function createSession(): { fetch: (url: string, init?: RequestInit) => P
       const [pair] = value.split(';');
       const index = pair.indexOf('=');
 
-      if (index > 0) jar.set(pair.slice(0, index).trim(), pair.slice(index + 1).trim());
+      if (index > 0) {
+        jar.set(pair.slice(0, index).trim(), pair.slice(index + 1).trim());
+      }
     }
   };
 
@@ -95,7 +101,9 @@ interface Form {
 function readForm(html: string, pageUrl: string): Form {
   const form = /<form\b[^>]*\baction="([^"]+)"[^>]*>([\s\S]*?)<\/form>/i.exec(html);
 
-  if (!form) throw new Error(`No form found on ${pageUrl}.`);
+  if (!form) {
+    throw new Error(`No form found on ${pageUrl}.`);
+  }
 
   const fields: Record<string, string> = {};
 
@@ -103,11 +111,15 @@ function readForm(html: string, pageUrl: string): Form {
     const tag = input[0];
     const name = /\bname="([^"]+)"/i.exec(tag);
 
-    if (!name) continue;
+    if (!name) {
+      continue;
+    }
 
     const type = /\btype="([^"]+)"/i.exec(tag)?.[1] ?? 'text';
 
-    if ((type === 'radio' || type === 'checkbox') && !/\bchecked\b/i.test(tag)) continue;
+    if ((type === 'radio' || type === 'checkbox') && !/\bchecked\b/i.test(tag)) {
+      continue;
+    }
 
     fields[name[1]] = /\bvalue="([^"]*)"/i.exec(tag)?.[1] ?? '';
   }
@@ -116,7 +128,9 @@ function readForm(html: string, pageUrl: string): Form {
     const tag = button[0];
     const name = /\bname="([^"]+)"/i.exec(tag);
 
-    if (!name || !/type="submit"/i.test(tag)) continue;
+    if (!name || !/type="submit"/i.test(tag)) {
+      continue;
+    }
 
     fields[name[1]] = /\bvalue="([^"]*)"/i.exec(tag)?.[1] ?? '';
   }
@@ -165,7 +179,9 @@ async function runWizard(rig: Rig, license: string): Promise<void> {
     for (let hop = 0; hop < 10 && response.status >= 300 && response.status < 400; hop += 1) {
       const location = response.headers.get('location');
 
-      if (!location) break;
+      if (!location) {
+        break;
+      }
 
       url = new URL(location, url).toString();
       response = await session.fetch(url);
@@ -181,7 +197,9 @@ async function runWizard(rig: Rig, license: string): Promise<void> {
     while (Date.now() < deadline) {
       const page = await follow(`${rig.baseUrl}/`);
 
-      if (Object.keys(answers).some(step => page.url.includes(step))) return page;
+      if (Object.keys(answers).some(step => page.url.includes(step))) {
+        return page;
+      }
 
       if (page.url !== last) {
         console.log(`  not asking yet: ${page.url.replace(rig.baseUrl, '')}`);
@@ -197,7 +215,9 @@ async function runWizard(rig: Rig, license: string): Promise<void> {
   let page = await waitForFirstStep();
 
   for (let step = 0; step < 12; step += 1) {
-    if (await isSetUp(rig)) return;
+    if (await isSetUp(rig)) {
+      return;
+    }
 
     const form = readForm(page.html, page.url);
     const answerKey = Object.keys(answers).find(key => form.action.includes(key));
@@ -226,7 +246,9 @@ async function waitForRest(rig: Rig): Promise<void> {
       .then(response => response.status)
       .catch(() => 0);
 
-    if (status === 200 || status === 401) return;
+    if (status === 200 || status === 401) {
+      return;
+    }
 
     await sleep(POLL_INTERVAL_MS);
   }
@@ -242,7 +264,11 @@ async function allowBasicAuth(rig: Rig): Promise<void> {
     Authorization: `Basic ${Buffer.from(`${rig.adminUsername}:${rig.adminPassword}`).toString('base64')}`,
   };
   const probe = await fetch(myself, { headers });
-  if (probe.ok) return;
+
+  if (probe.ok) {
+    return;
+  }
+
   if (
     probe.status !== 403 ||
     !(await probe.text()).includes('Basic Authentication has been disabled on this instance.')
@@ -263,13 +289,19 @@ async function allowBasicAuth(rig: Rig): Promise<void> {
       targetUrl: '',
     }),
   });
-  if (!login.ok) throw new Error(`The administrator login answered HTTP ${login.status}.`);
+
+  if (!login.ok) {
+    throw new Error(`The administrator login answered HTTP ${login.status}.`);
+  }
   const sudo = await session.fetch(`${rig.baseUrl}/secure/admin/WebSudoAuthenticate.jspa`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Atlassian-Token': 'no-check' },
     body: new URLSearchParams({ webSudoPassword: rig.adminPassword }),
   });
-  if (sudo.status >= 400) throw new Error(`The WebSudo confirmation answered HTTP ${sudo.status}.`);
+
+  if (sudo.status >= 400) {
+    throw new Error(`The WebSudo confirmation answered HTTP ${sudo.status}.`);
+  }
   const configured = await session.fetch(`${rig.baseUrl}/rest/basicauth/1.0/config`, {
     method: 'PUT',
     headers: jsonHeaders,
@@ -280,9 +312,15 @@ async function allowBasicAuth(rig: Rig): Promise<void> {
       'show-warning-message': true,
     }),
   });
-  if (!configured.ok) throw new Error(`Configuring basic authentication answered HTTP ${configured.status}.`);
+
+  if (!configured.ok) {
+    throw new Error(`Configuring basic authentication answered HTTP ${configured.status}.`);
+  }
   const authenticated = await fetch(myself, { headers });
-  if (!authenticated.ok) throw new Error(`Basic authentication is still refused: HTTP ${authenticated.status}.`);
+
+  if (!authenticated.ok) {
+    throw new Error(`Basic authentication is still refused: HTTP ${authenticated.status}.`);
+  }
 }
 
 export async function runRigCommand(rig: Rig, command: string): Promise<void> {

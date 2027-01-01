@@ -63,7 +63,9 @@ function nextCursor(page: Metadata, strategy: Cursor) {
     case 'linkCursor':
       return page.links?.next;
     case 'poll':
-      if (page.links?.next) return linkParameter(page.links.next, 'cursor');
+      if (page.links?.next) {
+        return linkParameter(page.links.next, 'cursor');
+      }
 
       return page.meta?.next;
     case 'linkUrl':
@@ -88,15 +90,24 @@ export function requestPages<
   Key extends string | null,
 >({ method, initial, key, strategy, fetchPage, signal }: PageRequestOptions<P, Page, Key>): PageRequest<Page, Key> {
   const params = initial && { ...initial };
+  const checkRepeatedPage = (key === null && strategy !== 'single') || strategy === 'page';
   const [outer, inner] = key?.split('.') ?? [];
 
   function select(response: Page) {
     const data = response as Record<string, unknown>;
     let values = outer ? data[outer] : response;
 
-    if (inner) values = (values as Record<string, unknown> | undefined)?.[inner];
-    if (method === 'getCreateIssueMetaIssueTypes') values ??= data.createMetaIssueType;
-    if (method === 'getCreateIssueMetaIssueTypeId') values ??= data.results;
+    if (inner) {
+      values = (values as Record<string, unknown> | undefined)?.[inner];
+    }
+
+    if (method === 'getCreateIssueMetaIssueTypes') {
+      values ??= data.createMetaIssueType;
+    }
+
+    if (method === 'getCreateIssueMetaIssueTypeId') {
+      values ??= data.results;
+    }
 
     return (values ?? []) as readonly Item<Page, Key>[];
   }
@@ -106,29 +117,39 @@ export function requestPages<
     fetchPage,
     select,
     (response, count, index, current, seen, consumed) => {
-      if (strategy === 'single') return;
+      if (strategy === 'single') {
+        return;
+      }
 
       const root = response as Record<string, unknown>;
       const page = (inner && strategy === 'nextPageToken' ? (root[outer] ?? {}) : root) as Metadata;
       const last = lastPage(page);
       const input: Record<string, unknown> = current ?? {};
 
-      if (last || (strategy === 'poll' && !count)) return;
+      if (last || (strategy === 'poll' && !count)) {
+        return;
+      }
 
       function nextNumber() {
-        if (!count) return;
+        if (!count) {
+          return;
+        }
 
         const number = Number(input.page ?? 1);
         const size = Number(page.pageSize ?? input.maxResults ?? input.resultPerPage ?? input.resultsPerPage);
         const total = page.totalFilterCount ?? page.total;
 
-        if (!Number.isSafeInteger(number) || number < 1 || (page.pageNumber != null && page.pageNumber !== number)) {
+        const unexpectedPage = page.pageNumber != null && page.pageNumber !== number;
+
+        if (!Number.isSafeInteger(number) || number < 1 || unexpectedPage) {
           throw new PaginationError(method, index, 'invalid-offset');
         }
         const firstPage = number - index + 1;
         const skipped = firstPage === 1 ? 0 : (firstPage - 1) * size;
 
-        if (total !== undefined && skipped + consumed >= total) return;
+        if (total !== undefined && skipped + consumed >= total) {
+          return;
+        }
 
         return { ...current, page: number + 1 };
       }
@@ -136,8 +157,17 @@ export function requestPages<
       function nextLinked(strategy: 'after' | 'since') {
         const link = strategy === 'after' ? page.next : page.nextPage;
 
-        if (strategy === 'after' && (!count || (page.maxResults !== undefined && count < page.maxResults))) return;
-        if (!link && last !== false) return;
+        if (strategy === 'after') {
+          const shortPage = page.maxResults !== undefined && count < page.maxResults;
+
+          if (!count || shortPage) {
+            return;
+          }
+        }
+
+        if (!link && last !== false) {
+          return;
+        }
 
         const value = Number(link && linkParameter(link, strategy));
 
@@ -157,7 +187,10 @@ export function requestPages<
         const next = linked == null ? start + count : Number(linked);
         const total = page.total ?? page.totalResults;
 
-        if (last === undefined && !link && offsetComplete(total, start, count, base)) return;
+        if (last === undefined && !link && offsetComplete(total, start, count, base)) {
+          return;
+        }
+
         if (!Number.isSafeInteger(next) || start < offset || next <= offset) {
           throw new PaginationError(method, index, 'invalid-offset');
         }
@@ -179,12 +212,20 @@ export function requestPages<
         const parameter = strategy === 'nextPageToken' ? strategy : 'cursor';
         const previous = input[parameter];
 
-        if (typeof previous === 'string') seen.add(previous);
-        if (seen.has(token)) throw new PaginationError(method, index, 'repeated-cursor');
+        if (typeof previous === 'string') {
+          seen.add(previous);
+        }
+
+        if (seen.has(token)) {
+          throw new PaginationError(method, index, 'repeated-cursor');
+        }
 
         const next = { ...input, [parameter]: token };
 
-        if (method === 'listAccountMeterUsage' || method === 'listAccountMeterLimits') delete next.limit;
+        if (method === 'listAccountMeterUsage' || method === 'listAccountMeterLimits') {
+          delete next.limit;
+        }
+
         if (method === 'queryWorkspaces') {
           delete next.query;
           delete next.sort;
@@ -199,13 +240,21 @@ export function requestPages<
         return next as P;
       }
 
-      if (strategy === 'page') return nextNumber();
-      if (strategy === 'after' || strategy === 'since') return nextLinked(strategy);
-      if (isOffset(strategy)) return nextOffset(strategy);
+      if (strategy === 'page') {
+        return nextNumber();
+      }
+
+      if (strategy === 'after' || strategy === 'since') {
+        return nextLinked(strategy);
+      }
+
+      if (isOffset(strategy)) {
+        return nextOffset(strategy);
+      }
 
       return nextToken(strategy);
     },
     signal,
-    (key === null && strategy !== 'single') || strategy === 'page' ? method : undefined,
+    checkRepeatedPage ? method : undefined,
   );
 }

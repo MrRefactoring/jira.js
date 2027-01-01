@@ -215,3 +215,26 @@ await saveTokens(userId, {
 | Developer console | [developer.atlassian.com/console/myapps](https://developer.atlassian.com/console/myapps/) |
 | Scopes | [OAuth 2.0 scopes](https://developer.atlassian.com/cloud/jira/platform/scopes-for-oauth-2-3lo-and-forge-apps/) |
 | Accessible resources / cloudId | [Get accessible resources](https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/#3-1-get-the-cloudid-for-your-jira-site) |
+
+## Restrict the consent screen
+
+Pass `selectedIds: [cloudId]` to `generateAuthorizationUrl` when the site is already known. The [Cloud authorization URL](https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/) accepts site IDs, organization IDs and workspace ARIs. The SDK sends one query parameter per entry. Supply 1–50 individual IDs of at most 128 characters each. Omit the option to display all eligible sites. An empty array, blank ID or comma inside an entry raises an error so the user cannot accidentally get an unrestricted list.
+
+Only accessible matches appear. No matches produce an error screen. This filter grants no additional permissions and does not select the runtime `cloudId`. Data Center uses a different authorization flow. Treat access tokens as opaque. Use [token introspection](https://developer.atlassian.com/cloud/oauth/getting-started/token-introspection/) if you need a complete list of granted scopes.
+
+## Jira Cloud app scopes from July 1, 2027
+
+[CHANGE-3742](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3742) supersedes the earlier guidance for these operations. Each row requires either scope. Configure the app and obtain approval before enforcement. Scopes alone do not change which apps are eligible to call an endpoint.
+
+| Operation | Method and path | Classic | Granular |
+| --- | --- | --- | --- |
+| `putForgeAppProperty` | `PUT /rest/forge/1/app/properties/{propertyKey}` | `write:jira-work` | `write:app-data:jira` |
+| `deleteForgeAppProperty` | `DELETE /rest/forge/1/app/properties/{propertyKey}` | `write:jira-work` | `write:app-data:jira` |
+| `updateMultipleCustomFieldValues` | `POST /rest/api/3/app/field/value` | `write:jira-work` | `write:app-data:jira` |
+| `updateCustomFieldValue` | `PUT /rest/api/3/app/field/{fieldIdOrKey}/value` | `write:jira-work` | `write:app-data:jira` |
+| `getPrecomputations` | `GET /rest/api/3/jql/function/computation` | `read:jira-work` | `read:app-data:jira` |
+| `getPrecomputationsByID` | `POST /rest/api/3/jql/function/computation/search` | `read:jira-work` | `read:app-data:jira` |
+| `updatePrecomputations` | `POST /rest/api/3/jql/function/computation` | `write:jira-work` | `write:app-data:jira` |
+| `deleteUiModification` | `DELETE /rest/api/3/uiModifications/{uiModificationId}` | `write:jira-work` | `write:app-data:jira` |
+
+Authenticate `jiraExpressions.evaluateExpression` before [June 7, 2027](https://developer.atlassian.com/cloud/jira/platform/changelog/#CHANGE-3612). Anonymous calls to `POST /rest/api/2/expression/evaluate` and its v3 counterpart will return `401`.

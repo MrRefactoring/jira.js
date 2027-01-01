@@ -19,7 +19,9 @@ export interface CallbackParams {
 
 /** Constant-time string comparison, so a mismatch leaks nothing through timing. */
 function timingSafeEquals(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
+  if (a.length !== b.length) {
+    return false;
+  }
 
   let diff = 0;
 

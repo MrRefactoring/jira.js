@@ -44,10 +44,7 @@ export type UserManagementClientConfig = Omit<ClientConfig, 'auth' | 'host'> & {
 };
 
 export function createUserManagementClient(config: UserManagementClientConfig) {
-  const client = createClient({
-    ...config,
-    host: config.host ?? ATLASSIAN_GATEWAY,
-  });
+  const client = createClient({ ...config, host: config.host ?? ATLASSIAN_GATEWAY });
 
   return {
     manage: {

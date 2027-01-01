@@ -15,7 +15,9 @@ async function waitForBoard(jira: ServerClient): Promise<number> {
     const boards = await jira.board.getAllBoards();
     const board = boards.values[0];
 
-    if (board?.id !== undefined) return board.id;
+    if (board?.id !== undefined) {
+      return board.id;
+    }
 
     await new Promise(resolve => setTimeout(resolve, 2_000));
   }
@@ -44,7 +46,9 @@ export async function createFixtures(jira: ServerClient, projectKey: string, use
   const fields = await jira.issueFields.getFields();
   const epicName = fields.find(field => field.name === 'Epic Name')?.id;
 
-  if (!epicName) throw new Error('No "Epic Name" field: the project was not created from the Scrum template.');
+  if (!epicName) {
+    throw new Error('No "Epic Name" field: the project was not created from the Scrum template.');
+  }
 
   const epic = await jira.issues.createIssue({
     fields: {
@@ -153,7 +157,9 @@ export async function createFixtures(jira: ServerClient, projectKey: string, use
   const permissionSchemes = await jira.permissionSchemes.getPermissionSchemes();
   const permissionSchemeId = permissionSchemes.permissionSchemes?.[0]?.id;
 
-  if (permissionSchemeId === undefined) throw new Error('The instance has no permission scheme to hang the probe on.');
+  if (permissionSchemeId === undefined) {
+    throw new Error('The instance has no permission scheme to hang the probe on.');
+  }
 
   await jira.permissionSchemes.setSchemeAttribute({
     permissionSchemeId,
@@ -163,7 +169,9 @@ export async function createFixtures(jira: ServerClient, projectKey: string, use
 
   const attachmentId = attached[0]?.id;
 
-  if (!attachmentId) throw new Error('The attachment upload answered without an id.');
+  if (!attachmentId) {
+    throw new Error('The attachment upload answered without an id.');
+  }
 
   return {
     projectId: String(project.id),

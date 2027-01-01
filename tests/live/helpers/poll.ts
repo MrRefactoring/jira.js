@@ -24,7 +24,9 @@ export async function waitFor<T>(
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     last = await fn();
 
-    if (predicate(last)) return last;
+    if (predicate(last)) {
+      return last;
+    }
 
     if (attempt < maxAttempts - 1) {
       await new Promise<void>(resolve => setTimeout(resolve, delay));

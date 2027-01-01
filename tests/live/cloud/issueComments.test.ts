@@ -79,7 +79,7 @@ describe('Jira Cloud — issueComments (live)', () => {
     const updated = await client.issueComments.updateComment({
       issueIdOrKey: issue.key,
       id: commentId,
-      body: { body: documentOf('edited comment') },
+      body: documentOf('edited comment'),
     });
 
     expect(JSON.stringify(updated.body)).toContain('edited comment');

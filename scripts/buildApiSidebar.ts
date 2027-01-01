@@ -13,7 +13,9 @@ const sidebar = Object.keys(packageJson.exports)
     const name = subpath === '.' ? 'index' : subpath.slice(2).replaceAll('/', '_');
     const moduleFile = join(root, 'docs', 'api', 'modules', `${name}.md`);
 
-    if (!existsSync(moduleFile)) throw new Error(`TypeDoc did not generate ${moduleFile}`);
+    if (!existsSync(moduleFile)) {
+      throw new Error(`TypeDoc did not generate ${moduleFile}`);
+    }
 
     return {
       text: subpath === '.' ? 'jira.js' : subpath.slice(2),

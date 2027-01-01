@@ -130,9 +130,7 @@ function createWorkspaceClient({ workspaceId, host, ...config }: AssetsClientCon
   );
   const prefix = `/jsm/assets/workspace/${workspaceId}/v1`;
 
-  return {
-    sendRequest: options => client.sendRequest({ ...options, url: prefix + options.url }),
-  };
+  return { sendRequest: options => client.sendRequest({ ...options, url: prefix + options.url }) };
 }
 
 export function createAssetsClient(config: AssetsClientConfig) {

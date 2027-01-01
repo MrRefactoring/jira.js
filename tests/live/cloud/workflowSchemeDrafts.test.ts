@@ -27,7 +27,9 @@ describe('Jira Cloud — workflow scheme drafts and transition rules (live, read
   });
 
   it('reports no draft for a scheme that has never been edited', async () => {
-    if (schemeId === undefined) return;
+    if (schemeId === undefined) {
+      return;
+    }
 
     const draft = await client.workflowSchemeDrafts.getWorkflowSchemeDraft({ id: schemeId }).catch((e: unknown) => e);
 

@@ -13,6 +13,8 @@ const SITE_DESCRIPTION_RU =
   'Современный клиент Jira REST API для JavaScript и TypeScript — Jira Cloud, Data Center, Agile, Service Desk, Assets, Teams и API организации. ESM, работает в Node.js и браузерах, строгая типизация, tree-shaking.';
 const OG_IMAGE = `${SITE_URL}${BASE.slice(0, -1)}/og-image.png`;
 
+const signatureGuide = { text: 'API signature types', link: '/guide/api-types' };
+
 const guideSidebar = (prefix = '') => [
   {
     text: prefix ? 'Руководство' : 'Guide',
@@ -26,10 +28,14 @@ const guideSidebar = (prefix = '') => [
       { text: 'Assets', link: `${prefix}/guide/assets` },
       { text: 'Teams', link: `${prefix}/guide/teams` },
       { text: prefix ? 'Контекст тенанта' : 'Tenant Context', link: `${prefix}/guide/tenant-context` },
-      { text: prefix ? 'Администрирование организации' : 'Organization Administration', link: `${prefix}/guide/administration` },
+      {
+        text: prefix ? 'Администрирование организации' : 'Organization Administration',
+        link: `${prefix}/guide/administration`,
+      },
       { text: prefix ? 'Вебхуки' : 'Webhooks', link: `${prefix}/guide/webhooks` },
       { text: prefix ? 'Обработка ошибок' : 'Error Handling', link: `${prefix}/guide/error-handling` },
       { text: 'JQL', link: '/guide/jql' },
+      signatureGuide,
       { text: prefix ? 'Работа с задачами' : 'Issue operations', link: `${prefix}/guide/issue-operations` },
       { text: prefix ? 'Пагинация' : 'Pagination', link: `${prefix}/guide/pagination` },
       { text: prefix ? 'Валидация ответов' : 'Response Validation', link: `${prefix}/guide/response-validation` },
@@ -38,7 +44,7 @@ const guideSidebar = (prefix = '') => [
   },
 ];
 
-const apiSidebar = [{ text: 'API Reference', items: typedocSidebar }];
+const apiSidebar = [{ text: 'API Reference', items: [signatureGuide, ...typedocSidebar] }];
 
 export default defineConfig({
   buildEnd: site => copyFile(resolve(site.root, '../llms.txt'), resolve(site.outDir, 'llms.txt')),
@@ -132,9 +138,10 @@ export default defineConfig({
 
     head.push(['link', { rel: 'canonical', href: url(relativePath) }]);
 
-    const apiOnly = enRelative === 'api' || enRelative.startsWith('api/');
+    const englishOnly = enRelative === 'api' || enRelative.startsWith('api/') || enRelative === 'guide/api-types';
     head.push(['link', { rel: 'alternate', hreflang: 'en', href: url(enRelative) }]);
-    if (!apiOnly) {
+
+    if (!englishOnly) {
       head.push(['link', { rel: 'alternate', hreflang: 'ru', href: url(ruRelative) }]);
     }
     head.push(['link', { rel: 'alternate', hreflang: 'x-default', href: url(enRelative) }]);
@@ -144,7 +151,22 @@ export default defineConfig({
 
   themeConfig: {
     logo: '/logo.svg',
-    search: { provider: 'local' },
+    search: {
+      provider: 'local',
+      options: {
+        _render(source, env, md) {
+          if (env.relativePath.startsWith('api/modules/')) {
+            source = source.replace(/^### .+\n\nRe-exports (.+)$/gm, '- $1');
+          } else if (env.relativePath.startsWith('api/functions/')) {
+            source = source.replace(/^#{2,3} (Parameters|Returns|Type Parameters)$/gm, '**$1**');
+          }
+
+          const html = md.render(source, env);
+
+          return env.frontmatter?.search === false ? '' : html;
+        },
+      },
+    },
     socialLinks: [
       { icon: 'github', link: 'https://github.com/MrRefactoring/jira.js' },
       { icon: 'npm', link: 'https://www.npmjs.com/package/jira.js' },

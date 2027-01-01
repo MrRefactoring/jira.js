@@ -22,7 +22,9 @@ export interface OAuthErrorOptions {
 
 /** The OAuth 2.0 `{ error, error_description }` pair, when the body carried one. */
 function readErrorFields(body: unknown): { error?: string; errorDescription?: string } {
-  if (typeof body !== 'object' || body === null) return {};
+  if (typeof body !== 'object' || body === null) {
+    return {};
+  }
 
   const { error, error_description: description } = body as { error?: unknown; error_description?: unknown };
 
@@ -35,8 +37,8 @@ function readErrorFields(body: unknown): { error?: string; errorDescription?: st
 /**
  * An OAuth 2.0 failure: the token endpoint rejected the request, or the client cannot proceed with what it was given.
  *
- * Deliberately not an `ApiError`: it does not come from the product API, and a caller retrying product calls
- * should not treat "your refresh token is dead" as the same class of problem as "that page is missing".
+ * Deliberately not an `ApiError`: it does not come from the product API, and a caller retrying product calls should not
+ * treat "your refresh token is dead" as the same class of problem as "that page is missing".
  *
  * @public
  */

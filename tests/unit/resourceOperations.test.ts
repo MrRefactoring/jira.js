@@ -11,7 +11,9 @@ import {
 
 function setup(...responses: unknown[]) {
   const fetch = vi.fn<typeof globalThis.fetch>(async () => {
-    if (!responses.length) throw Error('Unexpected request');
+    if (!responses.length) {
+      throw Error('Unexpected request');
+    }
     const data = responses.shift();
 
     return data instanceof Response ? data : Response.json(data);

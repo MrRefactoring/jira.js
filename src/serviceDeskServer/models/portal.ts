@@ -8,6 +8,7 @@ export const PortalSchema = apiObject({
   name: z.string().optional(),
   self: z.url().optional(),
   get_links: SelfLinkSchema.optional(),
+  _links: SelfLinkSchema.optional(),
 });
 
 export type Portal = z.infer<typeof PortalSchema>;

@@ -5,9 +5,14 @@ const key = 'EX-1';
 const issue = { key, fields: { summary: 'Next' } };
 function setup(...responses: unknown[]) {
   const fetch = vi.fn<typeof globalThis.fetch>(async () => {
-    if (!responses.length) throw Error('Unexpected request');
+    if (!responses.length) {
+      throw Error('Unexpected request');
+    }
     const data = responses.shift();
-    if (data instanceof Response) return data;
+
+    if (data instanceof Response) {
+      return data;
+    }
 
     return data === undefined ? new Response(null, { status: 204 }) : Response.json(data);
   });

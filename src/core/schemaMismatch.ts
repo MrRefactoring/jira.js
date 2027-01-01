@@ -8,8 +8,8 @@ export interface SchemaMismatchIssue {
   /** What the schema expected there. */
   expected: string;
   /**
-   * What arrived, named by its type rather than quoted — except when the schema named a closed set of values, where
-   * the value that was not in the set is quoted instead. See the note on `SchemaMismatchReport`.
+   * What arrived, named by its type rather than quoted — except when the schema named a closed set of values, where the
+   * value that was not in the set is quoted instead. See the note on `SchemaMismatchReport`.
    */
   received: string;
 }
@@ -21,11 +21,11 @@ export interface SchemaMismatchIssue {
  * whoever ran the request — issue summaries, account names, custom field contents. A report that leaks those turns a
  * schema bug into someone else's incident.
  *
- * One value does get quoted: the one that failed a closed set. A field the schema describes with a fixed list of
- * values cannot be holding free text, by construction — free-text fields are declared as plain strings and no list
- * ever rejects them. So quoting it risks nothing, and withholding it costs the reader the whole diagnosis: knowing
- * that `projectTypeKey` was not one of three listed values, without being told it was `product_discovery`, leaves
- * them to go and ask the API themselves.
+ * One value does get quoted: the one that failed a closed set. A field the schema describes with a fixed list of values
+ * cannot be holding free text, by construction — free-text fields are declared as plain strings and no list ever
+ * rejects them. So quoting it risks nothing, and withholding it costs the reader the whole diagnosis: knowing that
+ * `projectTypeKey` was not one of three listed values, without being told it was `product_discovery`, leaves them to go
+ * and ask the API themselves.
  */
 export interface SchemaMismatchReport {
   /** Method and path, without the query string — `GET /rest/api/3/project/{projectIdOrKey}/role`. */
@@ -50,9 +50,13 @@ export type SchemaMismatchBehavior = 'warn' | 'silent' | 'throw' | ((report: Sch
 
 /** A value described the way a schema would describe it, with nothing of the value itself kept. */
 function describeValue(value: unknown): string {
-  if (value === null) return 'null';
+  if (value === null) {
+    return 'null';
+  }
 
-  if (Array.isArray(value)) return 'array';
+  if (Array.isArray(value)) {
+    return 'array';
+  }
 
   return typeof value;
 }
@@ -61,17 +65,21 @@ function describeValue(value: unknown): string {
  * The value sitting at a zod issue's path, walked out of the body that failed.
  *
  * Walked rather than read off `issue.input`: zod declares that field optional and leaves it off the issues it hands
- * back, so it is never there when this runs. Every segment of an issue path is an object key or an array index, so
- * the walk always has an answer, and anything no longer reachable is reported as absent — which is itself the answer
- * when the complaint is a missing field.
+ * back, so it is never there when this runs. Every segment of an issue path is an object key or an array index, so the
+ * walk always has an answer, and anything no longer reachable is reported as absent — which is itself the answer when
+ * the complaint is a missing field.
  */
-function readValueAtPath(body: unknown, path: readonly PropertyKey[]): { reachable: boolean, value: unknown } {
+function readValueAtPath(body: unknown, path: readonly PropertyKey[]): { reachable: boolean; value: unknown } {
   let target = body;
 
   for (const segment of path) {
-    if (target === null || typeof target !== 'object') return { reachable: false, value: undefined };
+    if (target === null || typeof target !== 'object') {
+      return { reachable: false, value: undefined };
+    }
 
-    if (!(segment in (target as Record<PropertyKey, unknown>))) return { reachable: false, value: undefined };
+    if (!(segment in (target as Record<PropertyKey, unknown>))) {
+      return { reachable: false, value: undefined };
+    }
 
     target = (target as Record<PropertyKey, unknown>)[segment];
   }
@@ -100,16 +108,22 @@ function quoteValue(value: unknown): string | undefined {
     return value.length > MAX_QUOTED_LENGTH ? `"${value.slice(0, MAX_QUOTED_LENGTH)}…"` : `"${value}"`;
   }
 
-  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') return String(value);
+  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+    return String(value);
+  }
 
   return undefined;
 }
 
 /** How much of a limit to name — `at most 5 characters` reads better than `at most 5`. */
 function unitFor(origin: string): string {
-  if (origin === 'string') return ' characters';
+  if (origin === 'string') {
+    return ' characters';
+  }
 
-  if (origin === 'array' || origin === 'set') return ' items';
+  if (origin === 'array' || origin === 'set') {
+    return ' items';
+  }
 
   return '';
 }
@@ -147,8 +161,8 @@ function describeExpectation(issue: zodCore.$ZodIssue): string {
  *
  * Union branches are flattened rather than nested: a caller reading this wants to know which field is wrong, and
  * telling them the response failed all four branches of a union is a fact about zod, not about their data. The two
- * container codes are flattened for the same reason — a bad key or element is a problem with what is inside, and
- * zod's own nesting of it says nothing the inner issue does not.
+ * container codes are flattened for the same reason — a bad key or element is a problem with what is inside, and zod's
+ * own nesting of it says nothing the inner issue does not.
  */
 export function describeIssues(
   issues: readonly zodCore.$ZodIssue[],
@@ -161,7 +175,9 @@ export function describeIssues(
     const path = [...base, ...issue.path];
 
     if (issue.code === 'invalid_union') {
-      for (const branch of issue.errors) described.push(...describeIssues(branch, body, path));
+      for (const branch of issue.errors) {
+        described.push(...describeIssues(branch, body, path));
+      }
       continue;
     }
 
@@ -227,7 +243,9 @@ export function warnOnce(report: SchemaMismatchReport): void {
   for (const issue of report.issues) {
     const key = `${report.endpoint}|${dedupePath(issue.path)}|${issue.expected}`;
 
-    if (reported.has(key)) continue;
+    if (reported.has(key)) {
+      continue;
+    }
 
     reported.add(key);
 
@@ -237,7 +255,7 @@ export function warnOnce(report: SchemaMismatchReport): void {
       `[${PRODUCT.packageName}] ${report.endpoint} answered with something the schema does not describe: ` +
         `at ${where}, expected ${issue.expected}, got ${issue.received}. ` +
         'The response is returned unvalidated. ' +
-        'Set `onSchemaMismatch` to \'silent\' to stop these, or pass a function to handle them yourself.',
+        "Set `onSchemaMismatch` to 'silent' to stop these, or pass a function to handle them yourself.",
     );
   }
 }
@@ -255,9 +273,13 @@ export function reportSchemaMismatch(behavior: SchemaMismatchBehavior, report: S
     return false;
   }
 
-  if (behavior === 'throw') return true;
+  if (behavior === 'throw') {
+    return true;
+  }
 
-  if (behavior === 'warn') warnOnce(report);
+  if (behavior === 'warn') {
+    warnOnce(report);
+  }
 
   return false;
 }

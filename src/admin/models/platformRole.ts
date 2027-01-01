@@ -6,6 +6,7 @@ export const PlatformRoleSchema = openEnum([
   'atlassian/site-admin',
   'atlassian/user-access-admin',
   'atlassian/ai-access',
+  'atlassian/unit-admin',
 ]);
 
 export type PlatformRole = z.infer<typeof PlatformRoleSchema>;

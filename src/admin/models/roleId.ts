@@ -34,6 +34,7 @@ export const RoleIdSchema = openEnum([
   'atlassian/org-admin',
   'atlassian/site-admin',
   'atlassian/ai-access',
+  'atlassian/unit-admin',
 ]);
 
 export type RoleId = z.infer<typeof RoleIdSchema>;

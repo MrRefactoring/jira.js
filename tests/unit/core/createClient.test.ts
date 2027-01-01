@@ -221,7 +221,9 @@ describe('responses', () => {
     const client = createClient({ host: HOST });
     const schema = z.object({ id: z.string() });
 
-    for (let i = 0; i < 3; i++) await client.sendRequest({ url: '/x', method: 'GET', schema });
+    for (let i = 0; i < 3; i++) {
+      await client.sendRequest({ url: '/x', method: 'GET', schema });
+    }
 
     expect(warn).toHaveBeenCalledOnce();
 

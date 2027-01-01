@@ -18,6 +18,7 @@ describe.runIf(inject('jsmFixtures').serviceDeskLicensed)('licensed service desk
     });
     expect(created.id).toMatch(/^\d+$/);
     const queueId = created.id!;
+
     try {
       const listed = await api.queues.getQueues({ serviceDeskId });
       expect(listed.values).toContainEqual(expect.objectContaining({ id: queueId }));
@@ -60,6 +61,7 @@ describe.runIf(inject('jsmFixtures').serviceDeskLicensed)('licensed service desk
     expect(original?.length).toBeGreaterThan(1);
     expect(original?.every(Number.isFinite)).toBe(true);
     const reversed = [...original!].reverse();
+
     try {
       await api.queues.reorderQueues({ serviceDeskId, body: reversed });
       const changed = await api.queues.getQueues({ serviceDeskId });
@@ -79,6 +81,7 @@ describe.runIf(inject('jsmFixtures').serviceDeskLicensed)('licensed service desk
     const read = async () =>
       settings.parse(await api.queueSettings.getQueueSettingsOnProject({ projectKey })).queueCount;
     const original = await read();
+
     try {
       await api.queueSettings.setShouldQueuesIncludeCountGlobally({ body: true });
       await api.queueSettings.setShouldQueuesUseCountCacheGlobally({ body: true });

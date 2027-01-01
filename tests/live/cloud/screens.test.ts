@@ -46,7 +46,9 @@ describe('Jira Cloud — screens (live, read-only)', () => {
     const page = await client.screens.getScreens({ maxResults: 50 });
 
     for (const screen of page.values ?? []) {
-      if (screen.scope === undefined) continue;
+      if (screen.scope === undefined) {
+        continue;
+      }
 
       expect(['GLOBAL', 'TEMPLATE', 'PROJECT']).toContain(screen.scope.type);
     }
@@ -56,7 +58,9 @@ describe('Jira Cloud — screens (live, read-only)', () => {
     const global = await client.screens.getScreens({ scope: ['GLOBAL'], maxResults: 50 });
 
     for (const screen of global.values ?? []) {
-      if (screen.scope !== undefined) expect(screen.scope.type).toBe('GLOBAL');
+      if (screen.scope !== undefined) {
+        expect(screen.scope.type).toBe('GLOBAL');
+      }
     }
   });
 
@@ -69,7 +73,10 @@ describe('Jira Cloud — screens (live, read-only)', () => {
     const page = await client.screens.getScreensForField({ fieldId: custom!.id!, maxResults: 10 });
 
     expect(Array.isArray(page.values)).toBe(true);
-    for (const screen of page.values ?? []) expect(typeof screen.id).toBe('number');
+
+    for (const screen of page.values ?? []) {
+      expect(typeof screen.id).toBe('number');
+    }
   });
 
   it('refuses a system field outright, despite it being on every screen', async () => {

@@ -35,7 +35,9 @@ describe('Jira Cloud — myself.getCurrentUser (live)', () => {
     const me = await client.myself.getCurrentUser();
     const email = process.env.JIRA_EMAIL ?? process.env.EMAIL;
 
-    if (me.emailAddress) expect(me.emailAddress.toLowerCase()).toBe(email!.toLowerCase());
+    if (me.emailAddress) {
+      expect(me.emailAddress.toLowerCase()).toBe(email!.toLowerCase());
+    }
   });
 
   it('expands groups and application roles only when asked', async () => {

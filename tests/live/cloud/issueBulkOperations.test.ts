@@ -52,7 +52,9 @@ describe('Jira Cloud — issueBulkOperations (live)', () => {
       .getAvailableTransitions({ issueIdsOrKeys: `${first.key},${second.key}` })
       .catch((e: unknown) => e);
 
-    if (transitions instanceof Error) return;
+    if (transitions instanceof Error) {
+      return;
+    }
 
     const result = transitions as Awaited<ReturnType<typeof client.issueBulkOperations.getAvailableTransitions>>;
 
@@ -64,7 +66,9 @@ describe('Jira Cloud — issueBulkOperations (live)', () => {
       .submitBulkWatch({ selectedIssueIdsOrKeys: [first.key, second.key] })
       .catch((e: unknown) => e);
 
-    if (submitted instanceof Error) return;
+    if (submitted instanceof Error) {
+      return;
+    }
 
     const task = submitted as { taskId?: string };
 
@@ -74,7 +78,9 @@ describe('Jira Cloud — issueBulkOperations (live)', () => {
       .getBulkOperationProgress({ taskId: task.taskId! })
       .catch((e: unknown) => e);
 
-    if (progress instanceof Error) return;
+    if (progress instanceof Error) {
+      return;
+    }
 
     const status = progress as { status?: string };
 

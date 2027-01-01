@@ -30,7 +30,7 @@ export const GetRecentProjectsSchema = z.object({
    *
    * @experimental
    */
-  properties: z.union([z.array(StringListSchema).optional(), z.string(), z.array(z.string())]).optional(),
+  properties: z.union([z.array(StringListSchema), z.string(), z.array(z.string())]).optional(),
 });
 
 /** @experimental */

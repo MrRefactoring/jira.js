@@ -54,7 +54,9 @@ describe('Jira Cloud — workflows (live, read-only)', () => {
       .searchWorkflows({ maxResults: 1, expand: ['values.transitions'] })
       .catch(() => undefined);
 
-    if (!plain || !expanded) return;
+    if (!plain || !expanded) {
+      return;
+    }
 
     expect(plain.values?.[0]?.transitions).toEqual([]);
     expect(expanded.values?.[0]?.transitions?.length).toBeGreaterThan(0);
@@ -65,7 +67,9 @@ describe('Jira Cloud — workflows (live, read-only)', () => {
       .searchWorkflows({ maxResults: 1, expand: ['values.transitions'] })
       .catch(() => undefined);
 
-    if (!page) return;
+    if (!page) {
+      return;
+    }
 
     for (const transition of page.values?.[0]?.transitions ?? []) {
       expect(typeof transition.name).toBe('string');
@@ -77,11 +81,15 @@ describe('Jira Cloud — workflows (live, read-only)', () => {
     const page = await client.workflows.searchWorkflows({ maxResults: 1 }).catch(() => undefined);
     const workflowId = page?.values?.[0]?.id;
 
-    if (!workflowId) return;
+    if (!workflowId) {
+      return;
+    }
 
     const usages = await client.workflows.getProjectUsagesForWorkflow({ workflowId }).catch((e: unknown) => e);
 
-    if (usages instanceof Error) return;
+    if (usages instanceof Error) {
+      return;
+    }
 
     expect(usages).toBeDefined();
   });
@@ -89,7 +97,9 @@ describe('Jira Cloud — workflows (live, read-only)', () => {
   it('reports the capabilities available when authoring a workflow', async () => {
     const capabilities = await client.workflows.workflowCapabilities({}).catch((e: unknown) => e);
 
-    if (capabilities instanceof Error) return;
+    if (capabilities instanceof Error) {
+      return;
+    }
 
     const result = capabilities as Awaited<ReturnType<typeof client.workflows.workflowCapabilities>>;
 

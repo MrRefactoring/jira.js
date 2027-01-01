@@ -43,7 +43,9 @@ describe('Jira Cloud — timeTracking and site settings (live, read-only)', () =
   it('agrees with what the worklog suite depends on', async () => {
     const configuration = await client.timeTracking.getSharedTimeTrackingConfiguration().catch(() => undefined);
 
-    if (!configuration) return;
+    if (!configuration) {
+      return;
+    }
 
     expect(configuration.workingHoursPerDay).toBeGreaterThan(0);
     expect(configuration.workingDaysPerWeek).toBeGreaterThan(0);
@@ -52,7 +54,9 @@ describe('Jira Cloud — timeTracking and site settings (live, read-only)', () =
   it('lists the available time-tracking providers', async () => {
     const providers = await client.timeTracking.getAvailableTimeTrackingImplementations().catch((e: unknown) => e);
 
-    if (providers instanceof Error) return;
+    if (providers instanceof Error) {
+      return;
+    }
 
     const result = providers as Awaited<ReturnType<typeof client.timeTracking.getAvailableTimeTrackingImplementations>>;
 
@@ -78,7 +82,9 @@ describe('Jira Cloud — timeTracking and site settings (live, read-only)', () =
 
     const provider = selected as TimeTrackingProvider | undefined;
 
-    if (provider === undefined) return;
+    if (provider === undefined) {
+      return;
+    }
 
     expect(provider.key).toBe('JIRA');
     expect(typeof provider.name).toBe('string');
@@ -87,7 +93,9 @@ describe('Jira Cloud — timeTracking and site settings (live, read-only)', () =
   it('reports the default issue navigator columns', async () => {
     const columns = await client.issueNavigatorSettings.getIssueNavigatorDefaultColumns().catch((e: unknown) => e);
 
-    if (columns instanceof Error) return;
+    if (columns instanceof Error) {
+      return;
+    }
 
     const result = columns as Awaited<ReturnType<typeof client.issueNavigatorSettings.getIssueNavigatorDefaultColumns>>;
 
@@ -112,7 +120,10 @@ describe('Jira Cloud — timeTracking and site settings (live, read-only)', () =
 
     expect(typeof result.isDismissible).toBe('boolean');
     expect(typeof result.isEnabled).toBe('boolean');
-    if (result.visibility !== undefined) expect(typeof result.visibility).toBe('string');
+
+    if (result.visibility !== undefined) {
+      expect(typeof result.visibility).toBe('string');
+    }
   });
 
   it('fails typed on the site-wide writes, without ever changing anything', async () => {

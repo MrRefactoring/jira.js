@@ -223,7 +223,9 @@ describe('withRetry shares the client policy', () => {
       async () => {
         attempts += 1;
 
-        if (attempts < 3) throw new ServerError('down', 503, 'Service Unavailable', null);
+        if (attempts < 3) {
+          throw new ServerError('down', 503, 'Service Unavailable', null);
+        }
 
         return 'ok';
       },
@@ -241,7 +243,9 @@ describe('withRetry shares the client policy', () => {
       async () => {
         attempts += 1;
 
-        if (attempts < 2) throw new NetworkError('reset', { cause: null, code: 'ECONNRESET', transient: true });
+        if (attempts < 2) {
+          throw new NetworkError('reset', { cause: null, code: 'ECONNRESET', transient: true });
+        }
 
         return 'ok';
       },

@@ -28,7 +28,10 @@ describe('Jira Cloud — projects (live, read-only)', () => {
     expect(project.key).toBe(TEST_PROJECT_KEY);
     expect(project.id).toMatch(/^\d+$/);
     expect(typeof project.name).toBe('string');
-    if (project.isLiveTemplate !== undefined) expect(typeof project.isLiveTemplate).toBe('boolean');
+
+    if (project.isLiveTemplate !== undefined) {
+      expect(typeof project.isLiveTemplate).toBe('boolean');
+    }
     expect(project.self).toMatch(/^https:\/\//);
     expect(project.issueTypes?.map(type => type.name)).toContain('Task');
   });
@@ -38,7 +41,10 @@ describe('Jira Cloud — projects (live, read-only)', () => {
     const byId = await client.projects.getProject({ projectIdOrKey: byKey.id! });
 
     expect(byId.key).toBe(TEST_PROJECT_KEY);
-    if (byId.isLiveTemplate !== undefined) expect(typeof byId.isLiveTemplate).toBe('boolean');
+
+    if (byId.isLiveTemplate !== undefined) {
+      expect(typeof byId.isLiveTemplate).toBe('boolean');
+    }
     expect(byId.isLiveTemplate).toBe(byKey.isLiveTemplate);
   });
 
@@ -86,7 +92,10 @@ describe('Jira Cloud — projects (live, read-only)', () => {
     for (const issueType of statuses) {
       expect(typeof issueType.name).toBe('string');
       expect(issueType.statuses?.length).toBeGreaterThan(0);
-      for (const status of issueType.statuses ?? []) expect(status.statusCategory?.key).toBeTruthy();
+
+      for (const status of issueType.statuses ?? []) {
+        expect(status.statusCategory?.key).toBeTruthy();
+      }
     }
   });
 

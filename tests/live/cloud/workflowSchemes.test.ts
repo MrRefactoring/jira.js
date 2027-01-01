@@ -47,40 +47,54 @@ describe('Jira Cloud — workflowSchemes (live, read-only)', () => {
     for (const scheme of page.values ?? []) {
       expect(typeof scheme.id).toBe('number');
       expect(typeof scheme.name).toBe('string');
-      if (scheme.defaultWorkflow !== undefined) expect(typeof scheme.defaultWorkflow).toBe('string');
+
+      if (scheme.defaultWorkflow !== undefined) {
+        expect(typeof scheme.defaultWorkflow).toBe('string');
+      }
     }
   });
 
   it('names the scheme the test project is associated with', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const associations = await client.workflowSchemeProjectAssociations
       .getWorkflowSchemeProjectAssociations({ projectId: [projectId] })
       .catch((e: unknown) => e);
 
-    if (associations instanceof Error) return;
+    if (associations instanceof Error) {
+      return;
+    }
 
     const result = associations as Awaited<
       ReturnType<typeof client.workflowSchemeProjectAssociations.getWorkflowSchemeProjectAssociations>
     >;
 
     expect(Array.isArray(result.values)).toBe(true);
+
     for (const association of result.values ?? []) {
       expect(Array.isArray(association.projectIds)).toBe(true);
     }
   });
 
   it('maps issue types to workflows within a scheme', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const page = await client.workflowSchemes.getAllWorkflowSchemes({ maxResults: 1 });
     const scheme = page.values?.[0];
 
-    if (!scheme) return;
+    if (!scheme) {
+      return;
+    }
 
     const detail = await client.workflowSchemes.getWorkflowScheme({ id: scheme.id! }).catch((e: unknown) => e);
 
-    if (detail instanceof Error) return;
+    if (detail instanceof Error) {
+      return;
+    }
 
     const result = detail as Awaited<ReturnType<typeof client.workflowSchemes.getWorkflowScheme>>;
 

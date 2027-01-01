@@ -37,7 +37,7 @@ import type { SetRefinedVelocity } from '../parameters/setRefinedVelocity';
 import type { GetAllSprints } from '../parameters/getAllSprints';
 import type { GetIssuesForBoardSprint } from '../parameters/getIssuesForBoardSprint';
 import type { GetAllVersions } from '../parameters/getAllVersions';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /** Returns all boards. This only includes boards that the user has permission to view. */
 export function getAllBoards(

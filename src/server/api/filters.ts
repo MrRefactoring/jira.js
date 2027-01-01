@@ -17,7 +17,7 @@ import type { GetSharePermissions } from '../parameters/getSharePermissions';
 import type { AddSharePermission } from '../parameters/addSharePermission';
 import type { GetSharePermission } from '../parameters/getSharePermission';
 import type { DeleteSharePermission } from '../parameters/deleteSharePermission';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 import { z } from 'zod';
 
 /**

@@ -1,5 +1,29 @@
 # Jira.js changelog
 
+## 6.7.0
+
+### Added
+
+- Use [`createAuditLogClient`](./docs/guide/administration.md#workspace-audit-events) for Workspace Events, action discovery and asynchronous audit queries. The deprecated Jira audit method remains available.
+- Filter Cloud OAuth consent with [`selectedIds`](./docs/guide/oauth2-authentication.md#restrict-the-consent-screen). Review the eight app operations that require scopes from July 1, 2027.
+- Cloud supports `notifyUsers` on issue creation, bulk creation, assignment, deletion and transitions. Notification scheme creation, updates and deletion graduate from experimental status.
+- Admin role schemas recognize `atlassian/unit-admin`.
+
+### Fixed
+
+- [Software issue lists](./docs/guide/pagination.md#jira-software-cloud-issue-lists) send array expansions as a comma-separated string and accept a null last-page token. Cloud, Agile and webhook issue types include `softArchived.archivedBy`.
+- [Data Center](./docs/guide/data-center.md) exposes additional role actor and remote issue link fields, Service Management links and nested request choices while retaining 11.x fields.
+
+### Deprecated
+
+- Cloud [comment updates](./docs/guide/getting-started.md#rich-text) now accept `body`, `visibility` and `properties` directly, like `addComment`. The nested form `body: { body: text }` remains supported.
+
+### Migration notes
+
+- The eight legacy Software issue-list endpoints retire on January 30, 2027. The SDK already uses the enhanced endpoints. Update custom requests to use cursor pagination.
+- The Jira audit compatibility layer starts on May 31, 2027. Authenticate expression evaluation before June 7 and retire calls to the [default workflow editor](./docs/guide/issue-operations.md) before June 15.
+- Review the January 11 [JQL limits](./docs/guide/jql.md#cloud-search-limits-from-january-11-2027) and [write limits](./docs/guide/error-handling.md#cloud-write-and-request-limits). The SDK preserves server errors and does not split requests automatically.
+
 ## 6.6.0
 
 - Cloud adds `agents.getRepositories`. Admin adds `meters.deleteAccountMeterLimits`. The deprecated `getAuditRecords` remains available.

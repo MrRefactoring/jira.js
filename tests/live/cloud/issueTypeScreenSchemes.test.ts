@@ -52,13 +52,17 @@ describe('Jira Cloud — issueTypeScreenSchemes (live, read-only)', () => {
   });
 
   it('names the scheme the test project is associated with', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const page = await client.issueTypeScreenSchemes
       .getIssueTypeScreenSchemeProjectAssociations({ projectId: [projectId] })
       .catch((e: unknown) => e);
 
-    if (page instanceof Error) return;
+    if (page instanceof Error) {
+      return;
+    }
 
     const result = page as Awaited<
       ReturnType<typeof client.issueTypeScreenSchemes.getIssueTypeScreenSchemeProjectAssociations>
@@ -71,7 +75,9 @@ describe('Jira Cloud — issueTypeScreenSchemes (live, read-only)', () => {
   });
 
   it('maps issue types to screen schemes', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const associations = await client.issueTypeScreenSchemes
       .getIssueTypeScreenSchemeProjectAssociations({ projectId: [projectId] })
@@ -79,7 +85,9 @@ describe('Jira Cloud — issueTypeScreenSchemes (live, read-only)', () => {
 
     const schemeId = Number(associations?.values?.[0]?.issueTypeScreenScheme?.id);
 
-    if (!schemeId) return;
+    if (!schemeId) {
+      return;
+    }
 
     const mappings = await client.issueTypeScreenSchemes.getIssueTypeScreenSchemeMappings({
       issueTypeScreenSchemeId: [schemeId],
@@ -95,7 +103,9 @@ describe('Jira Cloud — issueTypeScreenSchemes (live, read-only)', () => {
   });
 
   it('lists the projects a scheme is used by', async () => {
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const associations = await client.issueTypeScreenSchemes
       .getIssueTypeScreenSchemeProjectAssociations({ projectId: [projectId] })
@@ -103,13 +113,17 @@ describe('Jira Cloud — issueTypeScreenSchemes (live, read-only)', () => {
 
     const schemeId = Number(associations?.values?.[0]?.issueTypeScreenScheme?.id);
 
-    if (!schemeId) return;
+    if (!schemeId) {
+      return;
+    }
 
     const projects = await client.issueTypeScreenSchemes
       .getProjectsForIssueTypeScreenScheme({ issueTypeScreenSchemeId: schemeId, maxResults: 50 })
       .catch((e: unknown) => e);
 
-    if (projects instanceof Error) return;
+    if (projects instanceof Error) {
+      return;
+    }
 
     const result = projects as Awaited<
       ReturnType<typeof client.issueTypeScreenSchemes.getProjectsForIssueTypeScreenScheme>

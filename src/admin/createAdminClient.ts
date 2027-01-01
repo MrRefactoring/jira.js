@@ -142,10 +142,7 @@ export type AdminClientConfig = Omit<ClientConfig, 'auth' | 'host'> & {
 };
 
 export function createAdminClient(config: AdminClientConfig) {
-  const client = createClient({
-    ...config,
-    host: config.host ?? ATLASSIAN_GATEWAY,
-  });
+  const client = createClient({ ...config, host: config.host ?? ATLASSIAN_GATEWAY });
 
   return {
     orgs: {

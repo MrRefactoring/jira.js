@@ -31,7 +31,9 @@ describe('Jira Cloud — projectRoles (live, read-only)', () => {
     expect(Object.keys(roles).length).toBeGreaterThan(0);
     expect(Object.keys(roles)).toContain('Administrators');
 
-    for (const url of Object.values(roles)) expect(url).toMatch(/^https:\/\/.*\/role\/\d+$/);
+    for (const url of Object.values(roles)) {
+      expect(url).toMatch(/^https:\/\/.*\/role\/\d+$/);
+    }
   });
 
   it('resolves a role by the id embedded in that URL', async () => {
@@ -64,7 +66,10 @@ describe('Jira Cloud — projectRoles (live, read-only)', () => {
     for (const role of details) {
       expect(typeof role.name).toBe('string');
       expect(typeof role.id).toBe('number');
-      if (role.admin !== undefined) expect(typeof role.admin).toBe('boolean');
+
+      if (role.admin !== undefined) {
+        expect(typeof role.admin).toBe('boolean');
+      }
     }
   });
 

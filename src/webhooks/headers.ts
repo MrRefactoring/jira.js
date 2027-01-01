@@ -19,9 +19,8 @@ export interface WebhookHeaders {
    * Which delivery lane carried it.
    *
    * `Primary` is the event itself and should arrive within thirty seconds. `Secondary` is the fallout of a bulk or
-   * cascading change — deleting an issue sends `jira:issue_deleted` as primary and every dependent
-   * `comment_deleted`, `attachment_deleted` and `issuelink_deleted` as secondary — and is allowed a quarter of an
-   * hour.
+   * cascading change — deleting an issue sends `jira:issue_deleted` as primary and every dependent `comment_deleted`,
+   * `attachment_deleted` and `issuelink_deleted` as secondary — and is allowed a quarter of an hour.
    */
   'x-atlassian-webhook-flow': 'Primary' | 'Secondary';
 
@@ -29,14 +28,14 @@ export interface WebhookHeaders {
   'x-atlassian-webhook-retry'?: string;
 
   /**
-   * Whatever a Connect app attached to the REST request that caused the event, up to 1024 printable ASCII
-   * characters. Absent unless an app set it.
+   * Whatever a Connect app attached to the REST request that caused the event, up to 1024 printable ASCII characters.
+   * Absent unless an app set it.
    */
   'x-atlassian-webhook-trace'?: string;
 
   /**
-   * The body's signature, as `method=signature` — `sha256=…` in practice. Present only on a webhook registered with
-   * a secret, and the only thing that tells you the request really came from Jira.
+   * The body's signature, as `method=signature` — `sha256=…` in practice. Present only on a webhook registered with a
+   * secret, and the only thing that tells you the request really came from Jira.
    *
    * Pass it to `verifyWebhookSignature` along with the raw body and the secret you registered. A delivery that fails
    * that check is one anyone could have sent.

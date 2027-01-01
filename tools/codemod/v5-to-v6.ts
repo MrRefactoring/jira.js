@@ -167,7 +167,9 @@ function bindingOwner(path: ASTPath, name: string): unknown {
   const scopeNode = scope?.node;
 
   for (let current: ASTPath | null = path; current; current = current.parent) {
-    if (current.node === scopeNode || declaresLexically(current.node as Node, name)) return current.node;
+    if (current.node === scopeNode || declaresLexically(current.node as Node, name)) {
+      return current.node;
+    }
   }
 
   return scopeNode;
@@ -185,7 +187,9 @@ function resolve<T>(bindings: Bindings<T>, path: ASTPath, name: string): T | und
 }
 
 function memberName(node: MemberExpression): string | undefined {
-  if (node.computed) return node.property.type === 'StringLiteral' ? node.property.value : undefined;
+  if (node.computed) {
+    return node.property.type === 'StringLiteral' ? node.property.value : undefined;
+  }
 
   return node.property.type === 'Identifier' ? node.property.name : undefined;
 }
@@ -196,14 +200,18 @@ function collectClients(j: JSCodeshift, root: Collection): Bindings<true> {
   root.find(j.VariableDeclarator).forEach(path => {
     const { id, init } = path.node;
 
-    if (id.type !== 'Identifier' || !init) return;
+    if (id.type !== 'Identifier' || !init) {
+      return;
+    }
 
     const fromFactory =
       init.type === 'CallExpression' && init.callee.type === 'Identifier' && FACTORY_NAMES.has(init.callee.name);
     const fromClass =
       init.type === 'NewExpression' && init.callee.type === 'Identifier' && CLIENT_FACTORIES.has(init.callee.name);
 
-    if (fromFactory || fromClass) bind(clients, path, id.name, true);
+    if (fromFactory || fromClass) {
+      bind(clients, path, id.name, true);
+    }
   });
 
   return clients;
@@ -215,7 +223,9 @@ function collectNamespaceAliases(j: JSCodeshift, root: Collection, clients: Bind
   root.find(j.VariableDeclarator).forEach(path => {
     const { id, init } = path.node;
 
-    if (!init) return;
+    if (!init) {
+      return;
+    }
 
     if (
       id.type === 'Identifier'
@@ -225,18 +235,26 @@ function collectNamespaceAliases(j: JSCodeshift, root: Collection, clients: Bind
     ) {
       const namespace = memberName(init);
 
-      if (namespace && RENAMED_METHODS.has(namespace)) bind(aliases, path, id.name, namespace);
+      if (namespace && RENAMED_METHODS.has(namespace)) {
+        bind(aliases, path, id.name, namespace);
+      }
 
       return;
     }
 
     if (id.type === 'ObjectPattern' && init.type === 'Identifier' && resolve(clients, path, init.name)) {
       id.properties.forEach(property => {
-        if (property.type !== 'ObjectProperty' || property.key.type !== 'Identifier') return;
+        if (property.type !== 'ObjectProperty' || property.key.type !== 'Identifier') {
+          return;
+        }
 
-        if (!RENAMED_METHODS.has(property.key.name)) return;
+        if (!RENAMED_METHODS.has(property.key.name)) {
+          return;
+        }
 
-        if (property.value.type === 'Identifier') bind(aliases, path, property.value.name, property.key.name);
+        if (property.value.type === 'Identifier') {
+          bind(aliases, path, property.value.name, property.key.name);
+        }
       });
     }
   });
@@ -248,7 +266,9 @@ function collectNamespaceAliases(j: JSCodeshift, root: Collection, clients: Bind
 function note(j: JSCodeshift, target: { comments?: { value?: unknown }[] }, message: string): boolean {
   const text = ` ${TODO}: ${message}`;
 
-  if (target.comments?.some(comment => comment.value === text)) return false;
+  if (target.comments?.some(comment => comment.value === text)) {
+    return false;
+  }
 
   target.comments = [...(target.comments ?? []), j.commentLine(text, true, false)];
 
@@ -259,7 +279,9 @@ function noteStatement(j: JSCodeshift, path: ASTPath, message: string): boolean 
   const statements = j(path).closest(j.Statement);
   let statement = (statements.size() > 0 ? statements.paths()[0] : path) as ASTPath;
 
-  while (statement.parent && /^Export/.test(statement.parent.node.type)) statement = statement.parent;
+  while (statement.parent && /^Export/.test(statement.parent.node.type)) {
+    statement = statement.parent;
+  }
 
   return note(j, statement.node as never, message);
 }
@@ -270,11 +292,15 @@ function rewriteAuthentication(j: JSCodeshift, config: ObjectExpression): void {
     p => p.type === 'ObjectProperty' && p.key.type === 'Identifier' && p.key.name === 'authentication',
   );
 
-  if (!property || property.type !== 'ObjectProperty' || property.value.type !== 'ObjectExpression') return;
+  if (!property || property.type !== 'ObjectProperty' || property.value.type !== 'ObjectExpression') {
+    return;
+  }
 
   const [variant] = property.value.properties;
 
-  if (variant?.type !== 'ObjectProperty' || variant.key.type !== 'Identifier') return;
+  if (variant?.type !== 'ObjectProperty' || variant.key.type !== 'Identifier') {
+    return;
+  }
 
   const kind = variant.key.name;
 
@@ -284,7 +310,9 @@ function rewriteAuthentication(j: JSCodeshift, config: ObjectExpression): void {
     return;
   }
 
-  if (variant.value.type !== 'ObjectExpression') return;
+  if (variant.value.type !== 'ObjectExpression') {
+    return;
+  }
 
   const fields = [...variant.value.properties];
 
@@ -332,7 +360,9 @@ export default function transform(file: FileInfo, api: API, _options: Options): 
     .filter(path => path.node.source.value === 'jira.js')
     .forEach(path => {
       (path.node.specifiers ?? []).forEach(spec => {
-        if (spec.type !== 'ImportSpecifier' || spec.imported.type !== 'Identifier') return;
+        if (spec.type !== 'ImportSpecifier' || spec.imported.type !== 'Identifier') {
+          return;
+        }
 
         if (CLIENT_FACTORIES.has(spec.imported.name)) {
           importedClasses.set(spec.local?.type === 'Identifier' ? spec.local.name : spec.imported.name, spec.imported.name);
@@ -343,7 +373,9 @@ export default function transform(file: FileInfo, api: API, _options: Options): 
   const clientClass = (callee: unknown): string | undefined => {
     const node = callee as Node;
 
-    if (node.type !== 'Identifier') return undefined;
+    if (node.type !== 'Identifier') {
+      return undefined;
+    }
 
     const name = node.name as string;
 
@@ -358,7 +390,9 @@ export default function transform(file: FileInfo, api: API, _options: Options): 
       const factory = CLIENT_FACTORIES.get(className)!;
       const [config] = path.node.arguments;
 
-      if (config?.type === 'ObjectExpression') rewriteAuthentication(j, config);
+      if (config?.type === 'ObjectExpression') {
+        rewriteAuthentication(j, config);
+      }
 
       j(path).replaceWith(j.callExpression(j.identifier(factory), path.node.arguments));
 
@@ -380,11 +414,15 @@ export default function transform(file: FileInfo, api: API, _options: Options): 
     .forEach(path => {
       const specifiers = path.node.specifiers ?? [];
       const rewritten = specifiers.map(spec => {
-        if (spec.type !== 'ImportSpecifier' || spec.imported.type !== 'Identifier') return spec;
+        if (spec.type !== 'ImportSpecifier' || spec.imported.type !== 'Identifier') {
+          return spec;
+        }
 
         const factory = CLIENT_FACTORIES.get(spec.imported.name);
 
-        if (!factory) return spec;
+        if (!factory) {
+          return spec;
+        }
 
         changed = true;
 
@@ -394,9 +432,13 @@ export default function transform(file: FileInfo, api: API, _options: Options): 
       const seen = new Set<string>();
 
       path.node.specifiers = rewritten.filter(spec => {
-        if (spec.type !== 'ImportSpecifier' || spec.imported.type !== 'Identifier') return true;
+        if (spec.type !== 'ImportSpecifier' || spec.imported.type !== 'Identifier') {
+          return true;
+        }
 
-        if (seen.has(spec.imported.name)) return false;
+        if (seen.has(spec.imported.name)) {
+          return false;
+        }
 
         seen.add(spec.imported.name);
 
@@ -409,13 +451,17 @@ export default function transform(file: FileInfo, api: API, _options: Options): 
     .filter(path => path.node.source.value === 'jira.js')
     .forEach(path => {
       (path.node.specifiers ?? []).forEach(spec => {
-        if (spec.type !== 'ImportNamespaceSpecifier' && spec.type !== 'ImportSpecifier') return;
+        if (spec.type !== 'ImportNamespaceSpecifier' && spec.type !== 'ImportSpecifier') {
+          return;
+        }
 
         const name =
           spec.type === 'ImportSpecifier' && spec.imported.type === 'Identifier' ? spec.imported.name : undefined;
         const entry = name && NAMESPACE_ENTRIES.get(name);
 
-        if (!entry) return;
+        if (!entry) {
+          return;
+        }
 
         note(j, path.node as never, `import these from '${entry}' instead of the '${name}' namespace`);
         changed = true;
@@ -428,7 +474,9 @@ export default function transform(file: FileInfo, api: API, _options: Options): 
   root.find(j.MemberExpression).forEach(path => {
     const method = memberName(path.node);
 
-    if (!method) return;
+    if (!method) {
+      return;
+    }
 
     const { object } = path.node;
     let namespace: string | undefined;
@@ -463,7 +511,9 @@ export default function transform(file: FileInfo, api: API, _options: Options): 
 
   root.find(j.ObjectPattern).forEach(path => {
     path.node.properties.forEach(property => {
-      if (property.type !== 'ObjectProperty' || property.key.type !== 'Identifier') return;
+      if (property.type !== 'ObjectProperty' || property.key.type !== 'Identifier') {
+        return;
+      }
 
       const retired = RETIRED_METHOD_REPLACEMENTS.get(property.key.name);
 

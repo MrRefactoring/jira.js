@@ -34,7 +34,9 @@ function readInventory(apiDirs: string[]): Endpoint[] {
     const surface = basename(dirname(directory));
 
     for (const file of readdirSync(directory)) {
-      if (file === 'index.ts') continue;
+      if (file === 'index.ts') {
+        continue;
+      }
 
       const source = readFileSync(join(directory, file), 'utf8');
 
@@ -72,7 +74,9 @@ function runSuites(run: CoverageRun, recorded: string): number {
     env: { ...process.env, LIVE_COVERAGE_OUTPUT: recorded },
   });
 
-  if (suites.error) throw suites.error;
+  if (suites.error) {
+    throw suites.error;
+  }
 
   return suites.status ?? 1;
 }
@@ -80,16 +84,22 @@ function runSuites(run: CoverageRun, recorded: string): number {
 function readCalled(recorded: string, endpoints: Endpoint[]): Set<string> {
   const called = new Set<string>();
 
-  if (!existsSync(recorded)) return called;
+  if (!existsSync(recorded)) {
+    return called;
+  }
 
   for (const line of readFileSync(recorded, 'utf8').split('\n')) {
     const [method, path] = line.split(' ');
 
-    if (!method || !path) continue;
+    if (!method || !path) {
+      continue;
+    }
 
     const endpoint = attribute(endpoints, method, path);
 
-    if (endpoint) called.add(endpoint.key);
+    if (endpoint) {
+      called.add(endpoint.key);
+    }
   }
 
   return called;
@@ -116,7 +126,9 @@ function judge(
   const excusedNames = new Set<string>();
 
   for (const endpoint of endpoints) {
-    if (excused.has(spell(endpoint))) excusedNames.add(endpoint.key);
+    if (excused.has(spell(endpoint))) {
+      excusedNames.add(endpoint.key);
+    }
   }
 
   const stale = [...excused].filter(entry => !endpoints.some(endpoint => spell(endpoint) === entry));
@@ -164,7 +176,9 @@ export function reportLiveCoverage(run: CoverageRun): void {
     process.exit(status);
   }
 
-  if (missing.length > 0 || stale.length > 0) process.exit(1);
+  if (missing.length > 0 || stale.length > 0) {
+    process.exit(1);
+  }
 
   console.log(
     `Every one of the ${covered} endpoints is accounted for: ${called.size} exercised, `

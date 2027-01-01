@@ -28,7 +28,9 @@ describe('Jira Cloud — projectCategories (live)', () => {
     client = getCloudClient();
     permitted = await hasCloudAdminPermission(client);
 
-    if (!permitted) return;
+    if (!permitted) {
+      return;
+    }
 
     const created = await client.projectCategories.createProjectCategory({
       name,

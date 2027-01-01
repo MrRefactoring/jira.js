@@ -17,7 +17,9 @@ function readEndpoints(): Endpoint[] {
   const endpoints: Endpoint[] = [];
 
   for (const [name, value] of Object.entries(api as Record<string, unknown>)) {
-    if (typeof value !== 'function') continue;
+    if (typeof value !== 'function') {
+      continue;
+    }
 
     const source = value.toString();
     const method = /method:\s*['"]([A-Z]+)['"]/.exec(source)?.[1];
@@ -91,11 +93,15 @@ const values = new Map<string, unknown>();
 const at = (scope: string, parameter: string): string => `${scope} ${parameter}`;
 
 function remember(parameter: string, value: unknown, scope: string = GLOBAL): void {
-  if (value === undefined || value === null) return;
+  if (value === undefined || value === null) {
+    return;
+  }
 
   const key = at(scope, parameter);
 
-  if (!values.has(key)) values.set(key, value);
+  if (!values.has(key)) {
+    values.set(key, value);
+  }
 }
 
 function resolve(url: string, parameter: string): unknown {
@@ -104,25 +110,37 @@ function resolve(url: string, parameter: string): unknown {
   for (const [key, value] of values) {
     const [scope, name] = key.split(' ');
 
-    if (name !== parameter) continue;
+    if (name !== parameter) {
+      continue;
+    }
 
-    if (scope !== GLOBAL && !url.startsWith(scope)) continue;
+    if (scope !== GLOBAL && !url.startsWith(scope)) {
+      continue;
+    }
 
     const better = !best || (scope !== GLOBAL && (best.scope === GLOBAL || scope.length > best.scope.length));
 
-    if (better) best = { scope, value };
+    if (better) {
+      best = { scope, value };
+    }
   }
 
   return best?.value;
 }
 
 function firstList(body: unknown): Array<Record<string, unknown>> | undefined {
-  if (Array.isArray(body)) return body as Array<Record<string, unknown>>;
+  if (Array.isArray(body)) {
+    return body as Array<Record<string, unknown>>;
+  }
 
-  if (typeof body !== 'object' || body === null) return undefined;
+  if (typeof body !== 'object' || body === null) {
+    return undefined;
+  }
 
   for (const value of Object.values(body)) {
-    if (Array.isArray(value) && value.length > 0) return value as Array<Record<string, unknown>>;
+    if (Array.isArray(value) && value.length > 0) {
+      return value as Array<Record<string, unknown>>;
+    }
   }
 
   return undefined;
@@ -131,10 +149,14 @@ function firstList(body: unknown): Array<Record<string, unknown>> | undefined {
 function harvest(endpointName: string, body: unknown): void {
   const first = firstList(body)?.[0];
 
-  if (!first) return;
+  if (!first) {
+    return;
+  }
 
   for (const source of SOURCES) {
-    if (source.from !== endpointName) continue;
+    if (source.from !== endpointName) {
+      continue;
+    }
 
     remember(source.parameter, first[source.field ?? 'id'], source.scope);
   }
@@ -157,7 +179,9 @@ beforeAll(() => {
   endpoints = readEndpoints();
   client = rawClient(report => void mismatches.push(report));
 
-  for (const name of ['projectIdOrKey', 'projectKeyOrId']) remember(name, projectKey);
+  for (const name of ['projectIdOrKey', 'projectKeyOrId']) {
+    remember(name, projectKey);
+  }
 
   remember('issueIdOrKey', fixtures.issueKey);
   remember('id', fixtures.issueKey, '/rest/api/2/issue');
@@ -225,7 +249,9 @@ describe('crawling the Data Center surface', () => {
           && endpoint.pathParameters.every(name => resolve(endpoint.url, name) !== undefined),
       );
 
-      if (reachable.length === 0) break;
+      if (reachable.length === 0) {
+        break;
+      }
 
       for (const endpoint of reachable) {
         const parameters = Object.fromEntries(
@@ -269,13 +295,17 @@ describe('crawling the Data Center surface', () => {
       for (const issue of report.issues) {
         const line = `${issue.path || '(root)'}: expected ${issue.expected}, got ${issue.received}`;
 
-        if (!lines.includes(line)) lines.push(line);
+        if (!lines.includes(line)) {
+          lines.push(line);
+        }
       }
 
       byEndpoint.set(report.endpoint, lines);
     }
 
-    for (const [endpoint, lines] of [...byEndpoint].sort()) console.log(`  ${endpoint}\n    ${lines.join('\n    ')}`);
+    for (const [endpoint, lines] of [...byEndpoint].sort()) {
+      console.log(`  ${endpoint}\n    ${lines.join('\n    ')}`);
+    }
 
     expect([...byEndpoint.keys()], `${byEndpoint.size} endpoints drifted`).toEqual([]);
   });

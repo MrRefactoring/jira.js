@@ -48,7 +48,9 @@ describe('Jira Cloud — jiraSettings (live, read-only)', () => {
   it('describes the time-tracking configuration when it is on', async () => {
     const configuration = await client.jiraSettings.getConfiguration();
 
-    if (!configuration.timeTrackingEnabled) return;
+    if (!configuration.timeTrackingEnabled) {
+      return;
+    }
 
     expect(configuration.timeTrackingConfiguration?.workingHoursPerDay).toBeGreaterThan(0);
     expect(configuration.timeTrackingConfiguration?.workingDaysPerWeek).toBeGreaterThan(0);
@@ -77,7 +79,9 @@ describe('Jira Cloud — jiraSettings (live, read-only)', () => {
   it('changes response shape with the parameter, which the declared type does not survive', async () => {
     const settings = await client.jiraSettings.getAdvancedSettings().catch(() => undefined);
 
-    if (!settings?.length) return;
+    if (!settings?.length) {
+      return;
+    }
 
     const sample = settings[0]!;
 
@@ -93,7 +97,9 @@ describe('Jira Cloud — jiraSettings (live, read-only)', () => {
     expect(report.endpoint).toBe('GET /rest/api/3/application-properties');
     expect(report.issues[0]).toMatchObject({ path: '', expected: 'array', received: 'object' });
 
-    if (isSchemaAuditEnabled()) return;
+    if (isSchemaAuditEnabled()) {
+      return;
+    }
 
     const tolerated = await client.jiraSettings.getApplicationProperty({ key: sample.key! });
 

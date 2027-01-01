@@ -18,7 +18,7 @@ import type { GetSprintProperty } from '../parameters/getSprintProperty';
 import type { SetSprintProperty } from '../parameters/setSprintProperty';
 import type { DeleteSprintProperty } from '../parameters/deleteSprintProperty';
 import type { SwapSprint } from '../parameters/swapSprint';
-import { type Client, type RequestOptions, type SendRequestOptions } from '#/core';
+import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
 /**
  * Creates a future sprint. Sprint name and origin board id are required. Start and end date are optional. Notes: The

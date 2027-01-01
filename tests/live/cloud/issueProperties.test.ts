@@ -109,7 +109,9 @@ describe('Jira Cloud — issueProperties (live, round trip)', () => {
       .getIssueProperty({ issueIdOrKey: issue.key, propertyKey: PROPERTY_KEY })
       .catch(() => undefined);
 
-    if (applied) expect(applied.value).toEqual({ bulk: true });
+    if (applied) {
+      expect(applied.value).toEqual({ bulk: true });
+    }
   });
 
   it('writes real JSON values through both property-list bulk writes', async () => {

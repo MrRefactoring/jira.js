@@ -41,7 +41,9 @@ describe('Jira Cloud — groups (live, read-only)', () => {
   });
 
   it('narrows the search by query', async () => {
-    if (!sample) return;
+    if (!sample) {
+      return;
+    }
 
     const found = await client.groups.findGroups({ query: sample.name!.slice(0, 4), maxResults: 20 });
 
@@ -49,7 +51,9 @@ describe('Jira Cloud — groups (live, read-only)', () => {
   });
 
   it('matches case-insensitively when asked', async () => {
-    if (!sample) return;
+    if (!sample) {
+      return;
+    }
 
     const upper = await client.groups.findGroups({
       query: sample.name!.toUpperCase(),
@@ -61,7 +65,9 @@ describe('Jira Cloud — groups (live, read-only)', () => {
   });
 
   it('excludes named groups from the results', async () => {
-    if (!sample) return;
+    if (!sample) {
+      return;
+    }
 
     const excluded = await client.groups.findGroups({ excludeId: [sample.groupId!], maxResults: 50 });
 
@@ -69,7 +75,9 @@ describe('Jira Cloud — groups (live, read-only)', () => {
   });
 
   it('lists the members of a group by id and by name alike', async () => {
-    if (!sample) return;
+    if (!sample) {
+      return;
+    }
 
     const byId = await client.groups.getUsersFromGroup({ groupId: sample.groupId!, maxResults: 5 });
     const byName = await client.groups.getUsersFromGroup({ groupname: sample.name!, maxResults: 5 });
@@ -84,7 +92,9 @@ describe('Jira Cloud — groups (live, read-only)', () => {
   });
 
   it('excludes inactive members unless asked for them', async () => {
-    if (!sample) return;
+    if (!sample) {
+      return;
+    }
 
     const active = await client.groups.getUsersFromGroup({ groupId: sample.groupId!, maxResults: 50 });
     const withInactive = await client.groups.getUsersFromGroup({

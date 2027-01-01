@@ -41,7 +41,9 @@ for (const dataType of ['pullrequest', 'repository', 'branch']) {
       dataType,
     });
   } catch (error) {
-    if (!isApiError(error)) throw error;
+    if (!isApiError(error)) {
+      throw error;
+    }
 
     unavailable.push({ dataType, status: error.status });
     console.log(JSON.stringify({ issueKey, issueId: issue.id, applicationType, dataType, status: error.status }));

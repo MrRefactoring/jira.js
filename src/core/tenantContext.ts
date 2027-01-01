@@ -7,9 +7,9 @@ import type { ClientConfig, RequestOptions } from './schemas/index.js';
  * The identifiers Atlassian's platform APIs address a site by.
  *
  * A site has three names, and which one an API wants depends on the API. `cloudId` addresses the site itself and is
- * what `https://api.atlassian.com/ex/jira/{cloudId}` is built from. `orgId` addresses the organization the site
- * belongs to, which is a level above it — several sites can share one — and is what the Teams API takes. `hostName`
- * is the site URL without its scheme.
+ * what `https://api.atlassian.com/ex/jira/{cloudId}` is built from. `orgId` addresses the organization the site belongs
+ * to, which is a level above it — several sites can share one — and is what the Teams API takes. `hostName` is the site
+ * URL without its scheme.
  *
  * @public
  */
@@ -22,8 +22,9 @@ export interface TenantContext {
   hostName: string;
 }
 
-const TENANT_CONTEXT_QUERY = 'query TenantContext($hostNames: [String!]!) '
-  + '{ tenantContexts(hostNames: $hostNames) { cloudId orgId hostName } }';
+const TENANT_CONTEXT_QUERY =
+  'query TenantContext($hostNames: [String!]!) ' +
+  '{ tenantContexts(hostNames: $hostNames) { cloudId orgId hostName } }';
 
 interface TenantContextFailure {
   message?: string;
@@ -62,9 +63,9 @@ export async function getTenantContext(
 
   if (!client.host) {
     throw new ConfigError(
-      'getTenantContext needs the site it is asking about, and this client carries no host. Under OAuth 2.0 (3LO) '
-      + 'the base URL is derived per request and there is nothing to ask about; pass a client configured with an '
-      + 'explicit `host` instead.',
+      'getTenantContext needs the site it is asking about, and this client carries no host. Under OAuth 2.0 (3LO) ' +
+        'the base URL is derived per request and there is nothing to ask about; pass a client configured with an ' +
+        'explicit `host` instead.',
     );
   }
 
@@ -81,7 +82,9 @@ export async function getTenantContext(
 
   const context: TenantContext | undefined = response.data?.tenantContexts?.[0];
 
-  if (context) return context;
+  if (context) {
+    return context;
+  }
 
   const failure = response.errors?.[0];
 

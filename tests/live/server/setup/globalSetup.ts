@@ -21,7 +21,9 @@ async function ensureProject(): Promise<void> {
 
     return;
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 404) throw error;
+    if (!(error instanceof ApiError) || error.status !== 404) {
+      throw error;
+    }
   }
 
   await jira.projects.createProject({
@@ -43,7 +45,9 @@ export async function setup(project: TestProject): Promise<void> {
   try {
     const response = await fetch(`${host}/status`, { signal: AbortSignal.timeout(10_000) });
 
-    if (!response.ok) throw new Error(`${host}/status answered ${response.status}`);
+    if (!response.ok) {
+      throw new Error(`${host}/status answered ${response.status}`);
+    }
 
     state = ((await response.json()) as { state?: string }).state ?? 'UNKNOWN';
   } catch (error) {

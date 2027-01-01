@@ -284,9 +284,8 @@ export async function assignSecuritySchemeToProject(
 
 /**
  * Returns a [paginated](https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro#pagination) list of issue
- * security schemes.\
- * If you specify the project ID parameter, the result will contain issue security schemes and related project IDs you
- * filter by. Use [Get projects using issue security
+ * security schemes. If you specify the project ID parameter, the result will contain issue security schemes and related
+ * project IDs you filter by. Use [Get projects using issue security
  * schemes](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-security-schemes/#api-rest-api-3-issuesecurityschemes-project-get)
  * to obtain all projects related to scheme.
  *

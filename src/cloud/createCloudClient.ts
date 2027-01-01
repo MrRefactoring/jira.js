@@ -176,6 +176,7 @@ import type {
   GetComments,
   AddComment,
   GetComment,
+  LegacyUpdateComment,
   UpdateComment,
   DeleteComment,
   GetCommentPropertyKeys,
@@ -943,8 +944,16 @@ import type {
   BulkWorklogKeyResponse,
 } from './models';
 
+type UpdateCommentMethod = {
+  /** @deprecated Pass body, visibility and properties directly alongside issueIdOrKey and id. */
+  (parameters: LegacyUpdateComment, options?: RequestOptions): Promise<Comment>;
+  (parameters: UpdateComment, options?: RequestOptions): Promise<Comment>;
+};
+
 function createEndpoints<F extends object = {}>(clientConfig: (ClientConfig | Client) & FieldConfig<F>) {
   const { client, customFields, jql: query } = fieldClient<F>(createClient(clientConfig), clientConfig, false);
+  const updateComment: UpdateCommentMethod = (parameters: UpdateComment, options?: RequestOptions) =>
+    issueComments.updateComment(client, parameters, options);
 
   const endpoints = {
     /** @experimental */
@@ -1206,8 +1215,7 @@ function createEndpoints<F extends object = {}>(clientConfig: (ClientConfig | Cl
         issueComments.addComment(client, parameters, options),
       getComment: (parameters: GetComment, options?: RequestOptions): Promise<Comment> =>
         issueComments.getComment(client, parameters, options),
-      updateComment: (parameters: UpdateComment, options?: RequestOptions): Promise<Comment> =>
-        issueComments.updateComment(client, parameters, options),
+      updateComment,
       deleteComment: (parameters: DeleteComment, options?: RequestOptions): Promise<void> =>
         issueComments.deleteComment(client, parameters, options),
     },
@@ -2172,7 +2180,6 @@ function createEndpoints<F extends object = {}>(clientConfig: (ClientConfig | Cl
         options?: RequestOptions,
       ): PageRequest<Page<NotificationScheme>, 'values'> =>
         issueNotificationSchemes.getNotificationSchemes(client, parameters, options),
-      /** @experimental */
       createNotificationScheme: (
         parameters: CreateNotificationScheme,
         options?: RequestOptions,
@@ -2187,12 +2194,10 @@ function createEndpoints<F extends object = {}>(clientConfig: (ClientConfig | Cl
         parameters: GetNotificationScheme,
         options?: RequestOptions,
       ): Promise<NotificationScheme> => issueNotificationSchemes.getNotificationScheme(client, parameters, options),
-      /** @experimental */
       updateNotificationScheme: (parameters: UpdateNotificationScheme, options?: RequestOptions): Promise<void> =>
         issueNotificationSchemes.updateNotificationScheme(client, parameters, options),
       addNotifications: (parameters: AddNotifications, options?: RequestOptions): Promise<void> =>
         issueNotificationSchemes.addNotifications(client, parameters, options),
-      /** @experimental */
       deleteNotificationScheme: (parameters: DeleteNotificationScheme, options?: RequestOptions): Promise<void> =>
         issueNotificationSchemes.deleteNotificationScheme(client, parameters, options),
       removeNotificationFromNotificationScheme: (
@@ -3155,8 +3160,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; user: Parameters<ReturnType<Tools<F>['issue']>['assign']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['assign']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).assign(...(values as Parameters<ReturnType<Tools<F>['issue']>['assign']>));
+      }
 
       return issue(input.issueIdOrKey).assign(input.user);
     },
@@ -3166,8 +3173,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['unassign']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).unassign(...(values as Parameters<ReturnType<Tools<F>['issue']>['unassign']>));
+      }
 
       return issue(input.issueIdOrKey).unassign();
     },
@@ -3177,8 +3186,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['assignToMe']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).assignToMe(...(values as Parameters<ReturnType<Tools<F>['issue']>['assignToMe']>));
+      }
 
       return issue(input.issueIdOrKey).assignToMe();
     },
@@ -3188,8 +3199,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; id: Parameters<ReturnType<Tools<F>['issue']>['transition']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['transition']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).transition(...(values as Parameters<ReturnType<Tools<F>['issue']>['transition']>));
+      }
 
       return issue(input.issueIdOrKey).transition(input.id);
     },
@@ -3199,8 +3212,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; fields: Parameters<ReturnType<Tools<F>['issue']>['setFields']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['setFields']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).setFields(...(values as Parameters<ReturnType<Tools<F>['issue']>['setFields']>));
+      }
 
       return issue(input.issueIdOrKey).setFields(input.fields);
     },
@@ -3210,8 +3225,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; priority: Parameters<ReturnType<Tools<F>['issue']>['setPriority']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['setPriority']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).setPriority(...(values as Parameters<ReturnType<Tools<F>['issue']>['setPriority']>));
+      }
 
       return issue(input.issueIdOrKey).setPriority(input.priority);
     },
@@ -3221,8 +3238,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; summary: Parameters<ReturnType<Tools<F>['issue']>['setSummary']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['setSummary']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).setSummary(...(values as Parameters<ReturnType<Tools<F>['issue']>['setSummary']>));
+      }
 
       return issue(input.issueIdOrKey).setSummary(input.summary);
     },
@@ -3232,8 +3251,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; description: Parameters<ReturnType<Tools<F>['issue']>['setDescription']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['setDescription']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).setDescription(...(values as Parameters<ReturnType<Tools<F>['issue']>['setDescription']>));
+      }
 
       return issue(input.issueIdOrKey).setDescription(input.description);
     },
@@ -3243,8 +3264,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; dueDate: Parameters<ReturnType<Tools<F>['issue']>['setDueDate']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['setDueDate']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).setDueDate(...(values as Parameters<ReturnType<Tools<F>['issue']>['setDueDate']>));
+      }
 
       return issue(input.issueIdOrKey).setDueDate(input.dueDate);
     },
@@ -3254,8 +3277,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; labels: Parameters<ReturnType<Tools<F>['issue']>['addLabels']> }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['addLabels']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).addLabels(...(values as Parameters<ReturnType<Tools<F>['issue']>['addLabels']>));
+      }
 
       return issue(input.issueIdOrKey).addLabels(...input.labels);
     },
@@ -3265,8 +3290,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; labels: Parameters<ReturnType<Tools<F>['issue']>['removeLabels']> }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['removeLabels']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).removeLabels(...(values as Parameters<ReturnType<Tools<F>['issue']>['removeLabels']>));
+      }
 
       return issue(input.issueIdOrKey).removeLabels(...input.labels);
     },
@@ -3276,8 +3303,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; labels: Parameters<ReturnType<Tools<F>['issue']>['setLabels']> }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['setLabels']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).setLabels(...(values as Parameters<ReturnType<Tools<F>['issue']>['setLabels']>));
+      }
 
       return issue(input.issueIdOrKey).setLabels(...input.labels);
     },
@@ -3287,8 +3316,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; components: Parameters<ReturnType<Tools<F>['issue']>['addComponents']> }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['addComponents']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).addComponents(...(values as Parameters<ReturnType<Tools<F>['issue']>['addComponents']>));
+      }
 
       return issue(input.issueIdOrKey).addComponents(...input.components);
     },
@@ -3298,10 +3329,12 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; components: Parameters<ReturnType<Tools<F>['issue']>['removeComponents']> }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['removeComponents']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).removeComponents(
           ...(values as Parameters<ReturnType<Tools<F>['issue']>['removeComponents']>),
         );
+      }
 
       return issue(input.issueIdOrKey).removeComponents(...input.components);
     },
@@ -3311,8 +3344,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; components: Parameters<ReturnType<Tools<F>['issue']>['setComponents']> }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['setComponents']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).setComponents(...(values as Parameters<ReturnType<Tools<F>['issue']>['setComponents']>));
+      }
 
       return issue(input.issueIdOrKey).setComponents(...input.components);
     },
@@ -3322,8 +3357,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; user?: Parameters<ReturnType<Tools<F>['issue']>['watch']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['watch']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).watch(...(values as Parameters<ReturnType<Tools<F>['issue']>['watch']>));
+      }
 
       return issue(input.issueIdOrKey).watch(input.user);
     },
@@ -3333,8 +3370,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; user?: Parameters<ReturnType<Tools<F>['issue']>['unwatch']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['unwatch']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).unwatch(...(values as Parameters<ReturnType<Tools<F>['issue']>['unwatch']>));
+      }
 
       return issue(input.issueIdOrKey).unwatch(input.user);
     },
@@ -3343,8 +3382,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         [issueIdOrKey: string, ...Parameters<ReturnType<Tools<F>['issue']>['vote']>] | [input: { issueIdOrKey: string }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['vote']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).vote(...(values as Parameters<ReturnType<Tools<F>['issue']>['vote']>));
+      }
 
       return issue(input.issueIdOrKey).vote();
     },
@@ -3354,8 +3395,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['unvote']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).unvote(...(values as Parameters<ReturnType<Tools<F>['issue']>['unvote']>));
+      }
 
       return issue(input.issueIdOrKey).unvote();
     },
@@ -3365,8 +3408,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; body: Parameters<ReturnType<Tools<F>['issue']>['addComment']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['addComment']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).addComment(...(values as Parameters<ReturnType<Tools<F>['issue']>['addComment']>));
+      }
 
       return issue(input.issueIdOrKey).addComment(input.body);
     },
@@ -3376,8 +3421,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; file: Parameters<ReturnType<Tools<F>['issue']>['addAttachment']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['addAttachment']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).addAttachment(...(values as Parameters<ReturnType<Tools<F>['issue']>['addAttachment']>));
+      }
 
       return issue(input.issueIdOrKey).addAttachment(input.file);
     },
@@ -3390,11 +3437,13 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
               other: Parameters<ReturnType<Tools<F>['issue']>['link']>[0];
               name: Parameters<ReturnType<Tools<F>['issue']>['link']>[1];
             },
-        ]
+          ]
     ): ReturnType<ReturnType<Tools<F>['issue']>['link']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).link(...(values as Parameters<ReturnType<Tools<F>['issue']>['link']>));
+      }
 
       return issue(input.issueIdOrKey).link(input.other, input.name);
     },
@@ -3404,8 +3453,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; linkId: Parameters<ReturnType<Tools<F>['issue']>['unlink']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['unlink']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).unlink(...(values as Parameters<ReturnType<Tools<F>['issue']>['unlink']>));
+      }
 
       return issue(input.issueIdOrKey).unlink(input.linkId);
     },
@@ -3415,8 +3466,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; sprintId: Parameters<ReturnType<Tools<F>['issue']>['moveToSprint']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['moveToSprint']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).moveToSprint(...(values as Parameters<ReturnType<Tools<F>['issue']>['moveToSprint']>));
+      }
 
       return issue(input.issueIdOrKey).moveToSprint(input.sprintId);
     },
@@ -3426,8 +3479,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['moveToBacklog']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).moveToBacklog(...(values as Parameters<ReturnType<Tools<F>['issue']>['moveToBacklog']>));
+      }
 
       return issue(input.issueIdOrKey).moveToBacklog();
     },
@@ -3437,8 +3492,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string; epic: Parameters<ReturnType<Tools<F>['issue']>['moveToEpic']>[0] }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['moveToEpic']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).moveToEpic(...(values as Parameters<ReturnType<Tools<F>['issue']>['moveToEpic']>));
+      }
 
       return issue(input.issueIdOrKey).moveToEpic(input.epic);
     },
@@ -3448,8 +3505,10 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
         | [input: { issueIdOrKey: string }]
     ): ReturnType<ReturnType<Tools<F>['issue']>['removeFromEpic']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).removeFromEpic(...(values as Parameters<ReturnType<Tools<F>['issue']>['removeFromEpic']>));
+      }
 
       return issue(input.issueIdOrKey).removeFromEpic();
     },
@@ -3462,11 +3521,13 @@ function shortcuts<F extends object>(issue: Tools<F>['issue']) {
               value: Parameters<ReturnType<Tools<F>['issue']>['setStoryPoints']>[0];
               boardId: Parameters<ReturnType<Tools<F>['issue']>['setStoryPoints']>[1];
             },
-        ]
+          ]
     ): ReturnType<ReturnType<Tools<F>['issue']>['setStoryPoints']> => {
       const [input, ...values] = args;
-      if (typeof input === 'string')
+
+      if (typeof input === 'string') {
         return issue(input).setStoryPoints(...(values as Parameters<ReturnType<Tools<F>['issue']>['setStoryPoints']>));
+      }
 
       return issue(input.issueIdOrKey).setStoryPoints(input.value, input.boardId);
     },
@@ -3485,7 +3546,10 @@ function bulkMethods<F extends object>(endpoints: Endpoints<F>) {
   function submit<P>(method: (p: P, o?: RequestOptions) => Promise<{ taskId?: string }>) {
     return async (p: P, o?: RequestOptions) => {
       const { taskId } = await method(p, o);
-      if (!taskId) throw new Error('Jira omitted the bulk task ID');
+
+      if (!taskId) {
+        throw new Error('Jira omitted the bulk task ID');
+      }
 
       return task(taskId);
     };
@@ -3574,14 +3638,20 @@ function bindResources<F extends object>(endpoints: Endpoints<F>, client: Client
     create: (payload, options) => endpoints.issues.createIssue(payload, options),
     createdKey: result => {
       const key = result.key;
-      if (!key) throw new Error('Jira did not return a created issue ID');
+
+      if (!key) {
+        throw new Error('Jira did not return a created issue ID');
+      }
 
       return key;
     },
     assign: (issueIdOrKey, user, options) => issues.assignIssue(client, { issueIdOrKey, accountId: user }, options),
     current: async options => {
       const value = (await myself.getCurrentUser(client, undefined, options)).accountId;
-      if (!value) throw new Error('Jira did not identify the current user');
+
+      if (!value) {
+        throw new Error('Jira did not identify the current user');
+      }
 
       return value;
     },
@@ -3610,7 +3680,10 @@ function bindResources<F extends object>(endpoints: Endpoints<F>, client: Client
     points: async (issueIdOrKey, boardId, value, options) => {
       const field = await customFields.resolveStoryPoints(boardId);
       options.signal?.throwIfAborted();
-      if (!field) throw new Error('The board does not estimate in Story Points');
+
+      if (!field) {
+        throw new Error('The board does not estimate in Story Points');
+      }
 
       return agileIssues.estimateIssueForBoard(client, { issueIdOrKey, boardId, value: String(value) }, options);
     },

@@ -44,13 +44,17 @@ function send(res: ServerResponse, status: number, body: string, type = 'applica
 const server = createServer((req: IncomingMessage, res: ServerResponse) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
 
-  if (req.method === 'OPTIONS') return send(res, 204, '');
+  if (req.method === 'OPTIONS') {
+    return send(res, 204, '');
+  }
 
   if (!url.pathname.startsWith('/rest/')) {
     const file = url.pathname === '/' ? '/harness.html' : url.pathname;
     const onDisk = file === '/harness.html' ? join(root, 'scripts', 'browserHarness.html') : join(root, file);
 
-    if (!existsSync(onDisk)) return send(res, 404, 'not found', 'text/plain');
+    if (!existsSync(onDisk)) {
+      return send(res, 404, 'not found', 'text/plain');
+    }
 
     const ext = onDisk.slice(onDisk.lastIndexOf('.'));
 
@@ -105,7 +109,10 @@ let failed = 0;
 
 for (const result of results) {
   console.log(`${result.ok ? '  PASS' : '  FAIL'}  ${result.name}${result.detail ? ` — ${result.detail}` : ''}`);
-  if (!result.ok) failed += 1;
+
+  if (!result.ok) {
+    failed += 1;
+  }
 }
 
 for (const error of consoleErrors) {

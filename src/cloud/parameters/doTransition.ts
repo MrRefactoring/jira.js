@@ -13,6 +13,7 @@ export const DoTransitionSchema = z.object(IssueUpdateDetailsSchema.shape).exten
    * @experimental
    */
   preferFieldAssociatedErrors: z.boolean().optional(),
+  notifyUsers: z.boolean().optional(),
 });
 
 export type DoTransition = z.input<typeof DoTransitionSchema> & {

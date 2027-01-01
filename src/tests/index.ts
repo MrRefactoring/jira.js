@@ -11,23 +11,32 @@ type Item<Page> = Page extends readonly (infer T)[]
   ? T
   : | Values<Page>
     | {
-      [K in (typeof nested)[number]]: K extends keyof Page ? Values<NonNullable<Page[K]>> : never;
-    }[(typeof nested)[number]];
+        [K in (typeof nested)[number]]: K extends keyof Page ? Values<NonNullable<Page[K]>> : never;
+      }[(typeof nested)[number]];
 
 function itemsOf(page: unknown): readonly unknown[] {
-  if (Array.isArray(page)) return page;
-  if (!page || typeof page !== 'object') throw new TypeError('Expected a page or an array');
+  if (Array.isArray(page)) {
+    return page;
+  }
+
+  if (!page || typeof page !== 'object') {
+    throw new TypeError('Expected a page or an array');
+  }
 
   const fields = page as Record<string, unknown>;
   const matches = Object.values(fields).filter(Array.isArray);
+
   for (const key of nested) {
     const value = fields[key];
+
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       matches.push(...Object.values(value).filter(Array.isArray));
     }
   }
 
-  if (matches.length > 1) throw new TypeError('Provide a selector for pages with multiple collections');
+  if (matches.length > 1) {
+    throw new TypeError('Provide a selector for pages with multiple collections');
+  }
 
   return matches[0] ?? [];
 }
@@ -43,7 +52,9 @@ export function paginatedResponse<Page, T = Item<Page>>(
     async *[Symbol.asyncIterator]() {
       yield* items(first);
 
-      for (const page of remaining) yield* items(page);
+      for (const page of remaining) {
+        yield* items(page);
+      }
     },
   };
 

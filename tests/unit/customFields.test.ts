@@ -6,9 +6,14 @@ const point = { id: 'customfield_10', name: 'Story Points', schema: { type: 'num
 type Fields = { storyPoints: CustomField<number | null, number>; owner: CustomField<string, { id: string }> };
 function setup(...results: unknown[]) {
   const fetch = vi.fn<typeof globalThis.fetch>(async () => {
-    if (!results.length) throw Error('Unexpected request');
+    if (!results.length) {
+      throw Error('Unexpected request');
+    }
     const result = results.shift();
-    if (result instanceof Error) throw result;
+
+    if (result instanceof Error) {
+      throw result;
+    }
 
     return result === undefined ? new Response(null, { status: 204 }) : Response.json(result);
   });

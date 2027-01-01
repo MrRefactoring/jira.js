@@ -94,7 +94,9 @@ export function getAdminClient(): AdminClient {
   if (!cachedAdmin) {
     const { adminApiKey } = requireLiveEnv();
 
-    if (!adminApiKey) throw new Error('JIRA_ADMIN_API_KEY is not set; the administration suites need one.');
+    if (!adminApiKey) {
+      throw new Error('JIRA_ADMIN_API_KEY is not set; the administration suites need one.');
+    }
 
     cachedAdmin = createAdminClient({ auth: { type: 'bearer', token: adminApiKey }, retry: RETRY });
   }
@@ -107,7 +109,9 @@ export function getUserManagementClient(): UserManagementClient {
   if (!cachedUserManagement) {
     const { adminApiKey } = requireLiveEnv();
 
-    if (!adminApiKey) throw new Error('JIRA_ADMIN_API_KEY is not set; the administration suites need one.');
+    if (!adminApiKey) {
+      throw new Error('JIRA_ADMIN_API_KEY is not set; the administration suites need one.');
+    }
 
     cachedUserManagement = createUserManagementClient({ auth: { type: 'bearer', token: adminApiKey }, retry: RETRY });
   }

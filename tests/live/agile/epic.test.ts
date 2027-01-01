@@ -41,7 +41,9 @@ describe('Jira Software — epic (live)', () => {
 
     child = await createTestIssue(cloud, tracker, { summary: 'epic child' });
 
-    if (!epicType) return;
+    if (!epicType) {
+      return;
+    }
 
     const created = await cloud.issues
       .createIssue({
@@ -53,7 +55,9 @@ describe('Jira Software — epic (live)', () => {
       })
       .catch(() => undefined);
 
-    if (!created) return;
+    if (!created) {
+      return;
+    }
 
     epic = { id: created.id, key: created.key };
     tracker.defer(async () => {
@@ -64,13 +68,17 @@ describe('Jira Software — epic (live)', () => {
   afterAll(() => tracker.cleanup());
 
   it('records that the test project offers no Epic type to exercise', () => {
-    if (epic) return;
+    if (epic) {
+      return;
+    }
 
     expect(epic, 'no Epic issue type in the project — epic cycle not exercised').toBeUndefined();
   });
 
   it('runs the whole epic cycle where an Epic type is available', async () => {
-    if (!epic) return;
+    if (!epic) {
+      return;
+    }
 
     const created = await agile.epic.getEpic({ epicIdOrKey: epic.key });
 

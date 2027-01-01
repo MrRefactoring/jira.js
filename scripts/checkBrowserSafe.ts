@@ -25,8 +25,11 @@ function walk(dir: string, ext: string): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
 
-    if (entry.isDirectory()) found.push(...walk(full, ext));
-    else if (entry.name.endsWith(ext)) found.push(full);
+    if (entry.isDirectory()) {
+      found.push(...walk(full, ext));
+    } else if (entry.name.endsWith(ext)) {
+      found.push(full);
+    }
   }
 
   return found;
@@ -118,7 +121,10 @@ rmSync(probe, { recursive: true, force: true });
 
 if (problems.length > 0) {
   console.error(`✖ ${problems.length} browser-compatibility problem(s):\n`);
-  for (const problem of problems) console.error(`  ${problem}`);
+
+  for (const problem of problems) {
+    console.error(`  ${problem}`);
+  }
   console.error('');
   process.exit(1);
 }

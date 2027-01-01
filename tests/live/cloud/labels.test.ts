@@ -40,7 +40,10 @@ describe('Jira Cloud — labels.getAllLabels (live)', () => {
     expect(typeof page.total).toBe('number');
     expect(typeof page.isLast).toBe('boolean');
     expect(page.startAt).toBe(0);
-    for (const label of page.values ?? []) expect(typeof label).toBe('string');
+
+    for (const label of page.values ?? []) {
+      expect(typeof label).toBe('string');
+    }
   });
 
   it('eventually lists the label just put on an issue', async () => {
@@ -103,6 +106,8 @@ describe('Jira Cloud — labels.getAllLabels (live)', () => {
   it('reports isLast truthfully at the end of the listing', async () => {
     const all = await client.labels.getAllLabels({ maxResults: 1000 });
 
-    if ((all.total ?? 0) <= 1000) expect(all.isLast).toBe(true);
+    if ((all.total ?? 0) <= 1000) {
+      expect(all.isLast).toBe(true);
+    }
   });
 });

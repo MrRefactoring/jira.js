@@ -45,7 +45,9 @@ describe('Jira Software — backlog (live)', () => {
   it('counts the backlog without returning it', async () => {
     const count = await agile.board.getApproximateIssueCountForBacklog({ boardId }).catch((e: unknown) => e);
 
-    if (count instanceof Error) return;
+    if (count instanceof Error) {
+      return;
+    }
 
     expect(typeof (count as { count?: number }).count).toBe('number');
   });

@@ -92,7 +92,9 @@ describe('the instance', () => {
     const entries = await jira.terminology.getAllTerminologyEntries();
     const entry = entries.at(0);
 
-    if (!entry?.originalName) return;
+    if (!entry?.originalName) {
+      return;
+    }
 
     await touch(() =>
       jira.terminology.setTerminologyEntries({
@@ -200,7 +202,9 @@ describe('the instance', () => {
 
     const requested = await touch(() => jira.indexing.reindexIssues({ issueId: [fixtures.issueKey] }));
 
-    if (requested !== undefined) expect(requested.progressUrl ?? requested).toBeTruthy();
+    if (requested !== undefined) {
+      expect(requested.progressUrl ?? requested).toBeTruthy();
+    }
 
     await touch(() => jira.indexing.processRequests());
     await touch(() => jira.indexing.getReindexRequestProgress({ requestId: 1 }));

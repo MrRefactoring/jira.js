@@ -13,6 +13,7 @@ describe.runIf(inject('jsmFixtures').serviceDeskLicensed)('licensed service desk
     const organization = await api.organizations.createOrganization({ name });
     expect(organization.id).toMatch(/^\d+$/);
     const organizationId = organization.id!;
+
     try {
       const listed = await api.organizations.getOrganizations({ limit: 50 });
       expect(listed.values).toContainEqual(expect.objectContaining({ id: organizationId, name }));
@@ -40,6 +41,7 @@ describe.runIf(inject('jsmFixtures').serviceDeskLicensed)('licensed service desk
     const created = await api.organizations.createOrganization({ name: assetName('empty organization') });
     expect(created.id).toMatch(/^\d+$/);
     const organizationId = created.id!;
+
     try {
       const preview = await api.organizations.previewCleanUpOrganizations();
       expect(preview).toContainEqual(expect.objectContaining({ id: organizationId }));
@@ -48,7 +50,9 @@ describe.runIf(inject('jsmFixtures').serviceDeskLicensed)('licensed service desk
       await expect(api.organizations.getOrganization({ organizationId })).rejects.toMatchObject({ status: 404 });
     } finally {
       await api.organizations.deleteOrganization({ organizationId }).catch(error => {
-        if (!isApiError(error) || error.status !== 404) throw error;
+        if (!isApiError(error) || error.status !== 404) {
+          throw error;
+        }
       });
     }
   });

@@ -21,7 +21,9 @@ let streamingSupport: boolean | undefined;
  * The probe constructs a request and discards it, so the caller's own stream is never touched.
  */
 function supportsRequestStreaming(): boolean {
-  if (streamingSupport !== undefined) return streamingSupport;
+  if (streamingSupport !== undefined) {
+    return streamingSupport;
+  }
 
   if (typeof Request === 'undefined' || typeof ReadableStream === 'undefined') {
     streamingSupport = false;
@@ -51,7 +53,9 @@ function supportsRequestStreaming(): boolean {
 }
 
 function isAsyncIterable(value: unknown): value is AsyncIterable<Uint8Array | string> {
-  if (value == null) return false;
+  if (value == null) {
+    return false;
+  }
 
   return typeof (value as { [Symbol.asyncIterator]?: unknown })[Symbol.asyncIterator] === 'function';
 }
@@ -62,13 +66,21 @@ function isBytes(value: unknown): value is Uint8Array {
 }
 
 function isStreamLikeContent(content: AttachmentContent): boolean {
-  if (typeof content === 'string') return false;
+  if (typeof content === 'string') {
+    return false;
+  }
 
-  if (content instanceof Blob) return false;
+  if (content instanceof Blob) {
+    return false;
+  }
 
-  if (isBytes(content)) return false;
+  if (isBytes(content)) {
+    return false;
+  }
 
-  if (typeof ReadableStream !== 'undefined' && content instanceof ReadableStream) return true;
+  if (typeof ReadableStream !== 'undefined' && content instanceof ReadableStream) {
+    return true;
+  }
 
   return isAsyncIterable(content);
 }
@@ -87,11 +99,14 @@ function normalizeChunk(chunk: Uint8Array | string): Uint8Array {
 
 async function* readableStreamToAsyncIterable(stream: ReadableStream<Uint8Array | string>): AsyncIterable<Uint8Array> {
   const reader = stream.getReader();
+
   try {
     for (;;) {
       const { value, done } = await reader.read();
 
-      if (done) return;
+      if (done) {
+        return;
+      }
 
       yield normalizeChunk(value);
     }
@@ -205,12 +220,16 @@ async function* encodeMultipart(attachments: AttachmentInput[], boundary: string
 export async function toFormDataFile(attachment: AttachmentInput): Promise<Blob> {
   const { content } = attachment;
 
-  if (content instanceof Blob) return content;
+  if (content instanceof Blob) {
+    return content;
+  }
 
   const type = mimeTypeFor(attachment.filename);
   const chunks: Uint8Array[] = [];
 
-  for await (const chunk of contentToAsyncIterable(content)) chunks.push(chunk);
+  for await (const chunk of contentToAsyncIterable(content)) {
+    chunks.push(chunk);
+  }
 
   return new Blob(chunks as BlobPart[], { type });
 }

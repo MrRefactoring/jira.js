@@ -46,6 +46,7 @@ describe('Jira Cloud — jql.getAutoComplete (live)', () => {
     });
 
     expect(Array.isArray(suggestions.results)).toBe(true);
+
     for (const result of suggestions.results ?? []) {
       expect(typeof result.value).toBe('string');
       expect(typeof result.displayName).toBe('string');

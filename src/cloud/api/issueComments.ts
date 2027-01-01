@@ -7,7 +7,7 @@ import type { GetCommentsByIds } from '../parameters/getCommentsByIds';
 import type { GetComments } from '../parameters/getComments';
 import type { AddComment } from '../parameters/addComment';
 import type { GetComment } from '../parameters/getComment';
-import type { UpdateComment } from '../parameters/updateComment';
+import type { LegacyUpdateComment, UpdateComment } from '../parameters/updateComment';
 import type { DeleteComment } from '../parameters/deleteComment';
 import type { Client, RequestOptions, SendRequestOptions } from '#/core';
 
@@ -132,6 +132,7 @@ export async function addComment(client: Client, parameters: AddComment, options
       options,
     );
   }
+
   const config: SendRequestOptions<Comment> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/comment`,
     method: 'POST',
@@ -187,6 +188,12 @@ export async function getComment(client: Client, parameters: GetComment, options
   return await client.sendRequest(config);
 }
 
+/** @deprecated Pass body, visibility and properties directly alongside issueIdOrKey and id. */
+export function updateComment(
+  client: Client,
+  parameters: LegacyUpdateComment,
+  options?: RequestOptions,
+): Promise<Comment>;
 /**
  * Updates a comment.
  *
@@ -206,18 +213,31 @@ export async function getComment(client: Client, parameters: GetComment, options
  * **WARNING:** Child comments inherit visibility from their parent comment. Attempting to update a child comment's
  * visibility will result in a 400 (Bad Request) error.
  */
+export function updateComment(client: Client, parameters: UpdateComment, options?: RequestOptions): Promise<Comment>;
 export async function updateComment(
   client: Client,
   parameters: UpdateComment,
   options?: RequestOptions,
 ): Promise<Comment> {
-  if (typeof parameters.body.body === 'string') {
+  const { body, properties, visibility } = parameters;
+  const comment = {
+    properties,
+    visibility,
+    ...(typeof body === 'string' || 'type' in body ? { body } : body),
+  };
+
+  if (typeof comment.body === 'string') {
     await client.sendRequest<unknown>({
       url: `/rest/api/2/issue/${parameters.issueIdOrKey}/comment/${parameters.id}`,
       method: 'PUT',
+      searchParams: {
+        notifyUsers: parameters.notifyUsers,
+        overrideEditableFlag: parameters.overrideEditableFlag,
+      },
       body: {
-        body: parameters.body.body,
-        visibility: parameters.body.visibility,
+        body: comment.body,
+        properties: comment.properties,
+        visibility: comment.visibility,
       },
       signal: options?.signal,
     });
@@ -232,6 +252,7 @@ export async function updateComment(
       options,
     );
   }
+
   const config: SendRequestOptions<Comment> = {
     url: `/rest/api/3/issue/${parameters.issueIdOrKey}/comment/${parameters.id}`,
     method: 'PUT',
@@ -240,7 +261,7 @@ export async function updateComment(
       overrideEditableFlag: parameters.overrideEditableFlag,
       expand: parameters.expand,
     },
-    body: parameters.body,
+    body: comment,
     schema: CommentSchema,
     signal: options?.signal,
   };

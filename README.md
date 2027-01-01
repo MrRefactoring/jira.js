@@ -16,13 +16,14 @@
 
 ## About
 
-**Jira.js** is a TypeScript client for the Atlassian Jira REST APIs — Jira Cloud and self-hosted Jira Data Center — for [Node.js](https://nodejs.org/) and browsers. It covers eleven surfaces, in eight groups:
+**Jira.js** is a TypeScript client for the Atlassian Jira REST APIs — Jira Cloud and self-hosted Jira Data Center — for [Node.js](https://nodejs.org/) and browsers. It covers twelve surfaces in nine groups:
 
 - **[Jira Cloud platform API](https://developer.atlassian.com/cloud/jira/platform/rest/)** - issues, projects, fields, workflows
 - **[Jira Agile API](https://developer.atlassian.com/cloud/jira/software/rest/intro/)** - sprints, boards, backlog
 - **[Jira Service Management API](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro/)** - requests, queues, organizations
 - **[Assets API](https://developer.atlassian.com/cloud/assets/rest/)** - the configuration management database, on Cloud and Data Center alike
 - **[Teams API](https://developer.atlassian.com/platform/teams/rest/v1/)** - teams, their members and external links, at organization level
+- **[Workspace Events API](https://developer.atlassian.com/cloud/admin/audit-log/rest/intro/)** - workspace audit events and asynchronous exports
 - **[Organization APIs](https://developer.atlassian.com/cloud/admin/organization/rest/)** - directories, users, groups, domains, policies and SCIM provisioning, above the site
 - **[Jira Data Center API](https://developer.atlassian.com/server/jira/platform/rest/)** - self-hosted Jira 10.0 and later, platform and Agile in one client
 - **[Jira Service Management Data Center API](https://developer.atlassian.com/server/jira-servicedesk/rest/)** - self-hosted requests, queues, request types, organizations
@@ -194,6 +195,7 @@ The documentation includes:
 - **Jira Service Management Data Center API**: self-hosted requests, queues and organizations, from `createServiceDeskServerClient`
 - **Assets API**: objects, schemas, types and AQL — `createAssetsClient` on Cloud, `createAssetsServerClient` self-hosted
 - **Teams API**: teams, their members and external links, at organization level — `createTeamsClient`
+- **[Workspace audit events](./docs/guide/administration.md#workspace-audit-events)** — `createAuditLogClient`
 - **Organization administration**: directories, users, groups, domains, policies and SCIM provisioning above the site — `createAdminClient`, `createUserManagementClient`, `createUserProvisioningClient`
 - **Webhook types**: the events, payloads and headers Jira posts to *you* — `jira.js/webhooks`, types only, no client
 
@@ -591,7 +593,7 @@ Every function takes the client as its first argument — the same client the fa
 
 | Import | Contents |
 | --- | --- |
-| `jira.js` | The eleven factories, error types and predicates, OAuth helpers |
+| `jira.js` | The twelve factories, error types and predicates, OAuth helpers |
 | `jira.js/core` | `createClient`, transport, errors, OAuth, multipart helpers |
 | `jira.js/cloud` | Platform API functions and response types |
 | `jira.js/cloud/models` | Platform API response types on their own |
@@ -617,6 +619,9 @@ Every function takes the client as its first argument — the same client the fa
 | `jira.js/teams` | Teams functions and response types |
 | `jira.js/teams/models` | Teams response types on their own |
 | `jira.js/teams/parameters` | Teams request parameter types |
+| `jira.js/auditLog` | Workspace Events functions and response types |
+| `jira.js/auditLog/models` | Workspace Events response types |
+| `jira.js/auditLog/parameters` | Workspace Events request parameter types |
 | `jira.js/admin` | Organization API functions and response types |
 | `jira.js/admin/models` | Organization API response types on their own |
 | `jira.js/admin/parameters` | Organization API request parameter types |
@@ -636,7 +641,7 @@ import type { Issue } from 'jira.js/cloud';
 import type { GetIssue } from 'jira.js/cloud/parameters';
 ```
 
-The eleven surfaces are not re-exported from the root — they collide on a handful of names, so import from the one you mean.
+The twelve surfaces are not re-exported from the root — they collide on a handful of names, so import from the one you mean.
 
 > Deep imports need an `exports`-aware resolver: `moduleResolution: "bundler"`, `"node16"` or `"nodenext"`. The legacy `"node"` resolution cannot see them, and cannot load an ESM-only package either.
 

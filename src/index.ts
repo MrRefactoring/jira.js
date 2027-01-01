@@ -61,6 +61,12 @@
  * and headers Jira posts to a server of yours when something happens on the site.
  */
 
+export {
+  createAuditLogClient,
+  type AuditLogClient,
+  type AuditLogClientConfig,
+} from './auditLog/createAuditLogClient.js';
+
 export { createCloudClient, type CloudClient } from './cloud/createCloudClient.js';
 
 export { createAgileClient, type AgileClient } from './agile/createAgileClient.js';

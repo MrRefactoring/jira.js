@@ -21,7 +21,7 @@ export const GetAllRequestTypesSchema = z.object({
    * details.
    */
   limit: z.number().optional(),
-  expand: z.union([z.array(z.string()).optional(), z.string()]).optional(),
+  expand: z.union([z.array(z.string()), z.string()]).optional(),
   /** Whether to include hidden request types when searching with `searchQuery`. */
   includeHiddenRequestTypesInSearch: z.boolean().optional(),
   /** Request type restriction status (`open` or `restricted`) used to filter the results. */
