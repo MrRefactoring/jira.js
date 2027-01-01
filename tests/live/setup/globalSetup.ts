@@ -42,7 +42,16 @@ function loadCredentialsIntoEnv(): void {
 function connect(): CloudClient {
   const { host, email, apiToken } = requireLiveEnv();
 
-  return createCloudClient(createClient({ host, auth: { type: 'basic', email, apiToken } }) as Client);
+  return createCloudClient(
+    createClient({
+      host,
+      auth: {
+        type: 'basic',
+        email,
+        apiToken,
+      },
+    }) as Client,
+  );
 }
 
 /**

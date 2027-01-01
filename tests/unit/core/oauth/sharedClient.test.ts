@@ -77,7 +77,11 @@ describe('sharing one client across versions', () => {
 
     await createCloudClient({
       host: 'https://acme.atlassian.net',
-      auth: { type: 'basic', email: 'a@b.co', apiToken: 'x' },
+      auth: {
+        type: 'basic',
+        email: 'a@b.co',
+        apiToken: 'x',
+      },
     }).issues.getIssue({ issueIdOrKey: 'TEST-1' });
 
     expect(calls[0].url).toContain('https://acme.atlassian.net/rest/api/3/issue/TEST-1');

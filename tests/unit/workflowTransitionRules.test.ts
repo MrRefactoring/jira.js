@@ -31,7 +31,14 @@ function setup() {
 
 type RuleOperations = ReturnType<typeof setup>['rules'];
 
-const condition = { id: 'condition-id', key: 'condition-key', configuration: { disabled: true, value: '{}' } };
+const condition = {
+  id: 'condition-id',
+  key: 'condition-key',
+  configuration: {
+    disabled: true,
+    value: '{}',
+  },
+};
 const conditions = { conditions: [condition] };
 const ruleIds = { workflowRuleIds: ['rule-id'] };
 

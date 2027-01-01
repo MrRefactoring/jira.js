@@ -41,7 +41,10 @@ describe('the Assets client', () => {
     const assets = createAssetsClient({
       workspaceId: 'ws-1',
       host: 'https://api.atlassian.com/ex/jira/cloud-id',
-      auth: { type: 'bearer', token: 'token' },
+      auth: {
+        type: 'bearer',
+        token: 'token',
+      },
     });
 
     await assets.objectSchemas.findSchemas();

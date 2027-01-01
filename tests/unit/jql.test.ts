@@ -68,9 +68,19 @@ describe('JQL', () => {
       '(project = "A" OR project = "B") AND NOT (status = "Done" OR resolution IS NOT EMPTY)',
     );
     expect(jql.stringify(base)).toBe('(project = "A" OR project = "B")');
-    expect(jql.stringify({ and: [base, { 'Story Points': { gte: 1, lt: 5 } }] })).toBe(
-      '(project = "A" OR project = "B") AND "Story Points" >= 1 AND "Story Points" < 5',
-    );
+    expect(
+      jql.stringify({
+        and: [
+          base,
+          {
+            'Story Points': {
+              gte: 1,
+              lt: 5,
+            },
+          },
+        ],
+      }),
+    ).toBe('(project = "A" OR project = "B") AND "Story Points" >= 1 AND "Story Points" < 5');
   });
 
   it('quotes values, field names, sort fields and function arguments', () => {
@@ -107,7 +117,12 @@ describe('JQL', () => {
     { x: undefined },
     { assignee: { func: 'bad() OR key' } },
     { orderBy: { key: 'DESC, project' } },
-    { not: { project: 'A', orderBy: { key: 'ASC' } } },
+    {
+      not: {
+        project: 'A',
+        orderBy: { key: 'ASC' },
+      },
+    },
   ])('rejects invalid input %j before a request', async input => {
     const fetch = vi.fn();
     const client = createCloudClient({ host, fetch });

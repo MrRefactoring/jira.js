@@ -55,7 +55,11 @@ function answer(status: number, body?: unknown) {
 
 const config = {
   host: 'https://acme.atlassian.net',
-  auth: { type: 'basic' as const, email: 'a@b.co', apiToken: 'token' },
+  auth: {
+    type: 'basic' as const,
+    email: 'a@b.co',
+    apiToken: 'token',
+  },
   onSchemaMismatch: 'throw' as const,
 };
 

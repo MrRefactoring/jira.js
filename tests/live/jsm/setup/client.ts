@@ -10,7 +10,15 @@ import { createServerClient, type ServerClient } from '#/server/createServerClie
 export function connect(): Client {
   const { host, username, password } = jsmTestEnv();
 
-  return createClient({ host, auth: { type: 'basic', username, password }, onSchemaMismatch: 'throw' });
+  return createClient({
+    host,
+    auth: {
+      type: 'basic',
+      username,
+      password,
+    },
+    onSchemaMismatch: 'throw',
+  });
 }
 
 export function platform(): ServerClient {

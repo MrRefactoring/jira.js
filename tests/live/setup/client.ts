@@ -41,7 +41,11 @@ export function getClient(): Client {
 
     cachedClient = createClient({
       host,
-      auth: { type: 'basic', email, apiToken },
+      auth: {
+        type: 'basic',
+        email,
+        apiToken,
+      },
       retry: RETRY,
     });
   }
@@ -75,7 +79,11 @@ export function getTeamsClient(): TeamsClient {
 
     cachedTeams = createTeamsClient({
       host,
-      auth: { type: 'basic', email, apiToken },
+      auth: {
+        type: 'basic',
+        email,
+        apiToken,
+      },
       retry: RETRY,
     });
   }
@@ -98,7 +106,13 @@ export function getAdminClient(): AdminClient {
       throw new Error('JIRA_ADMIN_API_KEY is not set; the administration suites need one.');
     }
 
-    cachedAdmin = createAdminClient({ auth: { type: 'bearer', token: adminApiKey }, retry: RETRY });
+    cachedAdmin = createAdminClient({
+      auth: {
+        type: 'bearer',
+        token: adminApiKey,
+      },
+      retry: RETRY,
+    });
   }
 
   return cachedAdmin;
@@ -113,7 +127,13 @@ export function getUserManagementClient(): UserManagementClient {
       throw new Error('JIRA_ADMIN_API_KEY is not set; the administration suites need one.');
     }
 
-    cachedUserManagement = createUserManagementClient({ auth: { type: 'bearer', token: adminApiKey }, retry: RETRY });
+    cachedUserManagement = createUserManagementClient({
+      auth: {
+        type: 'bearer',
+        token: adminApiKey,
+      },
+      retry: RETRY,
+    });
   }
 
   return cachedUserManagement;
@@ -149,7 +169,11 @@ export function getStrictCloudClient(): CloudClient {
 
   return createCloudClient({
     host,
-    auth: { type: 'basic', email, apiToken },
+    auth: {
+      type: 'basic',
+      email,
+      apiToken,
+    },
     retry: RETRY,
     onSchemaMismatch: 'throw',
   });

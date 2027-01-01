@@ -35,7 +35,10 @@ describe('Jira Cloud — pagination helper (live)', () => {
     let pages = 0;
 
     for await (const label of paginate({
-      initialParameters: { startAt: 0, maxResults: 1 },
+      initialParameters: {
+        startAt: 0,
+        maxResults: 1,
+      },
       fetchPage: (parameters, options) => {
         pages += 1;
         return client.labels.getAllLabels(parameters, options);

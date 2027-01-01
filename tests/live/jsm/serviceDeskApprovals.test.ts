@@ -13,7 +13,10 @@ describe.runIf(inject('jsmFixtures').serviceDeskLicensed)('licensed service desk
       serviceDeskId,
       requestTypeId: approvalRequestTypeId,
       raiseOnBehalfOf: customerUsername,
-      requestFieldValues: { summary: assetName('approval request'), description: 'Created by the approval live test.' },
+      requestFieldValues: {
+        summary: assetName('approval request'),
+        description: 'Created by the approval live test.',
+      },
     });
     expect(request.issueKey).toBeTypeOf('string');
     expect(request.currentStatus?.status).toBeTypeOf('string');

@@ -136,7 +136,10 @@ describe('a client authenticated against Data Center', () => {
 
     await createClient({
       host: HOST,
-      auth: { type: 'oauth2Server', accessToken: 'access' },
+      auth: {
+        type: 'oauth2Server',
+        accessToken: 'access',
+      },
     }).sendRequest({ url: '/rest/api/2/myself', method: 'GET' });
 
     expect(calls[0].url).toBe(`${HOST}/rest/api/2/myself`);
@@ -168,7 +171,11 @@ describe('a client authenticated against Data Center', () => {
 
     await createClient({
       host: HOST,
-      auth: { type: 'oauth2Server', accessToken: 'stale', ...CREDENTIALS },
+      auth: {
+        type: 'oauth2Server',
+        accessToken: 'stale',
+        ...CREDENTIALS,
+      },
     }).sendRequest({ url: '/rest/api/2/myself', method: 'GET' });
 
     expect(calls.map(call => call.url)).toEqual([
@@ -182,7 +189,12 @@ describe('a client authenticated against Data Center', () => {
     expect(() =>
       createClient({
         host: HOST,
-        auth: { type: 'oauth2Server', refreshToken: 'r1', clientId: 'client', clientSecret: 'secret' },
+        auth: {
+          type: 'oauth2Server',
+          refreshToken: 'r1',
+          clientId: 'client',
+          clientSecret: 'secret',
+        },
       }),
     ).toThrow();
   });

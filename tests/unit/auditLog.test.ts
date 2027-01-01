@@ -15,7 +15,13 @@ it('rejects Data Center passwords before creating a Cloud audit client', () => {
 
 it('requires at least one asynchronous filter and both or neither time bound', async () => {
   const fetch = vi.fn<typeof globalThis.fetch>();
-  const { eventQueries } = createAuditLogClient({ auth: { type: 'bearer', token: 'token' }, fetch });
+  const { eventQueries } = createAuditLogClient({
+    auth: {
+      type: 'bearer',
+      token: 'token',
+    },
+    fetch,
+  });
 
   for (const filters of [{}, { from: 0 }, { to: 1, q: 'text' }]) {
     const input = { workspaceId, filters };
@@ -34,10 +40,31 @@ it('requests global audit events with OAuth, preserving filters across linked pa
   const event = { id: 'a', type: 'events', attributes };
   const fetch = vi
     .fn<typeof globalThis.fetch>()
-    .mockResolvedValueOnce(Response.json({ data: [event], links: { self, next: self + '?cursor=a%2Bb' }, meta: {} }))
-    .mockResolvedValueOnce(Response.json({ data: [], links: { self, next: null }, meta: {} }));
+    .mockResolvedValueOnce(
+      Response.json({
+        data: [event],
+        links: {
+          self,
+          next: self + '?cursor=a%2Bb',
+        },
+        meta: {},
+      }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({
+        data: [],
+        links: {
+          self,
+          next: null,
+        },
+        meta: {},
+      }),
+    );
   const audit = createAuditLogClient({
-    auth: { type: 'oauth2', accessToken: 'token' },
+    auth: {
+      type: 'oauth2',
+      accessToken: 'token',
+    },
     fetch,
     onSchemaMismatch: 'throw',
   });
@@ -77,7 +104,15 @@ it('distinguishes an accepted query, pending results and an empty completed page
   const path = base + '/event-queries/a%2Fb';
   const links = { self: path, results: path + '/results', cancel: path + '/cancel' };
   const filters = { from: 1, to: 2, action: ['test'] };
-  const data = { id: queryId, type: 'eventQueries', attributes: { status: 'QUEUED', filters }, links };
+  const data = {
+    id: queryId,
+    type: 'eventQueries',
+    attributes: {
+      status: 'QUEUED',
+      filters,
+    },
+    links,
+  };
   const fetch = vi
     .fn<typeof globalThis.fetch>()
     .mockResolvedValueOnce(Response.json({ data: [], links: { self }, meta: { total: 0 } }))
@@ -88,7 +123,11 @@ it('distinguishes an accepted query, pending results and an empty completed page
     .mockResolvedValueOnce(Response.json({ data: [], links: { self }, meta: {} }))
     .mockResolvedValueOnce(new Response(null, { status: 202 }));
   const { eventActions, eventQueries } = createAuditLogClient({
-    auth: { type: 'basic', email: 'user@example.com', apiToken: 'token' },
+    auth: {
+      type: 'basic',
+      email: 'user@example.com',
+      apiToken: 'token',
+    },
     fetch,
     onSchemaMismatch: 'throw',
   });

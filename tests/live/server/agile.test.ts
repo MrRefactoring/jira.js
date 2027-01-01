@@ -19,7 +19,11 @@ describe('agile', () => {
     sprintId = sprint.id!;
 
     const issue = await jira.issues.createIssue({
-      fields: { project: { key: projectKey }, summary: testName('an agile issue'), issuetype: { name: 'Task' } },
+      fields: {
+        project: { key: projectKey },
+        summary: testName('an agile issue'),
+        issuetype: { name: 'Task' },
+      },
     });
 
     issueKey = issue.key!;

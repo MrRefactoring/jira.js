@@ -38,7 +38,11 @@ describe('a request names only the keys its models declare', () => {
 
     const edit = request<EditIssue>({
       issueIdOrKey: 'X-1',
-      fields: { summary: 'fixed', project: { key: 'X' }, customfield_10016: { value: 'three' } },
+      fields: {
+        summary: 'fixed',
+        project: { key: 'X' },
+        customfield_10016: { value: 'three' },
+      },
     });
     const summary: string | undefined = edit.fields?.summary;
 

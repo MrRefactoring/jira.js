@@ -237,7 +237,14 @@ try {
       join(workspace, `tsconfig.${moduleResolution}.json`),
       `${JSON.stringify(
         {
-          compilerOptions: { module, moduleResolution, noEmit: true, skipLibCheck: true, strict: true, target: 'es2022' },
+          compilerOptions: {
+            module,
+            moduleResolution,
+            noEmit: true,
+            skipLibCheck: true,
+            strict: true,
+            target: 'es2022',
+          },
           files: ['probe.ts', 'compatibility.ts'],
         },
         null,
@@ -268,7 +275,14 @@ try {
       join(workspace, config),
       `${JSON.stringify(
         {
-          compilerOptions: { module, moduleResolution, noEmit: true, skipLibCheck: false, strict: true, target: 'es2022' },
+          compilerOptions: {
+            module,
+            moduleResolution,
+            noEmit: true,
+            skipLibCheck: false,
+            strict: true,
+            target: 'es2022',
+          },
           files: ['probe.ts', 'compatibility.ts'],
         },
         null,

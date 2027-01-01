@@ -8,7 +8,14 @@ it('posts account rows to remove limits and preserves the per-row outcomes', asy
     { ...rows[1], status: 'FAILURE' },
   ];
   const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json({ data }));
-  const { meters } = createAdminClient({ auth: { type: 'bearer', token: 'token' }, fetch, onSchemaMismatch: 'throw' });
+  const { meters } = createAdminClient({
+    auth: {
+      type: 'bearer',
+      token: 'token',
+    },
+    fetch,
+    onSchemaMismatch: 'throw',
+  });
 
   await expect(meters.deleteAccountMeterLimits({ orgId: 'org', meterId: 'meter', rows })).resolves.toEqual({ data });
   expect(fetch).toHaveBeenCalledExactlyOnceWith(

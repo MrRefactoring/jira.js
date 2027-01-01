@@ -12,7 +12,11 @@ import {
 
 const config = {
   host: 'https://example.atlassian.net',
-  auth: { type: 'basic' as const, email: 'user@example.com', apiToken: 'token' },
+  auth: {
+    type: 'basic' as const,
+    email: 'user@example.com',
+    apiToken: 'token',
+  },
 };
 
 const cloud = createCloudClient(config);

@@ -51,7 +51,12 @@ it('uses enhanced issue lists and keeps the reconciliation set across Software p
     id: '42',
     key: 'EX-42',
     self: host,
-    fields: { softArchived: { isArchived: true, archivedBy: { accountId: 'a' } } },
+    fields: {
+      softArchived: {
+        isArchived: true,
+        archivedBy: { accountId: 'a' },
+      },
+    },
   };
   const config = pages();
   const agile = createAgileClient(config);
@@ -288,7 +293,15 @@ describe('iterable requests', () => {
   });
 
   it('uses the token and values from the same nested page', async () => {
-    const config = pages({ projects: { values: [], nextPageToken: 'more' } }, { projects: { values: [{ id: '42' }] } });
+    const config = pages(
+      {
+        projects: {
+          values: [],
+          nextPageToken: 'more',
+        },
+      },
+      { projects: { values: [{ id: '42' }] } },
+    );
     const result = await collect(createCloudClient(config).status.getProjectUsagesForStatus({ statusId: '5' }));
     expectTypeOf(result[0].id).toEqualTypeOf<string | undefined>();
     expect(result).toEqual([{ id: '42' }]);
@@ -314,7 +327,13 @@ describe('iterable requests', () => {
     'uses the cursor page size for %s',
     async method => {
       const config = pages(
-        { data: [], links: { self: '/', next: '?cursor=more' } },
+        {
+          data: [],
+          links: {
+            self: '/',
+            next: '?cursor=more',
+          },
+        },
         { data: [], links: { self: '/' } },
       );
       const request = createAdminClient(config).meters[method]({ orgId: 'org', meterId: 'meter', limit: 1 });

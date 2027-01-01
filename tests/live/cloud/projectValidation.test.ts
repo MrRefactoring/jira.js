@@ -83,7 +83,13 @@ describe('Jira Cloud — project validation and pickers (live, read-only)', () =
 
   it('fails typed on project creation from a template, without ever creating one', async () => {
     const error = await client.projectTemplates
-      .createProjectWithCustomTemplate({ details: { key: 'lowercase', name: '', leadAccountId: '' } })
+      .createProjectWithCustomTemplate({
+        details: {
+          key: 'lowercase',
+          name: '',
+          leadAccountId: '',
+        },
+      })
       .catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(Error);

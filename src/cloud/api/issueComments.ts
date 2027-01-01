@@ -118,7 +118,10 @@ export async function addComment(client: Client, parameters: AddComment, options
     const created = await client.sendRequest<{ id: string }>({
       url: `/rest/api/2/issue/${parameters.issueIdOrKey}/comment`,
       method: 'POST',
-      body: { body: parameters.body, visibility: parameters.visibility },
+      body: {
+        body: parameters.body,
+        visibility: parameters.visibility,
+      },
       signal: options?.signal,
     });
 

@@ -13,7 +13,18 @@ function connect(...responses: Response[]) {
 
 describe('Data Center development status', () => {
   it('preserves summary categories and integration-specific fields', async () => {
-    const body = { errors: [], summary: { pullrequest: { overall: { count: 2, state: 'OPEN', vendor: true } } } };
+    const body = {
+      errors: [],
+      summary: {
+        pullrequest: {
+          overall: {
+            count: 2,
+            state: 'OPEN',
+            vendor: true,
+          },
+        },
+      },
+    };
     const { jira, url } = connect(Response.json(body));
     const result = await jira.developmentStatus.getIssueDevelopmentStatusSummary({ issueId: '9007199254740993' });
 
@@ -62,7 +73,14 @@ describe('Data Center development status', () => {
 describe('Data Center webhook history', () => {
   it('returns workflow links and distinguishes a delivery from an empty history', async () => {
     const links = [{ workflow: 'Default', transition: 'Resolve' }];
-    const delivery = { id: 'delivery', event: 'jira:issue_created', result: { outcome: 'SUCCESS', statusCode: 200 } };
+    const delivery = {
+      id: 'delivery',
+      event: 'jira:issue_created',
+      result: {
+        outcome: 'SUCCESS',
+        statusCode: 200,
+      },
+    };
     const { jira, url } = connect(Response.json(links), Response.json(delivery), new Response(null, { status: 204 }));
     const transitions = await jira.webhooks.getWebhookTransitions({ webhookId: 7, statistics: false });
     const latest = await jira.webhooks.getLatestWebhookInvocation({

@@ -44,7 +44,11 @@ describe('Jira Cloud — getTenantContext (live)', () => {
 
   it('refuses a client with no host instead of asking the wrong gateway', async () => {
     const error = await getTenantContext({
-      auth: { type: 'oauth2', accessToken: 'not-used', cloudId: 'not-used' },
+      auth: {
+        type: 'oauth2',
+        accessToken: 'not-used',
+        cloudId: 'not-used',
+      },
     }).catch((e: unknown) => e);
 
     expect(isConfigError(error)).toBe(true);

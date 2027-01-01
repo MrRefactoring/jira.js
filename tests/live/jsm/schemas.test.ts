@@ -41,7 +41,10 @@ describe('assets schemas and types', () => {
     try {
       const updated = await api.objectSchemas.updateSchema({
         id: String(created.id),
-        body: { ...created, description: 'Updated by one test.' },
+        body: {
+          ...created,
+          description: 'Updated by one test.',
+        },
       });
 
       expect(updated.description).toBe('Updated by one test.');
@@ -77,7 +80,11 @@ describe('assets schemas and types', () => {
     try {
       const updated = await api.objectTypes.updateObjectType({
         id: String(created.id),
-        body: { name: assetName('renamed type'), objectSchemaId: fixtures.schemaId, iconId: fixtures.iconId },
+        body: {
+          name: assetName('renamed type'),
+          objectSchemaId: fixtures.schemaId,
+          iconId: fixtures.iconId,
+        },
       });
 
       expect(updated.name).toContain('renamed type');
@@ -119,7 +126,11 @@ describe('assets schemas and types', () => {
       const updated = await api.objectTypeAttributes.updateObjectTypeAttribute({
         objectTypeId: String(fixtures.objectTypeId),
         id: String(created.id),
-        body: { name: assetName('renamed attribute'), type: 0, defaultTypeId: 0 },
+        body: {
+          name: assetName('renamed attribute'),
+          type: 0,
+          defaultTypeId: 0,
+        },
       });
 
       expect(updated.name).toContain('renamed attribute');

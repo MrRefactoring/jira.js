@@ -124,10 +124,15 @@ describe('users and groups', () => {
 
     expect(system?.id).toBeDefined();
 
-    const temporary = AvatarCroppingSchema.parse(await jira.users.storeTemporaryUserAvatarUsingMultiPart({
-      username,
-      avatar: { filename: 'avatar.png', content: pngBytes(96) },
-    }));
+    const temporary = AvatarCroppingSchema.parse(
+      await jira.users.storeTemporaryUserAvatarUsingMultiPart({
+        username,
+        avatar: {
+          filename: 'avatar.png',
+          content: pngBytes(96),
+        },
+      }),
+    );
 
     expect(temporary.needsCropping).toBe(true);
 

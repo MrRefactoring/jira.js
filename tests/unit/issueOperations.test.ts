@@ -54,7 +54,10 @@ describe('issue operations', () => {
     expect(await edit).toEqual(issue);
     expect(config.fetch).toHaveBeenCalledTimes(4);
     expect(JSON.parse(String(config.fetch.mock.calls[2][1]?.body))).toEqual({
-      fields: { summary: 'Next', priority: { name: 'High' } },
+      fields: {
+        summary: 'Next',
+        priority: { name: 'High' },
+      },
       update: { labels: [{ add: 'one' }, { add: 'two' }, { remove: 'old' }] },
     });
     await edit.clone().withoutResult();
@@ -101,7 +104,12 @@ describe('issue operations', () => {
     expect(config.fetch).toHaveBeenCalledTimes(4);
   });
   it('does not start an aborted sequence or an unsafe board estimate', async () => {
-    const config = setup({ estimation: { type: 'field', field: { fieldId: 'timeoriginalestimate' } } });
+    const config = setup({
+      estimation: {
+        type: 'field',
+        field: { fieldId: 'timeoriginalestimate' },
+      },
+    });
     const ref = createCloudClient(config).issue(key);
     const signal = AbortSignal.abort(new Error('stop'));
     await expect(ref.sequence(ref.vote()).settled({ signal })).rejects.toBe(signal.reason);

@@ -47,7 +47,10 @@ describe('Jira Cloud — issueRemoteLinks (live)', () => {
       issueIdOrKey: issue.key,
       globalId,
       relationship: 'documented by',
-      object: { url: 'https://example.com/spec', title: 'The specification' },
+      object: {
+        url: 'https://example.com/spec',
+        title: 'The specification',
+      },
     });
 
     expect(created.id).toBeTruthy();
@@ -70,7 +73,10 @@ describe('Jira Cloud — issueRemoteLinks (live)', () => {
       issueIdOrKey: issue.key,
       globalId,
       relationship: 'documented by',
-      object: { url: 'https://example.com/spec-v2', title: 'The specification, revised' },
+      object: {
+        url: 'https://example.com/spec-v2',
+        title: 'The specification, revised',
+      },
     });
 
     const links = await client.issueRemoteLinks.getRemoteIssueLinks({ issueIdOrKey: issue.key });
@@ -86,7 +92,10 @@ describe('Jira Cloud — issueRemoteLinks (live)', () => {
   it('creates a second link when no globalId is given', async () => {
     const created = await client.issueRemoteLinks.createOrUpdateRemoteIssueLink({
       issueIdOrKey: issue.key,
-      object: { url: 'https://example.com/other', title: 'Something else' },
+      object: {
+        url: 'https://example.com/other',
+        title: 'Something else',
+      },
     });
 
     const links = await client.issueRemoteLinks.getRemoteIssueLinks({ issueIdOrKey: issue.key });

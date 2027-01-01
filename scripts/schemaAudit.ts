@@ -50,7 +50,10 @@ const run = reportOnly
   : spawnSync('npx', ['vitest', 'run', '--config', 'vitest.config.audit.ts'], {
       cwd: root,
       stdio: 'inherit',
-      env: { ...process.env, AUDIT_SCHEMAS_OUTPUT: findings },
+      env: {
+        ...process.env,
+        AUDIT_SCHEMAS_OUTPUT: findings,
+      },
     });
 
 /**

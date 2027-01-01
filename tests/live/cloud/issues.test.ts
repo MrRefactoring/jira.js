@@ -78,7 +78,11 @@ describe('issue lifecycle', () => {
   it('rejects an unknown project with a typed error rather than a hang', async () => {
     const error = await client.issues
       .createIssue({
-        fields: { project: { key: 'NOSUCHPROJ' }, issuetype: { name: 'Task' }, summary: 'x' },
+        fields: {
+          project: { key: 'NOSUCHPROJ' },
+          issuetype: { name: 'Task' },
+          summary: 'x',
+        },
       })
       .catch((e: unknown) => e);
 
@@ -123,7 +127,13 @@ describe('issue lifecycle', () => {
 
   it('refuses wiki markup mixed with a document before either endpoint rejects it', async () => {
     const error = await client.issues
-      .editIssue({ issueIdOrKey: issue.key, fields: { description: 'h1. markup', environment: documentOf('adf') } })
+      .editIssue({
+        issueIdOrKey: issue.key,
+        fields: {
+          description: 'h1. markup',
+          environment: documentOf('adf'),
+        },
+      })
       .catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(TypeError);

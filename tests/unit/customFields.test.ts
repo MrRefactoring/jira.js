@@ -25,7 +25,13 @@ describe('custom fields', () => {
   it('maps selected IDs without metadata and exposes a live non-enumerable alias', async () => {
     const data = { fields: { customfield_10: 5 } };
     const config = setup(data);
-    const jira = createCloudClient<Fields>({ ...config, customFields: { storyPoints: point.id, owner: 'Owner' } });
+    const jira = createCloudClient<Fields>({
+      ...config,
+      customFields: {
+        storyPoints: point.id,
+        owner: 'Owner',
+      },
+    });
     const result = await jira.issues.getIssue({ issueIdOrKey: 'EX-1', fields: ['storyPoints'] });
     expectTypeOf(result.fields?.storyPoints).toEqualTypeOf<number | null | undefined>();
     expectTypeOf<NonNullable<typeof result.fields>>().not.toHaveProperty('owner');
@@ -41,9 +47,18 @@ describe('custom fields', () => {
     const config = setup(undefined, undefined, {});
     const jira = createCloudClient<Fields>({
       ...config,
-      customFields: { storyPoints: point.id, owner: 'customfield_12' },
+      customFields: {
+        storyPoints: point.id,
+        owner: 'customfield_12',
+      },
     });
-    const input = { issueIdOrKey: 'EX-1', fields: { storyPoints: 8, owner: { id: '1' } } };
+    const input = {
+      issueIdOrKey: 'EX-1',
+      fields: {
+        storyPoints: 8,
+        owner: { id: '1' },
+      },
+    };
     await jira.issues.editIssue(input);
     await jira.issues.editIssue({ issueIdOrKey: 'EX-1', update: { storyPoints: [{ set: 3 }] } });
     await jira.issues.createIssues({ issueUpdates: [{ fields: input.fields }] });
@@ -56,7 +71,13 @@ describe('custom fields', () => {
     expect(bodies[1].update).toEqual({ customfield_10: [{ set: 3 }] });
     expect(bodies[2].issueUpdates[0].fields).toEqual(bodies[0].fields);
     await expect(
-      jira.issues.editIssue({ ...input, fields: { ...input.fields, customfield_10: 4 } }),
+      jira.issues.editIssue({
+        ...input,
+        fields: {
+          ...input.fields,
+          customfield_10: 4,
+        },
+      }),
     ).rejects.toMatchObject({ reason: 'conflict' });
     expect(config.fetch).toHaveBeenCalledTimes(3);
   });
@@ -65,7 +86,10 @@ describe('custom fields', () => {
     const config = setup([point], { issues: [{ fields: { customfield_10: 3 } }], isLast: true }, [point]);
     const jira = createCloudClient<Fields>({
       ...config,
-      customFields: { storyPoints: { autoDiscover: true }, owner: 'customfield_11' },
+      customFields: {
+        storyPoints: { autoDiscover: true },
+        owner: 'customfield_11',
+      },
     });
     const expression = jira.jql.field('storyPoints').gte(2);
     expectTypeOf(jira.jql.field('storyPoints')).not.toHaveProperty('contains');
@@ -84,15 +108,26 @@ describe('custom fields', () => {
   });
 
   it('uses the board to disambiguate and does not infer a unit for boardEstimate', async () => {
-    const config = setup({ estimation: { type: 'field', field: { fieldId: 'customfield_11' } } }, [
-      point,
-      { ...point, id: 'customfield_11' },
-    ]);
+    const config = setup(
+      {
+        estimation: {
+          type: 'field',
+          field: { fieldId: 'customfield_11' },
+        },
+      },
+      [point, { ...point, id: 'customfield_11' }],
+    );
     const jira = createServerClient({
       ...config,
       customFields: {
-        storyPoints: { autoDiscover: true, boardId: 1 },
-        boardEstimate: { autoDiscover: true, boardId: 1 },
+        storyPoints: {
+          autoDiscover: true,
+          boardId: 1,
+        },
+        boardEstimate: {
+          autoDiscover: true,
+          boardId: 1,
+        },
         other: 'Story Points',
       },
     });

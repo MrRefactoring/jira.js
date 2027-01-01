@@ -6,7 +6,10 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 
 const ruleTester = new RuleTester({
-  languageOptions: { ecmaVersion: 2022, sourceType: 'module' },
+  languageOptions: {
+    ecmaVersion: 2022,
+    sourceType: 'module',
+  },
 });
 
 ruleTester.run('no-detached-jsdoc', noDetachedJsdoc, {

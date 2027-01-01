@@ -54,7 +54,15 @@ describe('Experimental API requests', () => {
     const { issueCustomFieldContexts } = createCloudClient({ host, fetch });
     const fieldId = 'customfield_1';
     const legacy = { fieldId, defaultValues: [{ contextId: 1 }] };
-    const types = { fieldId, contextId: 1, issueTypeIds: ['3'], defaultValue: { type: 'text', value: 'test' } };
+    const types = {
+      fieldId,
+      contextId: 1,
+      issueTypeIds: ['3'],
+      defaultValue: {
+        type: 'text',
+        value: 'test',
+      },
+    };
 
     for (const input of [legacy, { ...legacy, contexts: [] }, { fieldId }]) {
       await expect(issueCustomFieldContexts.setContextDefaultValues(input as SetContextDefaultValues)).rejects.toThrow(

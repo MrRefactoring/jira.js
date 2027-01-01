@@ -24,10 +24,22 @@ describe('the shapes Atlassian documents', () => {
   it('writes any JSON value as an issue property, in both bulk writes', () => {
     const list = request<BulkSetIssuesPropertiesList>({
       entitiesIds: [10001],
-      properties: { approval: { approved: true }, flag: 'on', count: 3 },
+      properties: {
+        approval: { approved: true },
+        flag: 'on',
+        count: 3,
+      },
     });
     const byIssue = request<BulkSetIssuePropertiesByIssue>({
-      issues: [{ issueID: 10001, properties: { approval: { approved: true }, flag: 'on' } }],
+      issues: [
+        {
+          issueID: 10001,
+          properties: {
+            approval: { approved: true },
+            flag: 'on',
+          },
+        },
+      ],
     });
 
     expect(list.properties?.flag).toBe('on');
@@ -74,7 +86,12 @@ describe('the shapes Atlassian documents', () => {
           status: 'FAILED',
           jobType: 'UNIT_CREATE',
           result: null,
-          error: { status: '500', code: 'ADMIN-500-1', title: 'Internal error', detail: 'Unit creation failed.' },
+          error: {
+            status: '500',
+            code: 'ADMIN-500-1',
+            title: 'Internal error',
+            detail: 'Unit creation failed.',
+          },
         },
       ],
       links: { self: '/v1/orgs/org-1/units/jobs/job-1' },
@@ -93,7 +110,10 @@ describe('the shapes Atlassian documents', () => {
           {
             id: 'feature',
             type: 'features',
-            attributes: { limit: 5, allowances: [{ reference: 'ref', type: 'usage', config: { usageKey: 'seats' } }] },
+            attributes: {
+              limit: 5,
+              allowances: [{ reference: 'ref', type: 'usage', config: { usageKey: 'seats' } }],
+            },
             links: null,
           },
         ],

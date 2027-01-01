@@ -34,7 +34,10 @@ describe('assets configuration', () => {
 
       const updated = await api.statusTypes.updateStatusType({
         id: String(created.id),
-        body: { name: assetName('renamed'), category: 2 },
+        body: {
+          name: assetName('renamed'),
+          category: 2,
+        },
       });
 
       expect(updated.category).toBe(2);

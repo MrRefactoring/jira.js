@@ -14,7 +14,10 @@ export async function raiseRequest(label: string): Promise<string> {
   const created = await serviceDesk().customerRequests.createCustomerRequest({
     serviceDeskId,
     requestTypeId,
-    requestFieldValues: { summary: assetName(label), description: 'Created by the jira.js live suite.' },
+    requestFieldValues: {
+      summary: assetName(label),
+      description: 'Created by the jira.js live suite.',
+    },
   });
   expect(created.issueKey).toBeTypeOf('string');
   return created.issueKey!;

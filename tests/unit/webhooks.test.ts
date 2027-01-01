@@ -78,9 +78,21 @@ const issueCreated = {
   timestamp: 1_704_303_069_063,
   webhookEvent: 'jira:issue_created',
   issue_event_type_name: 'issue_created',
-  user: { accountId: '0'.repeat(24), displayName: 'Someone', active: true },
-  issue: { id: '10000', key: 'TEST-1', self: 'https://example.atlassian.net/rest/api/2/issue/10000', fields: {} },
-  changelog: { id: '10000', items: [{ field: 'summary', fieldtype: 'jira', toString: 'A new issue' }] },
+  user: {
+    accountId: '0'.repeat(24),
+    displayName: 'Someone',
+    active: true,
+  },
+  issue: {
+    id: '10000',
+    key: 'TEST-1',
+    self: 'https://example.atlassian.net/rest/api/2/issue/10000',
+    fields: {},
+  },
+  changelog: {
+    id: '10000',
+    items: [{ field: 'summary', fieldtype: 'jira', toString: 'A new issue' }],
+  },
 } as unknown as WebhookPayload;
 
 describe('webhook types', () => {

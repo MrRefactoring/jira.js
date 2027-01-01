@@ -66,7 +66,14 @@ it('accepts an omitted Software cursor and keeps the public schema bidirectional
 });
 
 it('reads the archive actor in issue responses and webhooks', () => {
-  const softArchived = { isArchived: true, archivedBy: { accountId: '42', emailAddress: null, timeZone: null } };
+  const softArchived = {
+    isArchived: true,
+    archivedBy: {
+      accountId: '42',
+      emailAddress: null,
+      timeZone: null,
+    },
+  };
   const issue = IssueSchema.parse({ id: '1', key: 'EX-1', self: host, fields: { softArchived } });
   expect(issue.fields?.softArchived).toEqual(softArchived);
   expectTypeOf(issue.fields?.softArchived?.archivedBy?.emailAddress).toEqualTypeOf<string | null | undefined>();

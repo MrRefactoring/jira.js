@@ -57,7 +57,10 @@ describe('the instance', () => {
 
     const written = await jira.applicationProperties.setPropertyViaRestfulTable({
       id: property!.id!,
-      body: { id: property!.id!, value: 'DUPLICATE - ' },
+      body: {
+        id: property!.id!,
+        value: 'DUPLICATE - ',
+      },
     });
 
     expect(written.value).toBe('DUPLICATE - ');
@@ -155,7 +158,10 @@ describe('the instance', () => {
     const owner = { type: 'project', owningObjectId: fixtures.projectId };
     const temporary = await jira.avatars.storeTemporaryAvatarUsingMultiPart({
       ...owner,
-      avatar: { filename: 'avatar.png', content: pngBytes(96) },
+      avatar: {
+        filename: 'avatar.png',
+        content: pngBytes(96),
+      },
     });
 
     expect(temporary.needsCropping).toBe(true);
@@ -170,7 +176,10 @@ describe('the instance', () => {
     const temporary = AvatarCroppingSchema.parse(
       await jira.issueTypes.storeTemporaryIssueTypeAvatarUsingMultiPart({
         id: fixtures.issueTypeId,
-        avatar: { filename: 'avatar.png', content: pngBytes(96) },
+        avatar: {
+          filename: 'avatar.png',
+          content: pngBytes(96),
+        },
       }),
     );
 

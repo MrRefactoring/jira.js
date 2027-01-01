@@ -54,7 +54,10 @@ describe('Data Center development status detail', () => {
     expect(detail.pullRequests![0]).toMatchObject({
       id: '#1',
       status: 'OPEN',
-      source: { branch: 'feature/JMIG-1', repository: { name: 'development-status' } },
+      source: {
+        branch: 'feature/JMIG-1',
+        repository: { name: 'development-status' },
+      },
       destination: { branch: 'master' },
     });
     expect(detail.branches).toHaveLength(1);
