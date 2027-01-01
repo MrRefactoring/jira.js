@@ -81,7 +81,10 @@ describe('Jira Cloud — issueSearch (live)', () => {
   it('pages with a token rather than an offset', async () => {
     const other = await createTestIssue(client, tracker);
     const query = {
-      jql: { key: { in: [issue.key, other.key] }, orderBy: { key: 'asc' } },
+      jql: {
+        key: { in: [issue.key, other.key] },
+        orderBy: { key: 'asc' },
+      },
       maxResults: 1,
     } as const;
 

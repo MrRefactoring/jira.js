@@ -76,7 +76,10 @@ describe.runIf(inject('jsmFixtures').serviceDeskLicensed)('licensed service desk
     const { serviceDeskId } = deskFixtures();
     const uploaded = await api.requestAttachments.attachTemporaryFile({
       serviceDeskId,
-      body: { filename: 'jira-js.txt', content: 'Attached by the jira.js live suite.' },
+      body: {
+        filename: 'jira-js.txt',
+        content: 'Attached by the jira.js live suite.',
+      },
     });
     const temporaryId = uploaded.temporaryAttachments?.[0]?.temporaryAttachmentId;
     expect(temporaryId).toBeTypeOf('string');

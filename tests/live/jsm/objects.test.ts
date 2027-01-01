@@ -149,7 +149,12 @@ describe('assets objects', () => {
   });
 
   it('sets, reports and clears the import source of an object', async () => {
-    await api.objects.bulkSetObjectImportSource({ body: { objectIds: [fixtures.objectId], importSource: 'jira.js' } });
+    await api.objects.bulkSetObjectImportSource({
+      body: {
+        objectIds: [fixtures.objectId],
+        importSource: 'jira.js',
+      },
+    });
 
     const reported: unknown = await api.objects.getObjectImportSource({ id: String(fixtures.objectId) });
 

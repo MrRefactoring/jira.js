@@ -182,7 +182,10 @@ export async function createIssue(
     return client.sendRequest({
       url: '/rest/api/2/issue',
       method: 'POST',
-      searchParams: { updateHistory: parameters.updateHistory, notifyUsers: parameters.notifyUsers },
+      searchParams: {
+        updateHistory: parameters.updateHistory,
+        notifyUsers: parameters.notifyUsers,
+      },
       body: {
         fields: parameters.fields,
         historyMetadata: parameters.historyMetadata,

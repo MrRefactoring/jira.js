@@ -55,8 +55,14 @@ describe('auth headers', () => {
   it('base64-encodes email and token for basic auth', async () => {
     const calls = mockFetch([json({})]);
 
-    await createClient({ host: HOST, auth: { type: 'basic', email: 'a@b.co', apiToken: 'secret' } })
-      .sendRequest({ url: '/x', method: 'GET' });
+    await createClient({
+      host: HOST,
+      auth: {
+        type: 'basic',
+        email: 'a@b.co',
+        apiToken: 'secret',
+      },
+    }).sendRequest({ url: '/x', method: 'GET' });
 
     const expected = `Basic ${Buffer.from('a@b.co:secret').toString('base64')}`;
 
@@ -66,8 +72,14 @@ describe('auth headers', () => {
   it('base64-encodes username and password for Data Center basic auth', async () => {
     const calls = mockFetch([json({})]);
 
-    await createClient({ host: HOST, auth: { type: 'basic', username: 'jdoe', password: 'hunter2' } })
-      .sendRequest({ url: '/x', method: 'GET' });
+    await createClient({
+      host: HOST,
+      auth: {
+        type: 'basic',
+        username: 'jdoe',
+        password: 'hunter2',
+      },
+    }).sendRequest({ url: '/x', method: 'GET' });
 
     const expected = `Basic ${Buffer.from('jdoe:hunter2').toString('base64')}`;
 
@@ -84,8 +96,13 @@ describe('auth headers', () => {
   it('sends a static bearer token', async () => {
     const calls = mockFetch([json({})]);
 
-    await createClient({ host: HOST, auth: { type: 'bearer', token: 'tok' } })
-      .sendRequest({ url: '/x', method: 'GET' });
+    await createClient({
+      host: HOST,
+      auth: {
+        type: 'bearer',
+        token: 'tok',
+      },
+    }).sendRequest({ url: '/x', method: 'GET' });
 
     expect((calls[0].init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
   });
@@ -94,8 +111,13 @@ describe('auth headers', () => {
     const calls = mockFetch([json({})]);
     const getToken = vi.fn().mockResolvedValue('fresh');
 
-    await createClient({ host: HOST, auth: { type: 'bearer', getToken } })
-      .sendRequest({ url: '/x', method: 'GET' });
+    await createClient({
+      host: HOST,
+      auth: {
+        type: 'bearer',
+        getToken,
+      },
+    }).sendRequest({ url: '/x', method: 'GET' });
 
     expect(getToken).toHaveBeenCalledOnce();
     expect((calls[0].init.headers as Record<string, string>).Authorization).toBe('Bearer fresh');
@@ -113,8 +135,14 @@ describe('auth headers', () => {
     const calls = mockFetch([new Response('nope', { status: 401 }), json({ ok: true })]);
     const getAuthOn401 = vi.fn().mockResolvedValue({ type: 'bearer', token: 'renewed' });
 
-    const result = await createClient({ host: HOST, auth: { type: 'bearer', token: 'stale' }, getAuthOn401 })
-      .sendRequest({ url: '/x', method: 'GET' });
+    const result = await createClient({
+      host: HOST,
+      auth: {
+        type: 'bearer',
+        token: 'stale',
+      },
+      getAuthOn401,
+    }).sendRequest({ url: '/x', method: 'GET' });
 
     expect(result).toEqual({ ok: true });
     expect(calls).toHaveLength(2);
@@ -125,7 +153,13 @@ describe('auth headers', () => {
     mockFetch([new Response('nope', { status: 401 })]);
 
     await expect(
-      createClient({ host: HOST, auth: { type: 'bearer', token: 'stale' } }).sendRequest({ url: '/x', method: 'GET' }),
+      createClient({
+        host: HOST,
+        auth: {
+          type: 'bearer',
+          token: 'stale',
+        },
+      }).sendRequest({ url: '/x', method: 'GET' }),
     ).rejects.toThrow(ApiError);
   });
 });
@@ -487,7 +521,10 @@ describe('credentials refused behind a status that says otherwise', () => {
   function anonymous(reason = 'AUTHENTICATED_FAILED', status = 200): Response {
     return new Response(JSON.stringify({ total: 0, isLast: true, values: [] }), {
       status,
-      headers: { 'content-type': 'application/json', 'x-seraph-loginreason': reason },
+      headers: {
+        'content-type': 'application/json',
+        'x-seraph-loginreason': reason,
+      },
     });
   }
 
@@ -556,7 +593,10 @@ describe('credentials refused behind a status that says otherwise', () => {
     mockFetch([
       new Response('{"errorMessages":["nope"]}', {
         status: 403,
-        headers: { 'content-type': 'application/json', 'x-seraph-loginreason': 'AUTHORISATION_FAILED' },
+        headers: {
+          'content-type': 'application/json',
+          'x-seraph-loginreason': 'AUTHORISATION_FAILED',
+        },
       }),
     ]);
 
@@ -629,7 +669,13 @@ describe('cancellation', () => {
 
     setTimeout(() => controller.abort(), 5);
 
-    const error = await createClient({ host: HOST, retry: { maxAttempts: 3, initialDelayMs: 30_000 } })
+    const error = await createClient({
+      host: HOST,
+      retry: {
+        maxAttempts: 3,
+        initialDelayMs: 30_000,
+      },
+    })
       .sendRequest({ url: '/x', method: 'GET', signal: controller.signal })
       .catch((e: unknown) => e);
 
@@ -658,7 +704,10 @@ describe('a fetch of your own', () => {
 
     await createClient({
       host: HOST,
-      auth: { type: 'bearer', token: 'pat' },
+      auth: {
+        type: 'bearer',
+        token: 'pat',
+      },
       fetch: own,
     }).sendRequest({ url: '/x', method: 'GET' });
 

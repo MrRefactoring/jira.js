@@ -31,7 +31,10 @@ describe('assets content', () => {
   it('attaches a file to an object, lists it and removes it', async () => {
     const attached = await api.attachments.addAttachments({
       objectId: String(fixtures.objectId),
-      attachments: { filename: 'jira-js.txt', content: 'attached by the live suite' },
+      attachments: {
+        filename: 'jira-js.txt',
+        content: 'attached by the live suite',
+      },
     });
 
     const attachment = attached[0];

@@ -70,7 +70,10 @@ describe('Jira Cloud — projectVersions (live)', () => {
   it('releases the version on update', async () => {
     const updated = await client.projectVersions.updateVersion({
       id: versionId,
-      body: { released: true, releaseDate: '2026-01-15' },
+      body: {
+        released: true,
+        releaseDate: '2026-01-15',
+      },
     });
 
     expect(updated.released).toBe(true);

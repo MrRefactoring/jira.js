@@ -42,13 +42,21 @@ function mockFetch(response: unknown = {}): Call[] {
 const cloud = () =>
   createCloudClient({
     host: 'https://acme.atlassian.net',
-    auth: { type: 'basic', email: 'a@b.co', apiToken: 'token' },
+    auth: {
+      type: 'basic',
+      email: 'a@b.co',
+      apiToken: 'token',
+    },
   });
 
 const serviceDesk = () =>
   createServiceDeskClient({
     host: 'https://acme.atlassian.net',
-    auth: { type: 'basic', email: 'a@b.co', apiToken: 'token' },
+    auth: {
+      type: 'basic',
+      email: 'a@b.co',
+      apiToken: 'token',
+    },
   });
 
 afterEach(() => vi.unstubAllGlobals());

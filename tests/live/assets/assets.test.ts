@@ -38,7 +38,14 @@ let accessDenied = false;
 
 if (workspaceId !== undefined) {
   const { email, apiToken } = requireLiveEnv();
-  const assets = createAssetsClient({ workspaceId, auth: { type: 'basic', email, apiToken } });
+  const assets = createAssetsClient({
+    workspaceId,
+    auth: {
+      type: 'basic',
+      email,
+      apiToken,
+    },
+  });
 
   try {
     await assets.objectSchemas.findSchemas({ maxResults: 1 });
@@ -63,7 +70,14 @@ describe.skipIf(workspaceId === undefined || accessDenied)('Assets — Cloud (li
   beforeAll(() => {
     const { email, apiToken } = requireLiveEnv();
 
-    assets = createAssetsClient({ workspaceId: workspaceId!, auth: { type: 'basic', email, apiToken } });
+    assets = createAssetsClient({
+      workspaceId: workspaceId!,
+      auth: {
+        type: 'basic',
+        email,
+        apiToken,
+      },
+    });
   });
 
   it('lists the object schemas of the workspace', async () => {

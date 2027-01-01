@@ -24,7 +24,10 @@ export default defineConfig({
     },
     rolldownOptions: {
       external: [],
-      output: { codeSplitting: false, keepNames: true },
+      output: {
+        codeSplitting: false,
+        keepNames: true,
+      },
     },
   },
 });

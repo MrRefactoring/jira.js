@@ -17,7 +17,11 @@ let snapshotStatus: number | undefined;
 let snapshotBodyBytes: number | undefined;
 const jira = createServerClient({
   host,
-  auth: { type: 'basic', username, password },
+  auth: {
+    type: 'basic',
+    username,
+    password,
+  },
   onSchemaMismatch: 'throw',
   fetch: async (input, init) => {
     const response = await fetch(input, init);

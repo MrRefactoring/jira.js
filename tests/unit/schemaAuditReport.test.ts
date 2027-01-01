@@ -23,7 +23,11 @@ function audit(entries: unknown[], reportOnly = true) {
     [join(root, 'scripts', 'schemaAudit.ts'), ...(reportOnly ? ['--report-only'] : [])],
     {
       encoding: 'utf8',
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_STEP_SUMMARY: summary },
+      env: {
+        ...process.env,
+        PATH: `${bin}:${process.env.PATH}`,
+        GITHUB_STEP_SUMMARY: summary,
+      },
     },
   );
 

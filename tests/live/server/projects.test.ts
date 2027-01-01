@@ -214,10 +214,15 @@ describe('projects', () => {
 
     expect(system?.id).toBeDefined();
 
-    const temporary = AvatarCroppingSchema.parse(await jira.projects.storeTemporaryProjectAvatarUsingMultiPart({
-      projectIdOrKey: key,
-      avatar: { filename: 'avatar.png', content: pngBytes(96) },
-    }));
+    const temporary = AvatarCroppingSchema.parse(
+      await jira.projects.storeTemporaryProjectAvatarUsingMultiPart({
+        projectIdOrKey: key,
+        avatar: {
+          filename: 'avatar.png',
+          content: pngBytes(96),
+        },
+      }),
+    );
 
     expect(temporary.needsCropping).toBe(true);
 

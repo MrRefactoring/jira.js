@@ -23,7 +23,14 @@ describe('Jira Cloud — refused credentials (live)', () => {
     const { host, email } = requireLiveEnv();
 
     valid = getCloudClient();
-    dead = createCloudClient({ host, auth: { type: 'basic', email, apiToken: DEAD_TOKEN } });
+    dead = createCloudClient({
+      host,
+      auth: {
+        type: 'basic',
+        email,
+        apiToken: DEAD_TOKEN,
+      },
+    });
   });
 
   it('answers an anonymous-accessible endpoint with 2xx and the refusal header', async () => {
@@ -32,7 +39,10 @@ describe('Jira Cloud — refused credentials (live)', () => {
     const { host } = requireLiveEnv();
 
     const response = await fetch(`${host}/rest/api/3/project/search?maxResults=1`, {
-      headers: { authorization: `Basic ${credentials}`, accept: 'application/json' },
+      headers: {
+        authorization: `Basic ${credentials}`,
+        accept: 'application/json',
+      },
     });
 
     expect(response.headers.get('x-seraph-loginreason')).toBe('AUTHENTICATED_FAILED');

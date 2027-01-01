@@ -177,7 +177,10 @@ export async function getAccessibleResources(
     ACCESSIBLE_RESOURCES_URL,
     {
       method: 'GET',
-      headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/json',
+      },
     },
     fetchImpl,
   );

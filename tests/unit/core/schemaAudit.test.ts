@@ -102,7 +102,13 @@ describe('the schema audit', () => {
   });
 
   it('reports an undocumented key beside a prefixed one even when a nested field drifts too', async () => {
-    const body = { fields: { status: 'archived', customfield_10016: 3, undocumented: 7 } };
+    const body = {
+      fields: {
+        status: 'archived',
+        customfield_10016: 3,
+        undocumented: 7,
+      },
+    };
 
     mockFetch(body);
 

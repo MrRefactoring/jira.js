@@ -36,7 +36,11 @@ function mockFetch(): Call[] {
 const client = () =>
   createCloudClient({
     host: 'https://acme.atlassian.net',
-    auth: { type: 'basic', email: 'a@b.co', apiToken: 'token' },
+    auth: {
+      type: 'basic',
+      email: 'a@b.co',
+      apiToken: 'token',
+    },
   });
 
 afterEach(() => vi.unstubAllGlobals());

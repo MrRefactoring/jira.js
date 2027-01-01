@@ -3,6 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { defineConfig } from 'eslint/config';
 import stylistic from '@stylistic/eslint-plugin';
+import { nestedObjectNewline } from './eslintRules/nestedObjectNewline';
 import { noDetachedJsdoc } from './eslintRules/noDetachedJsdoc';
 
 const controlFlow = { blankLine: 'always', prev: '*', next: ['if', 'for', 'while', 'do', 'switch', 'try'] };
@@ -20,8 +21,17 @@ export default defineConfig([
   {
     files: ['**/*.{js,mjs,cjs,ts}'],
     languageOptions: { parser: tseslint.parser },
-    plugins: { '@stylistic': stylistic },
+    plugins: {
+      '@stylistic': stylistic,
+      local: {
+        rules: {
+          'nested-object-newline': nestedObjectNewline,
+          'no-detached-jsdoc': noDetachedJsdoc,
+        },
+      },
+    },
     rules: {
+      'local/nested-object-newline': 'error',
       curly: ['error', 'all'],
       'no-nested-ternary': 'error',
       '@stylistic/indent': [
@@ -47,14 +57,14 @@ export default defineConfig([
     files: ['src/**/*.{js,mjs,cjs,ts}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: {
-      globals: { ...globals.browser, ...globals.node },
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
-    },
-    plugins: {
-      local: { rules: { 'no-detached-jsdoc': noDetachedJsdoc } },
     },
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],

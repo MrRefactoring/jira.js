@@ -32,8 +32,16 @@ function mockFetch(): Call[] {
           id: '10001',
           key: 'TEST-1',
           self: 'https://acme.atlassian.net/rest/api/3/issue/10001',
-          body: { type: 'doc', version: 1, content: [] },
-          comment: { type: 'doc', version: 1, content: [] },
+          body: {
+            type: 'doc',
+            version: 1,
+            content: [],
+          },
+          comment: {
+            type: 'doc',
+            version: 1,
+            content: [],
+          },
         }),
         { status: 200, headers: { 'content-type': 'application/json' } },
       ),
@@ -46,7 +54,11 @@ function mockFetch(): Call[] {
 const client = () =>
   createCloudClient({
     host: 'https://acme.atlassian.net',
-    auth: { type: 'basic', email: 'a@b.co', apiToken: 'token' },
+    auth: {
+      type: 'basic',
+      email: 'a@b.co',
+      apiToken: 'token',
+    },
   });
 
 const DOCUMENT = { type: 'doc' as const, version: 1, content: [] };
@@ -182,7 +194,12 @@ describe('a string takes the v2 path, then reads back through v3', () => {
   it('creates an issue through v2 without a re-read — the response carries no document', async () => {
     const calls = mockFetch();
 
-    await client().issues.createIssue({ fields: { summary: 'S', description: 'h1. Plain' } });
+    await client().issues.createIssue({
+      fields: {
+        summary: 'S',
+        description: 'h1. Plain',
+      },
+    });
 
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toContain('/rest/api/2/issue');
@@ -191,7 +208,12 @@ describe('a string takes the v2 path, then reads back through v3', () => {
   it('leaves createIssue on v3 when the description is already a document', async () => {
     const calls = mockFetch();
 
-    await client().issues.createIssue({ fields: { summary: 'S', description: DOCUMENT } });
+    await client().issues.createIssue({
+      fields: {
+        summary: 'S',
+        description: DOCUMENT,
+      },
+    });
 
     expect(calls[0].url).toContain('/rest/api/3/issue');
   });
@@ -267,7 +289,10 @@ describe('a string takes the v2 path, then reads back through v3', () => {
 
     await client().issues.editIssue({
       issueIdOrKey: 'TEST-1',
-      fields: { description: 'h1. Plain', environment: null },
+      fields: {
+        description: 'h1. Plain',
+        environment: null,
+      },
     });
 
     expect(calls[0].url).toContain('/rest/api/2/issue/TEST-1');
@@ -298,7 +323,10 @@ describe('wiki markup and a document in one write reach no endpoint', () => {
       client().issues.doTransition({
         issueIdOrKey: 'TEST-1',
         transition: { id: '21' },
-        fields: { description: DOCUMENT, environment: '{code}x{code}' },
+        fields: {
+          description: DOCUMENT,
+          environment: '{code}x{code}',
+        },
       }),
     ).rejects.toThrow(TypeError);
     expect(calls).toHaveLength(0);
@@ -369,7 +397,16 @@ describe('rich text carried by update is routed like rich text in fields', () =>
       client().issues.editIssue({
         issueIdOrKey: 'TEST-1',
         fields: { description: DOCUMENT },
-        update: { comment: [{ edit: { id: '1', body: 'plain' } }] },
+        update: {
+          comment: [
+            {
+              edit: {
+                id: '1',
+                body: 'plain',
+              },
+            },
+          ],
+        },
       }),
     ).rejects.toThrow(TypeError);
     expect(calls).toHaveLength(0);
@@ -380,7 +417,16 @@ describe('rich text carried by update is routed like rich text in fields', () =>
     await client().issues.doTransition({
       issueIdOrKey: 'TEST-1',
       transition: { id: '21' },
-      update: { worklog: [{ add: { timeSpent: '1h', comment: 'Fixed' } }] },
+      update: {
+        worklog: [
+          {
+            add: {
+              timeSpent: '1h',
+              comment: 'Fixed',
+            },
+          },
+        ],
+      },
     });
 
     expect(calls[0].url).toContain('/rest/api/2/issue/TEST-1/transitions');
@@ -391,7 +437,16 @@ describe('rich text carried by update is routed like rich text in fields', () =>
 
     await client().issues.editIssue({
       issueIdOrKey: 'TEST-1',
-      update: { worklog: [{ add: { timeSpent: '1h', comment: DOCUMENT } }] },
+      update: {
+        worklog: [
+          {
+            add: {
+              timeSpent: '1h',
+              comment: DOCUMENT,
+            },
+          },
+        ],
+      },
     });
 
     expect(calls[0].url).toContain('/rest/api/3/issue/TEST-1');
@@ -405,7 +460,16 @@ describe('rich text carried by update is routed like rich text in fields', () =>
         issueIdOrKey: 'TEST-1',
         transition: { id: '21' },
         fields: { description: 'h1. Done' },
-        update: { worklog: [{ add: { timeSpent: '1h', comment: DOCUMENT } }] },
+        update: {
+          worklog: [
+            {
+              add: {
+                timeSpent: '1h',
+                comment: DOCUMENT,
+              },
+            },
+          ],
+        },
       }),
     ).rejects.toThrow(TypeError);
     expect(calls).toHaveLength(0);

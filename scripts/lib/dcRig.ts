@@ -83,7 +83,10 @@ export function createSession(): { fetch: (url: string, init?: RequestInit) => P
       const response = await fetch(url, {
         ...init,
         redirect: 'manual',
-        headers: { ...init.headers, ...(cookie ? { Cookie: cookie } : {}) },
+        headers: {
+          ...init.headers,
+          ...(cookie ? { Cookie: cookie } : {}),
+        },
       });
 
       store(response);
@@ -160,7 +163,11 @@ async function runWizard(rig: Rig, license: string): Promise<void> {
   const session = createSession();
 
   const answers: Record<string, Record<string, string>> = {
-    SetupApplicationProperties: { title: rig.title, mode: 'private', baseURL: rig.baseUrl },
+    SetupApplicationProperties: {
+      title: rig.title,
+      mode: 'private',
+      baseURL: rig.baseUrl,
+    },
     SetupLicense: { setupLicenseKey: license },
     SetupAdminAccount: {
       username: rig.adminUsername,
@@ -295,7 +302,10 @@ async function allowBasicAuth(rig: Rig): Promise<void> {
   }
   const sudo = await session.fetch(`${rig.baseUrl}/secure/admin/WebSudoAuthenticate.jspa`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Atlassian-Token': 'no-check' },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-Atlassian-Token': 'no-check',
+    },
     body: new URLSearchParams({ webSudoPassword: rig.adminPassword }),
   });
 

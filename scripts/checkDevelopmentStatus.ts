@@ -18,7 +18,11 @@ const { host, username, password } = serverTestEnv();
 const jira = createServerClient(
   createClient({
     host,
-    auth: { type: 'basic', username, password },
+    auth: {
+      type: 'basic',
+      username,
+      password,
+    },
     onSchemaMismatch: 'throw',
   }),
 );

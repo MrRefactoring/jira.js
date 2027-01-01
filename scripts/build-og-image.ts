@@ -19,7 +19,10 @@ const pngPath = resolve(publicDir, 'og-image.png');
 const svg = readFileSync(svgPath, 'utf8');
 
 const resvg = new Resvg(svg, {
-  fitTo: { mode: 'width', value: 1200 },
+  fitTo: {
+    mode: 'width',
+    value: 1200,
+  },
   font: { loadSystemFonts: true },
 });
 

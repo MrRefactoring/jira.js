@@ -12,7 +12,12 @@ describe('issues', () => {
 
   const newIssue = async (summary: string, fields: Record<string, unknown> = {}): Promise<string> => {
     const issue = await jira.issues.createIssue({
-      fields: { project: { key: projectKey }, summary: testName(summary), issuetype: { name: 'Task' }, ...fields },
+      fields: {
+        project: { key: projectKey },
+        summary: testName(summary),
+        issuetype: { name: 'Task' },
+        ...fields,
+      },
     });
 
     created.push(issue.key!);
@@ -92,8 +97,20 @@ describe('issues', () => {
   it('creates issues in bulk', async () => {
     const bulk = await jira.issues.createIssues({
       issueUpdates: [
-        { fields: { project: { key: projectKey }, summary: testName('bulk one'), issuetype: { name: 'Task' } } },
-        { fields: { project: { key: projectKey }, summary: testName('bulk two'), issuetype: { name: 'Task' } } },
+        {
+          fields: {
+            project: { key: projectKey },
+            summary: testName('bulk one'),
+            issuetype: { name: 'Task' },
+          },
+        },
+        {
+          fields: {
+            project: { key: projectKey },
+            summary: testName('bulk two'),
+            issuetype: { name: 'Task' },
+          },
+        },
       ],
     });
 
@@ -228,7 +245,10 @@ describe('issues', () => {
     const link = await jira.issues.createOrUpdateRemoteIssueLink({
       issueIdOrKey: issueKey,
       globalId: 'suite-remote-link',
-      object: { url: 'https://example.com/one', title: 'one' },
+      object: {
+        url: 'https://example.com/one',
+        title: 'one',
+      },
     });
 
     expect(link.id).toBeDefined();
@@ -236,7 +256,10 @@ describe('issues', () => {
     await jira.issues.updateRemoteIssueLink({
       issueIdOrKey: issueKey,
       linkId: String(link.id),
-      object: { url: 'https://example.com/two', title: 'two' },
+      object: {
+        url: 'https://example.com/two',
+        title: 'two',
+      },
     });
 
     const read = await jira.issues.getRemoteIssueLinkById({ issueIdOrKey: issueKey, linkId: String(link.id) });
@@ -252,15 +275,25 @@ describe('issues', () => {
     await jira.issues.createOrUpdateRemoteIssueLink({
       issueIdOrKey: issueKey,
       globalId: 'suite-remote-link',
-      object: { url: 'https://example.com/three', title: 'three' },
+      object: {
+        url: 'https://example.com/three',
+        title: 'three',
+      },
     });
 
     await jira.issues.deleteRemoteIssueLinkByGlobalId({ issueIdOrKey: issueKey, globalId: 'suite-remote-link' });
 
     await touch(() =>
       jira.issues.createReciprocalRemoteIssueLink({
-        source: { globalId: 'suite-reciprocal', object: { url: 'https://example.com/four', title: 'four' } },
-      }));
+        source: {
+          globalId: 'suite-reciprocal',
+          object: {
+            url: 'https://example.com/four',
+            title: 'four',
+          },
+        },
+      }),
+    );
   });
 
   it('links two issues and unlinks them', async () => {
@@ -307,7 +340,10 @@ describe('issues', () => {
   it('attaches a file and removes it', async () => {
     const attached = await jira.issues.addAttachment({
       issueIdOrKey: issueKey,
-      attachments: { filename: 'suite.txt', content: 'written by the issues suite' },
+      attachments: {
+        filename: 'suite.txt',
+        content: 'written by the issues suite',
+      },
     });
 
     const attachment = attached[0]!;

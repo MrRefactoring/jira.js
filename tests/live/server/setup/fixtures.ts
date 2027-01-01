@@ -69,7 +69,11 @@ export async function createFixtures(jira: ServerClient, projectKey: string, use
   });
 
   const linked = await jira.issues.createIssue({
-    fields: { project: { key: projectKey }, summary: 'fixture linked issue', issuetype: { name: 'Task' } },
+    fields: {
+      project: { key: projectKey },
+      summary: 'fixture linked issue',
+      issuetype: { name: 'Task' },
+    },
   });
 
   await jira.issueLinks.linkIssues({
@@ -82,7 +86,10 @@ export async function createFixtures(jira: ServerClient, projectKey: string, use
 
   const attached = await jira.issues.addAttachment({
     issueIdOrKey: issue.key!,
-    attachments: { filename: 'fixture.txt', content: 'attached by the Data Center suite' },
+    attachments: {
+      filename: 'fixture.txt',
+      content: 'attached by the Data Center suite',
+    },
   });
 
   await jira.issues.addWorklog({ issueIdOrKey: issue.key!, timeSpent: '1h', comment: 'fixture worklog' });
@@ -90,7 +97,10 @@ export async function createFixtures(jira: ServerClient, projectKey: string, use
   await jira.issues.createOrUpdateRemoteIssueLink({
     issueIdOrKey: issue.key!,
     globalId: FIXTURE.remoteIssueLinkGlobalId,
-    object: { url: 'https://github.com/MrRefactoring/jira.js', title: 'jira.js' },
+    object: {
+      url: 'https://github.com/MrRefactoring/jira.js',
+      title: 'jira.js',
+    },
   });
 
   const version = await jira.projectVersions.createVersion({

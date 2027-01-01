@@ -78,7 +78,12 @@ describe('scope errors', () => {
     const calls = mockFetch([SCOPE_401()]);
 
     await createClient({
-      auth: { type: 'oauth2', ...CREDENTIALS, accessToken: 'a', cloudId: 'cloud-1' },
+      auth: {
+        type: 'oauth2',
+        ...CREDENTIALS,
+        accessToken: 'a',
+        cloudId: 'cloud-1',
+      },
     })
       .sendRequest({ url: '/x', method: 'GET' })
       .catch(() => undefined);
@@ -91,7 +96,12 @@ describe('scope errors', () => {
     const calls = mockFetch([json({ message: 'expired' }, 401), tokens('fresh'), json({})]);
 
     await createClient({
-      auth: { type: 'oauth2', ...CREDENTIALS, accessToken: 'stale', cloudId: 'cloud-1' },
+      auth: {
+        type: 'oauth2',
+        ...CREDENTIALS,
+        accessToken: 'stale',
+        cloudId: 'cloud-1',
+      },
     }).sendRequest({ url: '/x', method: 'GET' });
 
     expect(calls.filter(call => call.url.includes('/oauth/token'))).toHaveLength(1);

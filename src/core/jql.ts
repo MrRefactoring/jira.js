@@ -126,7 +126,13 @@ export class JqlBuilder {
   }
 
   orderBy(name: JqlField, direction: NonNullable<JqlOrder[string]> = 'asc'): JqlOrderedQuery {
-    return new JqlBuilder({ ...this.query, orderBy: { ...this.query.orderBy, [name]: direction } });
+    return new JqlBuilder({
+      ...this.query,
+      orderBy: {
+        ...this.query.orderBy,
+        [name]: direction,
+      },
+    });
   }
 
   orderByDesc(name: JqlField): JqlOrderedQuery {

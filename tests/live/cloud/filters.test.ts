@@ -78,7 +78,10 @@ describe('Jira Cloud — filters (live)', () => {
   it('replaces the JQL on update', async () => {
     const updated = await client.filters.updateFilter({
       id: filterId,
-      body: { name, jql: `project = ${TEST_PROJECT_KEY} AND status != Done` },
+      body: {
+        name,
+        jql: `project = ${TEST_PROJECT_KEY} AND status != Done`,
+      },
     });
 
     expect(updated.jql).toBe(`project = ${TEST_PROJECT_KEY} AND status != Done`);
@@ -86,7 +89,13 @@ describe('Jira Cloud — filters (live)', () => {
 
   it('rejects JQL naming a field that does not exist', async () => {
     const error = await client.filters
-      .updateFilter({ id: filterId, body: { name, jql: 'nosuchfield = 1' } })
+      .updateFilter({
+        id: filterId,
+        body: {
+          name,
+          jql: 'nosuchfield = 1',
+        },
+      })
       .catch((e: unknown) => e);
 
     expect((error as { status?: number }).status).toBe(400);
@@ -94,7 +103,13 @@ describe('Jira Cloud — filters (live)', () => {
 
   it('rejects JQL that does not parse', async () => {
     const error = await client.filters
-      .updateFilter({ id: filterId, body: { name, jql: 'project = "unterminated' } })
+      .updateFilter({
+        id: filterId,
+        body: {
+          name,
+          jql: 'project = "unterminated',
+        },
+      })
       .catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(Error);

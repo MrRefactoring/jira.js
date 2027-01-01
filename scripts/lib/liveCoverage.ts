@@ -71,7 +71,10 @@ function runSuites(run: CoverageRun, recorded: string): number {
   const suites = spawnSync('npx', ['vitest', 'run', '--config', run.vitestConfig], {
     cwd: run.repoRoot,
     stdio: 'inherit',
-    env: { ...process.env, LIVE_COVERAGE_OUTPUT: recorded },
+    env: {
+      ...process.env,
+      LIVE_COVERAGE_OUTPUT: recorded,
+    },
   });
 
   if (suites.error) {

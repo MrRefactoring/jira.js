@@ -22,7 +22,10 @@ describe('paginate', () => {
     });
     const client = createCloudClient({ host, fetch, onSchemaMismatch: 'throw' });
     const iterator = paginate({
-      initialParameters: { startAt: 0, maxResults: 2 },
+      initialParameters: {
+        startAt: 0,
+        maxResults: 2,
+      },
       fetchPage: client.labels.getAllLabels,
       getItems: page => page.values ?? [],
       getNextParameters: (page, parameters) =>

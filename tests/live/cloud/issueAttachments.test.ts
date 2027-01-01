@@ -44,7 +44,10 @@ describe('Jira Cloud — issueAttachments (live)', () => {
   it('uploads a string attachment and describes it correctly', async () => {
     const [attachment] = await client.issueAttachments.addAttachment({
       issueIdOrKey: issue.key,
-      attachments: { filename: 'note.txt', content: TEXT },
+      attachments: {
+        filename: 'note.txt',
+        content: TEXT,
+      },
     });
 
     expect(attachment!.id).toMatch(/^\d+$/);
@@ -68,7 +71,10 @@ describe('Jira Cloud — issueAttachments (live)', () => {
 
     const [attachment] = await client.issueAttachments.addAttachment({
       issueIdOrKey: issue.key,
-      attachments: { filename: 'bytes.bin', content: bytes },
+      attachments: {
+        filename: 'bytes.bin',
+        content: bytes,
+      },
     });
 
     expect(attachment!.size).toBe(bytes.byteLength);
@@ -85,7 +91,10 @@ describe('Jira Cloud — issueAttachments (live)', () => {
 
     const [attachment] = await client.issueAttachments.addAttachment({
       issueIdOrKey: issue.key,
-      attachments: { filename: 'payload.json', content: blob },
+      attachments: {
+        filename: 'payload.json',
+        content: blob,
+      },
     });
 
     expect(attachment!.mimeType).toBe('application/json');

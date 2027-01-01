@@ -114,7 +114,10 @@ export default defineConfig({
         programmingLanguage: 'TypeScript',
         runtimePlatform: 'Node.js',
         license: 'https://opensource.org/licenses/MIT',
-        author: { '@type': 'Person', name: 'Vladislav Tupikin' },
+        author: {
+          '@type': 'Person',
+          name: 'Vladislav Tupikin',
+        },
         keywords:
           'jira, jira api, jira cloud, jira rest api, jira agile, jira service desk, jira data center, jira server, atlassian, typescript, javascript, nodejs, api client',
         url: SITE_URL + BASE,
@@ -191,8 +194,14 @@ export default defineConfig({
           pattern: 'https://github.com/MrRefactoring/jira.js/edit/master/docs/:path',
           text: 'Edit this page on GitHub',
         },
-        outline: { label: 'On this page', level: [2, 3] },
-        docFooter: { prev: 'Previous', next: 'Next' },
+        outline: {
+          label: 'On this page',
+          level: [2, 3],
+        },
+        docFooter: {
+          prev: 'Previous',
+          next: 'Next',
+        },
       },
     },
     ru: {
@@ -213,8 +222,14 @@ export default defineConfig({
           pattern: 'https://github.com/MrRefactoring/jira.js/edit/master/docs/:path',
           text: 'Редактировать на GitHub',
         },
-        outline: { label: 'На этой странице', level: [2, 3] },
-        docFooter: { prev: 'Назад', next: 'Далее' },
+        outline: {
+          label: 'На этой странице',
+          level: [2, 3],
+        },
+        docFooter: {
+          prev: 'Назад',
+          next: 'Далее',
+        },
       },
     },
   },

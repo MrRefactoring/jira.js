@@ -161,7 +161,13 @@ export class IssueEdit<I, W extends object, D> extends IssueOperation<I, void> {
       }
     }
 
-    return this.next({ ...this.payload, fields: { ...this.payload.fields, ...fields } });
+    return this.next({
+      ...this.payload,
+      fields: {
+        ...this.payload.fields,
+        ...fields,
+      },
+    });
   }
 
   private change(key: string, action: 'add' | 'remove', values: unknown[]) {
@@ -171,7 +177,13 @@ export class IssueEdit<I, W extends object, D> extends IssueOperation<I, void> {
     const update = this.payload.update;
     const operations = [...(update?.[key] ?? []), ...values.map(value => ({ [action]: value }))];
 
-    return this.next({ ...this.payload, update: { ...update, [key]: operations } });
+    return this.next({
+      ...this.payload,
+      update: {
+        ...update,
+        [key]: operations,
+      },
+    });
   }
 
   setFields(fields: W) {

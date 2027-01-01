@@ -103,14 +103,20 @@ describe('schemes and screens', () => {
 
   it('keeps a permission scheme and a grant in it', async () => {
     const scheme = await jira.permissionSchemes.createPermissionScheme({
-      body: { name: testName('perm'), description: 'created by the suite' },
+      body: {
+        name: testName('perm'),
+        description: 'created by the suite',
+      },
     });
 
     expect(scheme.id).toBeDefined();
 
     await jira.permissionSchemes.updatePermissionScheme({
       schemeId: scheme.id!,
-      body: { name: testName('perm2'), description: 'changed by the suite' },
+      body: {
+        name: testName('perm2'),
+        description: 'changed by the suite',
+      },
     });
 
     const grant = await jira.permissionSchemes.createPermissionGrant({
@@ -177,7 +183,10 @@ describe('schemes and screens', () => {
 
     await jira.workflowSchemes.updateWorkflowScheme({
       id: scheme.id!,
-      body: { name: testName('wf2'), description: 'changed by the suite' },
+      body: {
+        name: testName('wf2'),
+        description: 'changed by the suite',
+      },
     });
 
     await jira.workflowSchemes.updateDefault({ id: scheme.id!, workflow });
@@ -192,7 +201,11 @@ describe('schemes and screens', () => {
     await jira.workflowSchemes.setIssueType({
       id: scheme.id!,
       issueType,
-      body: { issueType, workflow, updateDraftIfNeeded: true },
+      body: {
+        issueType,
+        workflow,
+        updateDraftIfNeeded: true,
+      },
     });
 
     const mapping = await jira.workflowSchemes.getWorkflowSchemeIssueType({ id: scheme.id!, issueType });
@@ -219,7 +232,15 @@ describe('schemes and screens', () => {
     await touch(() => jira.workflowSchemes.updateDraftDefault({ id: scheme.id!, workflow }));
     await touch(() => jira.workflowSchemes.getDraftDefault({ id: scheme.id! }));
     await touch(() =>
-      jira.workflowSchemes.setDraftIssueType({ id: scheme.id!, issueType, body: { issueType, workflow } }));
+      jira.workflowSchemes.setDraftIssueType({
+        id: scheme.id!,
+        issueType,
+        body: {
+          issueType,
+          workflow,
+        },
+      }),
+    );
     await touch(() => jira.workflowSchemes.getDraftIssueType({ id: scheme.id!, issueType }));
     await touch(() => jira.workflowSchemes.updateDraftWorkflowMapping({ id: scheme.id!, workflowName: workflow, workflow }));
     await touch(() => jira.workflowSchemes.getDraftWorkflow({ id: scheme.id! }));

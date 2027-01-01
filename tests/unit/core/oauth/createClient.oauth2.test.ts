@@ -40,7 +40,11 @@ describe('OAuth 2.0 routing', () => {
     const calls = mockFetch([json({})]);
 
     await createClient({
-      auth: { type: 'oauth2', accessToken: 'access', cloudId: 'cloud-1' },
+      auth: {
+        type: 'oauth2',
+        accessToken: 'access',
+        cloudId: 'cloud-1',
+      },
     }).sendRequest({ url: '/wiki/api/v2/pages', method: 'GET' });
 
     expect(calls[0].url).toBe('https://api.atlassian.com/ex/jira/cloud-1/wiki/api/v2/pages');
@@ -52,7 +56,11 @@ describe('OAuth 2.0 routing', () => {
 
     await createClient({
       host: 'https://acme.atlassian.net',
-      auth: { type: 'oauth2', accessToken: 'access', cloudId: 'cloud-1' },
+      auth: {
+        type: 'oauth2',
+        accessToken: 'access',
+        cloudId: 'cloud-1',
+      },
     }).sendRequest({ url: '/wiki/api/v2/pages', method: 'GET' });
 
     expect(calls[0].url).toBe('https://api.atlassian.com/ex/jira/cloud-1/wiki/api/v2/pages');
@@ -61,7 +69,12 @@ describe('OAuth 2.0 routing', () => {
   it('resolves the cloud id once and reuses it across requests', async () => {
     const site = { id: 'cloud-1', name: 'Acme', url: 'https://acme.atlassian.net', scopes: [], avatarUrl: '' };
     const calls = mockFetch([json([site]), json({}), json({})]);
-    const client = createClient({ auth: { type: 'oauth2', accessToken: 'access' } });
+    const client = createClient({
+      auth: {
+        type: 'oauth2',
+        accessToken: 'access',
+      },
+    });
 
     await client.sendRequest({ url: '/wiki/api/v2/pages', method: 'GET' });
     await client.sendRequest({ url: '/wiki/api/v2/spaces', method: 'GET' });
@@ -77,7 +90,12 @@ describe('OAuth 2.0 refresh on 401', () => {
     const calls = mockFetch([json({ message: 'unauthorized' }, 401), tokens('refreshed'), json({ ok: true })]);
 
     await createClient({
-      auth: { type: 'oauth2', ...CREDENTIALS, accessToken: 'stale', cloudId: 'cloud-1' },
+      auth: {
+        type: 'oauth2',
+        ...CREDENTIALS,
+        accessToken: 'stale',
+        cloudId: 'cloud-1',
+      },
     }).sendRequest({ url: '/wiki/api/v2/pages', method: 'GET' });
 
     expect(calls[1].url).toBe('https://auth.atlassian.com/oauth/token');
@@ -93,7 +111,12 @@ describe('OAuth 2.0 refresh on 401', () => {
 
     await expect(
       createClient({
-        auth: { type: 'oauth2', ...CREDENTIALS, accessToken: 'stale', cloudId: 'cloud-1' },
+        auth: {
+          type: 'oauth2',
+          ...CREDENTIALS,
+          accessToken: 'stale',
+          cloudId: 'cloud-1',
+        },
       }).sendRequest({ url: '/wiki/api/v2/pages', method: 'GET' }),
     ).rejects.toThrow(/401/);
 
@@ -105,7 +128,11 @@ describe('OAuth 2.0 refresh on 401', () => {
 
     await expect(
       createClient({
-        auth: { type: 'oauth2', accessToken: 'stale', cloudId: 'cloud-1' },
+        auth: {
+          type: 'oauth2',
+          accessToken: 'stale',
+          cloudId: 'cloud-1',
+        },
       }).sendRequest({ url: '/wiki/api/v2/pages', method: 'GET' }),
     ).rejects.toThrow(/401/);
 
@@ -116,7 +143,13 @@ describe('OAuth 2.0 refresh on 401', () => {
 describe('config validation', () => {
   it('rejects a partial refresh credential set', () => {
     expect(() =>
-      createClient({ auth: { type: 'oauth2', refreshToken: 'r1', clientId: 'client' } }),
+      createClient({
+        auth: {
+          type: 'oauth2',
+          refreshToken: 'r1',
+          clientId: 'client',
+        },
+      }),
     ).toThrow(/must all be provided together/);
   });
 
@@ -125,11 +158,25 @@ describe('config validation', () => {
   });
 
   it('requires host for every strategy other than OAuth 2.0', () => {
-    // @ts-expect-error -- host is mandatory in the type too; this pins the runtime guard
-    expect(() => createClient({ auth: { type: 'bearer', token: 'tok' } })).toThrow(/`host` is required/);
+    expect(() =>
+      // @ts-expect-error -- host is mandatory in the type too; this pins the runtime guard
+      createClient({
+        auth: {
+          type: 'bearer',
+          token: 'tok',
+        },
+      }),
+    ).toThrow(/`host` is required/);
   });
 
   it('accepts OAuth 2.0 without a host', () => {
-    expect(() => createClient({ auth: { type: 'oauth2', accessToken: 'access' } })).not.toThrow();
+    expect(() =>
+      createClient({
+        auth: {
+          type: 'oauth2',
+          accessToken: 'access',
+        },
+      }),
+    ).not.toThrow();
   });
 });

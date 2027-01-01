@@ -149,7 +149,10 @@ export async function createTestBoard(
     name: testName(`board ${ordinal}`).slice(0, 40),
     type: 'scrum',
     filterId,
-    location: { type: 'project', projectKeyOrId: TEST_PROJECT_KEY },
+    location: {
+      type: 'project',
+      projectKeyOrId: TEST_PROJECT_KEY,
+    },
   });
 
   tracker.defer(async () => {

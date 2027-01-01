@@ -72,7 +72,11 @@ describe('when the site cannot be named', () => {
     const calls = mockFetch({ data: { tenantContexts: [CONTEXT] } });
 
     const error = await getTenantContext({
-      auth: { type: 'oauth2', accessToken: 'token', cloudId: 'cloud-id' },
+      auth: {
+        type: 'oauth2',
+        accessToken: 'token',
+        cloudId: 'cloud-id',
+      },
     }).catch((e: unknown) => e);
 
     expect(isConfigError(error)).toBe(true);

@@ -67,10 +67,16 @@ describe('Data Center minimal issue fields', () => {
       fields: {
         summary: 'Task',
         description: null,
-        assignee: { name: 'sam', displayName: 'Sam' },
+        assignee: {
+          name: 'sam',
+          displayName: 'Sam',
+        },
         status: { statusCategory: { key: 'done' } },
         customfield_10000: 3,
-        sprint: { id: 8, name: 'Sprint' },
+        sprint: {
+          id: 8,
+          name: 'Sprint',
+        },
         epic: { key: 'TEST-1' },
         flagged: false,
         pluginField: { enabled: true },
@@ -112,7 +118,13 @@ describe('Data Center minimal issue fields', () => {
   });
 
   it.each([
-    { id: '10000', fields: { summary: 'Full issue', customfield_10000: { integration: ['preserved'] } } },
+    {
+      id: '10000',
+      fields: {
+        summary: 'Full issue',
+        customfield_10000: { integration: ['preserved'] },
+      },
+    },
     { id: '10000', integrationMetadata: { enabled: true } },
   ])('continues to preserve full and omitted fields: %j', body => {
     expect(IssueSchema.parse(body)).toEqual(body);
